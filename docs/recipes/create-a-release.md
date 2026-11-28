@@ -5,12 +5,43 @@ note, without publishing to npm and without committing any file
 (compatible with a "no direct commit on the main branch" contract, if
 adopted).
 
-This is **not installed by default** in the kit's template: the script
-is an optional module, like the dashboard — see the README in
-`templates/common/optional/create-release/` (module shipped by the kit
-package). On this repository, it is already activated as
-`.githooks/create-release.mjs`. Like a commit or a push, this script only
-runs on the user's explicit request, never on its own in CI.
+The release module is **installed by default** by the kit, at
+installation and at update; installing it publishes nothing. On this
+repository it comes from the template
+(`packages/drwil/templates/common/base/.githooks/`). Like a commit or a
+push, its scripts only run on the user's explicit request, never on their
+own in CI.
+
+## What is installed
+
+In `.githooks/`: `.githooks/create-release.mjs` (if present) computes the
+version, posts the tag and the release (its messages and version logic in
+`.githooks/create-release-texts.mjs` (if present) and
+`.githooks/create-release-version.mjs` (if present));
+`.githooks/release-review.mjs` (if present) reviews `README.md`,
+`docs/features.md` and `docs/architecture.md` before any tag, preview
+included: a document unchanged since the latest tag must be recorded
+« unchanged » with its reason, one line of `docs/release-review.md`
+(if present) (`- vX.Y.Z — README.md — unchanged: <reason>`, the document's
+name between backticks), and a document still carrying skeleton text
+blocks the release; `.githooks/acceptance-sheet.mjs` (if present) writes
+the candidate's sheet (with `.githooks/acceptance-sheet-texts.mjs`
+(if present) and `.githooks/acceptance-sheet-works.mjs` (if present));
+`.githooks/release-verdict.mjs` (if present) and
+`.githooks/release-verdict-poll.mjs` (if present) record the human
+verdict; `.githooks/promote-release.mjs` (if present) promotes; and
+`.githooks/recette-note.mjs` (if present) writes the acceptance note (with
+`.githooks/recette-note-texts.mjs` (if present)).
+
+**A version of the project is never overwritten.** A file of the module
+that `drwil init` never installed and that differs from every version the
+kit published (a project's own script of the same name, or a manual copy
+changed since) is left as it is; `init` then writes **no** file of the
+module, so that two versions are never mixed, and says which files hold it
+back. To move to the kit's version: on a branch, move or delete those
+files, commit, then run `npx drwil init` again. An untouched manual copy
+of an earlier version is refreshed; a file installed by the kit then
+changed by the project is kept and reported, like any kit file.
 
 ## Publication green light
 
@@ -54,7 +85,7 @@ order is then:
 3. Create the release (method below). A candidate's tag push also runs
    the three OS on its commit: wait for it before the promotion.
 
-## Method (once the module is activated)
+## Method
 
 1. Preview without creating anything: `node .githooks/create-release.mjs
    --dry-run` — shows the last tag, the detected bump (major/minor/patch)
@@ -75,7 +106,8 @@ order is then:
 3. Create for real, after the human's agreement or with the green light
    given at launch (see above): `node .githooks/create-release.mjs`
    (annotated tag pushed to `origin`, then `gh release create
-   --generate-notes` if `gh` is available and authenticated).
+   --notes-file <acceptance note>` if `gh` is available and authenticated;
+   the note « without verdict » is the body of the release).
 4. If the repo contains one or more publishable npm packages (tracked
    package.json, with a `name`, without `"private": true`), a tarball
    (`npm pack`) is built for each and attached as a downloadable asset on
@@ -138,9 +170,10 @@ before the final release.
    says so with the catch-up command (`node .githooks/recette-note.mjs
    vX.Y.Z <note file>`, or `gh pr create` when only the PR failed) and the
    note is kept in a file. A version released directly, without a
-   candidate, gets the same note marked « without verdict » (with a « to
-   complete » block for the human); `--dry-run` shows the note without
-   creating any branch or PR.
+   candidate (mode `solo`), gets the same note marked « without verdict »
+   (with a « to complete » block for the human) as the **body of its
+   GitHub release** (`gh release create --notes-file`): no branch, no PR.
+   `--dry-run` shows the note and where it goes, without creating anything.
 
 ## Assumed limits
 

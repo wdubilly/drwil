@@ -1,12 +1,12 @@
 ---
 name: drwil-release
-description: Post a Git tag and a GitHub release note on the latest merged workstream (optional module, never modifies a tracked file). Use once the module is activated on the project, to preview (--dry-run) then create the release.
+description: Post a Git tag and a GitHub release note on the latest merged workstream (never modifies a tracked file). Use to preview (--dry-run) then create a release, only on the user's request.
 ---
 
-Recipe: `docs/recipes/create-a-release.md`. Optional module, not
-installed by default — first check that `.githooks/create-release.mjs` (if present) exists
-(otherwise follow the activation steps described in
-the recipe before continuing). Always start with
+Recipe: `docs/recipes/create-a-release.md`. The module is installed by
+default; if `.githooks/create-release.mjs` (if present) is missing or is the
+project's own version, `drwil init` left it alone: follow « What is
+installed » in the recipe before continuing. Always start with
 `node .githooks/create-release.mjs --dry-run` and show the result (last
 tag, detected bump, next version) before actually creating anything.
 Create the release only after the human's yes, or with the publication

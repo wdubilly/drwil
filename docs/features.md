@@ -156,16 +156,22 @@ Claude Code, Copilot CLI, Gemini CLI et Codex : consignes, hooks et
 commandes adaptés à chaque outil ; la matrice de compatibilité dit ce qui
 est tenu, outil par outil, avec sa date d'essai.
 
-## Modules optionnels
+## Release
 
-- Tableau de bord HTML statique de l'avancement (`/drwil-progress`).
-- Release (`/drwil-release`) : examen du README, des fonctionnalités et de
+- Module de release (`/drwil-release`), installé par défaut à l'installation
+  comme à la mise à jour, sans rien publier ; une version du projet n'est
+  jamais écrasée, `init` laisse alors tout le module et le dit (QUA-340). Il
+  couvre : examen du README, des fonctionnalités et de
   la carte avant le tag, tag et note GitHub avec le tarball, ou candidate
   avec sa fiche de recette, verdict humain puis promotion ; la note de
   recette de chaque version arrive par une PR dédiée ; `release.mode` choisit
   `solo` (publication directe, par défaut) ou `team` (candidate exigée) ;
   `release.requiredOs` (absent par défaut) refuse la release et la promotion
   tant qu'un OS exigé n'a pas sa CI verte sur le commit (QUA-268).
+
+## Modules optionnels
+
+- Tableau de bord HTML statique de l'avancement (`/drwil-progress`).
 - Suivi de la CI d'une PR (`.githooks/pr-watch.mjs`) : verte, fusionnée ou
   rouge avec le contrôle en échec.
 

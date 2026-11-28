@@ -135,8 +135,8 @@
         "packages/drwil/templates/common/base/.githooks/state-transitions.mjs",
         "packages/drwil/templates/common/base/.githooks/detour.mjs",
         "packages/drwil/templates/common/base/.githooks/detour-texts.mjs",
-        "packages/drwil/templates/common/optional/create-release/release-verdict.mjs",
-        "packages/drwil/templates/common/optional/create-release/release-verdict-poll.mjs",
+        "packages/drwil/templates/common/base/.githooks/release-verdict.mjs",
+        "packages/drwil/templates/common/base/.githooks/release-verdict-poll.mjs",
         "packages/drwil/templates/common/tools/copilot/.github/hooks/**",
         "packages/drwil/templates/common/tools/gemini/.gemini/settings.json",
         "packages/drwil/templates/common/tools/codex/.codex/hooks.json",
@@ -5380,6 +5380,22 @@
       "ciJob": "checks",
       "paths": [".githooks/contract-tests.mjs", ".githooks/contract-tests-reporters.mjs", ".githooks/glob.mjs", "outils/resserrer-paths.mjs", "outils/resserrer-paths-lecture.mjs", "outils/resserrer-paths.test.mjs", "package.json", ".drwil/ia-first.json"],
       "degradable": false
+    },
+    {
+      "id": "tests-qua-340",
+      "name": "tests de QUA-340, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-340 packages/drwil/test/release-installation.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false,
+      "needsBuild": true
     }
   ],
   "worktreeInstall": "npm ci",

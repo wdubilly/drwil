@@ -93,7 +93,7 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 - Au moindre échec (contrôle, CI, OS exigé, essai déclaré par le projet, version différente de celle annoncée, correctif de code nécessaire), rien n'est publié, l'accord est annulé et la cause est dite — contrat à créer
 - Une publication incomplète (tag posé sans release) n'est jamais annoncée comme réussie : code de sortie en échec et commande de rattrapage — contrat à créer
 - L'accord est enregistré par l'outil, lu par une session qui reprend, et effacé après la publication ou l'échec — contrat à créer
-- Le parcours est installé par défaut, à l'installation comme à la mise à jour, sans rien publier ni écraser un fichier modifié par le projet — contrat à créer
+- Le parcours est installé par défaut, à l'installation comme à la mise à jour, sans rien publier ni écraser un fichier modifié par le projet — `QUA-340`
 - Le parcours aboutit sur GitHub et sur GitLab, tag et release compris — contrat à créer
 - Un vrai passage sur un projet d'essai de chaque forge publie une release en un geste [humain] — contrat `Manuel` à créer
 
@@ -140,5 +140,11 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-11-28) : cadrage terminé.
-- **Prochaine étape** : [humain] `/drwil-start`.
+- **Dernier état** (2026-11-28) : lot 1 fait. Les douze scripts du module sont passés de `templates/common/optional/create-release/` à `templates/common/base/.githooks/` (README du module retiré, repris dans la recette). Une version du projet absente du manifeste retient tout le module (`packages/drwil/src/release-module.ts`, QUA-340). Recette réelle (tarball de la branche en mise à jour sur des copies de marinade-poulet et drwil_walk) : réussie, douze fichiers posés et au manifeste, aucun tag, `create-release.mjs --dry-run` y répond.
+- **Prochaine étape** : lot 2.
+- **À savoir pour la suite** :
+  - Un script ajouté au module (`release-gesture*.mjs`) va dans `templates/common/base/.githooks/` et dans `RELEASE_MODULE` (un test de QUA-340 le vérifie) ; l'ajouter aussi au bloc de `docs/projects/kit-mechanics.md` et à la carte.
+  - Le nom du test « module optionnel (pas copié par défaut) » de `packages/drwil/test/kit-modules.test.mjs` est gardé : l'inventaire de QUA-315 fige les noms.
+  - Contrats au texte devenu faux (« module optionnel », ancien chemin, « jamais copié par défaut ») et non déclarés : QUA-051, QUA-053, QUA-054, QUA-078, QUA-079, QUA-080, QUA-199, QUA-201. Texte non touché, en attente du oui du demandeur sur leurs puces « Contrats modifiés ».
+  - Limites hors cadre à soumettre à la fin de BUILD : `packages/drwil/README.md` classe encore `create-release` parmi les modules jamais installés par défaut ; la passation de `packages/drwil/templates/common/base/docs/projects/kit-mechanics.md` le dit encore optionnel.
+  - Ligne du changelog (module installé par défaut, version du projet jamais écrasée) à écrire au dernier lot de BUILD.

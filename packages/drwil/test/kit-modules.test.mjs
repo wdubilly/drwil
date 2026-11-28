@@ -182,9 +182,7 @@ test("rappel de péremption des audits (> 30 jours) : tableau de bord et run-che
 test("créer une release : détection du bump semver (Conventional Commits, best-effort)", async () => {
   // import() dynamique : passer l'URL file:// telle quelle (pas de conversion
   // en chemin OS) — un chemin Windows brut (d:\...) fait planter le loader ESM.
-  const { detectBump, nextVersion } = await import(
-    new URL("../templates/common/optional/create-release/create-release.mjs", import.meta.url)
-  );
+  const { detectBump, nextVersion } = await import(new URL("../templates/common/base/.githooks/create-release.mjs", import.meta.url));
 
   assert.equal(detectBump([]), null, "aucun commit : rien à publier");
   assert.equal(
@@ -224,16 +222,16 @@ function presentationRedigee(dir) {
   }
 }
 
+// Nom figé par l'inventaire de la découpe (QUA-315) : le module est désormais installé par défaut (QUA-340).
 test("créer une release : module optionnel (pas copié par défaut), recette/skill livrés en FR et EN, --dry-run sans réseau", async () => {
   for (const lang of ["fr", "en"]) {
     const dir = tmp();
     await quiet(() => init({ targetDir: dir, lang, git: false }));
     enAvertissement(dir);
-    // Le script lui-même n'est jamais copié automatiquement.
-    assert.ok(!existsSync(join(dir, ".githooks/create-release.mjs")), "le module optionnel ne doit pas être copié par défaut");
-    // La recette (toujours livrée) documente l'activation du module.
-    const recette = lang === "fr" ? "docs/recipes/create-a-release.md" : "docs/recipes/create-a-release.md";
-    assert.match(read(dir, recette), /optionnel|optional/i);
+    assert.ok(existsSync(join(dir, ".githooks/create-release.mjs")), "le module est installé par défaut");
+    // La recette ne demande plus de copie à la main.
+    assert.match(read(dir, "docs/recipes/create-a-release.md"), /installed by default/);
+    assert.doesNotMatch(read(dir, "docs/recipes/create-a-release.md"), /templates\/common\/optional/);
     // Le skill générique drwil mentionne la capacité release.
     const menu = read(dir, ".claude/skills/drwil/SKILL.md");
     assert.match(menu, /release/);
@@ -244,7 +242,6 @@ test("créer une release : module optionnel (pas copié par défaut), recette/sk
   await quiet(() => init({ lang: "fr", targetDir: dir, git: true }));
   enAvertissement(dir);
   presentationRedigee(dir); // QUA-098 : sans examen fait, la release est refusée
-  copierModule(dir, "create-release");
   git(dir, "add", "-A");
   git(dir, "commit", "-m", "feat: premier chantier");
   const r = spawnSync(process.execPath, [".githooks/create-release.mjs", "--dry-run"], { cwd: dir, encoding: "utf8" });
@@ -254,7 +251,7 @@ test("créer une release : module optionnel (pas copié par défaut), recette/sk
 });
 
 test("créer une release : repère les paquets npm publiables (package.json suivi, non private) pour le tarball de release", async () => {
-  const { publicPackages } = await import(new URL("../templates/common/optional/create-release/create-release.mjs", import.meta.url));
+  const { publicPackages } = await import(new URL("../templates/common/base/.githooks/create-release.mjs", import.meta.url));
   const dir = tmp();
   await quiet(() => init({ lang: "fr", targetDir: dir, git: true }));
   // racine privée (monorepo), un paquet publiable dans packages/truc, un paquet explicitement privé ailleurs.
@@ -281,7 +278,6 @@ test("créer une release : --dry-run liste le paquet npm à empaqueter quand il 
   await quiet(() => init({ lang: "fr", targetDir: dir, git: true }));
   enAvertissement(dir);
   presentationRedigee(dir); // QUA-098 : sans examen fait, la release est refusée
-  copierModule(dir, "create-release");
   mkdirSync(join(dir, "packages/truc"), { recursive: true });
   writeFileSync(join(dir, "packages/truc/package.json"), JSON.stringify({ name: "truc", version: "1.0.0" }));
   git(dir, "add", "-A");
@@ -292,7 +288,6 @@ test("créer une release : --dry-run liste le paquet npm à empaqueter quand il 
 });
 
 test("QUA-051 : module de release livré avec la fiche, le verdict et la promotion ; --candidate --dry-run montre la fiche sans rien publier", async () => {
-  const module = fileURLToPath(new URL("../templates/common/optional/create-release/", import.meta.url));
   const scripts = [
     "create-release.mjs",
     "acceptance-sheet.mjs",
@@ -306,10 +301,9 @@ test("QUA-051 : module de release livré avec la fiche, le verdict et la promoti
     await quiet(() => init({ lang, targetDir: dir, git: true }));
     enAvertissement(dir);
     presentationRedigee(dir); // QUA-098 : sans examen fait, la release est refusée
-    for (const s of scripts) assert.ok(!existsSync(join(dir, ".githooks", s)), `${s} : module optionnel, jamais copié par défaut`);
-    copierModule(dir, "create-release");
+    for (const s of scripts) assert.ok(existsSync(join(dir, ".githooks", s)), `${s} : installé par défaut`);
     git(dir, "add", "-A");
-    const c = git(dir, "commit", "-m", "feat: premier chantier");
+    const c = git(dir, "commit", "--allow-empty", "-m", "feat: premier chantier");
     assert.equal(c.status, 0, c.stdout + c.stderr);
     const r = spawnSync(process.execPath, [".githooks/create-release.mjs", "--candidate", "--dry-run"], { cwd: dir, encoding: "utf8" });
     assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -319,8 +313,8 @@ test("QUA-051 : module de release livré avec la fiche, le verdict et la promoti
     for (const s of ["release-verdict.mjs", "promote-release.mjs", "recette-note.mjs"])
       assert.equal(spawnSync(process.execPath, [`.githooks/${s}`], { cwd: dir, encoding: "utf8" }).status, 2, `${s} sans argument : usage`);
   }
-  const readme = readFileSync(join(module, "README.md"), "utf8");
-  for (const s of scripts) assert.match(readme, new RegExp(s.replace(".", "\\.")));
+  const recette = readFileSync(new URL("../templates/common/base/docs/recipes/create-a-release.md", import.meta.url), "utf8");
+  for (const s of scripts) assert.match(recette, new RegExp(s.replace(".", "\\.")));
 });
 
 test("paquet npm : aucun fichier du gabarit n'est retiré par npm, le .gitignore livré arrive dans le projet", async () => {
@@ -343,7 +337,7 @@ test("paquet npm : aucun fichier du gabarit n'est retiré par npm, le .gitignore
 
 // Un seul numéro de version (docs/projects/journal.md, 2026-10-06).
 test("version unique : la release suit package.json et refuse un numéro déjà publié ou en recul ; --version lit package.json", async () => {
-  const { decideVersion } = await import(new URL("../templates/common/optional/create-release/create-release.mjs", import.meta.url));
+  const { decideVersion } = await import(new URL("../templates/common/base/.githooks/create-release.mjs", import.meta.url));
   const v = (version) => [{ dir: "packages/drwil", version }];
   assert.deepEqual(decideVersion({ latest: "v0.2.0", bump: "patch", versions: v("0.3.0"), existingTags: ["v0.2.0"] }), {
     next: "v0.3.0",
@@ -379,7 +373,6 @@ test("version unique : la release suit package.json et refuse un numéro déjà 
   const dir = tmp();
   await quiet(() => init({ lang: "fr", targetDir: dir, git: true }));
   enAvertissement(dir);
-  copierModule(dir, "create-release", ["create-release.mjs", "create-release-texts.mjs", "create-release-version.mjs"]);
   mkdirSync(join(dir, "packages/truc"), { recursive: true });
   writeFileSync(join(dir, "packages/truc/package.json"), JSON.stringify({ name: "truc", version: "1.0.0" }));
   git(dir, "add", "-A");

@@ -5,12 +5,40 @@ note, without publishing to npm and without committing any file
 (compatible with a "no direct commit on the main branch" contract, if
 adopted).
 
-This is **not installed by default**: the script that computes and posts
-the release is an optional module, like the dashboard — see the README
-in `templates/common/optional/create-release/` (module shipped by the
-kit package) to activate it, copied to
-`.githooks/create-release.mjs` (to create). Like a commit or a push, this
-script only runs on the user's explicit request, never on its own in CI.
+The release module is **installed by default**, at installation and at
+update; installing it publishes nothing. Like a commit or a push, its
+scripts only run on the user's explicit request, never on their own in CI.
+
+## What is installed
+
+In `.githooks/`: `.githooks/create-release.mjs` (if present) computes the
+version, posts the tag and the release (its messages and version logic in
+`.githooks/create-release-texts.mjs` (if present) and
+`.githooks/create-release-version.mjs` (if present));
+`.githooks/release-review.mjs` (if present) reviews `README.md`,
+`docs/features.md` and `docs/architecture.md` before any tag, preview
+included: a document unchanged since the latest tag must be recorded
+« unchanged » with its reason, one line of `docs/release-review.md`
+(if present) (`- vX.Y.Z — README.md — unchanged: <reason>`, the document's
+name between backticks), and a document still carrying skeleton text
+blocks the release; `.githooks/acceptance-sheet.mjs` (if present) writes
+the candidate's sheet (with `.githooks/acceptance-sheet-texts.mjs`
+(if present) and `.githooks/acceptance-sheet-works.mjs` (if present));
+`.githooks/release-verdict.mjs` (if present) and
+`.githooks/release-verdict-poll.mjs` (if present) record the human
+verdict; `.githooks/promote-release.mjs` (if present) promotes; and
+`.githooks/recette-note.mjs` (if present) writes the acceptance note (with
+`.githooks/recette-note-texts.mjs` (if present)).
+
+**A version of the project is never overwritten.** A file of the module
+that `drwil init` never installed and that differs from every version the
+kit published (a project's own script of the same name, or a manual copy
+changed since) is left as it is; `init` then writes **no** file of the
+module, so that two versions are never mixed, and says which files hold it
+back. To move to the kit's version: on a branch, move or delete those
+files, commit, then run `npx drwil init` again. An untouched manual copy
+of an earlier version is refreshed; a file installed by the kit then
+changed by the project is kept and reported, like any kit file.
 
 ## Publication green light
 
@@ -54,7 +82,7 @@ hand; `gh` unavailable is a refusal too, never a release guessed green;
 3. Create the release (method below). A candidate's tag push also runs
    the CI on its commit: wait for it before the promotion.
 
-## Method (once the module is activated)
+## Method
 
 1. Preview without creating anything: `node .githooks/create-release.mjs
    --dry-run` — shows the last tag, the detected bump (major/minor/patch)

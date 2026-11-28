@@ -13,8 +13,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 export const templatesDir = join(dirname(__dirname), "templates");
 
-// Layers with a dedicated template in templates/common/layers; the others get generic.md.
-const LAYER_TEMPLATES = ["backend", "frontend"];
+const LAYER_TEMPLATES = ["backend", "frontend"]; // dedicated template in templates/common/layers; the others get generic.md
 
 // Rendered in place of {{date}} until the target is known: writeOut then keeps the date of the
 // existing file when only the date would change (QUA-047), otherwise writes today's date.
@@ -114,6 +113,7 @@ export function relPosix(from: string, to: string): string {
 /** What the walk of the template does with each file, and what it records. */
 export interface WriteOptions {
   shouldOverwrite: Overwrite;
+  held?: Set<string>; // never written nor offered as a diff (QUA-340): left as the project has them, or absent
   drifted?: string[];
   manifest?: Record<string, string>;
   expected?: string[];
@@ -132,6 +132,7 @@ async function writeOut(target: string, content: string, targetDir: string, w: W
   content = keepDate(content, existing);
   const rel = relPosix(targetDir, target);
   if (expected) expected.push(rel);
+  if (w.held?.has(rel)) return void (existing !== undefined && simulation?.kept.push(rel));
   if (rendered) rendered.set(rel, content);
   let overwrite = existing === undefined || shouldOverwrite(rel);
   const ci = existing === undefined ? undefined : await ciContent(targetDir, rel, content, existing, overwrite, w);

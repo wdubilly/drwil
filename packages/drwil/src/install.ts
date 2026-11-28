@@ -7,6 +7,7 @@ import type { Overwrite } from "./render.js";
 import { detectStack } from "./stack.js";
 import { fill, projectLang, type MessageLang } from "./i18n.js";
 import { compareVersions, engineVersion, readInstall } from "./install-record.js";
+import { ownReleaseFiles, RELEASE_MODULE } from "./release-module.js";
 
 export interface InstallChoices {
   r: Resolved;
@@ -15,6 +16,10 @@ export interface InstallChoices {
   /** Manifest of the previous installation (empty for a new one). */
   previous: Record<string, string>;
   shouldOverwrite: Overwrite;
+  /** The project's own files of the release module (QUA-340); when there are any, the module is held. */
+  ownRelease: string[];
+  /** Files neither written nor rewritten: the whole release module, when held. */
+  held: Set<string>;
 }
 
 /**
@@ -41,7 +46,8 @@ export function installChoices(opts: InitOptions): InstallChoices {
   const shouldOverwrite: Overwrite = opts.force
     ? () => true
     : (rel) => (isMechanics(rel) && unchanged(rel)) || ((isKitProse(rel) || isCiFile(rel)) && recorded(rel));
-  return { r, existing, previous, shouldOverwrite };
+  const ownRelease = opts.force ? [] : ownReleaseFiles(opts.targetDir, previous);
+  return { r, existing, previous, shouldOverwrite, ownRelease, held: new Set(ownRelease.length ? RELEASE_MODULE : []) };
 }
 
 const COMMIT_TEXTS = {

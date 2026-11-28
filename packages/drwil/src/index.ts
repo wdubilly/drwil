@@ -33,6 +33,7 @@ export { COVERAGE_TOOLS, toolFor } from "./guarantees-tools.js";
 import { readConfig, type InitOptions, type Resolved } from "./config.js";
 import { writeConfig } from "./config-write.js";
 import { installChoices } from "./install.js";
+import { releaseModuleNotice } from "./release-module.js";
 import { fill, projectLang, type MessageLang } from "./i18n.js";
 import { scaffold } from "./render.js";
 import { type ConfirmDrift, isProjectFile, replaceOnConfirm } from "./drift.js";
@@ -119,7 +120,7 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   // First of all: a project in the old format moves to the English names, the only ones the install reads.
   await migrateFirst(opts.targetDir);
   assertSafeManifest(opts.targetDir);
-  const { r, existing, previous, shouldOverwrite: base } = installChoices(opts);
+  const { r, existing, previous, shouldOverwrite: base, ownRelease, held } = installChoices(opts);
   const shouldOverwrite = await replaceOnConfirm(r, previous, base, opts.force ? undefined : opts.confirmDrift);
   // Read before anything is written: only a first install attaches the existing code (QUA-110).
   const firstInstall = readConfig(opts.targetDir) === null && !Object.keys(previous).length;
@@ -127,7 +128,7 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   const flagged: string[] = [];
   const manifest: Record<string, string> = {};
   const expected: string[] = [];
-  await scaffold(r, { shouldOverwrite, drifted: flagged, manifest, expected, ci: { lang: r.lang, commit: update ?? undefined } });
+  await scaffold(r, { shouldOverwrite, held, drifted: flagged, manifest, expected, ci: { lang: r.lang, commit: update ?? undefined } });
   const drifted = flagged.filter((f) => !isProjectFile(f));
   const completed: Record<string, string> = {};
   const { added } = await complete(r, { manifest, previous, completed, committed: update !== null });
@@ -138,6 +139,8 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   await writeConfig(r);
   reportStack(r);
   reportDrifted(drifted, r.lang);
+  const release = releaseModuleNotice(ownRelease, r.lang);
+  if (release) console.log(release);
   reportObsolete(obsolete, r.lang);
   reportAdded(added, r.lang);
   if (firstInstall) await attachExistingCode(opts.targetDir, (readConfig(opts.targetDir) ?? {}) as ProjectConfig, { hadMap, lang: r.lang });

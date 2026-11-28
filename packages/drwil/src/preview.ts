@@ -5,6 +5,7 @@ import type { StackEntry } from "./stack.js";
 import { readConfig, type InitOptions } from "./config.js";
 import { fill, projectLang, type MessageLang } from "./i18n.js";
 import { installChoices } from "./install.js";
+import { releaseModuleNotice } from "./release-module.js";
 import { scaffold } from "./render.js";
 import { formatMigration, migrate, type MigrationPlan } from "./migration.js";
 import { complete, type Addition } from "./complete.js";
@@ -30,6 +31,8 @@ export interface InitPreview {
   added: Addition[];
   /** What drwil would still need and leaves to the human (CI job, core.hooksPath…). */
   gaps: Gap[];
+  /** The project's own files of the release module: when there are any, `init` leaves the module alone (QUA-340). */
+  ownRelease: string[];
   /** Migration of the old format `init` would run first (dry run, nothing written). */
   migration: MigrationPlan;
 }
@@ -109,14 +112,14 @@ export async function previewInit(opts: InitOptions): Promise<InitPreview> {
   // The language asked for (`--lang`) wins: on a project not installed yet, there is no config to read.
   const lang: MessageLang = opts.lang === "fr" || opts.lang === "en" ? opts.lang : projectLang(opts.targetDir);
   const migration = await migrate(opts.targetDir, { dryRun: true });
-  const { r, shouldOverwrite } = installChoices(opts);
+  const { r, shouldOverwrite, ownRelease, held } = installChoices(opts);
   const aiTools = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".cursor", ".github/copilot-instructions.md"].filter((f) =>
     existsSync(join(opts.targetDir, f)),
   );
   const protections = existingProtections(opts.targetDir, lang);
   const drifted: string[] = [];
   const simulation = { created: [] as string[], kept: [] as string[], replaced: [] as string[] };
-  await scaffold(r, { shouldOverwrite, drifted, simulation });
+  await scaffold(r, { shouldOverwrite, held, drifted, simulation });
   const created = [...simulation.created];
   if (!readConfig(opts.targetDir)) created.push(".drwil/ia-first.json");
   const completion = await complete(r, { dryRun: true });
@@ -134,6 +137,7 @@ export async function previewInit(opts: InitOptions): Promise<InitPreview> {
     drifted,
     added,
     gaps,
+    ownRelease,
     migration,
   };
 }
@@ -152,6 +156,8 @@ export function formatPreview(a: InitPreview): string {
   if (a.kept.length) l.push("", fill(T.kept, a.kept.length), ...a.kept.map((f) => `  = ${f}${a.drifted.includes(f) ? T.drifted : ""}`));
   if (a.added.length)
     l.push("", fill(T.completed, a.added.length), ...a.added.flatMap((x) => [`  + ${x.file}`, ...x.items.map((i) => `      ${i}`)]));
+  const release = releaseModuleNotice(a.ownRelease, a.lang);
+  if (release) l.push("", release);
   const gaps = formatGaps(a.gaps, a.lang);
   if (gaps.length) l.push("", ...gaps);
   l.push("", T.nothingOverwritten);

@@ -801,7 +801,7 @@ can read directly. The names are the same whatever the project language.
 | `/drwil-value` | Discover the next high-value product features |
 | `/drwil-usage` | Measure a workstream's tokens from the session logs of Claude Code and Copilot CLI (another AI tool: estimated by hand) and record its closing line |
 | `/drwil-progress` | Generate a static HTML progress dashboard |
-| `/drwil-release` | Tag and publish a GitHub release, or a candidate pre-release with its acceptance sheet, then promote it once a human approved it (optional module) |
+| `/drwil-release` | Tag and publish a GitHub release, or a candidate pre-release with its acceptance sheet, then promote it once a human approved it |
 
 There is deliberately **no** agent-run `/drwil attest`: the human attests
 in their own terminal (`drwil attest <CONTRACT_ID>`) or answers a Claude Code

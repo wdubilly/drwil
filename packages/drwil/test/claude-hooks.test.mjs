@@ -967,14 +967,12 @@ test("QUA-235 : sondage drwil-detour (QUA-117) — refusé, cause dite, comme ce
   }
 });
 
-const MODULE_RELEASE = fileURLToPath(new URL("../templates/common/optional/create-release/", import.meta.url));
 const CANDIDATE = "v1.1.0-rc.1";
 
-/** Projet avec le module de release et un gh simulé : le hook du sondage drwil-verdict (QUA-053) s'y joue. */
+/** Projet avec le module de release (de la base du gabarit) et un gh simulé : le hook du sondage drwil-verdict (QUA-053) s'y joue. */
 async function projetVerdict(lang = "fr") {
   const dir = projet({ lang });
   cpSync(BASE_GITHOOKS, join(dir, ".githooks"), { recursive: true });
-  cpSync(MODULE_RELEASE, join(dir, ".githooks"), { recursive: true });
   const githook = (name) => import(pathToFileURL(join(dir, ".githooks", name)).href);
   const { renderSheet, sheetTexts } = await githook("acceptance-sheet.mjs");
   const { verdictPoll } = await githook("release-verdict-poll.mjs");
