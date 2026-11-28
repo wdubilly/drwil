@@ -162,10 +162,15 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-11-28) : lots 1 et 2 faits.
+- **Dernier état** (2026-11-28) : lots 1 et 2 faits ; **lot 3 incomplet** (`lot next` non lancé).
   - Lot 1 : le module est dans la base du gabarit, installé par défaut ; une version du projet retient tout le module (QUA-340). Recette réelle réussie sur des copies de marinade-poulet et drwil_walk.
   - Lot 2 : `.githooks/release-gesture.mjs` (`runGesture`, `outcome`) avec `-plan` (conditions et annonce), `-files` (version, changelog, branche `release/vX.Y.Z`), `-forge` (GitHub) et `-texts`. Contrats : QUA-341 (arrêts sûrs), QUA-342 (publication incomplète), QUA-343 (la barrière admet le commit de version, `.githooks/scope-gate-release.mjs`, jugé sur son contenu). `.githooks/create-release.mjs` : `--expect`, tarballs construits avant le tag, code 1 quand la release échoue après le tag, tag non poussé retiré. Tests avec une forge simulée et la vraie barrière au pre-commit ; aucune publication réelle.
-- **Prochaine étape** : lot 3.
+  - Lot 3, **écrit dans l'arbre de travail, non commité** (le hook de commit le refuse, voir plus bas) : accord de release (nouveau module « release-gesture-agreement » dans le gabarit et sa copie, avec son test dans les hooks du dépôt) ; sondage `drwil-release` (nouveau module « release-poll » parmi les hooks du gabarit Claude Code et sa copie) ; commandes `poll`, `agree` (terminal), `run`, `cancel` ; champ `release_agreement` de l'état (validation et rappel de reprise) ; skill `/drwil-release` et deux recettes. Tests lancés : 233 réussis (geste, barrière de release, état), 61 réussis (paquet : installation du module, modules du kit, hooks Claude).
+- **Ce qui bloque le lot 3** (décision ou geste du demandeur) :
+  1. Une commande qui écrivait `docs/contracts.md` (QUA-341 complété, deux nouveaux contrats pour l'accord), `.drwil/ia-first.json` (leurs contrôles de tests) et la carte a été refusée par le classifieur du mode auto de Claude Code, motif « Destructive or Unwanted Actions » ; non retentée. Sans elle, le commit est refusé : carte (QUA-040) et tests qui citent les deux nouveaux contrats, absents du registre.
+  2. Le sondage n'est lu par aucun hook : le routeur de Claude Code doit appeler `releaseHook`, et ce fichier ne se modifie qu'après l'avoir éclairci avec le demandeur (« Contraintes »). Cause probable des deux lectures refusées : une règle `deny` de `.claude/settings.json` refuse toute commande Bash qui contient le nom de ce routeur (fichier non ouvert au lot 3). Tant que le branchement manque, le geste se donne au terminal.
+  - Le critère « une seule réponse » ne peut avoir son contrat qu'après le branchement.
+- **Prochaine étape** : lever ces deux points, commiter le lot 3, `lot next`, puis lot 4.
 - **Points d'accroche du lot 3** :
   - La ligne de commande de `.githooks/release-gesture.mjs` n'affiche que l'annonce : aucun chemin ne publie sans accord. Le lot 3 ajoute l'enregistrement de l'accord par l'outil et la commande qui le lit.
   - L'accord est `{ version, digest }`, tirés de `prepare(root).plan` ; le texte à montrer est `announcement(plan, textes)`. `runGesture` recalcule le plan et refuse une version ou un contenu différents (la date du changelog ne compte pas).
