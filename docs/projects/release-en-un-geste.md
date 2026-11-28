@@ -85,6 +85,15 @@ files:
   - .githooks/scope-gate.mjs
   - .githooks/scope-gate-release.mjs
   - .githooks/scope-gate-release.test.mjs
+  - packages/drwil/templates/common/base/.githooks/release-gesture-agreement.mjs
+  - packages/drwil/templates/common/base/.githooks/state-validate.mjs
+  - packages/drwil/templates/common/base/.githooks/state-messages-fr.mjs
+  - packages/drwil/templates/common/base/.githooks/state-messages-en.mjs
+  - .githooks/release-gesture-agreement.mjs
+  - .githooks/release-gesture-agreement.test.mjs
+  - .githooks/state-validate.mjs
+  - .githooks/state-messages-fr.mjs
+  - .githooks/state-messages-en.mjs
 -->
 
 ## 1. Besoin
