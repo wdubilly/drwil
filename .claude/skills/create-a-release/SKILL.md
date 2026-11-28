@@ -19,7 +19,9 @@ the human's own terminal gesture.
 2. `node .githooks/release-gesture.mjs poll` prints the poll and writes
    nothing. Refused: say the cause as is and stop.
 3. Ask the printed `drwil-release` poll unchanged (Claude Code:
-   `AskUserQuestion`), alone: no answer, default or recommendation, no
+   `AskUserQuestion`; Copilot CLI: pipe the print of step 2 through
+   `node .claude/hooks/copilot-polls.mjs` and give its output to `ask_user`
+   as is), alone: no answer, default or recommendation, no
    added field.
 4. Read the `[drwil]` message. « release agreement recorded »: run
    `node .githooks/release-gesture.mjs run` as a background command, ask

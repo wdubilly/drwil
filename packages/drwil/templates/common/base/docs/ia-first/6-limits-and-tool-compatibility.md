@@ -211,9 +211,10 @@ Cause of the missed reads (found 2026-11-19 in Copilot CLI session logs of
 `message` and `requestedSchema`, not `question` / `choices`, and the native
 `preToolUse` carries `toolCalls[]`, not `toolName` / `toolArgs`. The attestation
 hook therefore never prepared the poll, and the answer was refused or ignored.
-The five prepared polls (`drwil-attest`, `drwil-accept`, `drwil-verdict`,
-`drwil-move`, `drwil-detour`) are now asked under Copilot CLI by passing their
-preparation through the converter, then giving its output to `ask_user` as is:
+The six prepared polls (`drwil-attest`, `drwil-accept`, `drwil-verdict`,
+`drwil-move`, `drwil-detour`, `drwil-release`) are asked under Copilot CLI by
+passing their preparation through the converter, then giving its output to
+`ask_user` as is:
 
 ```
 npx drwil attest-poll <ID> --tried "<trial>" --tool copilot
@@ -221,6 +222,7 @@ node .githooks/state.mjs poll accept | node .claude/hooks/copilot-polls.mjs
 node .githooks/state.mjs poll move <ACTIVITY> | node .claude/hooks/copilot-polls.mjs
 node .githooks/state.mjs poll detour | node .claude/hooks/copilot-polls.mjs
 node .githooks/release-verdict-poll.mjs <tag> <options> | node .claude/hooks/copilot-polls.mjs
+node .githooks/release-gesture.mjs poll | node .claude/hooks/copilot-polls.mjs
 ```
 
 The native entry (the .github/hooks folder) translates the call into Claude
@@ -228,7 +230,7 @@ Code's form and hands it to the same socle, with the same refusals (denied by
 `permissionDecision: "deny"`, the cause in its reason) and the same writing on
 the human's answer only. One contract per attestation poll (multiple choice is
 not read). Fictitious events of the real shape and installed hook commands
-only: **no real interactive trial** of these five polls yet; whether Copilot CLI
+only: **no real interactive trial** of these six polls yet; whether Copilot CLI
 shows the `[drwil]` line given after the answer (`additionalContext`) is to be
 seen in that trial.
 

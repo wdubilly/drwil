@@ -194,7 +194,8 @@ runs the workflow itself), then the tag and the release.
   an option, an argument or a piped text, and the agent can neither give it
   nor replace it:
   - from the chat, `node .githooks/release-gesture.mjs poll` prints the
-    `drwil-release` poll (it writes nothing); the agent asks it unchanged,
+    `drwil-release` poll (it writes nothing); the agent asks it unchanged
+    (Copilot CLI: piped through `node .claude/hooks/copilot-polls.mjs`),
     and only the human's answer, read by the tool's hook
     (`.claude/hooks/release-poll.mjs` (if present)), records the agreement.
     No `[drwil]` message after the answer: nothing is recorded, use the
