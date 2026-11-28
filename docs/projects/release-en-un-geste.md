@@ -94,6 +94,9 @@ files:
   - .githooks/state-validate.mjs
   - .githooks/state-messages-fr.mjs
   - .githooks/state-messages-en.mjs
+  - packages/drwil/templates/common/base/.githooks/release-gesture-gitlab.mjs
+  - .githooks/release-gesture-gitlab.mjs
+  - .githooks/release-gesture-gitlab.test.mjs
 -->
 
 ## 1. Besoin
