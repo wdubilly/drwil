@@ -40,4 +40,12 @@ never a pass: it is a warning at commit and a failure at push and in CI.
   briefs without a trailer is refused. A commit is judged by its parent's
   rules: if the barrier did not exist there yet, it is not checked. The
   activity only exists locally, so CI only checks the scope.
+- **Release commit**: the release gesture commits the version outside any
+  workstream. In `SCOPING`, with the variable `DRWIL_RELEASE=vX.Y.Z` it alone
+  sets (at replay: the trailer `Drwil-Release: vX.Y.Z`, ignored beside a
+  brief's trailer), the barrier does not judge `README.md`,
+  `docs/features.md`, `docs/architecture.md`, `docs/release-review.md`
+  (if present), a changelog that carries the section of that version, nor an
+  npm manifest or lock whose only change is its version set to that number.
+  Any other file of the commit is judged as usual: a code fix never passes.
 - **Removal**: see below.

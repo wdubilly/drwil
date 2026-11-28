@@ -19,7 +19,9 @@
 // Before any tag, preview included, the review of README.md, docs/features.md and
 // docs/architecture.md must be done (release-review.mjs, QUA-098): otherwise the release is refused.
 // With `release.requiredOs` set, every OS listed must have tested the commit green in CI (QUA-268).
-// Usage: node create-release.mjs [--candidate] [--dry-run]
+// A tag without its release is never a success: exit 1 and the catch-up command; a tag not pushed is removed (QUA-342).
+// `--expect vX.Y.Z` (release-gesture.mjs): refused before any tag if the version differs or a tarball fails (QUA-341).
+// Usage: node create-release.mjs [--candidate] [--dry-run] [--expect vX.Y.Z]
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { existsSync, mkdtempSync, writeFileSync, realpathSync } from "node:fs";
@@ -28,6 +30,7 @@ import { join, basename } from "node:path";
 import { TEXTS, fill, releaseMode, texts } from "./create-release-texts.mjs";
 import {
   candidateTag,
+  buildTarballs,
   commitsSince,
   decideVersion,
   detectBump,
@@ -36,29 +39,15 @@ import {
   nextVersion,
   packageVersions,
   publicPackages,
+  pushTag,
 } from "./create-release-version.mjs";
 
 export { texts, candidateTag, decideVersion, detectBump, nextVersion, packageVersions, publicPackages };
 
 const dryRun = process.argv.includes("--dry-run");
 const candidate = process.argv.includes("--candidate");
-
-// Builds a tarball (npm pack) for each publishable package found, in a temporary folder, and
-// returns the paths of the produced .tgz.
-function buildTarballs(dirs, T) {
-  const out = [];
-  if (dirs.length === 0) return out;
-  const dest = mkdtempSync(join(tmpdir(), "create-release-"));
-  for (const dir of dirs) {
-    try {
-      const packed = execFileSync("npm", ["pack", "--silent", "--pack-destination", dest], { cwd: dir, encoding: "utf8" }).trim();
-      out.push(join(dest, packed.split("\n").pop()));
-    } catch (e) {
-      console.error(fill(T.packFailed, dir, e.message));
-    }
-  }
-  return out;
-}
+const at = process.argv.indexOf("--expect");
+const expected = at < 0 ? undefined : (process.argv[at + 1] ?? "");
 
 // Candidate pre-release: tarballs and sheet first (a failure leaves no tag), then the tag, then the
 // pre-release carrying the tarballs and the sheet (attached, and as its note: GitHub shows it).
@@ -76,17 +65,20 @@ async function publishCandidate({ tag, next, packages, existingTags }, T) {
   }
   const file = join(mkdtempSync(join(tmpdir(), "create-release-")), `recette-${rc}.md`);
   writeFileSync(file, sheet);
-  git(["tag", "-a", rc, "-m", `Candidate ${rc}`]);
-  git(["push", "origin", rc]);
-  console.log(fill(T.pushed, rc));
+  if (!pushTag(rc, `Candidate ${rc}`, T)) return;
   const args = ["release", "create", rc, ...tarballs, file, "--prerelease", "--title", rc, "--notes-file", file];
   try {
     execFileSync("gh", args, { stdio: "inherit" });
     console.log(fill(T.prerelease, rc, file));
   } catch (e) {
-    console.error(fill(T.ghFailed, e.message));
-    console.error(fill(T.catchUp, `gh ${args.join(" ")}`));
+    ghFailed(e, args, T);
   }
+}
+
+function ghFailed(e, args, T) {
+  console.error(fill(T.ghFailed, e.message));
+  console.error(fill(T.catchUp, `gh ${args.join(" ")}`));
+  process.exitCode = 1;
 }
 
 // Acceptance note of a version published without a candidate: « no verdict », to complete by hand;
@@ -131,6 +123,11 @@ async function main() {
     return;
   }
   const next = decision.next;
+  if (expected !== undefined && next !== expected) {
+    console.error(fill(T.refused, fill(T.notExpected, next, expected)));
+    process.exitCode = 1;
+    return;
+  }
   console.log(fill(T.bump, packages.length ? T.suggestion : T.detected, bump, commits.length));
   console.log(fill(T.next, next, decision.source));
   console.log(fill(T.mode, mode));
@@ -159,10 +156,14 @@ async function main() {
     return;
   }
   const notes = commits.map((c) => `- ${c.subject}`).join("\n");
-  git(["tag", "-a", next, "-m", `Release ${next}\n\n${notes}`]);
-  git(["push", "origin", next]);
-  console.log(fill(T.pushed, next));
+  // Built before the tag: held to an announced version, a missing tarball leaves nothing published.
   const tarballs = buildTarballs(packages, T);
+  if (expected !== undefined && tarballs.length < packages.length) {
+    console.error(fill(T.refused, T.missingTarball));
+    process.exitCode = 1;
+    return;
+  }
+  if (!pushTag(next, `Release ${next}\n\n${notes}`, T)) return;
   const file = join(mkdtempSync(join(tmpdir(), "create-release-")), `recette-${next}.md`);
   writeFileSync(file, await directNote({ next, commits, tarballs }));
   const args = ["release", "create", next, ...tarballs, "--title", next, "--notes-file", file];
@@ -171,8 +172,7 @@ async function main() {
     console.log(fill(T.noteWritten, next, file));
     if (tarballs.length > 0) console.log(fill(T.attached, tarballs.join(", ")));
   } catch (e) {
-    console.error(fill(T.ghFailed, e.message));
-    console.error(fill(T.catchUp, `gh ${args.join(" ")}`));
+    ghFailed(e, args, T);
   }
 }
 

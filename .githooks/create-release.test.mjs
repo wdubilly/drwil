@@ -203,7 +203,7 @@ test("release sans paquet : gh appelé sans tarball", posix, () => {
 test("gh indisponible : le tag reste, la commande de rattrapage est donnée (avec ou sans tarball)", posix, () => {
   const sans = depot();
   let r = lancer(sans.racine, [], chemin());
-  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.status, 1, r.stderr);
   assert.match(r.stderr, /la release GitHub a échoué/);
   assert.match(r.stderr, /rattraper à la main : gh release create v0\.1\.0 --title v0\.1\.0 --notes-file \S+recette-v0\.1\.0\.md\n/);
   const avec = depot({ "a/package.json": JSON.stringify({ name: "a", version: "1.0.0" }) });
@@ -276,7 +276,7 @@ test(
   () => {
     const { racine, origine } = depotCandidat();
     const r = lancer(racine, [], chemin({ npm: NPM_PACK, gh: "exit 1" }));
-    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.status, 1, r.stderr);
     assert.equal(git(origine, "tag", "-l"), "v1.1.0");
     const [, fichier] = /--notes-file (\S+)/.exec(r.stderr);
     assert.match(readFileSync(fichier, "utf8"), /^# Note de recette de v1\.1\.0\n/);
@@ -346,7 +346,7 @@ test("QUA-051 : --candidate publie une pré-release avec tarball et fiche de rec
 test("QUA-051 : --candidate, gh indisponible : le tag reste, la commande de rattrapage est donnée", posix, () => {
   const { racine } = depotCandidat();
   const r = lancer(racine, ["--candidate"], chemin({ npm: NPM_PACK }));
-  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.status, 1, r.stderr);
   assert.match(
     r.stderr,
     /rattraper à la main : gh release create v1\.1\.0-rc\.1 .*a-1\.1\.0\.tgz .*recette-v1\.1\.0-rc\.1\.md --prerelease/,
@@ -519,4 +519,32 @@ test("QUA-268 : la recette dit l'ordre — lancer le workflow, attendre les OS v
     livree,
     /gh workflow run <workflow file> --ref <branch>[\s\S]*2\. Wait for every required OS to be green[\s\S]*?\n3\. Create the release/,
   );
+});
+
+test("QUA-341 --expect : une autre version que l'annoncée, ou un tarball manquant, refuse avant tout tag", posix, () => {
+  const { racine, origine } = depotCandidat();
+  for (const args of [["--expect", "v1.2.0"], ["--expect"]]) {
+    const r = lancer(racine, args, chemin({ npm: NPM_PACK, gh: "exit 0" }));
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /la version calculée \(v1\.1\.0\) n'est pas la version attendue/);
+  }
+  const r = lancer(racine, ["--expect", "v1.1.0"], chemin({ npm: "exit 1", gh: "exit 0" }));
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /un tarball manque : rien n'est publié/);
+  assert.equal(git(origine, "tag", "-l"), "");
+  assert.equal(git(racine, "tag", "-l"), "v1.0.0");
+  const ok = lancer(racine, ["--expect", "v1.1.0"], chemin({ npm: NPM_PACK, gh: "exit 0" }));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(git(origine, "tag", "-l"), "v1.1.0");
+});
+
+test("QUA-342 un tag non poussé est retiré en local et la commande échoue, release directe ou candidate", posix, () => {
+  const { racine, origine } = depotCandidat();
+  git(racine, "remote", "set-url", "--push", "origin", join(origine, "absent"));
+  for (const args of [[], ["--candidate"]]) {
+    const r = lancer(racine, args, chemin({ npm: NPM_PACK, gh: "exit 0" }));
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /tag v1\.1\.0(-rc\.1)? non poussé, retiré en local/);
+    assert.equal(git(racine, "tag", "-l"), "v1.0.0");
+  }
 });

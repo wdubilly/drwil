@@ -175,8 +175,46 @@ before the final release.
    GitHub release** (`gh release create --notes-file`): no branch, no PR.
    `--dry-run` shows the note and where it goes, without creating anything.
 
+## From the version bump to the release, in one run
+
+`.githooks/release-gesture.mjs` (if present) chains the whole path for
+`release.mode` `solo` on GitHub: the version (the one the packages already
+carry past the latest tag, otherwise computed from the commits), the
+changelog (the entries of « Unreleased » move under the version), the
+documents you prepared without committing them (the review of the previous
+section must be done), a version commit on a branch `release/vX.Y.Z`, the
+project's trial, a pull request, its CI, the merge of the very commit
+tested, the CI of the main branch on the merge commit, the required OS (it
+runs the workflow itself), then the tag and the release.
+
+- `node .githooks/release-gesture.mjs` **only shows the announcement**:
+  version, content and files. It publishes nothing. Publishing needs a
+  recorded human agreement on that announcement; the command that records
+  it is not shipped yet, so publish with the method above.
+- It starts from the main branch, up to date, in `SCOPING`, with nothing
+  modified but the release documents and changelogs.
+- **Safe stops**: a failing check, a red or missing CI, a missing required
+  OS, a failing trial, another version or content than announced, a main
+  branch that moved: nothing is published and the cause is said. The pull
+  request not merged is closed, its branch kept, your prepared documents put
+  back. After a merge, the version stays on the main branch without a tag:
+  fix the cause (through a pull request if it is the code) and run it again.
+  It never fixes code.
+- **Incomplete publication** (tag without its release, release left a
+  draft or missing a file, or state unknown): exit code 3 and the catch-up
+  command. It is never reported as a success.
+- Optional setting `release.trial` in `.drwil/ia-first.json`: a command of
+  the project, run on the version commit before anything is pushed; it must
+  succeed and leave the working tree clean.
+
+`.githooks/create-release.mjs` (if present) also exits with code 1 when the GitHub release fails
+after the tag (the catch-up command is given), and removes a tag it could
+not push.
+
 ## Assumed limits
 
+- The one-run path needs a CI that runs on pushes to the main branch and
+  merge commits allowed; without either, it stops and publishes nothing.
 - Designed for GitHub (`gh release create`); on GitLab, only the Git tag
   is posted by the script, the release note still needs to be created
   via the GitLab Releases API (best-effort, not covered).

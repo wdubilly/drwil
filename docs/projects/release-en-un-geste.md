@@ -103,8 +103,8 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 
 - Une seule réponse humaine au lancement de `/drwil-release`, donnée en voyant la version proposée et son contenu, mène à la release publiée : version, changelog, documents, PR, fusion, CI, tag et release, sans autre geste — contrat à créer
 - Rien n'est publié sans cette réponse ; l'agent ne peut ni la donner ni la remplacer — contrat à créer
-- Au moindre échec (contrôle, CI, OS exigé, essai déclaré par le projet, version différente de celle annoncée, correctif de code nécessaire), rien n'est publié, l'accord est annulé et la cause est dite — contrat à créer
-- Une publication incomplète (tag posé sans release) n'est jamais annoncée comme réussie : code de sortie en échec et commande de rattrapage — contrat à créer
+- Au moindre échec (contrôle, CI, OS exigé, essai déclaré par le projet, version différente de celle annoncée, correctif de code nécessaire), rien n'est publié, l'accord est annulé et la cause est dite — `QUA-341`
+- Une publication incomplète (tag posé sans release) n'est jamais annoncée comme réussie : code de sortie en échec et commande de rattrapage — `QUA-342`
 - L'accord est enregistré par l'outil, lu par une session qui reprend, et effacé après la publication ou l'échec — contrat à créer
 - Le parcours est installé par défaut, à l'installation comme à la mise à jour, sans rien publier ni écraser un fichier modifié par le projet — `QUA-340`
 - Le parcours aboutit sur GitHub et sur GitLab, tag et release compris — contrat à créer
@@ -153,11 +153,22 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-11-28) : lot 1 fait. Les douze scripts du module sont passés de `templates/common/optional/create-release/` à `templates/common/base/.githooks/` (README du module retiré, repris dans la recette). Une version du projet absente du manifeste retient tout le module (`packages/drwil/src/release-module.ts`, QUA-340). Recette réelle (tarball de la branche en mise à jour sur des copies de marinade-poulet et drwil_walk) : réussie, douze fichiers posés et au manifeste, aucun tag, `create-release.mjs --dry-run` y répond.
-- **Prochaine étape** : lot 2.
+- **Dernier état** (2026-11-28) : lots 1 et 2 faits.
+  - Lot 1 : le module est dans la base du gabarit, installé par défaut ; une version du projet retient tout le module (QUA-340). Recette réelle réussie sur des copies de marinade-poulet et drwil_walk.
+  - Lot 2 : `.githooks/release-gesture.mjs` (`runGesture`, `outcome`) avec `-plan` (conditions et annonce), `-files` (version, changelog, branche `release/vX.Y.Z`), `-forge` (GitHub) et `-texts`. Contrats : QUA-341 (arrêts sûrs), QUA-342 (publication incomplète), QUA-343 (la barrière admet le commit de version, `.githooks/scope-gate-release.mjs`, jugé sur son contenu). `.githooks/create-release.mjs` : `--expect`, tarballs construits avant le tag, code 1 quand la release échoue après le tag, tag non poussé retiré. Tests avec une forge simulée et la vraie barrière au pre-commit ; aucune publication réelle.
+- **Prochaine étape** : lot 3.
+- **Points d'accroche du lot 3** :
+  - La ligne de commande de `.githooks/release-gesture.mjs` n'affiche que l'annonce : aucun chemin ne publie sans accord. Le lot 3 ajoute l'enregistrement de l'accord par l'outil et la commande qui le lit.
+  - L'accord est `{ version, digest }`, tirés de `prepare(root).plan` ; le texte à montrer est `announcement(plan, textes)`. `runGesture` recalcule le plan et refuse une version ou un contenu différents (la date du changelog ne compte pas).
+  - `onStop(résultat)` (statut `stopped` ou `incomplete`, avec la cause) et `onPublished(résultat)` : y annuler ou effacer l'accord. Le critère de QUA-341 « l'accord est annulé » n'est couvert que jusqu'à ce crochet : compléter QUA-341 et ses tests.
+  - Les documents de la release (examen compris) se préparent avant le sondage, sans commit : ils entrent dans le commit de version et dans l'empreinte.
+  - `runGesture` attend jusqu'à 60 minutes par étape : le lancer en appel de fond.
+  - Le critère « une seule réponse » n'a pas encore son contrat.
+- **Lot 4** : ajouter le client GitLab à `forgeFor` (mêmes méthodes), `gitlab` à `SUPPORTED_FORGES`, et la release GitLab dans `.githooks/create-release.mjs` et `outcome` (qui nomme encore `gh`).
 - **À savoir pour la suite** :
-  - Un script ajouté au module (`release-gesture*.mjs`) va dans `templates/common/base/.githooks/` et dans `RELEASE_MODULE` (un test de QUA-340 le vérifie) ; l'ajouter aussi au bloc de `docs/projects/kit-mechanics.md` et à la carte.
+  - Un script ajouté au module (`release-gesture*.mjs`) va dans `templates/common/base/.githooks/` et dans `RELEASE_MODULE` (un test de QUA-340 le vérifie) ; l'ajouter aussi aux blocs des deux `kit-mechanics.md` et à la carte. `.githooks/scope-gate-release.mjs` est hors du module : la barrière l'importe, il est toujours installé.
   - Le nom du test « module optionnel (pas copié par défaut) » de `packages/drwil/test/kit-modules.test.mjs` est gardé : l'inventaire de QUA-315 fige les noms.
-  - Contrats au texte devenu faux (« module optionnel », ancien chemin, « jamais copié par défaut ») et non déclarés : QUA-051, QUA-053, QUA-054, QUA-078, QUA-079, QUA-080, QUA-199, QUA-201. Texte non touché, en attente du oui du demandeur sur leurs puces « Contrats modifiés ».
+  - Contrats au texte devenu faux (« module optionnel », ancien chemin, « jamais copié par défaut ») et non déclarés : QUA-051, QUA-053, QUA-054, QUA-078, QUA-079, QUA-080, QUA-199, QUA-201. Texte non touché, en attente du oui du demandeur sur leurs puces « Contrats modifiés ». QUA-343 ajoute une exception au rejeu décrit par QUA-172 : sa puce est à proposer aussi.
   - Limites hors cadre à soumettre à la fin de BUILD : `packages/drwil/README.md` classe encore `create-release` parmi les modules jamais installés par défaut ; la passation de `packages/drwil/templates/common/base/docs/projects/kit-mechanics.md` le dit encore optionnel.
-  - Ligne du changelog (module installé par défaut, version du projet jamais écrasée) à écrire au dernier lot de BUILD.
+  - Limites du geste, sûres (il s'arrête sans publier), à confirmer au lot 5 : il faut une CI qui tourne sur les envois vers la branche principale et des commits de fusion permis ; seuls les manifestes npm sont montés ; un « Unreleased » sans liste ni sous-section reste tel quel.
+  - Ligne du changelog (module installé par défaut, version du projet jamais écrasée, geste de release, codes de sortie de `.githooks/create-release.mjs`) à écrire au dernier lot de BUILD.

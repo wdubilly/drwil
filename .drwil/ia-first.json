@@ -5396,6 +5396,57 @@
       ],
       "degradable": false,
       "needsBuild": true
+    },
+    {
+      "id": "tests-qua-341",
+      "name": "tests de QUA-341, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-341 .githooks/release-gesture.test.mjs .githooks/release-gesture-plan.test.mjs .githooks/release-gesture-files.test.mjs .githooks/release-gesture-forge.test.mjs .githooks/create-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture.test.mjs",
+        ".githooks/release-gesture-plan.test.mjs",
+        ".githooks/release-gesture-files.test.mjs",
+        ".githooks/release-gesture-forge.test.mjs",
+        ".githooks/create-release.test.mjs"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-342",
+      "name": "tests de QUA-342, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-342 .githooks/release-gesture.test.mjs .githooks/release-gesture-forge.test.mjs .githooks/create-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture.test.mjs",
+        ".githooks/release-gesture-forge.test.mjs",
+        ".githooks/create-release.test.mjs"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-343",
+      "name": "tests de QUA-343, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-343 .githooks/scope-gate-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/scope-gate-release.test.mjs"
+      ],
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",

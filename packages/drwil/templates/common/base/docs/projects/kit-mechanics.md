@@ -112,6 +112,12 @@ files:
   - .githooks/create-release.mjs
   - .githooks/create-release-texts.mjs
   - .githooks/create-release-version.mjs
+  - .githooks/release-gesture.mjs
+  - .githooks/release-gesture-files.mjs
+  - .githooks/release-gesture-forge.mjs
+  - .githooks/release-gesture-plan.mjs
+  - .githooks/release-gesture-texts.mjs
+  - .githooks/scope-gate-release.mjs
   - .githooks/release-review.mjs
   - .githooks/acceptance-sheet.mjs
   - .githooks/acceptance-sheet-texts.mjs

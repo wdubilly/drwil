@@ -73,8 +73,9 @@ export function sinceTag(root, tag) {
 /**
  * Review of the documents for `version` (`vX.Y.Z`): { ok, lines }. A document absent from the
  * repository is not reviewed; one modified since the tag passes; otherwise a recorded reason is needed.
+ * `worktree`: modifications not committed yet count too (release gesture, which commits them with the version).
  */
-export function reviewDocuments(root, { tag, version, lang = "fr" }) {
+export function reviewDocuments(root, { tag, version, lang = "fr", worktree = false }) {
   const T = TEXTS[lang === "en" ? "en" : "fr"];
   const recorded = existsSync(join(root, REVIEW_FILE))
     ? recordedReasons(readFileSync(join(root, REVIEW_FILE), "utf8"), version)
@@ -89,7 +90,7 @@ export function reviewDocuments(root, { tag, version, lang = "fr" }) {
       ok = false;
       continue;
     }
-    const modified = !tag || git(root, ["diff", "--name-only", `${tag}..HEAD`, "--", file]) !== "";
+    const modified = !tag || git(root, ["diff", "--name-only", worktree ? tag : `${tag}..HEAD`, "--", file]) !== "";
     if (modified) lines.push(fill(T.modified, file));
     else if (recorded.has(file)) lines.push(fill(T.unchanged, file, recorded.get(file)));
     else {
