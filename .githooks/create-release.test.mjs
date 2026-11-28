@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { candidateTag, decideVersion, detectBump, publicPackages, packageVersions, nextVersion } from "./create-release.mjs";
 import { sha256 } from "./acceptance-sheet.mjs";
+import { gitlabRefusal } from "./create-release-texts.mjs";
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
@@ -604,3 +605,11 @@ test(
     d.sansAppelNiTag();
   },
 );
+
+test("QUA-051 : le refus propre à GitLab suit la langue du projet, en français quand le réglage est illisible", () => {
+  const racine = tmp();
+  ecrire(racine, ".gitlab-ci.yml", "stages: []\n");
+  assert.match(gitlabRefusal(racine, "promoteGitlab"), /la promotion est propre à GitHub/);
+  ecrire(racine, ".drwil/ia-first.json", JSON.stringify({ lang: "en" }));
+  assert.match(gitlabRefusal(racine, "promoteGitlab"), /the promotion is GitHub only/);
+});
