@@ -71,6 +71,7 @@ files:
   - docs/projects/pending.md
   - docs/projects/journal.md
   - packages/drwil/CHANGELOG.md
+  - packages/drwil/README.md
   - .drwil/ia-first.json
   - packages/drwil/templates/common/base/.githooks/release-gesture-plan.mjs
   - packages/drwil/templates/common/base/.githooks/release-gesture-files.mjs
