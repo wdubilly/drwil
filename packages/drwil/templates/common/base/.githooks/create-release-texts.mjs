@@ -2,6 +2,7 @@
 // create-release-version.mjs; create-release.mjs re-exports `texts`.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { changeForge } from "./close-checks.mjs";
 
 export const TEXTS = {
   fr: {
@@ -38,6 +39,11 @@ export const TEXTS = {
     badMode: "release.mode vaut « {0} » dans .drwil/ia-first.json : « solo » ou « team » attendu",
     teamDirect:
       "mode « team » : la release directe est refusée, publier une candidate (node .githooks/create-release.mjs --candidate) puis la promouvoir après le verdict",
+    candidateGitlab: "candidate, verdict et promotion sont propres à GitHub (GitLab n'a pas de pré-release) : ni tarball ni tag",
+    teamGitlab:
+      "mode « team » : pas encore de chemin sur GitLab (candidate, verdict et promotion sont propres à GitHub), rien n'est publié",
+    verdictGitlab: "le verdict de recette est propre à GitHub : sur GitLab, rien n'est lu ni enregistré",
+    promoteGitlab: "la promotion est propre à GitHub : sur GitLab, rien n'est lu ni publié",
   },
   en: {
     disagree: "packages disagree on the version ({0}): align them in a PR or MR",
@@ -73,6 +79,10 @@ export const TEXTS = {
     badMode: 'release.mode is "{0}" in .drwil/ia-first.json: "solo" or "team" expected',
     teamDirect:
       'mode "team": a direct release is refused, publish a candidate (node .githooks/create-release.mjs --candidate) then promote it after the verdict',
+    candidateGitlab: "candidate, verdict and promotion are GitHub only (GitLab has no pre-release): no tarball and no tag",
+    teamGitlab: 'mode "team": no path on GitLab yet (candidate, verdict and promotion are GitHub only), nothing is published',
+    verdictGitlab: "the acceptance verdict is GitHub only: on GitLab, nothing is read nor recorded",
+    promoteGitlab: "the promotion is GitHub only: on GitLab, nothing is read nor published",
   },
 };
 
@@ -86,6 +96,16 @@ export function texts() {
   } catch {
     return TEXTS.fr;
   }
+}
+
+/** The refusal `key` of a GitHub-only path when `root` is a GitLab project, before any `gh` call; null elsewhere. */
+export function gitlabRefusal(root, key) {
+  if (changeForge(root) !== "gitlab") return null;
+  let lang;
+  try {
+    lang = JSON.parse(readFileSync(join(root, ".drwil", "ia-first.json"), "utf8")).lang;
+  } catch {}
+  return TEXTS[lang === "en" ? "en" : "fr"][key];
 }
 
 export const RELEASE_MODES = ["solo", "team"];

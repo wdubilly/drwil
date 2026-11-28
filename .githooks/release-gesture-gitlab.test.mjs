@@ -286,6 +286,14 @@ test(
   },
 );
 
+test("QUA-347 mode team : sur GitLab le geste refuse sans conseiller de candidate et dit qu'il n'y a pas de chemin", posix, async () => {
+  const p = projet({ release: { mode: "team" } });
+  const r = await runGesture(p.racine, { agreement: { version: "v1.1.0", digest: "d" } });
+  arret(r, p, /mode « team » : le geste unique ne vaut que pour release\.mode à « solo », et ce mode n'a pas encore de chemin sur GitLab/);
+  assert.doesNotMatch(r.message, /candidate/);
+  assert.deepEqual(p.etat().appels, []);
+});
+
 test("QUA-347 arrêt avant la MR fusionnée : la commande de fermeture et la reprise nomment glab", posix, async () => {
   const p = projet();
   const muette = forgeFor("gitlab", { root: p.racine, sleep: async () => {} });

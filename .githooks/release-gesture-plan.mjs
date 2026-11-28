@@ -54,8 +54,8 @@ function preconditions(root, T, state) {
   const { mode, error } = releaseMode();
   const R = releaseTexts();
   if (error !== undefined) return fill(R.badMode, error);
-  if (mode === "team") return T.team;
   const forge = changeForge(root);
+  if (mode === "team") return forge === "gitlab" ? T.teamGitlab : T.team;
   // Said now rather than after the merge: GitLab's CI cannot prove a required OS.
   if (forge === "gitlab" && asksOs(config(root).release?.requiredOs)) return T.gitlabOs;
   const { activity } = state(root).state;

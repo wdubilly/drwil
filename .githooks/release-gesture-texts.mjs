@@ -5,8 +5,9 @@ import { join } from "node:path";
 export const TEXTS = {
   fr: {
     team: "mode « team » : le geste unique ne vaut que pour release.mode à « solo » (candidate, verdict et promotion restent à faire)",
+    teamGitlab: "mode « team » : le geste unique ne vaut que pour release.mode à « solo », et ce mode n'a pas encore de chemin sur GitLab",
     gitlabOs:
-      "release.requiredOs renseigné : le geste ne sait pas prouver un OS testé sur la CI GitLab (QUA-268 lit la CI GitHub) ; retirer le réglage ou publier à la main",
+      "release.requiredOs renseigné : le geste ne sait pas prouver un OS testé sur la CI GitLab (QUA-268 lit la CI GitHub) ; vider le réglage pour publier",
     activity: "gouvernance en {0} : une release se publie en SCOPING, hors de tout chantier",
     noMain: "branche principale introuvable",
     notOnMain: "la branche courante n'est pas la branche principale ({0})",
@@ -90,8 +91,9 @@ export const TEXTS = {
   },
   en: {
     team: 'mode "team": the single gesture only holds for release.mode "solo" (candidate, verdict and promotion remain)',
+    teamGitlab: 'mode "team": the single gesture only holds for release.mode "solo", and that mode has no path on GitLab yet',
     gitlabOs:
-      "release.requiredOs is set: the gesture cannot prove a tested OS on GitLab CI (QUA-268 reads GitHub CI); remove the setting or publish by hand",
+      "release.requiredOs is set: the gesture cannot prove a tested OS on GitLab CI (QUA-268 reads GitHub CI); empty the setting to publish",
     activity: "governance in {0}: a release is published in SCOPING, outside any workstream",
     noMain: "main branch not found",
     notOnMain: "the current branch is not the main branch ({0})",

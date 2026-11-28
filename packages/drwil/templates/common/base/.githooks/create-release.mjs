@@ -9,7 +9,8 @@
 // and the messages in create-release-texts.mjs (both re-exported here).
 // `--candidate` (QUA-051): publishes the version as a candidate pre-release (vX.Y.Z-rc.N) with its
 // tarball and its generated acceptance sheet (acceptance-sheet.mjs); the final release only comes
-// from promote-release.mjs, after the human verdict (release-verdict.mjs). Candidates are GitHub only.
+// from promote-release.mjs, after the human verdict (release-verdict.mjs). Candidates are GitHub only:
+// on GitLab, `--candidate` (preview included) is refused before any tarball or tag (QUA-347).
 // Without `--candidate` (mode "solo"), the version is published directly: its acceptance note,
 // « no verdict », is the body of the release (`--notes-file`), without any branch or PR
 // (QUA-079); the tag and the release never depend on writing it (QUA-080). In "team", the note of a
@@ -101,8 +102,14 @@ async function directNote({ next, commits, tarballs }) {
 async function main() {
   const T = texts();
   const { mode, error: badMode } = releaseMode();
-  if (badMode !== undefined || (mode === "team" && !candidate)) {
-    console.error(fill(T.refused, badMode !== undefined ? fill(T.badMode, badMode) : T.teamDirect));
+  const { changeForge } = await import("./close-checks.mjs");
+  const forge = changeForge(process.cwd());
+  const gitlab = forge === "gitlab";
+  let barred = gitlab && candidate ? T.candidateGitlab : null;
+  if (mode === "team" && !candidate) barred = gitlab ? T.teamGitlab : T.teamDirect;
+  if (badMode !== undefined) barred = fill(T.badMode, badMode);
+  if (barred) {
+    console.error(fill(T.refused, barred));
     process.exitCode = 1;
     return;
   }
@@ -143,7 +150,7 @@ async function main() {
   }
   const { ciGate, runner } = await import("./acceptance-sheet.mjs");
   const [sha, branch] = [git(["rev-parse", "HEAD"]), git(["rev-parse", "--abbrev-ref", "HEAD"])];
-  const gate = ciGate(process.cwd(), runner(process.cwd()), { sha, ref: branch === "HEAD" ? sha : branch, dryRun });
+  const gate = ciGate(process.cwd(), runner(process.cwd()), { sha, ref: branch === "HEAD" ? sha : branch, dryRun, forge });
   if (!gate.ok) {
     console.error(fill(T.refused, gate.message));
     process.exitCode = 1;
@@ -151,8 +158,6 @@ async function main() {
   }
   if (gate.message) console.log(gate.message);
   if (candidate) return publishCandidate({ tag, next, packages, existingTags }, T);
-  const { changeForge } = await import("./close-checks.mjs");
-  const forge = changeForge(process.cwd());
   if (dryRun) {
     const intro = fill(T.noteInRelease, releaseCommand(forge).name);
     console.log(`${intro}\n\n${await directNote({ next, commits, tarballs: packages.length ? null : [] })}`);

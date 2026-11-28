@@ -1,7 +1,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -548,3 +548,59 @@ test("QUA-342 un tag non poussé est retiré en local et la commande échoue, re
     assert.equal(git(racine, "tag", "-l"), "v1.0.0");
   }
 });
+
+/** Le dépôt candidat, vu comme un projet GitLab ; `gh` et `npm` simulés notent chaque appel dans `appels`. */
+function depotGitlab(release) {
+  const d = depotCandidat();
+  ecrire(d.racine, ".gitlab-ci.yml", "stages: []\n");
+  reglerMode(d.racine, release);
+  const appels = join(tmp(), "appels");
+  const PATH = chemin({ gh: `echo gh >> "${appels}"; exit 1`, npm: `echo npm >> "${appels}"; exit 1` });
+  const sansAppelNiTag = () => {
+    assert.equal(existsSync(appels), false, "ni gh ni npm appelés");
+    assert.equal(git(d.racine, "tag", "-l", "v1.1.0*"), "", "aucun tag local");
+    assert.equal(git(d.origine, "tag", "-l"), "", "aucun tag distant");
+  };
+  return { ...d, appels, PATH, sansAppelNiTag };
+}
+
+test("QUA-051 : sur GitLab, --candidate est refusé avant tout tarball et tout tag, --dry-run compris", posix, () => {
+  for (const mode of ["solo", "team"]) {
+    const d = depotGitlab({ mode });
+    for (const args of [["--candidate"], ["--candidate", "--dry-run"]]) {
+      const r = lancer(d.racine, args, d.PATH);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stderr, /release refusée : candidate, verdict et promotion sont propres à GitHub \(GitLab n'a pas de pré-release\)/);
+    }
+    d.sansAppelNiTag();
+  }
+});
+
+test("QUA-201 : en team sur GitLab, le refus ne conseille pas --candidate et dit qu'il n'y a pas encore de chemin", posix, () => {
+  const d = depotGitlab({ mode: "team" });
+  for (const args of [[], ["--dry-run"]]) {
+    const r = lancer(d.racine, args, d.PATH);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /release refusée : mode « team » : pas encore de chemin sur GitLab/);
+    assert.doesNotMatch(r.stderr, /--candidate/);
+  }
+  d.sansAppelNiTag();
+});
+
+test(
+  "QUA-268 : sur GitLab avec des OS exigés, refus propre à GitLab sans lecture ni commande gh ; --dry-run le dit sans refuser",
+  posix,
+  () => {
+    const d = depotGitlab(EXIGES);
+    const r = lancer(d.racine, [], d.PATH);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /release refusée : release\.requiredOs renseigné : aucun OS testé n'est prouvable sur la CI GitLab/);
+    assert.match(r.stderr, /vider release\.requiredOs dans \.drwil\/ia-first\.json/);
+    assert.doesNotMatch(r.stdout + r.stderr, /gh workflow/);
+    d.sansAppelNiTag();
+    const apercu = lancer(d.racine, ["--dry-run"], d.PATH);
+    assert.equal(apercu.status, 0, apercu.stderr);
+    assert.match(apercu.stdout, /sans cette CI verte, la création serait refusée — release\.requiredOs renseigné/);
+    d.sansAppelNiTag();
+  },
+);

@@ -71,7 +71,8 @@ on the commit concerned (`HEAD`, or the candidate's commit); a job whose
 test steps were skipped never counts, nor in the acceptance sheet. The
 refusal names the missing OS and the command that runs the workflow by
 hand; `gh` unavailable is a refusal too, never a release guessed green;
-`--dry-run` says it without refusing. The order is then:
+`--dry-run` says it without refusing. On GitLab no OS is provable: refused
+without calling `gh`; empty the setting to publish. On GitHub, then:
 
 1. Run the workflow on the commit to release:
    `gh workflow run <workflow file> --ref <branch>` (the workflow needs a
@@ -118,7 +119,8 @@ hand; `gh` unavailable is a refusal too, never a release guessed green;
 
 ## Acceptance before publication (candidate, verdict, promotion)
 
-GitHub only: GitLab has no pre-release.
+GitHub only: GitLab has no pre-release; there, these commands (`--candidate`
+preview included) say so and stop, and `team` mode has no path yet.
 
 When an acceptance team that does not read the repository validates each
 version, its approval conditions the publication: it tests the tarball
@@ -158,8 +160,7 @@ before the final release.
    without a verdict or when refused; otherwise the final release `vX.Y.Z`
    is created on the same commit with the same tarball (fingerprint
    checked), the reserves listed in its note. It becomes `releases/latest`,
-   which never shows a pre-release: link a README there once, with no
-   commit at each version.
+   which never shows a pre-release: link a README there once, no commit.
 4. Acceptance note: right after the release, the promotion opens a pull
    request carrying the version note, one file per version, named after it, in the `recettes` folder under `docs` (sheet, verdict, reserves,
    who and when, tarball fingerprint) on a dedicated branch
@@ -173,7 +174,7 @@ before the final release.
    (with a « to complete » block for the human) as the **body of its
    release** (`gh release create --notes-file`, or
    `glab release create --notes-file` on GitLab): no branch, no PR.
-   `--dry-run` shows the note and where it goes, without creating anything.
+   `--dry-run` shows the note and its place, creating nothing.
 
 ## From the version bump to the release, in one run
 
@@ -227,8 +228,7 @@ runs the workflow itself), then the tag and the release.
   pipeline, its merge through the API held to the commit tested, the push
   pipelines of the main branch, then the tag and the release
   (`.githooks/release-gesture-gitlab.mjs` (if present)). It needs merge
-  commits (fast-forward is refused before merging) and no
-  `release.requiredOs`, unprovable on GitLab: the gesture refuses at once.
+  commits (fast-forward is refused before merging) and no `release.requiredOs`.
 - **Incomplete publication** (tag without its release, release left a
   draft or missing a file, or state unknown): exit code 3 and the catch-up
   command. It is never reported as a success.
@@ -237,13 +237,12 @@ runs the workflow itself), then the tag and the release.
   succeed and leave the working tree clean.
 
 `.githooks/create-release.mjs` (if present) also exits with code 1 when the release fails
-after the tag (the catch-up command is given), and removes a tag it could
-not push.
+after the tag (catch-up command given), and removes a tag it could not push.
 
 ## Assumed limits
 
 - The one-run path needs a CI that runs on pushes to the main branch and
   merge commits allowed; without either, it stops and publishes nothing.
-- Candidates, verdict, promotion and `release.requiredOs` read GitHub only.
+- Candidates, verdict, promotion and `release.requiredOs` are GitHub only.
 - Never publishes to npm: a separate decision, out of scope for this
   recipe.

@@ -77,8 +77,9 @@ successful CI job that really ran its test steps on the commit concerned
 never counts, nor in the acceptance sheet. The refusal names the missing
 OS and the command; `gh` unavailable is a refusal too, never a release
 guessed green; `--dry-run` says it without refusing. The setting is
-absent by default in the kit's template (an update never adds it). The
-order is then:
+absent by default in the kit's template (an update never adds it). On
+GitLab no OS can be proven: the refusal says so without calling `gh`;
+empty the setting to publish. On GitHub, the order is then:
 
 1. Run the workflow on the commit to release:
    `gh workflow run ia-first.yml --ref master`.
@@ -128,7 +129,9 @@ part on GitHub.
 ## Acceptance before publication (candidate, verdict, promotion)
 
 GitHub only: candidates, their verdict and their promotion are not
-supported on GitLab, which has no pre-release.
+supported on GitLab, which has no pre-release. There, `--candidate`
+(preview included), the verdict and the promotion say so and stop before
+any call to the forge; `team` mode has no path there yet.
 
 When an acceptance team that does not read the repository validates each
 version, its approval conditions the publication: it tests the tarball

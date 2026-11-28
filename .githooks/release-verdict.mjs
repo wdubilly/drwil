@@ -13,6 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fill, readPoints, runner } from "./acceptance-sheet.mjs";
 import { config } from "./briefs.mjs";
+import { gitlabRefusal } from "./create-release-texts.mjs";
 
 export const VERDICT_ASSET = "recette-verdict.json";
 export const sheetAsset = (tag) => `recette-${tag}.md`;
@@ -107,7 +108,8 @@ const refused = (message) => ({ code: 1, message });
 export function check(root, opts, run) {
   const T = verdictTexts(root);
   const { tag } = opts;
-  if (!CANDIDATE_RE.test(tag)) return refused(fill(T.notCandidate, tag));
+  const elsewhere = gitlabRefusal(root, "verdictGitlab");
+  if (elsewhere || !CANDIDATE_RE.test(tag)) return refused(elsewhere ?? fill(T.notCandidate, tag));
   let view = null;
   try {
     view = JSON.parse(run("gh", ["release", "view", tag, "--json", "isPrerelease,url,body"]) ?? "");

@@ -339,3 +339,14 @@ test("QUA-268 : promotion refusée sans rien publier tant qu'un OS exigé n'a pa
   assert.match(r.message, /release v1\.1\.0 publiée/);
   assert.equal(git(racine, "rev-parse", "v1.1.0^{commit}"), git(racine, "rev-parse", `${TAG}^{commit}`));
 });
+
+test("QUA-054 : sur GitLab, la promotion se dit propre à GitHub avant tout appel gh, --dry-run compris", () => {
+  const racine = tmp();
+  writeFileSync(join(racine, ".gitlab-ci.yml"), "stages: []\n");
+  const run = () => assert.fail("aucune commande ne doit être lancée");
+  for (const dryRun of [false, true]) {
+    const r = promote(racine, { tag: TAG, dryRun }, { run });
+    assert.equal(r.code, 1);
+    assert.match(r.message, /la promotion est propre à GitHub : sur GitLab, rien n'est lu ni publié/);
+  }
+});

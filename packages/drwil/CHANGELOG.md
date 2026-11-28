@@ -18,6 +18,12 @@ release renames this section to its version.
   reported as a success. An optional `release.trial` command is run before
   anything is pushed. On GitLab it needs merge commits, and refuses a set
   `release.requiredOs`. Tried with simulated forges only so far.
+- On GitLab, the GitHub-only paths now say so and stop before any call to
+  `gh`: `--candidate` (preview included) is refused before any tarball or
+  tag (before, it posted the tag then failed), as are the verdict, its poll
+  and the promotion. With `release.requiredOs` set, the refusal asks to
+  empty it, instead of proposing a `gh` command. `team` mode has no path on
+  GitLab yet, and its refusal no longer advises `--candidate`.
 - Under Copilot CLI, the `drwil-release` poll is read like the other
   prepared polls: pipe it through `node .claude/hooks/copilot-polls.mjs` and
   give the output to `ask_user`. Tried with fictitious events only.
