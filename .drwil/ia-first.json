@@ -5464,7 +5464,24 @@
         "!.githooks/*.test.mjs",
         ".githooks/release-gesture-agreement.test.mjs",
         ".claude/hooks/release-poll.mjs",
-        ".claude/hooks/prepared-poll.mjs"
+        ".claude/hooks/prepared-poll.mjs",
+        ".claude/hooks/**"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-346",
+      "name": "tests de QUA-346, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-346 .githooks/release-gesture-agreement.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture-agreement.test.mjs",
+        ".claude/hooks/**"
       ],
       "degradable": false
     },

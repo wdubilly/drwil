@@ -110,11 +110,11 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 
 (contrats à créer au lancement, avec leur champ **Origine**.)
 
-- Une seule réponse humaine au lancement de `/drwil-release`, donnée en voyant la version proposée et son contenu, mène à la release publiée : version, changelog, documents, PR, fusion, CI, tag et release, sans autre geste — contrat à créer
-- Rien n'est publié sans cette réponse ; l'agent ne peut ni la donner ni la remplacer — contrat à créer
+- Une seule réponse humaine au lancement de `/drwil-release`, donnée en voyant la version proposée et son contenu, mène à la release publiée : version, changelog, documents, PR, fusion, CI, tag et release, sans autre geste — `QUA-346`
+- Rien n'est publié sans cette réponse ; l'agent ne peut ni la donner ni la remplacer — `QUA-344`
 - Au moindre échec (contrôle, CI, OS exigé, essai déclaré par le projet, version différente de celle annoncée, correctif de code nécessaire), rien n'est publié, l'accord est annulé et la cause est dite — `QUA-341`
 - Une publication incomplète (tag posé sans release) n'est jamais annoncée comme réussie : code de sortie en échec et commande de rattrapage — `QUA-342`
-- L'accord est enregistré par l'outil, lu par une session qui reprend, et effacé après la publication ou l'échec — contrat à créer
+- L'accord est enregistré par l'outil, lu par une session qui reprend, et effacé après la publication ou l'échec — `QUA-345`
 - Le parcours est installé par défaut, à l'installation comme à la mise à jour, sans rien publier ni écraser un fichier modifié par le projet — `QUA-340`
 - Le parcours aboutit sur GitHub et sur GitLab, tag et release compris — contrat à créer
 - Un vrai passage sur un projet d'essai de chaque forge publie une release en un geste [humain] — contrat `Manuel` à créer
@@ -171,14 +171,14 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-11-28) : lots 1 et 2 faits ; **lot 3 incomplet** (`lot next` non lancé).
+- **Dernier état** (2026-11-28) : lots 1, 2 et 3 faits.
   - Lot 1 : le module est dans la base du gabarit, installé par défaut ; une version du projet retient tout le module (QUA-340). Recette réelle réussie sur des copies de marinade-poulet et drwil_walk.
   - Lot 2 : `.githooks/release-gesture.mjs` (`runGesture`, `outcome`) avec `-plan` (conditions et annonce), `-files` (version, changelog, branche `release/vX.Y.Z`), `-forge` (GitHub) et `-texts`. Contrats : QUA-341 (arrêts sûrs), QUA-342 (publication incomplète), QUA-343 (la barrière admet le commit de version, `.githooks/scope-gate-release.mjs`, jugé sur son contenu). `.githooks/create-release.mjs` : `--expect`, tarballs construits avant le tag, code 1 quand la release échoue après le tag, tag non poussé retiré. Tests avec une forge simulée et la vraie barrière au pre-commit ; aucune publication réelle.
   - Lot 3, commité : `.githooks/release-gesture-agreement.mjs` et `.claude/hooks/release-poll.mjs` (sondage `drwil-release`) ; commandes `poll`, `agree` (terminal), `run`, `cancel` ; champ `release_agreement` de l'état ; skill `/drwil-release` et deux recettes ; une reprise qui s'arrête nomme la branche de release laissée sans la toucher. Contrats : QUA-341 complété, QUA-344 (accord humain), QUA-345 (accord enregistré, relu, effacé).
   - Avec le demandeur (2026-11-28) : la cause des lectures refusées est la règle `deny` de `.claude/settings.json` sur les commandes Bash qui contiennent le nom du routeur des sondages (règle inchangée) ; il a autorisé la modification du routeur par les outils de fichiers et l'indexation par dossier, puis a installé lui-même la copie.
-- **Reste du lot 3** (`lot next` non lancé) : aucun test ne couvre l'appel de `releaseHook` par le routeur (dit dans QUA-344). Un premier test, qui exécutait une copie du routeur en découpant son nom pour échapper à la règle `deny`, a été refusé par le classifieur du mode auto ; ne pas le reprendre : la forme de ce test est une décision du demandeur. Le critère « une seule réponse » attend ce test pour avoir son contrat.
+  - Test du routage : un premier essai, qui découpait le nom du routeur pour échapper à la règle `deny`, a été refusé par le classifieur du mode auto. Le demandeur a ensuite autorisé un test qui le nomme en toutes lettres et en exécute une copie dans un projet temporaire. Contrat QUA-346 (une seule réponse) : sa « Preuve » dit ce qui n'est pas joué d'un seul tenant.
 - **À proposer au demandeur** : QUA-052 (fiche de recette) dit encore « module optionnel livré dans le gabarit » ; aucune puce validée ne le couvre.
-- **Prochaine étape** : [humain] décider du test du routage, puis `lot next` et lot 4.
+- **Prochaine étape** : lot 4.
 - **Points d'accroche du lot 3** :
   - La ligne de commande de `.githooks/release-gesture.mjs` n'affiche que l'annonce : aucun chemin ne publie sans accord. Le lot 3 ajoute l'enregistrement de l'accord par l'outil et la commande qui le lit.
   - L'accord est `{ version, digest }`, tirés de `prepare(root).plan` ; le texte à montrer est `announcement(plan, textes)`. `runGesture` recalcule le plan et refuse une version ou un contenu différents (la date du changelog ne compte pas).

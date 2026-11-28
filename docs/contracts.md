@@ -3366,7 +3366,7 @@ régression sauf si la fiche active déclare le changement (section
 **Règle** : Livré à tout projet, avec le module de release installé par défaut (QUA-340). `.githooks/release-gesture.mjs` ne publie que sur un accord enregistré par deux voies seulement : la réponse de l'humain au sondage `drwil-release`, lue par le hook de l'outil (socle des sondages préparés, QUA-235), ou la version annoncée, tapée par l'humain dans un terminal interactif (`agree`). Aucune option, aucun argument ni texte envoyé en entrée ne le donne. La préparation du sondage (`poll`) montre la version et son contenu sans rien écrire ni recommander. Un sondage modifié ou rempli, un refus, un texte libre, un rejeu ou un contenu changé pendant la question n'enregistrent rien ; un « non » retire un accord resté sans publication. La provenance reste déclarative, comme pour les autres gestes humains. La garantie porte sur le geste : la création d'une release à la main par `.githooks/create-release.mjs` ne change pas.
 **Périmètre** : `.githooks/release-gesture-agreement.mjs`, `.githooks/release-gesture.mjs` ; module de release dans la base du gabarit ; hooks `.claude/hooks/release-poll.mjs` et routeur des sondages de Claude Code.
 **Source de vérité** : `.githooks/release-gesture-agreement.mjs`.
-**Preuve** : tests sur de vrais dépôts git temporaires avec une forge simulée : préparation sans écriture, lecture du sondage par `releaseHook`, chaque refus, commandes sans accord, saisie au terminal. L'appel de `releaseHook` par le routeur des sondages n'est couvert par aucun test.
+**Preuve** : tests sur de vrais dépôts git temporaires avec une forge simulée : préparation sans écriture, lecture du sondage par `releaseHook`, chaque refus, commandes sans accord, saisie au terminal ; une copie du routeur des sondages, dans un projet temporaire, transmet le sondage `drwil-release` à la lecture de l'accord (exécution autorisée par le demandeur le 2026-11-28).
 **Contrôle** : `tests-qua-344`
 **Tests** : `.githooks/release-gesture-agreement.test.mjs`
 **Origine** : release-en-un-geste — « Rien n'est publié sans cette réponse ; l'agent ne peut ni la donner ni la remplacer »
@@ -3381,3 +3381,13 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.githooks/release-gesture-agreement.test.mjs`
 **Origine** : release-en-un-geste — « L'accord est enregistré par l'outil, lu par une session qui reprend, et effacé après la publication ou l'échec »
 **Raison** : Une publication dure parfois plus qu'une session : un accord oublié republierait, un accord perdu redemanderait à l'humain.
+
+## QUA-346 — Une seule réponse au lancement de `/drwil-release` mène à la release
+**Règle** : Livré à tout projet, avec le module de release installé par défaut (QUA-340). Après la réponse de l'humain au sondage `drwil-release`, qui montre la version proposée et son contenu, `node .githooks/release-gesture.mjs run` mène jusqu'à la release publiée sans autre geste : version, changelog, documents, PR, fusion, CI, tag et release (QUA-341, QUA-342), tant que tout est vert et que la version et le contenu sont ceux montrés (QUA-344).
+**Périmètre** : `.githooks/release-gesture-agreement.mjs`, `.githooks/release-gesture.mjs`, skill `/drwil-release` ; module de release dans la base du gabarit.
+**Source de vérité** : `.githooks/release-gesture-agreement.mjs` (`runAgreed`).
+**Preuve** : avec une forge simulée, la seule réponse au sondage enregistre l'accord, que `run` publie puis efface, sur un projet sans fichier à modifier (donc sans PR). La chaîne complète avec PR et fusion est prouvée sous QUA-341, l'accord y étant donné directement. Aucun test ne joue d'un seul tenant le sondage et la PR, et aucun passage sur une vraie forge n'est fait.
+**Contrôle** : `tests-qua-346`
+**Tests** : `.githooks/release-gesture-agreement.test.mjs`
+**Origine** : release-en-un-geste — « Une seule réponse humaine au lancement de `/drwil-release`, donnée en voyant la version proposée et son contenu, mène à la release publiée : version, changelog, documents, PR, fusion, CI, tag et release, sans autre geste »
+**Raison** : Une publication à plusieurs gestes s'interrompt en chemin et laisse des versions à moitié publiées.

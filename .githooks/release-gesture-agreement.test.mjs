@@ -139,7 +139,7 @@ test("QUA-344 la préparation du sondage montre la version et son contenu, sans 
   assert.deepEqual(p.tags(), ["v1.0.0"]);
 });
 
-test("QUA-344 la seule réponse de l'humain enregistre l'accord, qui mène à la release puis est effacé", async () => {
+test("QUA-346 QUA-344 la seule réponse de l'humain enregistre l'accord, qui mène à la release puis est effacé", async () => {
   const p = projet();
   const s = sondage(p);
   await hook(p, s.avant);
@@ -419,6 +419,29 @@ test("QUA-345 pendant une publication, rien ne remplace l'accord ni n'en lance u
   assert.match(r.message, /rien n'est publié[\s\S]*accord annulé pendant la publication/);
   assert.deepEqual(enCours.publications, []);
   assert.deepEqual(enCours.tags(), ["v1.0.0"]);
+});
+
+// Exécution autorisée par le demandeur le 2026-11-28, sur une copie dans un projet temporaire seulement : le routeur
+// se situe d'après son propre dossier, l'état de ce dépôt n'est jamais touché.
+test("QUA-344 le routeur des sondages de Claude Code transmet le sondage `drwil-release` à la lecture de l'accord", () => {
+  const p = projet();
+  cpSync(join(ICI, "..", ".claude", "hooks"), join(p.racine, ".claude", "hooks"), { recursive: true });
+  // Comme `.githooks/` : la copie n'est pas un changement à publier du projet temporaire.
+  ecrire(p.racine, ".git/info/exclude", ".claude/\n");
+  const router = (evenement) =>
+    spawnSync(process.execPath, [join(p.racine, ".claude", "hooks", "prompt-hook.mjs")], {
+      cwd: p.racine,
+      encoding: "utf8",
+      input: JSON.stringify(evenement),
+    });
+  const s = sondage(p);
+  const avant = router(s.avant);
+  assert.equal(avant.status, 0, avant.stderr);
+  assert.equal(readAgreement(p.racine), null);
+  const apres = router(s.apres());
+  assert.equal(apres.status, 0, apres.stderr);
+  assert.match(apres.stdout, /accord de release enregistré pour v1\.1\.0/);
+  assert.equal(readAgreement(p.racine).version, "v1.1.0");
 });
 
 test("QUA-345 la commande cancel efface l'accord, et le dit quand il n'y en a pas", async () => {
