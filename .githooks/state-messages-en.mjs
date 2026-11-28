@@ -174,6 +174,7 @@ export const MESSAGES_EN = {
   resumeBuildNext: " The verify proof is local: run it again (`npx drwil verify --evidence`) before closing.",
   resumeClosingNext: " The closing is committed: push the branch, then follow its PR.",
   limitsType: "limits: list of { intent, choice } (choice: now or note), a path once, from BUILD to CLOSING",
+  releaseAgreementType: "release_agreement: { version, digest, source, at, pid? }, in SCOPING only",
   limitsNotActive: "answer to the limits poll ignored: the activity is {0}, outside BUILD to CLOSING; state unchanged",
   limitsRecorded:
     "the human's answers to the limits poll recorded: {0}. « Handle now »: handle it in this workstream (widen the scope block in a separate commit: this answer is its yes, « Changed contracts » bullet included); « Record as intent »: write that intent brief, never a workstream brief",

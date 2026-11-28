@@ -170,6 +170,7 @@ files:
   - .githooks/release-review.mjs
   - .githooks/release-review.test.mjs
   - .githooks/release-gesture.mjs
+  - .githooks/release-gesture-agreement.mjs
   - .githooks/release-gesture-files.mjs
   - .githooks/release-gesture-forge.mjs
   - .githooks/release-gesture-plan.mjs
@@ -179,6 +180,7 @@ files:
   - .githooks/release-gesture-files.test.mjs
   - .githooks/release-gesture-forge.test.mjs
   - .githooks/release-gesture-plan.test.mjs
+  - .githooks/release-gesture-agreement.test.mjs
   - .githooks/scope-gate-release.test.mjs
   - .githooks/acceptance-sheet.mjs
   - .githooks/release-verdict.mjs

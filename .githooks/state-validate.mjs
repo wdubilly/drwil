@@ -34,6 +34,8 @@ export const NEUTRAL_STATE = Object.freeze({ version: 1, activity: "SCOPING", ac
 // scoping_merge (QUA-188): legacy mark of the end-of-scoping automatic merge for `{ branch }`, SCOPING only; no longer
 // written, still read like auto_merge.
 // limits (QUA-253): the human's answers to the limits poll, `[{ intent, choice: "now" | "note" }]`, from BUILD to CLOSING.
+// release_agreement (QUA-345): the human's yes to a release, `{ version, digest, source, at, pid? }`, SCOPING only,
+// written by .githooks/release-gesture-agreement.mjs and cleared once published or failed.
 // history (QUA-305): the workstream's transitions, `[{ activity, at, reopened? }]`, from its start to the next one.
 const FIELDS = new Set([
   ...Object.keys(NEUTRAL_STATE),
@@ -48,6 +50,7 @@ const FIELDS = new Set([
   "scoping_merge",
   "limits",
   "history",
+  "release_agreement",
 ]);
 const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 export const texts = (root) => STATE_MESSAGES[config(root).lang === "en" ? "en" : "fr"];
@@ -88,6 +91,8 @@ export function validateState(state, root) {
   else if (s !== undefined && state.activity !== "SCOPING") problems.push(T.scopingMergeActivity);
   if (state.limits !== undefined && !(validLimits(state.limits) && ["BUILD", "EVIDENCE", "VERIFY", "CLOSING"].includes(state.activity)))
     problems.push(T.limitsType);
+  const a = state.release_agreement;
+  if (a !== undefined && !(validAgreement(a) && state.activity === "SCOPING")) problems.push(T.releaseAgreementType);
   const history = historyProblem(state.history, ACTIVITIES, config(root).lang);
   if (history) problems.push(history);
   if (state.active_request !== null && typeof state.active_request !== "string") problems.push(T.request);
@@ -111,6 +116,18 @@ export function validateState(state, root) {
     problems.push(T.since);
   }
   return problems;
+}
+
+const AGREEMENT = {
+  version: (v) => typeof v === "string" && /^v\d+\.\d+\.\d+/.test(v),
+  digest: (v) => typeof v === "string" && /^[0-9a-f]{64}$/.test(v),
+  source: (v) => typeof v === "string" && v !== "",
+  at: (v) => typeof v === "string" && ISO_RE.test(v),
+  pid: (v) => v === undefined || (Number.isInteger(v) && v > 0),
+};
+function validAgreement(a) {
+  if (!a || typeof a !== "object" || Object.keys(a).some((k) => !(k in AGREEMENT))) return false;
+  return Object.entries(AGREEMENT).every(([k, ok]) => ok(a[k]));
 }
 
 /** The limits answers: each a `.md` intent path, once, and a choice "now" or "note", nothing else. */

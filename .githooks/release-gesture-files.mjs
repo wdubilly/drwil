@@ -131,6 +131,19 @@ export function commitRelease(root, { branch, version, edits, docs, body }) {
 }
 
 /**
+ * A resumed run that stops: an interrupted one may have left its release branch, current or with an open PR. Nothing
+ * is touched blind: the branches are named in `message` (text `note`), with the current one, for the human to settle.
+ */
+export function afterInterruption(root, result, { version, pid }, note) {
+  if (!pid || result.status !== "stopped") return result;
+  const heads = gitRun(root, ["for-each-ref", "--format=%(refname:short)", "refs/heads/release/"]).stdout.split("\n");
+  const own = heads.filter((b) => b === `release/${version}` || b.startsWith(`release/${version}-`));
+  if (!own.length) return result;
+  const current = gitRun(root, ["rev-parse", "--abbrev-ref", "HEAD"]).stdout;
+  return { ...result, message: `${result.message}\n${note.replaceAll("{0}", own.join(", ")).replaceAll("{1}", current)}` };
+}
+
+/**
  * Back to `main` after a stop, in the state found: the version edits are dropped from the working tree, the
  * prepared documents come back as changes; the branch is deleted only when it holds no commit. Returns { kept, error }.
  */

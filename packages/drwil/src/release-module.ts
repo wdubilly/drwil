@@ -17,6 +17,7 @@ export const RELEASE_MODULE = [
   "promote-release.mjs",
   "recette-note-texts.mjs",
   "recette-note.mjs",
+  "release-gesture-agreement.mjs",
   "release-gesture-files.mjs",
   "release-gesture-forge.mjs",
   "release-gesture-plan.mjs",

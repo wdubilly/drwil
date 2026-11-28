@@ -4,8 +4,8 @@
 // merge of the very commit tested, main branch CI, required OS, then tag and release by create-release.mjs. At the
 // first doubt it stops, publishes nothing and says why; a tag without its release is never a success (exit 3, with
 // the catch-up command). It runs only on a human agreement, `{ version, digest }` of the announcement, that nothing
-// here creates: `onStop` and `onPublished` let its keeper cancel or clear it.
-// Usage: node .githooks/release-gesture.mjs — shows the announcement only, publishes nothing.
+// here creates: its keeper (release-gesture-agreement.mjs) clears it through `onStop` and `onPublished`.
+// Usage: node .githooks/release-gesture.mjs — shows the announcement only; poll | agree | run | cancel: the keeper.
 // Exit code: 0 published (or announced), 1 stopped with nothing published, 3 publication incomplete or unknown.
 import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
@@ -188,5 +188,11 @@ export function main(root, { log = console.log, error = console.error } = {}) {
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const top = gitRun(process.cwd(), ["rev-parse", "--show-toplevel"]);
   if (top.status === 0) process.chdir(top.stdout);
-  process.exitCode = main(process.cwd());
+  const args = process.argv.slice(2);
+  // Loaded on demand and never awaited at top level: it imports this file back.
+  const keeper = () => import("./release-gesture-agreement.mjs").then((m) => m.command(process.cwd(), args));
+  const kept = ["poll", "agree", "run", "cancel"].includes(args[0]);
+  Promise.resolve(kept ? keeper() : main(process.cwd())).then((code) => {
+    process.exitCode = code;
+  });
 }

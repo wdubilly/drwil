@@ -113,6 +113,7 @@ files:
   - .githooks/create-release-texts.mjs
   - .githooks/create-release-version.mjs
   - .githooks/release-gesture.mjs
+  - .githooks/release-gesture-agreement.mjs
   - .githooks/release-gesture-files.mjs
   - .githooks/release-gesture-forge.mjs
   - .githooks/release-gesture-plan.mjs

@@ -188,9 +188,31 @@ tested, the CI of the main branch on the merge commit, the required OS (it
 runs the workflow itself), then the tag and the release.
 
 - `node .githooks/release-gesture.mjs` **only shows the announcement**:
-  version, content and files. It publishes nothing. Publishing needs a
-  recorded human agreement on that announcement; the command that records
-  it is not shipped yet, so publish with the method above.
+  version, content and files. It publishes nothing.
+- **The gesture**: one human answer, given on that announcement, leads to
+  the published release. It is recorded only in one of two ways, never by
+  an option, an argument or a piped text, and the agent can neither give it
+  nor replace it:
+  - from the chat, `node .githooks/release-gesture.mjs poll` prints the
+    `drwil-release` poll (it writes nothing); the agent asks it unchanged,
+    and only the human's answer, read by the tool's hook
+    (`.claude/hooks/release-poll.mjs` (if present)), records the agreement.
+    No `[drwil]` message after the answer: nothing is recorded, use the
+    terminal;
+  - without a poll in the tool, **the human** runs
+    `node .githooks/release-gesture.mjs agree` in an interactive terminal
+    and types the announced version; it records the agreement and publishes
+    at once.
+- After the poll, `node .githooks/release-gesture.mjs run` (in the
+  background: each step waits up to an hour) publishes what was agreed.
+  A changed version or content stops it.
+- The agreement is kept in the governance state: a resuming session reads
+  it in the state reminder and runs `run` again. After an interruption that
+  left a tag, `run` says whether the release is published or incomplete.
+  It is cleared once published or failed: a new attempt needs a new answer.
+  Starting a workstream drops it; so does
+  `node .githooks/release-gesture.mjs cancel`, which, during a run, stops
+  it before the tag.
 - It starts from the main branch, up to date, in `SCOPING`, with nothing
   modified but the release documents and changelogs.
 - **Safe stops**: a failing check, a red or missing CI, a missing required
