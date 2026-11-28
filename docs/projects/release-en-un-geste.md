@@ -72,6 +72,19 @@ files:
   - docs/projects/journal.md
   - packages/drwil/CHANGELOG.md
   - .drwil/ia-first.json
+  - packages/drwil/templates/common/base/.githooks/release-gesture-plan.mjs
+  - packages/drwil/templates/common/base/.githooks/release-gesture-files.mjs
+  - packages/drwil/templates/common/base/.githooks/scope-gate.mjs
+  - packages/drwil/templates/common/base/.githooks/scope-gate-release.mjs
+  - packages/drwil/templates/common/base/docs/ia-first/7-scope-barrier.md
+  - docs/ia-first/7-scope-barrier.md
+  - .githooks/release-gesture-plan.mjs
+  - .githooks/release-gesture-files.mjs
+  - .githooks/release-gesture-files.test.mjs
+  - .githooks/release-gesture-plan.test.mjs
+  - .githooks/scope-gate.mjs
+  - .githooks/scope-gate-release.mjs
+  - .githooks/scope-gate-release.test.mjs
 -->
 
 ## 1. Besoin
