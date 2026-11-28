@@ -1,33 +1,26 @@
 // The forge side of the release gesture (release-gesture.mjs): open the version PR, wait for its CI, merge the very
 // commit tested, wait for the main branch's CI and for the required OS, read what got published. Every doubt is a
-// cause to stop, never a go (QUA-013). One client per forge, same methods: GitHub (`gh`) today.
+// cause to stop, never a go (QUA-013). One client per forge, same methods: GitHub (`gh`) here, GitLab (`glab`) in
+// release-gesture-gitlab.mjs (QUA-347).
 import { config } from "./briefs.mjs";
 import { testedOs } from "./acceptance-sheet.mjs";
 import { ghRun } from "./merge-auto-forge.mjs";
 import { ALERT_TITLE } from "./pr-watch-main.mjs";
 import { texts as watchTexts, watch } from "./pr-watch.mjs";
+import { forgeTexts, gitlabForge } from "./release-gesture-gitlab.mjs";
 import { fill, gestureTexts } from "./release-gesture-texts.mjs";
 import { gitRun } from "./release-gesture-files.mjs";
 
-const OK = new Set(["success", "skipped", "neutral"]);
+export { forgeTexts };
 
-export function githubForge({ root, gh = ghRun, sleep, now = Date.now, interval = 15_000, minutes = 60, log = () => {} }) {
-  const T = gestureTexts(root);
+const OK = new Set(["success", "skipped", "neutral"]);
+const failedRun = (runs) => runs.find((r) => r.status === "completed" && !OK.has(r.conclusion));
+const short = (sha) => sha.slice(0, 7);
+
+/** What every client waits with, and the one reading of the main branch's CI. */
+export function forgeKit({ root, sleep, now = Date.now, interval = 15_000, minutes = 60 }) {
   const wait = sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
-  const said = (r) => `${r.stderr ?? ""}${r.stdout ?? ""}`.trim() || "gh";
-  const json = (args) => {
-    const r = gh(args);
-    try {
-      return r.status === 0 ? JSON.parse(r.stdout) : null;
-    } catch {
-      return null;
-    }
-  };
-  const runsOf = (sha) =>
-    json(["run", "list", "--commit", sha, "--json", "databaseId,status,conclusion,event,workflowName", "--limit", "100"]);
-  const failedRun = (runs) => runs.find((r) => r.status === "completed" && !OK.has(r.conclusion));
   const mainTip = (main) => gitRun(root, ["ls-remote", "origin", `refs/heads/${main}`]).stdout.split(/\s/)[0];
-  const short = (sha) => sha.slice(0, 7);
 
   /** Calls `look` until it returns something else than undefined, or `onTimeout()` at the time limit. */
   async function until(look, onTimeout) {
@@ -39,6 +32,49 @@ export function githubForge({ root, gh = ghRun, sleep, now = Date.now, interval 
       await wait(interval);
     }
   }
+
+  /**
+   * Every push run of `sha` (`runsOf`) over and green, seen twice in a row (another one may register late), no alert
+   * issue (`openIssues`): null, or the cause. Both readings give null when unreadable.
+   */
+  function greenMain(T, sha, runsOf, openIssues) {
+    let green = 0;
+    return until(
+      () => {
+        const runs = runsOf();
+        const issues = openIssues(ALERT_TITLE);
+        if (!Array.isArray(runs) || !Array.isArray(issues)) return fill(T.unreadable, short(sha));
+        const pushed = runs.filter((r) => r.event === "push");
+        const red = failedRun(pushed);
+        if (red) return fill(T.mainRed, short(sha), red.workflowName ?? red.databaseId);
+        const issue = issues.find((i) => String(i.title).startsWith(ALERT_TITLE));
+        if (issue) return fill(T.mainIssue, issue.number);
+        const done = pushed.every((r) => r.status === "completed") && pushed.some((r) => r.conclusion === "success");
+        green = done && green === pushed.length ? -1 : done ? pushed.length : 0;
+        return green < 0 ? null : undefined;
+      },
+      () => fill(T.mainTimeout, short(sha)),
+    );
+  }
+
+  return { wait, until, mainTip, greenMain, now, interval, minutes };
+}
+
+export function githubForge(options) {
+  const { root, gh = ghRun, log = () => {} } = options;
+  const { wait, until, mainTip, greenMain, now, interval, minutes } = forgeKit(options);
+  const T = gestureTexts(root);
+  const said = (r) => `${r.stderr ?? ""}${r.stdout ?? ""}`.trim() || "gh";
+  const json = (args) => {
+    const r = gh(args);
+    try {
+      return r.status === 0 ? JSON.parse(r.stdout) : null;
+    } catch {
+      return null;
+    }
+  };
+  const runsOf = (sha) =>
+    json(["run", "list", "--commit", sha, "--json", "databaseId,status,conclusion,event,workflowName", "--limit", "100"]);
 
   return {
     tool: "gh",
@@ -77,26 +113,14 @@ export function githubForge({ root, gh = ghRun, sleep, now = Date.now, interval 
       );
     },
     closePr: (pr) => gh(["pr", "close", pr]).status === 0,
-    /** Every push run of `sha` over and green, seen twice in a row (another workflow may register late), no alert issue. */
-    async waitMainCi(sha) {
-      let green = 0;
-      return until(
-        () => {
-          const runs = runsOf(sha);
-          const issues = json(["issue", "list", "--state", "open", "--search", `${ALERT_TITLE} in:title`, "--json", "number,title"]);
-          if (!Array.isArray(runs) || !Array.isArray(issues)) return fill(T.unreadable, short(sha));
-          const pushed = runs.filter((r) => r.event === "push");
-          const red = failedRun(pushed);
-          if (red) return fill(T.mainRed, short(sha), red.workflowName ?? red.databaseId);
-          const issue = issues.find((i) => String(i.title).startsWith(ALERT_TITLE));
-          if (issue) return fill(T.mainIssue, issue.number);
-          const done = pushed.every((r) => r.status === "completed") && pushed.some((r) => r.conclusion === "success");
-          green = done && green === pushed.length ? -1 : done ? pushed.length : 0;
-          return green < 0 ? null : undefined;
-        },
-        () => fill(T.mainTimeout, short(sha)),
-      );
-    },
+    /** The main branch's CI green on `sha`: null, or the cause. */
+    waitMainCi: (sha) =>
+      greenMain(
+        T,
+        sha,
+        () => runsOf(sha),
+        (title) => json(["issue", "list", "--state", "open", "--search", `${title} in:title`, "--json", "number,title"]),
+      ),
     /** Each OS of `required` tested green on `sha` (QUA-268), the workflow run by the gesture if needed. */
     async waitRequiredOs({ sha, main, required, run }) {
       // A malformed or empty setting is create-release's to judge: it refuses before any tag.
@@ -136,5 +160,21 @@ export function githubForge({ root, gh = ghRun, sleep, now = Date.now, interval 
   };
 }
 
-/** The client of `forge`; null when the gesture does not know it (release-gesture-plan.mjs refuses it first). */
-export const forgeFor = (forge, options) => (forge === "github" ? githubForge(options) : null);
+/** The client of `forge`; null when the gesture does not know it. */
+export const forgeFor = (forge, options) =>
+  forge === "gitlab" ? gitlabForge(options, forgeKit(options)) : forge === "github" ? githubForge(options) : null;
+
+/** The commands a human catches up with, by the client's tool: create the release, read it, repair it. */
+export function releaseCommands(tool, version) {
+  if (tool === "glab")
+    return {
+      create: `glab release create ${version} --name ${version} --notes ${version} --no-update`,
+      view: `glab release view ${version}`,
+      repair: `glab release view ${version} && glab release upload ${version} <tarball>`,
+    };
+  return {
+    create: `gh release create ${version} --verify-tag --title ${version} --generate-notes`,
+    view: `gh release view ${version}`,
+    repair: `gh release view ${version} --web && gh release upload ${version} <tarball> && gh release edit ${version} --draft=false`,
+  };
+}

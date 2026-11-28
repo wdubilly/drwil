@@ -56,9 +56,10 @@ function forge(racine, repondre) {
   return { f, appels };
 }
 
-test("QUA-341 forge : GitHub seule connue ; PR sans numéro ou sans réponse, la cause est dite", () => {
+test("QUA-341 forge : GitHub et GitLab seules connues ; PR sans numéro ou sans réponse, la cause est dite", () => {
   const { racine } = depot();
-  assert.equal(forgeFor("gitlab", { root: racine }), null);
+  assert.equal(forgeFor("bitbucket", { root: racine }), null);
+  assert.equal(forgeFor("gitlab", { root: racine }).tool, "glab");
   assert.equal(forgeFor("github", { root: racine }).tool, "gh");
   const ouvrir = (r) => forge(racine, () => r).f.openPr({ base: "master", head: "b", title: "t", body: "c" });
   assert.deepEqual(ouvrir(ok("https://x/pull/12\n")), { number: "12" });

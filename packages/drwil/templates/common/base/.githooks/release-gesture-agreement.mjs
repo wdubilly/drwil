@@ -5,7 +5,7 @@
 // Usage: node .githooks/release-gesture.mjs poll | agree | run | cancel
 import { publicPackages } from "./create-release-version.mjs";
 import { afterInterruption, gitRun } from "./release-gesture-files.mjs";
-import { forgeFor } from "./release-gesture-forge.mjs";
+import { forgeFor, forgeTexts } from "./release-gesture-forge.mjs";
 import { announcement, prepare } from "./release-gesture-plan.mjs";
 import { fill, gestureTexts } from "./release-gesture-texts.mjs";
 import { createRelease, outcome, runGesture } from "./release-gesture.mjs";
@@ -67,7 +67,7 @@ function record(root, { version, digest, source }, now = new Date()) {
  * `{ code, message, poll, data }`, `data` being what the hook keeps tied to the call.
  */
 export function releasePoll(root, deps = {}) {
-  const T = gestureTexts(root);
+  const T = forgeTexts(root, changeForge(root));
   const held = readAgreement(root);
   if (running(held)) return { code: 1, message: fill(T.running, held.version, held.pid) };
   const found = within(root, () => prepare(root, deps));
@@ -109,7 +109,7 @@ function left(root, version, deps, T) {
  * failed. An agreement cancelled while it runs publishes nothing. `deps` as for runGesture.
  */
 export async function runAgreed(root, deps = {}) {
-  const T = gestureTexts(root);
+  const T = forgeTexts(root, changeForge(root));
   const held = readAgreement(root);
   if (!held) return { code: 1, status: "stopped", message: fill(T.stopped, T.noAgreement) };
   if (running(held)) return { code: 1, status: "running", message: fill(T.running, held.version, held.pid) };
@@ -144,7 +144,7 @@ export async function runAgreed(root, deps = {}) {
 
 /** The terminal's gesture, without a poll in the tool: the human types the announced version, then it publishes. */
 export async function agreeAtTerminal(root, { tty = false, ask, log = console.log, ...deps } = {}) {
-  const T = gestureTexts(root);
+  const T = forgeTexts(root, changeForge(root));
   const no = (message) => ({ code: 1, status: "stopped", message });
   if (!tty || typeof ask !== "function") return no(T.notTerminal);
   const held = readAgreement(root);

@@ -20,6 +20,7 @@ export const RELEASE_MODULE = [
   "release-gesture-agreement.mjs",
   "release-gesture-files.mjs",
   "release-gesture-forge.mjs",
+  "release-gesture-gitlab.mjs",
   "release-gesture-plan.mjs",
   "release-gesture-texts.mjs",
   "release-gesture.mjs",

@@ -1,6 +1,6 @@
 ---
 name: drwil-release
-description: Publish a release in one gesture - the human answers one poll showing the proposed version and its content, then version, pull request, CI, merge, tag and release follow. Elsewhere (team mode, other forge), tag and release note by the recipe. Use only on the user's request to release.
+description: Publish a release in one gesture - the human answers one poll showing the proposed version and its content, then version, pull request, CI, merge, tag and release follow, on GitHub or GitLab. Elsewhere (team mode, step by step), tag and release note by the recipe. Use only on the user's request to release.
 ---
 
 Recipe: `docs/recipes/create-a-release.md`. The module is installed by
@@ -8,7 +8,7 @@ default; if `.githooks/create-release.mjs` (if present) is missing or is the
 project's own version, `drwil init` left it alone: follow « What is
 installed » in the recipe before continuing.
 
-## One gesture (`release.mode` `solo`, GitHub)
+## One gesture (`release.mode` `solo`, GitHub or GitLab)
 
 The agreement is the human's: the agent never gives it, never replaces it,
 never writes the state, and never runs the `agree` sub-command, which is
@@ -36,7 +36,7 @@ A resumed session that reads a recorded agreement in the state reminder
 runs `node .githooks/release-gesture.mjs run` again; it checks everything
 again. `node .githooks/release-gesture.mjs cancel` gives the agreement up.
 
-## Otherwise (`team` mode, GitLab, a step by step release)
+## Otherwise (`team` mode, a step by step release)
 
 Always start with
 `node .githooks/create-release.mjs --dry-run` and show the result (last
@@ -44,14 +44,14 @@ tag, detected bump, next version) before actually creating anything.
 Create the release only after the human's yes, or with the publication
 green light given at launch for that version (recipe, « Publication
 green light ») — never on a guess, never for an npm publication.
-With an acceptance team, publish a candidate instead
+With an acceptance team (GitHub only), publish a candidate instead
 (`--candidate`, recipe « Acceptance before publication »); the verdict
 (`.githooks/release-verdict.mjs` (if present)) is a human gesture an agent never runs — propose it
 first as the `drwil-verdict` chat poll (`.githooks/release-verdict-poll.mjs` (if present), asked
 unchanged; only the human answers it), the terminal as fallback — and the
 promotion (`.githooks/promote-release.mjs` (if present), `--dry-run` first) needs the same yes as
 a release.
-Both the promotion and a direct release also open a PR carrying the
-version's acceptance note (`recettes` folder); if it fails, the tag and the
+The promotion also opens a PR carrying the version's acceptance note
+(`recettes` folder; a direct release carries it as its body); if it fails, the tag and the
 release stay published — report the catch-up command the script prints
 (`.githooks/recette-note.mjs` (if present)).

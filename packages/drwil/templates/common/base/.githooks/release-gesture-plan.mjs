@@ -19,11 +19,10 @@ import {
   publicPackages,
 } from "./create-release-version.mjs";
 import { gitRun, versionEdits } from "./release-gesture-files.mjs";
+import { asksOs } from "./release-gesture-gitlab.mjs";
 import { fill, gestureLang, TEXTS } from "./release-gesture-texts.mjs";
 import { REVIEW_FILE, REVIEWED, reviewDocuments } from "./release-review.mjs";
 import { governanceDisabled, readState } from "./state.mjs";
-
-export const SUPPORTED_FORGES = ["github"];
 
 /** A release document the agent may have prepared, uncommitted: it goes into the version commit. */
 export const isReleaseDocument = (f) => REVIEWED.includes(f) || f === REVIEW_FILE || /(^|\/)CHANGELOG\.md$/.test(f);
@@ -57,7 +56,8 @@ function preconditions(root, T, state) {
   if (error !== undefined) return fill(R.badMode, error);
   if (mode === "team") return T.team;
   const forge = changeForge(root);
-  if (!SUPPORTED_FORGES.includes(forge)) return fill(T.forge, forge);
+  // Said now rather than after the merge: GitLab's CI cannot prove a required OS.
+  if (forge === "gitlab" && asksOs(config(root).release?.requiredOs)) return T.gitlabOs;
   const { activity } = state(root).state;
   if (!governanceDisabled(root) && activity !== "SCOPING") return fill(T.activity, activity);
   const main = mainBranch(root);

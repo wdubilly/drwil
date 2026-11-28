@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// Puts a Git tag (vX.Y.Z) + a GitHub release note on the current commit, to trace the merged
-// workstreams without publishing to npm.
+// Puts a Git tag (vX.Y.Z) + a release note on the current commit, on GitHub (`gh`) or GitLab (`glab`, QUA-347), to
+// trace the merged workstreams without publishing to npm.
 // NEVER modifies a tracked file (QUA-017: no commit on the main branch): only a Git tag and a
-// GitHub release (outside the repository) are created. Version: that of the repository's
+// release of the forge (outside the repository) are created. Version: that of the repository's
 // publishable npm packages (package.json, single source decided and reviewed in a PR); without an
 // npm package, computed from the commit messages the Conventional Commits way, best-effort (safe
 // default: "patch" bump if no type is recognised). The version logic is in create-release-version.mjs
 // and the messages in create-release-texts.mjs (both re-exported here).
 // `--candidate` (QUA-051): publishes the version as a candidate pre-release (vX.Y.Z-rc.N) with its
 // tarball and its generated acceptance sheet (acceptance-sheet.mjs); the final release only comes
-// from promote-release.mjs, after the human verdict (release-verdict.mjs).
+// from promote-release.mjs, after the human verdict (release-verdict.mjs). Candidates are GitHub only.
 // Without `--candidate` (mode "solo"), the version is published directly: its acceptance note,
-// « no verdict », is the body of the GitHub release (`--notes-file`), without any branch or PR
+// « no verdict », is the body of the release (`--notes-file`), without any branch or PR
 // (QUA-079); the tag and the release never depend on writing it (QUA-080). In "team", the note of a
 // version comes from the promotion, through a dedicated branch and a PR (recette-note.mjs).
 // `release.mode` (.drwil/ia-first.json): "solo" (default) publishes directly; "team" refuses a direct
@@ -40,6 +40,7 @@ import {
   packageVersions,
   publicPackages,
   pushTag,
+  releaseCommand,
 } from "./create-release-version.mjs";
 
 export { texts, candidateTag, decideVersion, detectBump, nextVersion, packageVersions, publicPackages };
@@ -71,13 +72,13 @@ async function publishCandidate({ tag, next, packages, existingTags }, T) {
     execFileSync("gh", args, { stdio: "inherit" });
     console.log(fill(T.prerelease, rc, file));
   } catch (e) {
-    ghFailed(e, args, T);
+    ghFailed(e, { name: "GitHub", tool: "gh", args }, T);
   }
 }
 
-function ghFailed(e, args, T) {
-  console.error(fill(T.ghFailed, e.message));
-  console.error(fill(T.catchUp, `gh ${args.join(" ")}`));
+function ghFailed(e, { name, tool, args }, T) {
+  console.error(fill(T.ghFailed, e.message, name, tool));
+  console.error(fill(T.catchUp, `${tool} ${args.join(" ")}`));
   process.exitCode = 1;
 }
 
@@ -150,8 +151,11 @@ async function main() {
   }
   if (gate.message) console.log(gate.message);
   if (candidate) return publishCandidate({ tag, next, packages, existingTags }, T);
+  const { changeForge } = await import("./close-checks.mjs");
+  const forge = changeForge(process.cwd());
   if (dryRun) {
-    console.log(`${T.noteInRelease}\n\n${await directNote({ next, commits, tarballs: packages.length ? null : [] })}`);
+    const intro = fill(T.noteInRelease, releaseCommand(forge).name);
+    console.log(`${intro}\n\n${await directNote({ next, commits, tarballs: packages.length ? null : [] })}`);
     console.log(T.dryRun);
     return;
   }
@@ -166,13 +170,13 @@ async function main() {
   if (!pushTag(next, `Release ${next}\n\n${notes}`, T)) return;
   const file = join(mkdtempSync(join(tmpdir(), "create-release-")), `recette-${next}.md`);
   writeFileSync(file, await directNote({ next, commits, tarballs }));
-  const args = ["release", "create", next, ...tarballs, "--title", next, "--notes-file", file];
+  const command = releaseCommand(forge, next, tarballs, file);
   try {
-    execFileSync("gh", args, { stdio: "inherit" });
+    execFileSync(command.tool, command.args, { stdio: "inherit" });
     console.log(fill(T.noteWritten, next, file));
     if (tarballs.length > 0) console.log(fill(T.attached, tarballs.join(", ")));
   } catch (e) {
-    ghFailed(e, args, T);
+    ghFailed(e, command, T);
   }
 }
 

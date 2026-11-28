@@ -13,7 +13,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runner } from "./acceptance-sheet.mjs";
 import { commitRelease, freeBranch, gitRun, restoreMain } from "./release-gesture-files.mjs";
-import { forgeFor } from "./release-gesture-forge.mjs";
+import { changeForge } from "./close-checks.mjs";
+import { forgeFor, forgeTexts, releaseCommands } from "./release-gesture-forge.mjs";
 import { announcement, prepare } from "./release-gesture-plan.mjs";
 import { fill, gestureTexts } from "./release-gesture-texts.mjs";
 
@@ -91,11 +92,10 @@ export function createRelease(root, version) {
 export function outcome(root, { plan, forge, result, T }) {
   const { version, packages } = plan;
   const tags = gitRun(root, ["ls-remote", "--tags", "origin", `refs/tags/${version}`]);
-  const create =
-    /(gh release create [^\n]+)/.exec(result.output)?.[1] ??
-    `gh release create ${version} --verify-tag --title ${version} --generate-notes`;
+  const commands = releaseCommands(forge.tool, version);
+  const create = /((?:gh|glab) release create [^\n]+)/.exec(result.output)?.[1] ?? commands.create;
   if (tags.status !== 0)
-    return { state: "incomplete", why: T.unknownState, catchUp: `git ls-remote --tags origin ${version} && gh release view ${version}` };
+    return { state: "incomplete", why: T.unknownState, catchUp: `git ls-remote --tags origin ${version} && ${commands.view}` };
   if (!tags.stdout) {
     // A local tag never pushed would make the next attempt refuse « already exists ».
     gitRun(root, ["tag", "-d", version]);
@@ -104,11 +104,7 @@ export function outcome(root, { plan, forge, result, T }) {
   const release = forge.release(version);
   if (!release) return { state: "incomplete", why: T.noRelease, catchUp: create };
   if (release.isDraft || release.tagName !== version || (release.assets ?? []).length < packages.length)
-    return {
-      state: "incomplete",
-      why: T.badRelease,
-      catchUp: `gh release view ${version} --web && gh release upload ${version} <tarball> && gh release edit ${version} --draft=false`,
-    };
+    return { state: "incomplete", why: T.badRelease, catchUp: commands.repair };
   return { state: "published", url: release.url };
 }
 
@@ -131,7 +127,7 @@ function stopped({ root, plan, forge, done, cause, T }) {
  */
 export async function runGesture(root, deps = {}) {
   const { agreement, log = none, onStop = none, onPublished = none, publish = createRelease } = deps;
-  const T = gestureTexts(root);
+  const T = forgeTexts(root, changeForge(root));
   const end = (code, status, message, cause) => {
     const result = { code, status, message, version: agreement?.version, cause };
     (status === "published" ? onPublished : onStop)(result);
@@ -149,7 +145,7 @@ export async function runGesture(root, deps = {}) {
   let result = null;
   try {
     const sha = await bringToMain({ root, plan, forge, T, done, log });
-    must(await forge.waitMainCi(sha));
+    must(await forge.waitMainCi(sha, plan.main));
     must(await forge.waitRequiredOs({ sha, main: plan.main, required: plan.requiredOs, run: deps.run ?? runner(root) }));
     checkout(root, plan.main, sha);
     done.returned = true;
@@ -174,7 +170,7 @@ export async function runGesture(root, deps = {}) {
 
 /** The command line: the announcement, never a publication. Returns the exit code. */
 export function main(root, { log = console.log, error = console.error } = {}) {
-  const T = gestureTexts(root);
+  const T = forgeTexts(root, changeForge(root));
   const found = prepare(root);
   if (!found.ok) {
     error(fill(T.refused, found.cause));

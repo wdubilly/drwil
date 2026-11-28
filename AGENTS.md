@@ -58,7 +58,7 @@ détail d'un contrat si besoin. Rien d'autre sans raison.
 | le coût (tokens) d'un chantier | `.drwil/usage.jsonl` (si présent) | `docs/recipes/track-consumption-per-increment.md` |
 | une opportunité produit à explorer | `docs/decouverte-valeur.md` (si présent) | `docs/recipes/discover-product-value.md` |
 | travailler avec une branche/MR | — | `docs/recipes/working-with-branches.md` |
-| créer une release (tag + note GitHub) | — | `docs/recipes/create-a-release.md` |
+| créer une release (tag + note GitHub ou GitLab) | — | `docs/recipes/create-a-release.md` |
 
 ## Commandes
 

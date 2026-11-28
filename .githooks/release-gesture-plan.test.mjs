@@ -81,8 +81,11 @@ test("QUA-341 refus avant toute annonce : mode, forge, activité, branche, origi
   publier("chore: config");
   regler({ lang: "en" });
   publier("chore: config");
+  // GitLab est pris en charge (QUA-347), mais aucun OS exigé n'y est prouvable : dit avant toute annonce.
   ecrire(racine, ".gitlab-ci.yml", "a: 1\n");
-  assert.match(cause(racine), /forge "gitlab" not supported/);
+  regler({ lang: "en", release: { requiredOs: ["ubuntu-latest"] } });
+  assert.match(cause(racine), /release\.requiredOs is set: the gesture cannot prove a tested OS on GitLab CI/);
+  regler({ lang: "en" });
   rmSync(join(racine, ".gitlab-ci.yml"));
   // Le lecteur d'état est injecté : le test n'écrit aucun fichier d'état de gouvernance.
   const enPreuve = () => ({ state: { activity: "EVIDENCE" } });

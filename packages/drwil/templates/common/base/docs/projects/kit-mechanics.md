@@ -116,6 +116,7 @@ files:
   - .githooks/release-gesture-agreement.mjs
   - .githooks/release-gesture-files.mjs
   - .githooks/release-gesture-forge.mjs
+  - .githooks/release-gesture-gitlab.mjs
   - .githooks/release-gesture-plan.mjs
   - .githooks/release-gesture-texts.mjs
   - .githooks/scope-gate-release.mjs
@@ -174,6 +175,7 @@ staged files when the `format` key is declared, and rewrites nothing.
   the empty extension point `.githooks/check-code-rules.mjs` — all three
   shipped but **opt-in** (not run until the project declares them in
   `.drwil/ia-first.json → checks`).
-  The optional modules' files (release, dashboard, front quality) are
-  covered in advance: enabling them by copying into `.githooks/` never
-  blocks a commit, QUA-016 being `blocking` by default.
+  The files of the release module, installed by default, and of the
+  optional modules (dashboard, front quality) are covered in advance:
+  enabling one by copying into `.githooks/` never blocks a commit, QUA-016
+  being `blocking` by default.

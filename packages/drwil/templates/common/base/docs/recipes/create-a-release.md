@@ -1,9 +1,8 @@
-# Recipe: create a release (tag + GitHub note)
+# Recipe: create a release (tag + release note)
 
-Goal: mark a merged workstream with a Git tag (`vX.Y.Z`) and a release
-note, without publishing to npm and without committing any file
-(compatible with a "no direct commit on the main branch" contract, if
-adopted).
+Goal: mark a merged workstream with a Git tag (`vX.Y.Z`) and a release note
+on GitHub (`gh`) or GitLab (`glab`, forge detected), without publishing to
+npm or committing any file (fits a "no direct commit on main" contract).
 
 The release module is **installed by default**, at installation and at
 update; installing it publishes nothing. Like a commit or a push, its
@@ -102,8 +101,9 @@ hand; `gh` unavailable is a refusal too, never a release guessed green;
    « Unreleased » above it).
 3. Create for real, after the human's agreement or with the green light
    given at launch (see above): `node .githooks/create-release.mjs`
-   (annotated tag pushed to `origin`, then `gh release create
-   --notes-file <acceptance note>` if `gh` is available and authenticated;
+   (annotated tag pushed to `origin`, then `gh release create` or
+   `glab release create` (never over an existing one), with
+   `--notes-file <acceptance note>`, if the tool is installed and logged in;
    the note « without verdict » is the body of the release).
 4. If the repo contains one or more publishable npm packages (a
    `package.json`, if present, tracked by Git, with a `name`, without
@@ -117,6 +117,8 @@ hand; `gh` unavailable is a refusal too, never a release guessed green;
    fix is in place — never rewrite shared history.
 
 ## Acceptance before publication (candidate, verdict, promotion)
+
+GitHub only: GitLab has no pre-release.
 
 When an acceptance team that does not read the repository validates each
 version, its approval conditions the publication: it tests the tarball
@@ -169,13 +171,14 @@ before the final release.
    note is kept in a file. A version released directly, without a
    candidate (mode `solo`), gets the same note marked « without verdict »
    (with a « to complete » block for the human) as the **body of its
-   GitHub release** (`gh release create --notes-file`): no branch, no PR.
+   release** (`gh release create --notes-file`, or
+   `glab release create --notes-file` on GitLab): no branch, no PR.
    `--dry-run` shows the note and where it goes, without creating anything.
 
 ## From the version bump to the release, in one run
 
 `.githooks/release-gesture.mjs` (if present) chains the whole path for
-`release.mode` `solo` on GitHub: the version (the one the packages already
+`release.mode` `solo` on GitHub or GitLab: the version (the one the packages already
 carry past the latest tag, otherwise computed from the commits), the
 changelog (the entries of « Unreleased » move under the version), the
 documents you prepared without committing them (the review of the previous
@@ -219,6 +222,12 @@ runs the workflow itself), then the tag and the release.
   back. After a merge, the version stays on the main branch without a tag:
   fix the cause (through a pull request if it is the code) and run it again.
   It never fixes code.
+- **On GitLab** the path is the same, through `glab`: a merge request, its
+  pipeline, its merge through the API held to the commit tested, the push
+  pipelines of the main branch, then the tag and the release
+  (`.githooks/release-gesture-gitlab.mjs` (if present)). It needs merge
+  commits (fast-forward is refused before merging) and no
+  `release.requiredOs`, unprovable on GitLab: the gesture refuses at once.
 - **Incomplete publication** (tag without its release, release left a
   draft or missing a file, or state unknown): exit code 3 and the catch-up
   command. It is never reported as a success.
@@ -226,7 +235,7 @@ runs the workflow itself), then the tag and the release.
   the project, run on the version commit before anything is pushed; it must
   succeed and leave the working tree clean.
 
-`.githooks/create-release.mjs` (if present) also exits with code 1 when the GitHub release fails
+`.githooks/create-release.mjs` (if present) also exits with code 1 when the release fails
 after the tag (the catch-up command is given), and removes a tag it could
 not push.
 
@@ -234,8 +243,6 @@ not push.
 
 - The one-run path needs a CI that runs on pushes to the main branch and
   merge commits allowed; without either, it stops and publishes nothing.
-- Designed for GitHub (`gh release create`); on GitLab, only the Git tag
-  is posted by the script, the release note still needs to be created
-  via the GitLab Releases API (best-effort, not covered).
+- Candidates, verdict, promotion and `release.requiredOs` read GitHub only.
 - Never publishes to npm: a separate decision, out of scope for this
   recipe.

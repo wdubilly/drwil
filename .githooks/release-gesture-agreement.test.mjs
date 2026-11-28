@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { PassThrough } from "node:stream";
 import { releaseHook } from "../.claude/hooks/release-poll.mjs";
 import {
   agreeAtTerminal,
@@ -304,6 +305,16 @@ test("QUA-345 une session qui reprend lit l'accord dans le rappel d'état ; il n
   assert.equal(readFileSync(etat(p), "utf8"), "{");
 });
 
+test("QUA-345 dans un projet en anglais, le rappel d'état dit l'accord enregistré et comment le reprendre", () => {
+  const p = projet();
+  poser(p, accordDe(p));
+  ecrire(p.racine, ".drwil/ia-first.json", JSON.stringify({ lang: "en" }));
+  assert.match(
+    context(readState(p.racine), p.racine),
+    /release agreement is recorded by the tool: v1\.1\.0 \([\s\S]*release-gesture\.mjs run`/,
+  );
+});
+
 test("QUA-341 QUA-345 un arrêt efface l'accord et dit la cause ; une publication incomplète l'efface aussi", async () => {
   const rouge = projet({ mainCi: "CI rouge sur la branche" });
   poser(rouge, accordDe(rouge));
@@ -453,4 +464,142 @@ test("QUA-345 la commande cancel efface l'accord, et le dit quand il n'y en a pa
   assert.equal(await command(p.racine, ["cancel"], deps), 1);
   assert.deepEqual(sorties, ["accord de release de v1.1.0 annulé", "aucun accord de release enregistré"]);
   assert.ok(readdirSync(join(p.racine, ".drwil")).includes("state.json"));
+});
+
+// La ligne de commande des tests ci-dessus joue une copie des scripts : ceux-ci jouent les originaux.
+test("QUA-344 les sous-commandes : poll montre le sondage ou la cause, run sans accord échoue, un argument de trop est refusé", async () => {
+  const p = projet();
+  const sorties = [];
+  const deps = { log: (m) => sorties.push(m), error: (m) => sorties.push(m) };
+  assert.equal(await command(p.racine, ["poll"], deps), 0);
+  assert.equal(JSON.parse(sorties.at(-1)).questions[0].header, "drwil-release");
+  assert.equal(await command(p.racine, ["run"], deps), 1);
+  assert.match(sorties.at(-1), /aucun accord humain enregistré/);
+  assert.equal(await command(p.racine, ["agree", "v1.1.0"], deps), 2);
+  assert.match(sorties.at(-1), /utilisation/);
+  ecrire(p.racine, "x.js", "x");
+  assert.equal(await command(p.racine, ["poll"], deps), 1);
+  assert.match(sorties.at(-1), /release impossible/);
+  const horsDepot = spawnSync(process.execPath, [join(ICI, "release-gesture.mjs"), "cancel"], { cwd: tmp(), encoding: "utf8" });
+  assert.equal(horsDepot.status, 1, horsDepot.stderr);
+  const ici = spawnSync(process.execPath, [join(ICI, "release-gesture.mjs"), "cancel"], { cwd: p.racine, encoding: "utf8" });
+  assert.match(ici.stderr, /aucun accord de release enregistré/);
+});
+
+test("QUA-344 au terminal, la commande agree pose la question à l'humain et refuse toute autre saisie", async () => {
+  const p = projet();
+  const sorties = [];
+  const [entree, ecrit] = [Object.getOwnPropertyDescriptor(process, "stdin"), process.stdout.write];
+  const saisie = new PassThrough();
+  Object.defineProperty(process, "stdin", { configurable: true, value: saisie });
+  // La question posée s'écrit sur la sortie : elle y est lue, et la saisie ne vient qu'après elle.
+  let question = "";
+  process.stdout.write = (morceau, ...reste) => {
+    if (!String(morceau).includes("Taper v1.1.0")) return ecrit.call(process.stdout, morceau, ...reste);
+    question = String(morceau);
+    setImmediate(() => saisie.write("oui\n"));
+    return true;
+  };
+  try {
+    const deps = { tty: true, log: () => {}, error: (m) => sorties.push(m) };
+    assert.equal(await command(p.racine, ["agree"], deps), 1);
+  } finally {
+    process.stdout.write = ecrit;
+    Object.defineProperty(process, "stdin", entree);
+  }
+  assert.match(question, /Taper v1\.1\.0 pour publier/);
+  assert.match(sorties.at(-1), /refus choisi par l'humain/);
+  assert.equal(readAgreement(p.racine), null);
+});
+
+// Les deux tests qui suivent sont autorisés par le demandeur le 2026-11-28 : sur un projet temporaire seulement, et
+// ils n'attendent que des refus.
+test("QUA-344 la commande agree reconnaît seule le terminal interactif ; une saisie autre que la version y est refusée", async () => {
+  const p = projet();
+  const sorties = [];
+  const [entree, ecrit] = [Object.getOwnPropertyDescriptor(process, "stdin"), process.stdout.write];
+  const sortieTty = Object.getOwnPropertyDescriptor(process.stdout, "isTTY");
+  const saisie = Object.assign(new PassThrough(), { isTTY: true });
+  Object.defineProperty(process, "stdin", { configurable: true, value: saisie });
+  Object.defineProperty(process.stdout, "isTTY", { configurable: true, value: true });
+  let question = "";
+  process.stdout.write = (morceau, ...reste) => {
+    if (!String(morceau).includes("Taper v1.1.0")) return ecrit.call(process.stdout, morceau, ...reste);
+    question = String(morceau);
+    setImmediate(() => saisie.write("oui\n"));
+    return true;
+  };
+  try {
+    assert.equal(await command(p.racine, ["agree"], { log: () => {}, error: (m) => sorties.push(m) }), 1);
+  } finally {
+    process.stdout.write = ecrit;
+    if (sortieTty) Object.defineProperty(process.stdout, "isTTY", sortieTty);
+    else delete process.stdout.isTTY;
+    Object.defineProperty(process, "stdin", entree);
+  }
+  assert.match(question, /Taper v1\.1\.0 pour publier/);
+  assert.match(sorties.at(-1), /refus choisi par l'humain/);
+  assert.equal(readAgreement(p.racine), null);
+  assert.equal(existsSync(etat(p)), false);
+});
+
+test("QUA-344 sur un état illisible, aucun accord n'est enregistré, par le sondage comme au terminal", async () => {
+  const p = projet();
+  const { version, digest } = accordDe(p);
+  ecrire(p.racine, ".drwil/state.json", "{");
+  // La préparation est menée jusqu'au bout, pour que le refus vienne de l'enregistrement lui-même.
+  const deps = { state: () => ({ state: { activity: "SCOPING" }, problems: [] }) };
+  const sondageRefuse = agreementFromPoll(p.racine, { version, digest }, deps);
+  assert.equal(sondageRefuse.code, 1);
+  assert.match(sondageRefuse.message, /accord non enregistré/);
+  const terminal = await agreeAtTerminal(p.racine, { ...p.deps, ...deps, tty: true, ask: async () => version, log: () => {} });
+  assert.equal(terminal.code, 1);
+  assert.match(terminal.message, /accord non enregistré/);
+  assert.equal(readFileSync(etat(p), "utf8"), "{");
+  assert.deepEqual(p.publications, []);
+  assert.deepEqual(p.tags(), ["v1.0.0"]);
+});
+
+test("QUA-344 une release devenue impossible, ou une activité qui change pendant la question, ne donne aucun accord", async () => {
+  const change = projet();
+  const pendant = await agreeAtTerminal(change.racine, {
+    ...change.deps,
+    tty: true,
+    log: () => {},
+    ask: async () => {
+      ecrire(change.racine, "docs/projects/x.md", "# x\n");
+      const state = { version: 1, activity: "BUILD", active_brief: "docs/projects/x.md", active_request: null, since: null };
+      ecrire(change.racine, ".drwil/state.json", JSON.stringify(state));
+      return "v1.1.0";
+    },
+  });
+  assert.equal(pendant.code, 1);
+  assert.match(pendant.message, /accord non enregistré.*BUILD/);
+  assert.equal(readAgreement(change.racine), null);
+  assert.deepEqual(change.publications, []);
+
+  const sale = projet();
+  const accord = accordDe(sale);
+  ecrire(sale.racine, "x.js", "x");
+  for (const r of [
+    agreementFromPoll(sale.racine, accord),
+    await agreeAtTerminal(sale.racine, { ...sale.deps, tty: true, ask: async () => accord.version }),
+  ]) {
+    assert.equal(r.code, 1);
+    assert.match(r.message, /release impossible/);
+  }
+  assert.equal(existsSync(etat(sale)), false);
+});
+
+test("QUA-345 une reprise sans branche de release laissée n'en nomme aucune ; une branche suffixée est nommée", async () => {
+  const perime = "0".repeat(64);
+  const sans = projet();
+  poser(sans, { ...accordDe(sans), digest: perime, pid: pidMort() });
+  const rien = await runAgreed(sans.racine, sans.deps);
+  assert.match(rien.message, /le contenu à publier n'est plus celui annoncé/);
+  assert.doesNotMatch(rien.message, /interrompue/);
+  const suffixee = projet();
+  git(suffixee.racine, "branch", "release/v1.1.0-2");
+  poser(suffixee, { ...accordDe(suffixee), digest: perime, pid: pidMort() });
+  assert.match((await runAgreed(suffixee.racine, suffixee.deps)).message, /interrompue a laissé : release\/v1\.1\.0-2 /);
 });

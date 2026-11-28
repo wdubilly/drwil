@@ -173,12 +173,14 @@ files:
   - .githooks/release-gesture-agreement.mjs
   - .githooks/release-gesture-files.mjs
   - .githooks/release-gesture-forge.mjs
+  - .githooks/release-gesture-gitlab.mjs
   - .githooks/release-gesture-plan.mjs
   - .githooks/release-gesture-texts.mjs
   - .githooks/scope-gate-release.mjs
   - .githooks/release-gesture.test.mjs
   - .githooks/release-gesture-files.test.mjs
   - .githooks/release-gesture-forge.test.mjs
+  - .githooks/release-gesture-gitlab.test.mjs
   - .githooks/release-gesture-plan.test.mjs
   - .githooks/release-gesture-agreement.test.mjs
   - .githooks/scope-gate-release.test.mjs

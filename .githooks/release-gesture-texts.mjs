@@ -5,7 +5,8 @@ import { join } from "node:path";
 export const TEXTS = {
   fr: {
     team: "mode « team » : le geste unique ne vaut que pour release.mode à « solo » (candidate, verdict et promotion restent à faire)",
-    forge: "forge « {0} » pas encore prise en charge par le geste de release",
+    gitlabOs:
+      "release.requiredOs renseigné : le geste ne sait pas prouver un OS testé sur la CI GitLab (QUA-268 lit la CI GitHub) ; retirer le réglage ou publier à la main",
     activity: "gouvernance en {0} : une release se publie en SCOPING, hors de tout chantier",
     noMain: "branche principale introuvable",
     notOnMain: "la branche courante n'est pas la branche principale ({0})",
@@ -89,7 +90,8 @@ export const TEXTS = {
   },
   en: {
     team: 'mode "team": the single gesture only holds for release.mode "solo" (candidate, verdict and promotion remain)',
-    forge: 'forge "{0}" not supported by the release gesture yet',
+    gitlabOs:
+      "release.requiredOs is set: the gesture cannot prove a tested OS on GitLab CI (QUA-268 reads GitHub CI); remove the setting or publish by hand",
     activity: "governance in {0}: a release is published in SCOPING, outside any workstream",
     noMain: "main branch not found",
     notOnMain: "the current branch is not the main branch ({0})",

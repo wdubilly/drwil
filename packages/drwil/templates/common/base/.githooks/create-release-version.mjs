@@ -155,6 +155,21 @@ export function buildTarballs(dirs, T) {
   return out;
 }
 
+/**
+ * The command that creates the release of the tag `tag` on `forge`: GitHub through `gh`, GitLab through `glab`
+ * (QUA-347), which has no draft and, with `--no-update`, never rewrites a release already there. `name` names it
+ * in the messages.
+ */
+export function releaseCommand(forge, tag, tarballs = [], notes) {
+  if (forge === "gitlab")
+    return {
+      name: "GitLab",
+      tool: "glab",
+      args: ["release", "create", tag, ...tarballs, "--name", tag, "--notes-file", notes, "--no-update"],
+    };
+  return { name: "GitHub", tool: "gh", args: ["release", "create", tag, ...tarballs, "--title", tag, "--notes-file", notes] };
+}
+
 /** Posts the annotated tag and pushes it; a push that fails removes the local tag and refuses. */
 export function pushTag(tag, message, T) {
   git(["tag", "-a", tag, "-m", message]);
