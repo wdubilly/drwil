@@ -371,6 +371,12 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
   release — `docs/intentions/recettes-readme-note-sans-verdict.md`.
 - [ ] [décision] [P3] (0.12.0) Déclarer les copies `.githooks/` du module de release
   dans `scopeMirrors` — `docs/intentions/copies-create-release-dans-scope-mirrors.md`.
+- [ ] [décision] Un test du module de release garde un nom devenu faux, figé par
+  l'inventaire de la découpe des tests — `docs/intentions/nom-de-test-fige-release.md`.
+- [ ] [décision] Candidate, verdict et promotion sur GitLab (mode `team`) —
+  `docs/intentions/candidate-et-promotion-sur-gitlab.md`.
+- [ ] [décision] Prouver les OS exigés à la release sur GitLab —
+  `docs/intentions/os-exiges-sur-gitlab.md`.
 
 ### Clôture, file et chantiers en parallèle
 
