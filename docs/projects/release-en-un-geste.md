@@ -72,6 +72,8 @@ files:
   - docs/projects/journal.md
   - packages/drwil/CHANGELOG.md
   - packages/drwil/README.md
+  - packages/drwil/templates/common/base/docs/ia-first/6-limits-and-tool-compatibility.md
+  - docs/ia-first/6-limits-and-tool-compatibility.md
   - .drwil/ia-first.json
   - packages/drwil/templates/common/base/.githooks/release-gesture-plan.mjs
   - packages/drwil/templates/common/base/.githooks/release-gesture-files.mjs
@@ -138,6 +140,8 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 - `QUA-199` — ancien critère : « Livré à tout projet avec le module de release (optionnel) » — raison : le module est installé par défaut ; le réglage `release.mode` ne change pas (validé le 2026-11-28)
 - `QUA-201` — ancien critère : « Livré à tout projet avec le module de release (optionnel) » — raison : le module est installé par défaut ; le refus de la release directe en `team` ne change pas (validé le 2026-11-28)
 - `QUA-172` — ancien critère : « un commit sans trailer `Drwil-Brief` (fait en SCOPING) qui n'écrit que le registre passe ; tout autre fichier hors fiche du même commit reste signalé » — raison : un commit de version portant le trailer `Drwil-Release` passe aussi, pour les seuls fichiers qu'une montée de version explique, jugés sur leur contenu (QUA-343) (validé le 2026-11-28)
+
+- `QUA-235` — ancien critère : « les sondages drwil-accept, drwil-verdict, drwil-move et drwil-detour passent par le même chemin » — raison : sous Copilot CLI, le sondage `drwil-release` y passe aussi ; la lecture de la seule réponse humaine et les refus ne changent pas (validé le 2026-11-28)
 
 ## 2. Hors périmètre
 
