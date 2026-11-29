@@ -34,6 +34,7 @@ files:
   - .githooks/wait-command.mjs
   - .githooks/merge-auto.mjs
   - .githooks/merge-auto-forge.mjs
+  - .githooks/pr-checks-early.mjs
   - .githooks/base-checks.mjs
   - .githooks/state-texts.mjs
   - .githooks/close.mjs

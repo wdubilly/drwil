@@ -170,6 +170,7 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 - `.githooks/state-texts.mjs` — le rappel d'état montre l'accord de release enregistré à une session qui reprend (validé par le demandeur le 2026-11-29)
 - `QUA-100` — ancien critère : « sans contrôle inscrit (ou seulement des contrôles sautés, ou des sautés sans run du même nom, le run sauté d'un push pouvant précéder celui de la PR), il attend jusqu'à 3 minutes » — raison : la CI livrée a des jobs sautés jusque dans le run de la PR, ce qui faisait attendre tout le délai de grâce après une CI verte ; un sauté présent dans un run de la PR terminé ne fait plus attendre (validé par le demandeur le 2026-11-29, sondage des limites)
 - `.githooks/merge-auto-forge.mjs` — la lecture de la PR demande à `.githooks/pr-checks-early.mjs` (si présent) si un vert à contrôles sautés est bien celui de la PR (validé par le demandeur le 2026-11-29, sondage des limites)
+- `.githooks/pr-checks-early.mjs` — hook neuf : lit les runs du commit de tête et ne lève le doute que sur un run de la PR terminé (validé par le demandeur le 2026-11-29, sondage des limites)
 
 ## 2. Hors périmètre
 

@@ -17,7 +17,8 @@ release renames this section to its version.
   published and the cause is said; a tag without its release is never
   reported as a success. An optional `release.trial` command is run before
   anything is pushed. On GitLab it needs merge commits, and refuses a set
-  `release.requiredOs`. Tried with simulated forges only so far.
+  `release.requiredOs`. Tried for real once on a throwaway private project on
+  each forge (2026-11-29); everything else with simulated forges.
 - On GitLab, the GitHub-only paths now say so and stop before any call to
   `gh`: `--candidate` (preview included) is refused before any tarball or
   tag (before, it posted the tag then failed), as are the verdict, its poll
@@ -44,6 +45,13 @@ release renames this section to its version.
 
 ### Fixed
 
+- `pr-watch` no longer waits out its 3-minute grace period after a green CI
+  that skips jobs inside the pull request run itself, as the delivered GitHub
+  workflow does (the release gesture waits through it too). It still waits when
+  that run is not seen finished, or when the runs cannot be listed.
+- The delivered GitHub workflow uses `actions/upload-artifact@v6` and
+  `actions/download-artifact@v7`, which run on Node.js 24. A self-hosted runner
+  needs version 2.327.1 or later.
 - GitHub CI: a pull request could be merged before its own `checks` had run.
   The branch push on the same commit reported the same required name: skipped
   in favor of the open pull request it succeeded without playing anything,

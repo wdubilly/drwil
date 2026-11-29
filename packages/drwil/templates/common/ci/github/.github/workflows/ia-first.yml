@@ -49,7 +49,7 @@ jobs:
           [ "$skip" = true ] || echo "Tree not proven by a green pull request CI: everything is replayed."
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
       - if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.proven.outputs.verdicts == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: proven-verdicts, path: .drwil/evidence/run-checks-verdicts.json, retention-days: 1 }
       - if: steps.pr.outputs.skip != 'true' && steps.proven.outputs.skip != 'true'
         uses: actions/setup-node@v7
@@ -87,7 +87,7 @@ jobs:
           fi
       # Even after a failure: a failed slice leaves its verdict "fail"; one that left none is missing for the aggregation.
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: "shard-${{ matrix.index }}-of-${{ matrix.total }}", path: .drwil/evidence/shards, overwrite: true }
       # drwil-project-begin shard-steps
       # drwil-project-end shard-steps
@@ -140,7 +140,7 @@ jobs:
           else echo "::notice::verdicts cache: commit $commit, unknown lag (commit missing from the history of the base $BASE)."; fi
       - name: Download the slices' verdicts (sharded checks are judged on them by `--aggregate-shards`, every slice of this commit "ok", none missing)
         if: needs.plan.outputs.skip != 'true' && needs.plan.outputs.count != '0'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with: { pattern: "shard-*", merge-multiple: true, path: .drwil/evidence/shards }
       # QUA-250: the very run the plan read (never another), then the verdicts of this pass for the next push; run-checks judges them all.
       - if: needs.plan.outputs.skip != 'true' && needs.plan.outputs.previous != ''
@@ -156,7 +156,7 @@ jobs:
         run: cp .drwil/evidence/run-checks-verdicts.json "$RUNNER_TEMP/"
       - name: Take the proven pull request's verdicts
         if: github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.plan.outputs.verdicts == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with: { name: proven-verdicts, path: .drwil/evidence }
       - name: Save the main branch's verdicts
         if: always() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && hashFiles('.drwil/evidence/run-checks-verdicts.json') != ''
@@ -171,13 +171,13 @@ jobs:
           git show "$base:.githooks/base-checks.mjs" > "$RUNNER_TEMP/base-checks.mjs" 2>/dev/null || cp .githooks/base-checks.mjs "$RUNNER_TEMP/base-checks.mjs"
           node "$RUNNER_TEMP/base-checks.mjs" --base "$base" --aggregate-shards .drwil/evidence/shards
       - if: github.event_name == 'pull_request' && always() && hashFiles('.drwil/evidence/pr-verdicts/pr-verdicts.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: pr-verdicts, path: .drwil/evidence/pr-verdicts, retention-days: 14, overwrite: true }
       - name: Record the tree proven by this CI (read by the main branch's push, "Is the tree already proven…"; last, so only if every step succeeded, QUA-296)
         if: github.event_name == 'pull_request'
         run: git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/proven-tree.txt"
       - if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with: { name: proven-tree, path: "${{ runner.temp }}/proven-tree.txt\n${{ runner.temp }}/run-checks-verdicts.json" }
       # drwil-project-begin steps
       # drwil-project-end steps

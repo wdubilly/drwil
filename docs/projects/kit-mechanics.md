@@ -44,6 +44,7 @@ files:
   - .githooks/pr-watch-main.mjs
   - .githooks/merge-auto.mjs
   - .githooks/merge-auto-forge.mjs
+  - .githooks/pr-checks-early.mjs
   - .githooks/wait-command.mjs
   - .githooks/wait-command.test.mjs
   - outils/parite-des-outils.test.mjs

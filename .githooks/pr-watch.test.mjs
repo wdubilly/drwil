@@ -19,6 +19,8 @@ function faux(vues) {
   const appels = [];
   const gh = (args) => {
     appels.push(args.join(" "));
+    // La liste des runs est une autre question que les vues de la PR : sans réponse ici (illisible), elle n'en consomme aucune.
+    if (args[0] === "run" && args.includes("--commit")) return null;
     return vues.length > 1 ? vues.shift() : vues[0];
   };
   return { gh, appels };
@@ -928,4 +930,65 @@ test("QUA-314 : les retouches de cadrage d'une conversation vont sur une branche
   // Copies installées identiques au gabarit (npm run installer-depot).
   for (const f of ["scope-a-workstream/SKILL.md", "start-a-workstream/SKILL.md"])
     assert.equal(readFileSync(join(racine, ".claude/skills", f), "utf8"), readFileSync(join(gabarit, f), "utf8"), f);
+});
+
+// --- Contrôles sautés jusque dans le run de la PR : pas d'attente une fois ce run terminé (QUA-100) ---
+
+const lien = (r) => `https://github.com/o/r/actions/runs/${r}/job/9`;
+const duRun = (r, name, conclusion) => ({ ...run(name, "COMPLETED", conclusion), workflowName: "ia-first", detailsUrl: lien(r) });
+/** Forme d'une PR de la CI livrée : le run du push (11) et celui de la PR (22) sautent tous deux `shard` et l'alerte. */
+const ciLivree = [
+  duRun(11, "plan", "SUCCESS"),
+  duRun(22, "plan", "SUCCESS"),
+  duRun(11, "shard", "SKIPPED"),
+  duRun(22, "shard", "SKIPPED"),
+  duRun(22, "checks", "SUCCESS"),
+  duRun(11, "checks (push)", "SUCCESS"),
+  duRun(11, "alert", "SKIPPED"),
+  duRun(22, "alert", "SKIPPED"),
+];
+const RUNS = [
+  { databaseId: 11, event: "push", status: "completed" },
+  { databaseId: 22, event: "pull_request", status: "completed" },
+];
+
+/** Forge simulée : la PR d'un côté, la liste des runs du commit de tête de l'autre. */
+async function suivre(controles, runs) {
+  const h = horloge();
+  const appels = [];
+  const gh = (args) => {
+    appels.push(args.join(" "));
+    return args[0] === "run" ? runs : { ...ouverte(...controles), headRefOid: NOUVEAU };
+  };
+  const r = await watch({ gh, T: texts(tmp()), localHead: () => NOUVEAU, ...h });
+  return { r, ms: h.ecoule(), appels };
+}
+
+test("QUA-100 sautés présents dans le run de la PR terminé : « verte » tout de suite, sur la liste des runs du commit de tête", async () => {
+  for (const event of ["pull_request", "pull_request_target"]) {
+    const { r, ms, appels } = await suivre(ciLivree, [RUNS[0], { ...RUNS[1], event }]);
+    assert.deepEqual([r.code, r.message, ms], [0, "[pr-watch] PR #7 : CI verte (4 contrôle(s)).", 0], event);
+    assert.ok(
+      appels.some((a) => a.startsWith(`run list --commit ${NOUVEAU} `)),
+      appels.join(" | "),
+    );
+  }
+});
+
+test("QUA-100 au moindre doute sur les sautés : le délai de grâce est attendu comme avant", async () => {
+  const pushVisible = ciLivree.filter((c) => c.detailsUrl === lien(11));
+  const cas = {
+    "seul le run du push est visible": [pushVisible, [RUNS[0]]],
+    "run de la PR pas terminé": [ciLivree, [RUNS[0], { ...RUNS[1], status: "in_progress" }]],
+    "liste des runs illisible": [ciLivree, null],
+    "liste des runs inattendue": [ciLivree, { message: "erreur" }],
+    "un sauté absent du run de la PR": [[...ciLivree, duRun(11, "deploy", "SKIPPED")], RUNS],
+    "même nom, autre workflow": [[...ciLivree, { ...duRun(11, "shard", "SKIPPED"), workflowName: "autre" }], RUNS],
+    "contrôle sauté sans lien de run": [[...ciLivree, run("externe", "COMPLETED", "SKIPPED")], RUNS],
+  };
+  for (const [nom, [controles, runs]] of Object.entries(cas)) {
+    const { r, ms } = await suivre(controles, runs);
+    assert.equal(ms, 180_000, nom);
+    assert.equal(r.code, 0, nom);
+  }
 });
