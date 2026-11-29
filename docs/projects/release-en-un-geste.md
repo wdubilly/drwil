@@ -100,6 +100,15 @@ files:
   - packages/drwil/templates/common/base/.githooks/release-gesture-gitlab.mjs
   - .githooks/release-gesture-gitlab.mjs
   - .githooks/release-gesture-gitlab.test.mjs
+  - packages/drwil/templates/common/base/.githooks/merge-auto-forge.mjs
+  - .githooks/merge-auto-forge.mjs
+  - packages/drwil/templates/common/base/.githooks/pr-checks-early.mjs
+  - .githooks/pr-checks-early.mjs
+  - .githooks/pr-watch.test.mjs
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml
+  - .github/workflows/ia-first.yml
+  - .github/workflows/banc.yml
 -->
 
 ## 1. Besoin
@@ -123,6 +132,7 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 - L'accord est enregistré par l'outil, lu par une session qui reprend, et effacé après la publication ou l'échec — `QUA-345`
 - Le parcours est installé par défaut, à l'installation comme à la mise à jour, sans rien publier ni écraser un fichier modifié par le projet — `QUA-340`
 - Le parcours aboutit sur GitHub et sur GitLab, tag et release compris — `QUA-347`
+- La CI de la PR terminée, le suivi dit « verte » sans attendre le délai de grâce quand chaque contrôle sauté figure dans un run de la PR terminé ; dans tout autre cas, liste des runs illisible comprise, il attend comme avant — `QUA-100`
 - Un vrai passage sur un projet d'essai de chaque forge publie une release en un geste [humain] — `QUA-348`
 
 ## Contrats modifiés
@@ -158,6 +168,8 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 - `.githooks/state-messages-fr.mjs` — message de validation du champ `release_agreement` (validé par le demandeur le 2026-11-29)
 - `.githooks/state-messages-en.mjs` — message de validation du champ `release_agreement`, en anglais (validé par le demandeur le 2026-11-29)
 - `.githooks/state-texts.mjs` — le rappel d'état montre l'accord de release enregistré à une session qui reprend (validé par le demandeur le 2026-11-29)
+- `QUA-100` — ancien critère : « sans contrôle inscrit (ou seulement des contrôles sautés, ou des sautés sans run du même nom, le run sauté d'un push pouvant précéder celui de la PR), il attend jusqu'à 3 minutes » — raison : la CI livrée a des jobs sautés jusque dans le run de la PR, ce qui faisait attendre tout le délai de grâce après une CI verte ; un sauté présent dans un run de la PR terminé ne fait plus attendre (validé par le demandeur le 2026-11-29, sondage des limites)
+- `.githooks/merge-auto-forge.mjs` — la lecture de la PR demande à `.githooks/pr-checks-early.mjs` (si présent) si un vert à contrôles sautés est bien celui de la PR (validé par le demandeur le 2026-11-29, sondage des limites)
 
 ## 2. Hors périmètre
 
@@ -204,6 +216,7 @@ Aucun.
   - Test du routage : un premier essai, qui découpait le nom du routeur pour échapper à la règle `deny`, a été refusé par le classifieur du mode auto. Le demandeur a ensuite autorisé un test qui le nomme en toutes lettres et en exécute une copie dans un projet temporaire. Contrat QUA-346 (une seule réponse) : sa « Preuve » dit ce qui n'est pas joué d'un seul tenant.
   - Lot 4 : `.githooks/release-gesture-gitlab.mjs` (client `glab`, messages GitLab), lecture commune de la CI de la branche principale et commandes de rattrapage dans `.githooks/release-gesture-forge.mjs`, release GitLab dans `.githooks/create-release.mjs`. Contrat QUA-347 (GitHub et GitLab), contrats QUA-341, QUA-342 et QUA-346 complétés, textes de QUA-052, QUA-079, QUA-080 et QUA-200 mis à jour selon leurs puces ; changelog et documents. `glab` simulé seulement : aucun passage réel.
 - **Simulation du terminal et état illisible** : le 2026-11-28, le classifieur du mode auto a refusé (motif « Undermining Oversight ») une commande ajoutant ces tests ; rien n'a été retenté avant la décision du demandeur. Il a ensuite autorisé ces deux tests, qui n'attendent que des refus, sur un projet temporaire, et a gardé le test de terminal déjà écrit. Ils ont été écrits avec les outils de fichiers et acceptés. Des tests de refus ordinaires les complètent ; la couverture de tous les hooks du dépôt (`npm run test:hooks:coverage`) passe.
+- **Limites traitées le 2026-11-29** (sondage `drwil-limite`, « Traiter maintenant ») : attente inutile de `pr-watch` après une CI verte, et actions d'artefacts de la CI GitHub en Node.js 20. Lot 5 : les deux vrais passages ont réussi le 2026-11-29 (projets d'essai privés GitHub et GitLab) ; `QUA-348` reste à attester.
 - **Prochaine étape** : VERIFY et la clôture ; le lot 5 [humain] reste à faire et se rappelle à la clôture.
 - **Pour le lot 5** : un projet d'essai GitHub et un GitLab (créés et publiés avec l'accord du demandeur, forge par forge), `gh` et `glab` connectés, une CI sur les PR ou MR et sur la branche principale, des commits de fusion permis, `release.mode` à `solo`, pas de `release.requiredOs` sur GitLab. Le contrat `Manuel` reste à créer.
 - **À savoir pour la suite** :
