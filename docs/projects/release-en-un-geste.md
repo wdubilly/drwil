@@ -123,7 +123,7 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 - L'accord est enregistré par l'outil, lu par une session qui reprend, et effacé après la publication ou l'échec — `QUA-345`
 - Le parcours est installé par défaut, à l'installation comme à la mise à jour, sans rien publier ni écraser un fichier modifié par le projet — `QUA-340`
 - Le parcours aboutit sur GitHub et sur GitLab, tag et release compris — `QUA-347`
-- Un vrai passage sur un projet d'essai de chaque forge publie une release en un geste [humain] — contrat `Manuel` à créer
+- Un vrai passage sur un projet d'essai de chaque forge publie une release en un geste [humain] — `QUA-348`
 
 ## Contrats modifiés
 

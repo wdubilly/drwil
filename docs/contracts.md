@@ -3402,3 +3402,13 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.githooks/release-gesture-gitlab.test.mjs`
 **Origine** : release-en-un-geste — « Le parcours aboutit sur GitHub et sur GitLab, tag et release compris »
 **Raison** : Un projet GitLab ne recevait que le tag : la release restait à créer à la main (décision 2B du demandeur, 2026-11-28 : GitHub et GitLab dès la première version).
+
+## QUA-348 — Une release en un geste a réussi en réel sur GitHub et sur GitLab
+**Règle** : Le parcours de release en un geste (QUA-341 à QUA-347) n'est tenu en réel qu'après un vrai passage sur un projet d'essai de chaque forge, GitHub et GitLab : depuis une seule réponse humaine, la version, la pull request ou merge request, la CI, la fusion, le tag et la release sont publiés. Les tests à forge simulée ne le prouvent pas.
+**Périmètre** : le geste de release livré (module de release dans la base du gabarit).
+**Source de vérité** : `.githooks/release-gesture.mjs`.
+**Preuve** : Humaine — seul un vrai passage sur chaque forge montre que la forge accepte les appels du geste.
+**Manuel** : lancer `/drwil-release` sur un projet d'essai GitHub puis sur un projet d'essai GitLab (créés et publiés avec l'accord du demandeur, forge par forge) et constater sur chacun, après la seule réponse au sondage, la release publiée avec son tag, sans autre geste.
+**Couvre** : `.githooks/release-gesture.mjs`, `.githooks/release-gesture-forge.mjs`, `.githooks/release-gesture-gitlab.mjs`, `.githooks/release-gesture-plan.mjs`, `.githooks/release-gesture-files.mjs`, `.githooks/create-release.mjs`
+**Origine** : release-en-un-geste — « Un vrai passage sur un projet d'essai de chaque forge publie une release en un geste »
+**Raison** : `gh` et `glab` n'ont été que simulés : annoncer le parcours comme tenu sans passage réel serait présumer la preuve.
