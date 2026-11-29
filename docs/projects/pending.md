@@ -149,6 +149,10 @@ d'un outil) la dit dans son statut.
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 
+- [ ] [IA] [P0] (0.11.4) `drwil doctor` ne propose aucune ligne de groupement qui ferait perdre une partie d'une
+  commande, et dit les attestations que le groupement fait tomber ; prêt (cadré le 2026-11-29) —
+  `docs/projects/doctor-groupement-sans-perte.md`.
+
 - [ ] [IA] [P0] (0.11.4) La clôture ne supprime jamais la fiche permanente d'entretien courant ; prêt,
   P1 à P4 tranchés (cadré le 2026-11-26) — `docs/projects/cloture-fiche-permanente.md`.
 - [ ] [IA] [P0] (0.11.4) La CI GitLab dit pourquoi une preuve ou des verdicts ne sont pas repris ; prêt, cause non
