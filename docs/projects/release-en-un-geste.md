@@ -142,6 +142,22 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 - `QUA-172` — ancien critère : « un commit sans trailer `Drwil-Brief` (fait en SCOPING) qui n'écrit que le registre passe ; tout autre fichier hors fiche du même commit reste signalé » — raison : un commit de version portant le trailer `Drwil-Release` passe aussi, pour les seuls fichiers qu'une montée de version explique, jugés sur leur contenu (QUA-343) (validé le 2026-11-28)
 
 - `QUA-235` — ancien critère : « les sondages drwil-accept, drwil-verdict, drwil-move et drwil-detour passent par le même chemin » — raison : sous Copilot CLI, le sondage `drwil-release` y passe aussi ; la lecture de la seule réponse humaine et les refus ne changent pas (validé le 2026-11-28)
+- `.githooks/acceptance-sheet-texts.mjs` — message de refus propre à GitLab quand des OS sont exigés (validé par le demandeur le 2026-11-29)
+- `.githooks/acceptance-sheet.mjs` — la barrière des OS exigés reçoit la forge et refuse sur GitLab avec ce message, sans lecture `gh` (validé par le demandeur le 2026-11-29)
+- `.githooks/create-release-texts.mjs` — textes GitLab, publication incomplète et version attendue ; refus des chemins propres à GitHub (validé par le demandeur le 2026-11-29)
+- `.githooks/create-release-version.mjs` — construction des tarballs et envoi du tag déplacés ici ; tag non poussé retiré ; commande de release de chaque forge (validé par le demandeur le 2026-11-29)
+- `.githooks/create-release.mjs` — release GitHub ou GitLab, option `--expect`, code 1 quand la release échoue après le tag, `--candidate` refusé sur GitLab (validé par le demandeur le 2026-11-29)
+- `.githooks/create-release.test.mjs` — cas ajoutés ; trois assertions attendent le code 1 quand la release échoue ; test de QUA-268 renommé, la recette livrée remplace le README du module supprimé (validé par le demandeur le 2026-11-29)
+- `.githooks/promote-release.mjs` — promotion refusée sur GitLab avant tout appel `gh` (validé par le demandeur le 2026-11-29)
+- `.githooks/promote-release.test.mjs` — cas du refus sur GitLab (validé par le demandeur le 2026-11-29)
+- `.githooks/release-review.mjs` — les changements non commités comptent dans l'examen des documents pour le geste de release (validé par le demandeur le 2026-11-29)
+- `.githooks/release-verdict.mjs` — verdict refusé sur GitLab avant tout appel `gh` (validé par le demandeur le 2026-11-29)
+- `.githooks/release-verdict.test.mjs` — cas du refus sur GitLab (validé par le demandeur le 2026-11-29)
+- `.githooks/scope-gate.mjs` — la barrière admet le commit de version du geste de release, pour les seuls fichiers qu'une montée de version explique (QUA-343) (validé par le demandeur le 2026-11-29)
+- `.githooks/state-validate.mjs` — champ `release_agreement` de l'état, accepté en SCOPING seulement (validé par le demandeur le 2026-11-29)
+- `.githooks/state-messages-fr.mjs` — message de validation du champ `release_agreement` (validé par le demandeur le 2026-11-29)
+- `.githooks/state-messages-en.mjs` — message de validation du champ `release_agreement`, en anglais (validé par le demandeur le 2026-11-29)
+- `.githooks/state-texts.mjs` — le rappel d'état montre l'accord de release enregistré à une session qui reprend (validé par le demandeur le 2026-11-29)
 
 ## 2. Hors périmètre
 
