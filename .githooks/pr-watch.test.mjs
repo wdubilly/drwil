@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bucket, ghJson, localTip, look, parseArgs, texts, watch } from "./pr-watch.mjs";
 import { changeForge, ciChecks } from "./close-checks.mjs";
+import { settledByPrRun } from "./pr-checks-early.mjs";
 import { lookMain, mainCiGate, mainCiRefusal, mainTip, originForge, PROOF } from "./pr-watch-main.mjs";
 import { MESSAGES_EN } from "./state-messages-en.mjs";
 import { MESSAGES_FR } from "./state-messages-fr.mjs";
@@ -991,4 +992,20 @@ test("QUA-100 au moindre doute sur les sautés : le délai de grâce est attendu
     assert.equal(ms, 180_000, nom);
     assert.equal(r.code, 0, nom);
   }
+});
+
+test("QUA-100 statut de commit, sans nom de contrôle ni de workflow : lu par son contexte", async () => {
+  const reussi = { context: "externe", state: "SUCCESS" };
+  const { r, ms } = await suivre([...ciLivree, reussi], RUNS);
+  assert.deepEqual([r.code, ms], [0, 0]);
+  // Un sauté qui n'a qu'un contexte : le doute n'est levé que si son lien mène au run de la PR terminé.
+  const saute = { context: "externe", detailsUrl: lien(22) };
+  const lire = (c) =>
+    settledByPrRun(
+      [c],
+      NOUVEAU,
+      () => RUNS,
+      () => true,
+    );
+  assert.deepEqual([lire(saute), lire({ context: "externe" })], [true, false]);
 });
