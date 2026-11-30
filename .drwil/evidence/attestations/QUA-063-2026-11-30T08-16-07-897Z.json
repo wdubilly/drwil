@@ -1,0 +1,34 @@
+{
+  "version": 4,
+  "contract": "QUA-063",
+  "status": "ATTESTED",
+  "attestedAt": "2026-11-30T08:16:07.897Z",
+  "actor": {
+    "name": "Wilfried Dubilly",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Aucun nouvel essai Copilot ni banc. Diffs relus depuis les dernières attestations (19 et 22/11). QUA-063 : matrice et contrat disent six sondages préparés (ajout de drwil-release), toujours sans essai interactif réel ; tableau des outils inchangé. QUA-064 : seul render.ts a changé (fichiers retenus d'un module du projet, QUA-340, commentaire déplacé) ; le /drwil-start interactif n'a pas été rejoué.",
+  "fingerprint": "5337edbdc6ae0db35d43f0007d1dcd2d1c29b71de28e5886305afcbdecec708c",
+  "proof": {
+    "tests-qua-063": "441fd0357a01524a4c98b2e2bfd2551b24d8fbaa05c160bddd7e8512a3f6fd78"
+  },
+  "covers": [
+    "docs/ia-first/6-limits-and-tool-compatibility.md"
+  ],
+  "coverage": {
+    "docs/ia-first/6-limits-and-tool-compatibility.md": "a7a0def006b21abb2b26f0126369c81e19c788837c409a96a415ecccd10b4ef1"
+  },
+  "commit": "9252602d1d6aec95ea17c5765c7bf5538f85204d",
+  "automated": [
+    {
+      "id": "tests-qua-063",
+      "status": "ok"
+    }
+  ],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "da799f25-b419-4d97-affd-6ba67548dcfa",
+    "toolUseId": "toolu_0124h8BvA5JSFHPuDQTswevA",
+    "askedAt": "2026-11-30T07:55:58.587Z"
+  }
+}
