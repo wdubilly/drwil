@@ -105,6 +105,10 @@ files:
   - packages/drwil/templates/common/base/.githooks/pr-checks-early.mjs
   - .githooks/pr-checks-early.mjs
   - .githooks/pr-watch.test.mjs
+  - packages/drwil/templates/common/base/.githooks/pr-watch.mjs
+  - .githooks/pr-watch.mjs
+  - packages/drwil/templates/common/base/.githooks/state-reopen.mjs
+  - .githooks/state-reopen.mjs
   - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
   - packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml
   - .github/workflows/ia-first.yml
@@ -154,6 +158,11 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 - `QUA-235` — ancien critère : « les sondages drwil-accept, drwil-verdict, drwil-move et drwil-detour passent par le même chemin » — raison : sous Copilot CLI, le sondage `drwil-release` y passe aussi ; la lecture de la seule réponse humaine et les refus ne changent pas (validé le 2026-11-28)
 - `QUA-063` — ancien critère : « les cinq sondages préparés » — raison : le sondage de la release en un geste est le sixième préparé sous Copilot CLI, et la matrice en liste déjà six ; toujours aucun essai interactif réel (validé le 2026-11-30)
 - `.githooks/pr-watch.test.mjs` — trois tests ajoutés pour `QUA-100`, le troisième après le refus de la couverture par la CI ; la fausse forge des anciens tests répond « illisible » à la liste des runs sans consommer de vue ; aucune assertion existante changée ni retirée (validé par le demandeur le 2026-11-30)
+- `QUA-116` — ancien critère : « avec chaque fichier qu'elle cite (code entre accents graves, bloc `scope`) et que la branche a supprimé » — raison : un motif à astérisque du bloc `scope` était pris pour un fichier, ce qui recréait les fichiers qu'il désigne et faisait échouer la réouverture ; un motif n'est pas un fichier (validé par le demandeur le 2026-11-30, sondage des limites)
+- `QUA-100` — complément : une lecture de la PR en échec, après une lecture réussie, ne fait plus abandonner le suivi avant trois échecs de suite, et l'erreur de l'outil est affichée ; la première lecture en échec arrête comme avant (validé par le demandeur le 2026-11-30, sondage des limites)
+- `.githooks/state-reopen.mjs` — la réouverture ne restaure plus un motif à astérisque (validé par le demandeur le 2026-11-30, sondage des limites)
+- `.githooks/pr-watch.mjs` — lecture de la PR réessayée et erreur de l'outil affichée (validé par le demandeur le 2026-11-30, sondage des limites)
+- `.githooks/state.test.mjs` — un test ajouté pour `QUA-116`, aucune assertion existante changée (validé par le demandeur le 2026-11-30, sondage des limites)
 - `.githooks/acceptance-sheet-texts.mjs` — message de refus propre à GitLab quand des OS sont exigés (validé par le demandeur le 2026-11-29)
 - `.githooks/acceptance-sheet.mjs` — la barrière des OS exigés reçoit la forge et refuse sur GitLab avec ce message, sans lecture `gh` (validé par le demandeur le 2026-11-29)
 - `.githooks/create-release-texts.mjs` — textes GitLab, publication incomplète et version attendue ; refus des chemins propres à GitHub (validé par le demandeur le 2026-11-29)
