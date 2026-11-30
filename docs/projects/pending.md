@@ -386,6 +386,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 
 - [ ] [décision] Lancer un chantier depuis un cadrage resté en local, sur le même poste : sans PR de cadrage, fiche et
   code dans une seule PR (notée le 2026-11-29) — `docs/intentions/lancer-depuis-un-cadrage-local.md`.
+- [ ] [décision] CI GitHub : sortir les actions d'artefacts de Node.js 20, avec l'essai réel sur dépôt protégé (notée le
+  2026-11-30) — `docs/intentions/ci-github-actions-artefacts-node-20.md`.
 - [ ] [décision] [P2] Audit de cohérence des garanties existantes (preuve et clôture, sept thèmes) : rapport seul,
   verdicts couvert, écart démontré, non couvert ; chaque écart devient une fiche (noté le 2026-11-17) —
   `docs/intentions/audit-coherence-des-garanties-existantes.md`.

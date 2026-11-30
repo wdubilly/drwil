@@ -94,7 +94,7 @@ jobs:
           MODELE: ${{ inputs.modele }}
           EFFORT: ${{ inputs.effort }}
           MAX_TOURS: ${{ inputs.max_tours }}
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v4
         with:
           name: banc-${{ matrix.tache }}-${{ matrix.condition }}-${{ matrix.repetition }}
           path: ${{ runner.temp }}/resultats-banc
@@ -107,12 +107,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v4
         with:
           pattern: banc-*
           path: resultats-banc
       - run: node outils/banc.mjs rapport resultats-banc > rapport-banc.md && cat rapport-banc.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v4
         with:
           name: rapport-banc
           path: rapport-banc.md

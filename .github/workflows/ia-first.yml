@@ -67,7 +67,7 @@ jobs:
           fi
       # Même après un échec : une tranche en échec laisse son verdict « fail », une tranche sans verdict manque à l'agrégation.
       - if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: shard-${{ matrix.index }}-of-${{ matrix.total }}
           path: .drwil/evidence/shards
@@ -206,7 +206,7 @@ jobs:
       # Les contrôles découpés sont jugés sur les verdicts des tranches (`--aggregate-shards`) : toutes leurs tranches de ce commit « ok », aucune absente.
       - name: Télécharger les verdicts des tranches
         if: steps.prouve.outputs.saute != 'true' && needs.plan.outputs.count != '0'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v4
         with:
           pattern: shard-*
           merge-multiple: true
@@ -243,7 +243,7 @@ jobs:
             node .githooks/base-checks.mjs --base "$base" --aggregate-shards .drwil/evidence/shards
           fi
       - if: github.event_name == 'pull_request' && always() && hashFiles('.drwil/evidence/pr-verdicts/pr-verdicts.json') != ''
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: pr-verdicts
           path: .drwil/evidence/pr-verdicts
@@ -260,7 +260,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: mkdir -p "$RUNNER_TEMP/arbre-prouve" && git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/arbre-prouve/arbre-prouve.txt"
       - if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v4
         with:
           name: arbre-prouve
           path: ${{ runner.temp }}/arbre-prouve
