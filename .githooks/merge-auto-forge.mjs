@@ -2,7 +2,8 @@
 // gestures on GitHub (`gh`) and GitLab (`glab`), the change request always read in GitHub's shape `{ number, state, headRefName, mergeStateStatus, autoMergeRequest }`, so that the
 // merge sequence and its guarantees stay one code for both forges. The forge is chosen by close-checks' `changeForge`.
 import { spawnSync } from "node:child_process";
-import { settledByPrRun } from "./pr-checks-early.mjs";
+import { patient, settledByPrRun, traced } from "./pr-checks-early.mjs";
+export { patient, traced };
 
 /** Time limit of one call to the forge (QUA-100): a blocked `gh` or `glab` never holds the follow-up past its own limit. */
 export const FORGE_TIMEOUT_MS = 60_000;

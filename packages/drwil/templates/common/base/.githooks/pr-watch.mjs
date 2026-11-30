@@ -1,15 +1,14 @@
 #!/usr/bin/env node
-// Follows the CI of a pull request after a push or its creation (QUA-100): waits until its checks are
-// over (`gh pr view --json statusCheckRollup`; on GitLab, the merge request's pipeline through `glab`, QUA-262), then says
-// « green », « merged » or « red » with the failing checks. A red CI is fixed, never
-// bypassed (QUA-019). Without gh reachable, or past the time limit, the follow-up is « not run »,
-// never « green » (QUA-013). Once the PR is merged, it follows the main branch's CI on the merge commit
-// and writes the proof a queue needs before its next workstream (QUA-251, pr-watch-main.mjs), within the
-// same time limit (GitHub only). Valid for every AI tool: a plain Node script on top of `gh` or `glab`. QUA-262: the checks left
-// to CI (`runAt: ["ci"]`) are proven by that CI alone: green names them, anything else says the workstream stays in CLOSING.
-// QUA-100: a skipped or neutral check never counts as passed; a verdict is said only on the PR's head equal to the local
-// commit of its branch; no CI yet is waited for during a grace period counted inside the time limit; every forge call
-// has a time limit. Its automatic merge scheduled, a green PR is waited for until merged, seen in the main branch by git.
+// Follows the CI of a pull request after a push or its creation (QUA-100): waits until its checks are over (`gh pr view --json
+// statusCheckRollup`; on GitLab, the merge request's pipeline through `glab`, QUA-262), then says « green », « merged » or
+// « red » with the failing checks. A red CI is fixed, never bypassed (QUA-019). Without gh reachable, or past the time limit, the
+// follow-up is « not run », never « green » (QUA-013). Once the PR is merged, it follows the main branch's CI on the merge
+// commit and writes the proof a queue needs before its next workstream (QUA-251, pr-watch-main.mjs), within the same time limit
+// (GitHub only). Valid for every AI tool: a plain Node script on top of `gh` or `glab`. QUA-262: the checks left to CI (`runAt:
+// ["ci"]`) are proven by that CI alone: green names them, anything else says the workstream stays in CLOSING. QUA-100: a skipped
+// or neutral check never counts as passed; a verdict is said only on the PR's head equal to the local commit of its branch; no
+// CI yet is waited for during a grace period counted inside the time limit; every forge call has a time limit. Its automatic
+// merge scheduled, a green PR is waited for until merged, seen in the main branch by git.
 // Usage: node .githooks/pr-watch.mjs [<pr or mr number>] [--timeout <minutes>]
 // Exit code: 0 green, or merged and main branch's CI green; 1 red, closed unmerged, main CI red or alert issue; 2 not run.
 import { spawnSync } from "node:child_process";
@@ -17,7 +16,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changeForge, ciChecks, lookMr } from "./close-checks.mjs";
-import { ghJson, look, lookGitlab, localTip } from "./merge-auto-forge.mjs";
+import { ghJson, look, lookGitlab, localTip, patient, traced } from "./merge-auto-forge.mjs";
 import { followMain, keepView, mergedInMain, scheduledMerge } from "./pr-watch-main.mjs";
 
 /** Grace period for the PR's CI to appear: a push to a branch with an open PR runs a skipped CI before the PR's own. */
@@ -121,7 +120,8 @@ export function texts(root = process.cwd()) {
  * `timeout` minutes; returns { code, message }. `ci`: the checks left to CI, named by every verdict (QUA-262).
  */
 export async function watch({ root = process.cwd(), pr, timeout = 30, interval = 15_000, forge = "github", ci = [], sleep, ...rest }) {
-  const { gh = (a) => ghJson(a), glab = (a) => ghJson(a, spawnSync, "glab"), now = Date.now, log = () => {}, T = texts() } = rest;
+  const run = traced((line) => rest.log?.(line));
+  const { gh = (a) => ghJson(a, run), glab = (a) => ghJson(a, run, "glab"), now = Date.now, log = () => {}, T = texts() } = rest;
   const { localHead = (branch) => localTip(root, branch), inMain = (head) => mergedInMain(root, head) } = rest;
   const wait = sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   const start = now();
@@ -135,8 +135,9 @@ export async function watch({ root = process.cwd(), pr, timeout = 30, interval =
   const done = (code, message) => ({ code, message: proven(code === 0, message) });
   const short = (sha) => String(sha ?? "?").slice(0, 7);
   const seen = keepView(glab);
+  const readPr = patient(() => (gitlab ? lookGitlab(pr, seen.glab, lookMr) : look(pr, gh)), { wait, now, end, interval });
   for (;;) {
-    let s = gitlab ? lookGitlab(pr, seen.glab, lookMr) : look(pr, gh);
+    let s = await readPr();
     if (s.state === "not-run") return done(2, fill(T.notRun, gitlab ? T.noGlab : T.noGh));
     if (s.state === "closed") return done(1, fill(T.closed, name(s.number)));
     // A verdict on another commit than the local one is not this push's: wait for the PR's head to catch up.

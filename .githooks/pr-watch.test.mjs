@@ -7,7 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bucket, ghJson, localTip, look, parseArgs, texts, watch } from "./pr-watch.mjs";
 import { changeForge, ciChecks } from "./close-checks.mjs";
-import { settledByPrRun } from "./pr-checks-early.mjs";
+import { settledByPrRun, traced } from "./pr-checks-early.mjs";
 import { lookMain, mainCiGate, mainCiRefusal, mainTip, originForge, PROOF } from "./pr-watch-main.mjs";
 import { MESSAGES_EN } from "./state-messages-en.mjs";
 import { MESSAGES_FR } from "./state-messages-fr.mjs";
@@ -1008,4 +1008,52 @@ test("QUA-100 statut de commit, sans nom de contrôle ni de workflow : lu par so
       () => true,
     );
   assert.deepEqual([lire(saute), lire({ context: "externe" })], [true, false]);
+});
+
+// --- Une lecture manquée au milieu du suivi ne l'abandonne pas (QUA-100) ---
+
+const enCours = () => ouverte(run("a", "IN_PROGRESS", ""));
+const verte = () => ouverte(run("a", "COMPLETED", "SUCCESS"));
+
+test("QUA-100 lecture en échec après une lecture réussie : réessayée ; deux échecs de suite passent, le compte repart", async () => {
+  const h = horloge();
+  const { gh, appels } = faux([enCours(), null, null, enCours(), null, null, verte()]);
+  const r = await watch({ gh, T: texts(tmp()), localHead: () => undefined, ...h });
+  const lectures = appels.filter((a) => a.includes("statusCheckRollup"));
+  assert.deepEqual([r.code, r.message, lectures.length], [0, "[pr-watch] PR #7 : CI verte (1 contrôle(s)).", 7]);
+});
+
+test("QUA-100 trois lectures en échec de suite, ou délai atteint : « non exécuté », jamais « verte » (QUA-013)", async () => {
+  for (const [timeout, lectures] of [
+    [30, 4],
+    [0.25, 2],
+  ]) {
+    const { gh, appels } = faux([enCours(), null]);
+    const r = await watch({ gh, timeout, T: texts(tmp()), localHead: () => undefined, ...horloge() });
+    assert.deepEqual([r.code, appels.length], [2, lectures], `délai ${timeout} min`);
+    assert.match(r.message, /suivi non exécuté : gh injoignable/);
+  }
+});
+
+test("QUA-100 appel à la forge en échec : la dernière ligne de son erreur est affichée, la réponse inchangée", () => {
+  const lignes = [];
+  const reponses = [
+    { status: 0, stdout: "{}", stderr: "" },
+    { status: 1, stdout: "", stderr: "avis\nHTTP 502\n" },
+    { status: null, stdout: "", error: new Error("spawnSync gh ETIMEDOUT") },
+    { status: 1, stdout: "" },
+  ];
+  for (const attendue of reponses)
+    assert.equal(
+      traced(
+        (l) => lignes.push(l),
+        () => attendue,
+      )("gh", [], {}),
+      attendue,
+    );
+  assert.deepEqual(lignes, [
+    "[pr-watch] gh en échec : HTTP 502",
+    "[pr-watch] gh en échec : spawnSync gh ETIMEDOUT",
+    "[pr-watch] gh en échec : code 1",
+  ]);
 });

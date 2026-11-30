@@ -49,6 +49,12 @@ release renames this section to its version.
   that skips jobs inside the pull request run itself, as the delivered GitHub
   workflow does (the release gesture waits through it too). It still waits when
   that run is not seen finished, or when the runs cannot be listed.
+- `pr-watch` no longer gives up on a single failed read of a pull request it
+  was already following: it gives up after three failures in a row, and now
+  shows the error of each failed forge call.
+- `state.mjs reopen` no longer takes a pattern of the brief's scope block
+  (`folder/*`) for a file to restore, which brought back files the branch had
+  moved or deleted and made the reopening fail.
 - GitHub CI: a pull request could be merged before its own `checks` had run.
   The branch push on the same commit reported the same required name: skipped
   in favor of the open pull request it succeeded without playing anything,
