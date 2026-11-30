@@ -153,6 +153,7 @@ Le tag est une commande Git ; la release (page, notes, fichiers joints) est un o
 
 - `QUA-235` — ancien critère : « les sondages drwil-accept, drwil-verdict, drwil-move et drwil-detour passent par le même chemin » — raison : sous Copilot CLI, le sondage `drwil-release` y passe aussi ; la lecture de la seule réponse humaine et les refus ne changent pas (validé le 2026-11-28)
 - `QUA-063` — ancien critère : « les cinq sondages préparés » — raison : le sondage de la release en un geste est le sixième préparé sous Copilot CLI, et la matrice en liste déjà six ; toujours aucun essai interactif réel (validé le 2026-11-30)
+- `.githooks/pr-watch.test.mjs` — deux tests ajoutés pour `QUA-100` ; la fausse forge des anciens tests répond « illisible » à la liste des runs sans consommer de vue ; aucune assertion existante changée ni retirée (validé par le demandeur le 2026-11-30)
 - `.githooks/acceptance-sheet-texts.mjs` — message de refus propre à GitLab quand des OS sont exigés (validé par le demandeur le 2026-11-29)
 - `.githooks/acceptance-sheet.mjs` — la barrière des OS exigés reçoit la forge et refuse sur GitLab avec ce message, sans lecture `gh` (validé par le demandeur le 2026-11-29)
 - `.githooks/create-release-texts.mjs` — textes GitLab, publication incomplète et version attendue ; refus des chemins propres à GitHub (validé par le demandeur le 2026-11-29)
