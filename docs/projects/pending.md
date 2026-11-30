@@ -140,6 +140,8 @@ d'un outil) la dit dans son statut.
 
 ### En tête de la 0.11.3 : montée de version bloquée (2026-11-28)
 
+- [ ] [IA] [P0] (0.11.3) Publier une release en un seul geste, livré dans le kit, GitHub et GitLab ; prêt (cadré le
+  2026-11-28) — `docs/projects/release-en-un-geste.md`.
 - [ ] [IA] [P0] (0.11.3) La PR de mise à jour de drwil valide ses tranches ; prêt (cadré le 2026-11-28) —
   `docs/projects/montee-tranches-refusees.md`.
 - [ ] [IA] [P0] (0.11.3) Une clé `concurrency` du projet ne bloque plus la mise à jour de la CI ; prêt (cadré le
