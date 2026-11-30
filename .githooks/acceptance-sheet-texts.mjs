@@ -36,6 +36,8 @@ const TEXTS = {
       "CI verte manquante sur le commit {0} pour : {1} (release.requiredOs ; un job aux étapes de test sautées ne compte pas). Lancer le workflow à la main sur ce commit (`{2}`), attendre ces OS verts, puis relancer",
     gateUnreadable:
       "CI illisible sur le commit {0} (gh indisponible ou sans réponse) : {1} non vérifié(s) (release.requiredOs), jamais une release devinée verte. Vérifier gh, ou lancer le workflow (`{2}`), puis relancer",
+    gateGitlab:
+      "release.requiredOs renseigné : aucun OS testé n'est prouvable sur la CI GitLab (cette lecture est propre à GitHub) ; pour publier, vider release.requiredOs dans .drwil/ia-first.json",
     gateBad: "release.requiredOs vaut {0} dans .drwil/ia-first.json : une liste de libellés de runner (ex. « ubuntu-latest ») attendue",
     gateDryRun: "[release] ⚠ --dry-run : sans cette CI verte, la création serait refusée — {0}",
   },
@@ -72,6 +74,8 @@ const TEXTS = {
       "no green CI on commit {0} for: {1} (release.requiredOs; a job whose test steps were skipped does not count). Run the workflow by hand on this commit (`{2}`), wait for these OS to be green, then run again",
     gateUnreadable:
       "CI unreadable on commit {0} (gh unavailable or not answering): {1} not checked (release.requiredOs), never a release guessed green. Check gh, or run the workflow (`{2}`), then run again",
+    gateGitlab:
+      "release.requiredOs is set: no tested OS can be proven on GitLab CI (that reading is GitHub only); to publish, empty release.requiredOs in .drwil/ia-first.json",
     gateBad: 'release.requiredOs is {0} in .drwil/ia-first.json: a list of runner labels (e.g. "ubuntu-latest") expected',
     gateDryRun: "[release] ⚠ --dry-run: without this green CI, the creation would be refused — {0}",
   },

@@ -86,11 +86,12 @@ export function reopen(root, { gh = ghRun, glab = glabRun, forge = changeForge(r
     text = closing ? raw("show", `${closing}^:${brief}`) : null;
     if (!text) return refused("reopenNoBrief", brief, branch);
   }
+  // A pattern (`*`) is not a file: checked out, it would bring back every file it matches.
   // Files the brief cites (code spans, scope block) that the branch deleted, the origin intention first: the restored
   // brief would otherwise cite a missing path and the commit be refused. Never a file deleted elsewhere than on the branch.
   const briefText = text ?? readFileSync(join(root, brief), "utf8");
   const cited = [
-    ...new Set([...briefText.matchAll(/`([^`\s*]+\/[^`\s*]*[^`\s*/])`|^\s+- (\S+\/\S*[^\s/])$/gm)].map((m) => m[1] ?? m[2])),
+    ...new Set([...briefText.matchAll(/`([^`\s*]+\/[^`\s*]*[^`\s*/])`|^\s+- ([^\s*]+\/[^\s*]*[^\s*/])$/gm)].map((m) => m[1] ?? m[2])),
   ].filter((f) => f !== brief && !f.includes("..") && !f.includes("://") && missing(f) && lastDeletion(f));
   const restoredFiles = [...(text === null ? [] : [brief]), ...cited];
   let cancelled = "";

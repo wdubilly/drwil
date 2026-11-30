@@ -10,10 +10,10 @@
 //   replayed against the scope of the brief named by its `Drwil-Brief` trailer, read in its
 //   parent. A commit is judged by its parent's rules: without a gate in the parent, it is not
 //   checked.
-// A kit update commit (trailer `Drwil-Kit-Update`, scope-gate-kit.mjs) is judged on its files outside the kit manifest only.
+// A kit update commit (`Drwil-Kit-Update`, scope-gate-kit.mjs) is judged on its files outside the kit manifest only, a
+// release commit (`Drwil-Release`, scope-gate-release.mjs) on those a version bump does not explain.
 // A file derived from the scope (scope-derived.mjs, never a rules file) is admitted as if cited; at commit time, said.
-// Severity: `scopeGate` setting (off | warning | blocking), warning if missing. A commit that changes the
-// scope block of the active brief always shows a warning, whatever the setting (QUA-213).
+// Severity: `scopeGate` setting (off | warning | blocking), warning if missing; a scope block changed always warns (QUA-213).
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { contractsAddedOnly, isHookTest, isRegistry, rulesFiles, weakenedTests } from "./detour.mjs";
@@ -23,16 +23,16 @@ import { LOT_TRAILER, lotStatus } from "./state-lots.mjs";
 import { git, reference, replaying, resolution, scopeChange } from "./scope-gate-merge.mjs";
 import { TRAILER, texts } from "./scope-gate-texts.mjs";
 import { KIT_ENV, KIT_TRAILER, nonKitFiles } from "./scope-gate-kit.mjs";
+import { replayedOutsideRelease, stagedOutsideRelease } from "./scope-gate-release.mjs";
 import { derivation, isRulesFile, revisionContext } from "./scope-derived.mjs";
 
 // Attestations pass like briefs: a human proof already guarded by `drwil attest` (terminal required, contract
 // fingerprint), reviewed; subjecting them to the scope would force widening every brief in order to close. The consumption log likewise: its line is written in CLOSING,
 // for the closing commit (`consumption.mjs --record`). The closing proof likewise (QUA-084): the
 // closing writes it in CLOSING, for the closing commit, and refuses to close without it.
-// The scoping recipes' outputs (value discovery, risk audit — French and English names) are scoping
-// work, written in SCOPING: exact names, never a broad pattern on docs/. The release notes
-// likewise (`docs/recettes/`): written by `recette-note.mjs` and committed by git plumbing, with no
-// hook, so no trailer, while no brief is active; reviewed in their pull request.
+// The scoping recipes' outputs (value discovery, risk audit, both languages) are written in SCOPING: exact names,
+// never a broad pattern on docs/. The release notes likewise (`docs/recettes/`): written by `recette-note.mjs` and
+// committed by git plumbing, with no hook, so no trailer, while no brief is active; reviewed in their pull request.
 export const OUT_OF_SCOPE = [
   "docs/projects/*",
   "docs/intentions/*",
@@ -106,7 +106,7 @@ function checkBranch(root, base, { outOfScope, cfg }) {
     // A kit update (`drwil init`): the files its manifest explains are not judged, any other one is, as usual.
     if (git(root, ["log", "-1", `--format=%(trailers:key=${KIT_TRAILER},valueonly)`, c]).trim())
       files = nonKitFiles(root, `${c}^`, c, files);
-    const subject = outsideBriefFiles(files, outOfScope);
+    const subject = replayedOutsideRelease(root, c, outsideBriefFiles(files, outOfScope));
     if (!subject.length) continue;
     const values = git(root, ["log", "-1", `--format=%(trailers:key=${TRAILER},valueonly)`, c])
       .split("\n")
@@ -157,7 +157,7 @@ export function checkScope(root, { cfg = {}, staged = null, env = process.env } 
     // `init` sets KIT_ENV for the commit of a kit update only: the files its manifest explains are not judged.
     const files = resolution(root, staged);
     problems = checkIndex({
-      files: env[KIT_ENV] ? nonKitFiles(root, "HEAD", null, files) : files,
+      files: stagedOutsideRelease(root, state, env, env[KIT_ENV] ? nonKitFiles(root, "HEAD", null, files) : files),
       state,
       patterns: ctx.patterns,
       outOfScope,

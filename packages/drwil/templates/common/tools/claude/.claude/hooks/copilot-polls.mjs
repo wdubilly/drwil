@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // QUA-235 : les sondages préparés (attestation, acceptation des critères, verdict de recette, transition réservée à
-// l'humain, oui au détour) sous Copilot CLI. Forme réelle relevée dans ses journaux de session (2026-11-14 et 15) :
+// l'humain, oui au détour, accord de release) sous Copilot CLI. Forme réelle relevée dans ses journaux de session (2026-11-14 et 15) :
 // `ask_user` prend `message` et `requestedSchema` (un champ `enum`), le preToolUse natif porte `toolCalls[]`, pas
 // `toolName` / `toolArgs`, le postToolUse `toolCallId` et `toolResult.textResultForLlm` (« User responded: <valeur> »).
 // L'ancienne lecture attendait `question` / `choices` et `toolArgs` en preToolUse : rien n'était préparé, la réponse
@@ -12,6 +12,7 @@ import { acceptanceHook } from "./accept-poll.mjs";
 import { attestationHook } from "./attest-poll.mjs";
 import { detourHook } from "./detour-poll.mjs";
 import { moveHook } from "./move-poll.mjs";
+import { releaseHook } from "./release-poll.mjs";
 import { verdictHook } from "./verdict-poll.mjs";
 
 const HOOKS = {
@@ -20,6 +21,7 @@ const HOOKS = {
   "drwil-verdict": verdictHook,
   "drwil-move": moveHook,
   "drwil-detour": detourHook,
+  "drwil-release": releaseHook,
 };
 export const HEADERS = Object.keys(HOOKS);
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
@@ -121,7 +123,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
     console.log(JSON.stringify(copilotArgs(JSON.parse(readFileSync(0, "utf8"))), null, 2));
   } catch (e) {
     console.error(
-      `✗ copilot-polls : ${e.message} — passer la sortie d'une préparation drwil (attest-poll, state.mjs poll, release-verdict-poll).`,
+      `✗ copilot-polls : ${e.message} — passer la sortie d'une préparation drwil (attest-poll, state.mjs poll, release-verdict-poll, release-gesture poll).`,
     );
     process.exitCode = 2;
   }

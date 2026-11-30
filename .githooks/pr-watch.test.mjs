@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bucket, ghJson, localTip, look, parseArgs, texts, watch } from "./pr-watch.mjs";
 import { changeForge, ciChecks } from "./close-checks.mjs";
+import { settledByPrRun, traced } from "./pr-checks-early.mjs";
 import { lookMain, mainCiGate, mainCiRefusal, mainTip, originForge, PROOF } from "./pr-watch-main.mjs";
 import { MESSAGES_EN } from "./state-messages-en.mjs";
 import { MESSAGES_FR } from "./state-messages-fr.mjs";
@@ -19,6 +20,8 @@ function faux(vues) {
   const appels = [];
   const gh = (args) => {
     appels.push(args.join(" "));
+    // La liste des runs est une autre question que les vues de la PR : sans réponse ici (illisible), elle n'en consomme aucune.
+    if (args[0] === "run" && args.includes("--commit")) return null;
     return vues.length > 1 ? vues.shift() : vues[0];
   };
   return { gh, appels };
@@ -928,4 +931,129 @@ test("QUA-314 : les retouches de cadrage d'une conversation vont sur une branche
   // Copies installées identiques au gabarit (npm run installer-depot).
   for (const f of ["scope-a-workstream/SKILL.md", "start-a-workstream/SKILL.md"])
     assert.equal(readFileSync(join(racine, ".claude/skills", f), "utf8"), readFileSync(join(gabarit, f), "utf8"), f);
+});
+
+// --- Contrôles sautés jusque dans le run de la PR : pas d'attente une fois ce run terminé (QUA-100) ---
+
+const lien = (r) => `https://github.com/o/r/actions/runs/${r}/job/9`;
+const duRun = (r, name, conclusion) => ({ ...run(name, "COMPLETED", conclusion), workflowName: "ia-first", detailsUrl: lien(r) });
+/** Forme d'une PR de la CI livrée : le run du push (11) et celui de la PR (22) sautent tous deux `shard` et l'alerte. */
+const ciLivree = [
+  duRun(11, "plan", "SUCCESS"),
+  duRun(22, "plan", "SUCCESS"),
+  duRun(11, "shard", "SKIPPED"),
+  duRun(22, "shard", "SKIPPED"),
+  duRun(22, "checks", "SUCCESS"),
+  duRun(11, "checks (push)", "SUCCESS"),
+  duRun(11, "alert", "SKIPPED"),
+  duRun(22, "alert", "SKIPPED"),
+];
+const RUNS = [
+  { databaseId: 11, event: "push", status: "completed" },
+  { databaseId: 22, event: "pull_request", status: "completed" },
+];
+
+/** Forge simulée : la PR d'un côté, la liste des runs du commit de tête de l'autre. */
+async function suivre(controles, runs) {
+  const h = horloge();
+  const appels = [];
+  const gh = (args) => {
+    appels.push(args.join(" "));
+    return args[0] === "run" ? runs : { ...ouverte(...controles), headRefOid: NOUVEAU };
+  };
+  const r = await watch({ gh, T: texts(tmp()), localHead: () => NOUVEAU, ...h });
+  return { r, ms: h.ecoule(), appels };
+}
+
+test("QUA-100 sautés présents dans le run de la PR terminé : « verte » tout de suite, sur la liste des runs du commit de tête", async () => {
+  for (const event of ["pull_request", "pull_request_target"]) {
+    const { r, ms, appels } = await suivre(ciLivree, [RUNS[0], { ...RUNS[1], event }]);
+    assert.deepEqual([r.code, r.message, ms], [0, "[pr-watch] PR #7 : CI verte (4 contrôle(s)).", 0], event);
+    assert.ok(
+      appels.some((a) => a.startsWith(`run list --commit ${NOUVEAU} `)),
+      appels.join(" | "),
+    );
+  }
+});
+
+test("QUA-100 au moindre doute sur les sautés : le délai de grâce est attendu comme avant", async () => {
+  const pushVisible = ciLivree.filter((c) => c.detailsUrl === lien(11));
+  const cas = {
+    "seul le run du push est visible": [pushVisible, [RUNS[0]]],
+    "run de la PR pas terminé": [ciLivree, [RUNS[0], { ...RUNS[1], status: "in_progress" }]],
+    "liste des runs illisible": [ciLivree, null],
+    "liste des runs inattendue": [ciLivree, { message: "erreur" }],
+    "un sauté absent du run de la PR": [[...ciLivree, duRun(11, "deploy", "SKIPPED")], RUNS],
+    "même nom, autre workflow": [[...ciLivree, { ...duRun(11, "shard", "SKIPPED"), workflowName: "autre" }], RUNS],
+    "contrôle sauté sans lien de run": [[...ciLivree, run("externe", "COMPLETED", "SKIPPED")], RUNS],
+  };
+  for (const [nom, [controles, runs]] of Object.entries(cas)) {
+    const { r, ms } = await suivre(controles, runs);
+    assert.equal(ms, 180_000, nom);
+    assert.equal(r.code, 0, nom);
+  }
+});
+
+test("QUA-100 statut de commit, sans nom de contrôle ni de workflow : lu par son contexte", async () => {
+  const reussi = { context: "externe", state: "SUCCESS" };
+  const { r, ms } = await suivre([...ciLivree, reussi], RUNS);
+  assert.deepEqual([r.code, ms], [0, 0]);
+  // Un sauté qui n'a qu'un contexte : le doute n'est levé que si son lien mène au run de la PR terminé.
+  const saute = { context: "externe", detailsUrl: lien(22) };
+  const lire = (c) =>
+    settledByPrRun(
+      [c],
+      NOUVEAU,
+      () => RUNS,
+      () => true,
+    );
+  assert.deepEqual([lire(saute), lire({ context: "externe" })], [true, false]);
+});
+
+// --- Une lecture manquée au milieu du suivi ne l'abandonne pas (QUA-100) ---
+
+const enCours = () => ouverte(run("a", "IN_PROGRESS", ""));
+const verte = () => ouverte(run("a", "COMPLETED", "SUCCESS"));
+
+test("QUA-100 lecture en échec après une lecture réussie : réessayée ; deux échecs de suite passent, le compte repart", async () => {
+  const h = horloge();
+  const { gh, appels } = faux([enCours(), null, null, enCours(), null, null, verte()]);
+  const r = await watch({ gh, T: texts(tmp()), localHead: () => undefined, ...h });
+  const lectures = appels.filter((a) => a.includes("statusCheckRollup"));
+  assert.deepEqual([r.code, r.message, lectures.length], [0, "[pr-watch] PR #7 : CI verte (1 contrôle(s)).", 7]);
+});
+
+test("QUA-100 trois lectures en échec de suite, ou délai atteint : « non exécuté », jamais « verte » (QUA-013)", async () => {
+  for (const [timeout, lectures] of [
+    [30, 4],
+    [0.25, 2],
+  ]) {
+    const { gh, appels } = faux([enCours(), null]);
+    const r = await watch({ gh, timeout, T: texts(tmp()), localHead: () => undefined, ...horloge() });
+    assert.deepEqual([r.code, appels.length], [2, lectures], `délai ${timeout} min`);
+    assert.match(r.message, /suivi non exécuté : gh injoignable/);
+  }
+});
+
+test("QUA-100 appel à la forge en échec : la dernière ligne de son erreur est affichée, la réponse inchangée", () => {
+  const lignes = [];
+  const reponses = [
+    { status: 0, stdout: "{}", stderr: "" },
+    { status: 1, stdout: "", stderr: "avis\nHTTP 502\n" },
+    { status: null, stdout: "", error: new Error("spawnSync gh ETIMEDOUT") },
+    { status: 1, stdout: "" },
+  ];
+  for (const attendue of reponses)
+    assert.equal(
+      traced(
+        (l) => lignes.push(l),
+        () => attendue,
+      )("gh", [], {}),
+      attendue,
+    );
+  assert.deepEqual(lignes, [
+    "[pr-watch] gh en échec : HTTP 502",
+    "[pr-watch] gh en échec : spawnSync gh ETIMEDOUT",
+    "[pr-watch] gh en échec : code 1",
+  ]);
 });

@@ -156,16 +156,31 @@ Claude Code, Copilot CLI, Gemini CLI et Codex : consignes, hooks et
 commandes adaptés à chaque outil ; la matrice de compatibilité dit ce qui
 est tenu, outil par outil, avec sa date d'essai.
 
-## Modules optionnels
+## Release
 
-- Tableau de bord HTML statique de l'avancement (`/drwil-progress`).
-- Release (`/drwil-release`) : examen du README, des fonctionnalités et de
-  la carte avant le tag, tag et note GitHub avec le tarball, ou candidate
-  avec sa fiche de recette, verdict humain puis promotion ; la note de
-  recette de chaque version arrive par une PR dédiée ; `release.mode` choisit
+- Module de release (`/drwil-release`), installé par défaut à l'installation
+  comme à la mise à jour, sans rien publier ; une version du projet n'est
+  jamais écrasée, `init` laisse alors tout le module et le dit (QUA-340). Il
+  couvre : examen du README, des fonctionnalités et de
+  la carte avant le tag, tag et release avec le tarball sur GitHub ou GitLab,
+  ou (GitHub seulement) candidate avec sa fiche de recette, verdict humain
+  puis promotion, la note de recette arrivant alors par une PR dédiée (en
+  publication directe, elle est le corps de la release) ; `release.mode` choisit
   `solo` (publication directe, par défaut) ou `team` (candidate exigée) ;
   `release.requiredOs` (absent par défaut) refuse la release et la promotion
   tant qu'un OS exigé n'a pas sa CI verte sur le commit (QUA-268).
+- Release en un geste (`release.mode` à `solo`), sur GitHub et GitLab : une
+  seule réponse humaine, donnée sur la version et son contenu, mène de la
+  montée de version à la release publiée ; au moindre doute rien n'est publié
+  et la cause est dite, et un tag sans release n'est jamais un succès
+  (QUA-341, QUA-342, QUA-344, QUA-346, QUA-347). Éprouvé avec des forges
+  simulées seulement. Sur GitLab, `release.requiredOs` fait refuser le geste ;
+  la candidate, le verdict et la promotion, propres à GitHub, le disent et
+  s'arrêtent avant tout appel `gh`.
+
+## Modules optionnels
+
+- Tableau de bord HTML statique de l'avancement (`/drwil-progress`).
 - Suivi de la CI d'une PR (`.githooks/pr-watch.mjs`) : verte, fusionnée ou
   rouge avec le contrôle en échec.
 

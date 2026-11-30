@@ -1,16 +1,48 @@
-# Recipe: create a release (tag + GitHub note)
+# Recipe: create a release (tag + release note)
 
 Goal: mark a merged workstream with a Git tag (`vX.Y.Z`) and a release
-note, without publishing to npm and without committing any file
+note, on GitHub (`gh`) or GitLab (`glab`), the forge being detected from
+the repository, without publishing to npm and without committing any file
 (compatible with a "no direct commit on the main branch" contract, if
 adopted).
 
-This is **not installed by default** in the kit's template: the script
-is an optional module, like the dashboard — see the README in
-`templates/common/optional/create-release/` (module shipped by the kit
-package). On this repository, it is already activated as
-`.githooks/create-release.mjs`. Like a commit or a push, this script only
-runs on the user's explicit request, never on its own in CI.
+The release module is **installed by default** by the kit, at
+installation and at update; installing it publishes nothing. On this
+repository it comes from the template
+(`packages/drwil/templates/common/base/.githooks/`). Like a commit or a
+push, its scripts only run on the user's explicit request, never on their
+own in CI.
+
+## What is installed
+
+In `.githooks/`: `.githooks/create-release.mjs` (if present) computes the
+version, posts the tag and the release (its messages and version logic in
+`.githooks/create-release-texts.mjs` (if present) and
+`.githooks/create-release-version.mjs` (if present));
+`.githooks/release-review.mjs` (if present) reviews `README.md`,
+`docs/features.md` and `docs/architecture.md` before any tag, preview
+included: a document unchanged since the latest tag must be recorded
+« unchanged » with its reason, one line of `docs/release-review.md`
+(if present) (`- vX.Y.Z — README.md — unchanged: <reason>`, the document's
+name between backticks), and a document still carrying skeleton text
+blocks the release; `.githooks/acceptance-sheet.mjs` (if present) writes
+the candidate's sheet (with `.githooks/acceptance-sheet-texts.mjs`
+(if present) and `.githooks/acceptance-sheet-works.mjs` (if present));
+`.githooks/release-verdict.mjs` (if present) and
+`.githooks/release-verdict-poll.mjs` (if present) record the human
+verdict; `.githooks/promote-release.mjs` (if present) promotes; and
+`.githooks/recette-note.mjs` (if present) writes the acceptance note (with
+`.githooks/recette-note-texts.mjs` (if present)).
+
+**A version of the project is never overwritten.** A file of the module
+that `drwil init` never installed and that differs from every version the
+kit published (a project's own script of the same name, or a manual copy
+changed since) is left as it is; `init` then writes **no** file of the
+module, so that two versions are never mixed, and says which files hold it
+back. To move to the kit's version: on a branch, move or delete those
+files, commit, then run `npx drwil init` again. An untouched manual copy
+of an earlier version is refreshed; a file installed by the kit then
+changed by the project is kept and reported, like any kit file.
 
 ## Publication green light
 
@@ -45,8 +77,9 @@ successful CI job that really ran its test steps on the commit concerned
 never counts, nor in the acceptance sheet. The refusal names the missing
 OS and the command; `gh` unavailable is a refusal too, never a release
 guessed green; `--dry-run` says it without refusing. The setting is
-absent by default in the kit's template (an update never adds it). The
-order is then:
+absent by default in the kit's template (an update never adds it). On
+GitLab no OS can be proven: the refusal says so without calling `gh`;
+empty the setting to publish. On GitHub, the order is then:
 
 1. Run the workflow on the commit to release:
    `gh workflow run ia-first.yml --ref master`.
@@ -54,7 +87,11 @@ order is then:
 3. Create the release (method below). A candidate's tag push also runs
    the three OS on its commit: wait for it before the promotion.
 
-## Method (once the module is activated)
+## Method
+
+On GitLab the release is created by `glab release create` (never over an
+existing one), so `glab` must be installed and logged in; `gh` plays that
+part on GitHub.
 
 1. Preview without creating anything: `node .githooks/create-release.mjs
    --dry-run` — shows the last tag, the detected bump (major/minor/patch)
@@ -74,8 +111,10 @@ order is then:
    « Unreleased » above it).
 3. Create for real, after the human's agreement or with the green light
    given at launch (see above): `node .githooks/create-release.mjs`
-   (annotated tag pushed to `origin`, then `gh release create
-   --generate-notes` if `gh` is available and authenticated).
+   (annotated tag pushed to `origin`, then `gh release create` or
+   `glab release create`, with `--notes-file <acceptance note>`, if the
+   tool is available and authenticated; the note « without verdict » is the
+   body of the release).
 4. If the repo contains one or more publishable npm packages (tracked
    package.json, with a `name`, without `"private": true`), a tarball
    (`npm pack`) is built for each and attached as a downloadable asset on
@@ -88,6 +127,11 @@ order is then:
    fix is in place — never rewrite shared history.
 
 ## Acceptance before publication (candidate, verdict, promotion)
+
+GitHub only: candidates, their verdict and their promotion are not
+supported on GitLab, which has no pre-release. There, `--candidate`
+(preview included), the verdict and the promotion say so and stop before
+any call to the forge; `team` mode has no path there yet.
 
 When an acceptance team that does not read the repository validates each
 version, its approval conditions the publication: it tests the tarball
@@ -138,14 +182,85 @@ before the final release.
    says so with the catch-up command (`node .githooks/recette-note.mjs
    vX.Y.Z <note file>`, or `gh pr create` when only the PR failed) and the
    note is kept in a file. A version released directly, without a
-   candidate, gets the same note marked « without verdict » (with a « to
-   complete » block for the human); `--dry-run` shows the note without
-   creating any branch or PR.
+   candidate (mode `solo`), gets the same note marked « without verdict »
+   (with a « to complete » block for the human) as the **body of its
+   release** (`gh release create --notes-file`, or
+   `glab release create --notes-file` on GitLab): no branch, no PR.
+   `--dry-run` shows the note and where it goes, without creating anything.
+
+## From the version bump to the release, in one run
+
+`.githooks/release-gesture.mjs` (if present) chains the whole path for
+`release.mode` `solo` on GitHub or GitLab: the version (the one the packages already
+carry past the latest tag, otherwise computed from the commits), the
+changelog (the entries of « Unreleased » move under the version), the
+documents you prepared without committing them (the review of the previous
+section must be done), a version commit on a branch `release/vX.Y.Z`, the
+project's trial, a pull request, its CI, the merge of the very commit
+tested, the CI of the main branch on the merge commit, the required OS (it
+runs the workflow itself), then the tag and the release.
+
+- `node .githooks/release-gesture.mjs` **only shows the announcement**:
+  version, content and files. It publishes nothing.
+- **The gesture**: one human answer, given on that announcement, leads to
+  the published release. It is recorded only in one of two ways, never by
+  an option, an argument or a piped text, and the agent can neither give it
+  nor replace it:
+  - from the chat, `node .githooks/release-gesture.mjs poll` prints the
+    `drwil-release` poll (it writes nothing); the agent asks it unchanged
+    (Copilot CLI: piped through `node .claude/hooks/copilot-polls.mjs`),
+    and only the human's answer, read by the tool's hook
+    (`.claude/hooks/release-poll.mjs` (if present)), records the agreement.
+    No `[drwil]` message after the answer: nothing is recorded, use the
+    terminal;
+  - without a poll in the tool, **the human** runs
+    `node .githooks/release-gesture.mjs agree` in an interactive terminal
+    and types the announced version; it records the agreement and publishes
+    at once.
+- After the poll, `node .githooks/release-gesture.mjs run` (in the
+  background: each step waits up to an hour) publishes what was agreed.
+  A changed version or content stops it.
+- The agreement is kept in the governance state: a resuming session reads
+  it in the state reminder and runs `run` again. After an interruption that
+  left a tag, `run` says whether the release is published or incomplete.
+  It is cleared once published or failed: a new attempt needs a new answer.
+  Starting a workstream drops it; so does
+  `node .githooks/release-gesture.mjs cancel`, which, during a run, stops
+  it before the tag.
+- It starts from the main branch, up to date, in `SCOPING`, with nothing
+  modified but the release documents and changelogs.
+- **Safe stops**: a failing check, a red or missing CI, a missing required
+  OS, a failing trial, another version or content than announced, a main
+  branch that moved: nothing is published and the cause is said. The pull
+  request not merged is closed, its branch kept, your prepared documents put
+  back. After a merge, the version stays on the main branch without a tag:
+  fix the cause (through a pull request if it is the code) and run it again.
+  It never fixes code.
+- **On GitLab** the path is the same, through `glab`: a merge request, its
+  pipeline, its merge through the API held to the commit tested, the push
+  pipelines of the main branch, then the tag and the release
+  (`.githooks/release-gesture-gitlab.mjs` (if present)). It needs merge
+  commits (« Merge method »: merge commit, with or without semi-linear
+  history; fast-forward is refused before merging), and `release.requiredOs`
+  must be absent: no required OS can be proven on GitLab, so the gesture
+  refuses at once.
+- **Incomplete publication** (tag without its release, release left a
+  draft or missing a file, or state unknown): exit code 3 and the catch-up
+  command. It is never reported as a success.
+- Optional setting `release.trial` in `.drwil/ia-first.json`: a command of
+  the project, run on the version commit before anything is pushed; it must
+  succeed and leave the working tree clean.
+
+`.githooks/create-release.mjs` (if present) also exits with code 1 when the release fails
+after the tag (the catch-up command is given), and removes a tag it could
+not push.
 
 ## Assumed limits
 
-- Designed for GitHub (`gh release create`); on GitLab, only the Git tag
-  is posted by the script, the release note still needs to be created
-  via the GitLab Releases API (best-effort, not covered).
+- The one-run path needs a CI that runs on pushes to the main branch and
+  merge commits allowed; without either, it stops and publishes nothing.
+- Candidates, the acceptance verdict, the promotion and the proof of
+  `release.requiredOs` read GitHub only; on GitLab, publish directly
+  (`release.mode` `solo`).
 - Never publishes to npm: a separate decision, out of scope for this
   recipe.

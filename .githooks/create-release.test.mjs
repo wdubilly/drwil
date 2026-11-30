@@ -1,12 +1,13 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { candidateTag, decideVersion, detectBump, publicPackages, packageVersions, nextVersion } from "./create-release.mjs";
 import { sha256 } from "./acceptance-sheet.mjs";
+import { gitlabRefusal } from "./create-release-texts.mjs";
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
@@ -203,7 +204,7 @@ test("release sans paquet : gh appelé sans tarball", posix, () => {
 test("gh indisponible : le tag reste, la commande de rattrapage est donnée (avec ou sans tarball)", posix, () => {
   const sans = depot();
   let r = lancer(sans.racine, [], chemin());
-  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.status, 1, r.stderr);
   assert.match(r.stderr, /la release GitHub a échoué/);
   assert.match(r.stderr, /rattraper à la main : gh release create v0\.1\.0 --title v0\.1\.0 --notes-file \S+recette-v0\.1\.0\.md\n/);
   const avec = depot({ "a/package.json": JSON.stringify({ name: "a", version: "1.0.0" }) });
@@ -276,7 +277,7 @@ test(
   () => {
     const { racine, origine } = depotCandidat();
     const r = lancer(racine, [], chemin({ npm: NPM_PACK, gh: "exit 1" }));
-    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.status, 1, r.stderr);
     assert.equal(git(origine, "tag", "-l"), "v1.1.0");
     const [, fichier] = /--notes-file (\S+)/.exec(r.stderr);
     assert.match(readFileSync(fichier, "utf8"), /^# Note de recette de v1\.1\.0\n/);
@@ -346,7 +347,7 @@ test("QUA-051 : --candidate publie une pré-release avec tarball et fiche de rec
 test("QUA-051 : --candidate, gh indisponible : le tag reste, la commande de rattrapage est donnée", posix, () => {
   const { racine } = depotCandidat();
   const r = lancer(racine, ["--candidate"], chemin({ npm: NPM_PACK }));
-  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.status, 1, r.stderr);
   assert.match(
     r.stderr,
     /rattraper à la main : gh release create v1\.1\.0-rc\.1 .*a-1\.1\.0\.tgz .*recette-v1\.1\.0-rc\.1\.md --prerelease/,
@@ -507,13 +508,108 @@ test("QUA-268 : les trois OS exigés verts — la release est créée ; réglage
   assert.equal(git(autre.origine, "tag", "-l"), "v1.1.0");
 });
 
-test("QUA-268 : la recette et le README du module disent l'ordre — lancer le workflow, attendre les OS verts, créer la release", () => {
+test("QUA-268 : la recette dit l'ordre — lancer le workflow, attendre les OS verts, créer la release", () => {
   const racine = join(dirname(SCRIPT), "..");
   const recette = readFileSync(join(racine, "docs/recipes/create-a-release.md"), "utf8");
-  const readme = readFileSync(join(racine, "packages/drwil/templates/common/optional/create-release/README.md"), "utf8");
+  const livree = readFileSync(join(racine, "packages/drwil/templates/common/base/docs/recipes/create-a-release.md"), "utf8");
   assert.match(
     recette,
     /1\. Run the workflow on the commit to release:\s+`gh workflow run ia-first\.yml --ref master`\.\n2\. Wait for the three OS to be green[^\n]*\n3\. Create the release/,
   );
-  assert.match(readme, /Order: run the workflow on the\s+commit[\s\S]*wait for every\s+required OS to be green, then create the release/);
+  assert.match(
+    livree,
+    /gh workflow run <workflow file> --ref <branch>[\s\S]*2\. Wait for every required OS to be green[\s\S]*?\n3\. Create the release/,
+  );
+});
+
+test("QUA-341 --expect : une autre version que l'annoncée, ou un tarball manquant, refuse avant tout tag", posix, () => {
+  const { racine, origine } = depotCandidat();
+  for (const args of [["--expect", "v1.2.0"], ["--expect"]]) {
+    const r = lancer(racine, args, chemin({ npm: NPM_PACK, gh: "exit 0" }));
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /la version calculée \(v1\.1\.0\) n'est pas la version attendue/);
+  }
+  const r = lancer(racine, ["--expect", "v1.1.0"], chemin({ npm: "exit 1", gh: "exit 0" }));
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stderr, /un tarball manque : rien n'est publié/);
+  assert.equal(git(origine, "tag", "-l"), "");
+  assert.equal(git(racine, "tag", "-l"), "v1.0.0");
+  const ok = lancer(racine, ["--expect", "v1.1.0"], chemin({ npm: NPM_PACK, gh: "exit 0" }));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(git(origine, "tag", "-l"), "v1.1.0");
+});
+
+test("QUA-342 un tag non poussé est retiré en local et la commande échoue, release directe ou candidate", posix, () => {
+  const { racine, origine } = depotCandidat();
+  git(racine, "remote", "set-url", "--push", "origin", join(origine, "absent"));
+  for (const args of [[], ["--candidate"]]) {
+    const r = lancer(racine, args, chemin({ npm: NPM_PACK, gh: "exit 0" }));
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /tag v1\.1\.0(-rc\.1)? non poussé, retiré en local/);
+    assert.equal(git(racine, "tag", "-l"), "v1.0.0");
+  }
+});
+
+/** Le dépôt candidat, vu comme un projet GitLab ; `gh` et `npm` simulés notent chaque appel dans `appels`. */
+function depotGitlab(release) {
+  const d = depotCandidat();
+  ecrire(d.racine, ".gitlab-ci.yml", "stages: []\n");
+  reglerMode(d.racine, release);
+  const appels = join(tmp(), "appels");
+  const PATH = chemin({ gh: `echo gh >> "${appels}"; exit 1`, npm: `echo npm >> "${appels}"; exit 1` });
+  const sansAppelNiTag = () => {
+    assert.equal(existsSync(appels), false, "ni gh ni npm appelés");
+    assert.equal(git(d.racine, "tag", "-l", "v1.1.0*"), "", "aucun tag local");
+    assert.equal(git(d.origine, "tag", "-l"), "", "aucun tag distant");
+  };
+  return { ...d, appels, PATH, sansAppelNiTag };
+}
+
+test("QUA-051 : sur GitLab, --candidate est refusé avant tout tarball et tout tag, --dry-run compris", posix, () => {
+  for (const mode of ["solo", "team"]) {
+    const d = depotGitlab({ mode });
+    for (const args of [["--candidate"], ["--candidate", "--dry-run"]]) {
+      const r = lancer(d.racine, args, d.PATH);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stderr, /release refusée : candidate, verdict et promotion sont propres à GitHub \(GitLab n'a pas de pré-release\)/);
+    }
+    d.sansAppelNiTag();
+  }
+});
+
+test("QUA-201 : en team sur GitLab, le refus ne conseille pas --candidate et dit qu'il n'y a pas encore de chemin", posix, () => {
+  const d = depotGitlab({ mode: "team" });
+  for (const args of [[], ["--dry-run"]]) {
+    const r = lancer(d.racine, args, d.PATH);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /release refusée : mode « team » : pas encore de chemin sur GitLab/);
+    assert.doesNotMatch(r.stderr, /--candidate/);
+  }
+  d.sansAppelNiTag();
+});
+
+test(
+  "QUA-268 : sur GitLab avec des OS exigés, refus propre à GitLab sans lecture ni commande gh ; --dry-run le dit sans refuser",
+  posix,
+  () => {
+    const d = depotGitlab(EXIGES);
+    const r = lancer(d.racine, [], d.PATH);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, /release refusée : release\.requiredOs renseigné : aucun OS testé n'est prouvable sur la CI GitLab/);
+    assert.match(r.stderr, /vider release\.requiredOs dans \.drwil\/ia-first\.json/);
+    assert.doesNotMatch(r.stdout + r.stderr, /gh workflow/);
+    d.sansAppelNiTag();
+    const apercu = lancer(d.racine, ["--dry-run"], d.PATH);
+    assert.equal(apercu.status, 0, apercu.stderr);
+    assert.match(apercu.stdout, /sans cette CI verte, la création serait refusée — release\.requiredOs renseigné/);
+    d.sansAppelNiTag();
+  },
+);
+
+test("QUA-051 : le refus propre à GitLab suit la langue du projet, en français quand le réglage est illisible", () => {
+  const racine = tmp();
+  ecrire(racine, ".gitlab-ci.yml", "stages: []\n");
+  assert.match(gitlabRefusal(racine, "promoteGitlab"), /la promotion est propre à GitHub/);
+  ecrire(racine, ".drwil/ia-first.json", JSON.stringify({ lang: "en" }));
+  assert.match(gitlabRefusal(racine, "promoteGitlab"), /the promotion is GitHub only/);
 });

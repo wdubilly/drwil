@@ -177,6 +177,7 @@ export const MESSAGES_FR = {
   resumeBuildNext: " La preuve de verify est locale : la rejouer (`npx drwil verify --evidence`) avant la clôture.",
   resumeClosingNext: " La clôture est commitée : pousser la branche, puis suivre sa PR.",
   limitsType: "limits : liste de { intent, choice } (choice : now ou note), un chemin une fois, de BUILD à CLOSING",
+  releaseAgreementType: "release_agreement : { version, digest, source, at, pid? }, en SCOPING seulement",
   limitsNotActive: "réponse au sondage des limites ignorée : l'activité est {0}, hors de BUILD à CLOSING ; état inchangé",
   limitsRecorded:
     "réponses de l'humain au sondage des limites enregistrées : {0}. « Traiter maintenant » : la traiter dans ce chantier (élargir le bloc scope dans un commit séparé : cette réponse en est le oui, puce « Contrats modifiés » comprise) ; « Noter en intention » : écrire cette fiche d'intention, jamais une fiche de chantier",

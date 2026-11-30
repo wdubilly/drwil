@@ -44,6 +44,7 @@ files:
   - .githooks/pr-watch-main.mjs
   - .githooks/merge-auto.mjs
   - .githooks/merge-auto-forge.mjs
+  - .githooks/pr-checks-early.mjs
   - .githooks/wait-command.mjs
   - .githooks/wait-command.test.mjs
   - outils/parite-des-outils.test.mjs
@@ -169,6 +170,21 @@ files:
   - .githooks/create-release.mjs
   - .githooks/release-review.mjs
   - .githooks/release-review.test.mjs
+  - .githooks/release-gesture.mjs
+  - .githooks/release-gesture-agreement.mjs
+  - .githooks/release-gesture-files.mjs
+  - .githooks/release-gesture-forge.mjs
+  - .githooks/release-gesture-gitlab.mjs
+  - .githooks/release-gesture-plan.mjs
+  - .githooks/release-gesture-texts.mjs
+  - .githooks/scope-gate-release.mjs
+  - .githooks/release-gesture.test.mjs
+  - .githooks/release-gesture-files.test.mjs
+  - .githooks/release-gesture-forge.test.mjs
+  - .githooks/release-gesture-gitlab.test.mjs
+  - .githooks/release-gesture-plan.test.mjs
+  - .githooks/release-gesture-agreement.test.mjs
+  - .githooks/scope-gate-release.test.mjs
   - .githooks/acceptance-sheet.mjs
   - .githooks/release-verdict.mjs
   - .githooks/release-verdict-poll.mjs

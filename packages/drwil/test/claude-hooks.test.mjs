@@ -967,14 +967,12 @@ test("QUA-235 : sondage drwil-detour (QUA-117) — refusé, cause dite, comme ce
   }
 });
 
-const MODULE_RELEASE = fileURLToPath(new URL("../templates/common/optional/create-release/", import.meta.url));
 const CANDIDATE = "v1.1.0-rc.1";
 
-/** Projet avec le module de release et un gh simulé : le hook du sondage drwil-verdict (QUA-053) s'y joue. */
+/** Projet avec le module de release (de la base du gabarit) et un gh simulé : le hook du sondage drwil-verdict (QUA-053) s'y joue. */
 async function projetVerdict(lang = "fr") {
   const dir = projet({ lang });
   cpSync(BASE_GITHOOKS, join(dir, ".githooks"), { recursive: true });
-  cpSync(MODULE_RELEASE, join(dir, ".githooks"), { recursive: true });
   const githook = (name) => import(pathToFileURL(join(dir, ".githooks", name)).href);
   const { renderSheet, sheetTexts } = await githook("acceptance-sheet.mjs");
   const { verdictPoll } = await githook("release-verdict-poll.mjs");
@@ -1396,6 +1394,144 @@ test("QUA-235 : Copilot CLI — chaque sondage préparé est refusé, cause dite
     );
   } finally {
     rmSync(s.dir, { recursive: true, force: true });
+  }
+});
+
+/** Un dépôt jetable publié en v1.0.0 avec un commit à publier et les scripts livrés : le sondage de release s'y prépare. */
+async function projetRelease() {
+  const racine = mkdtempSync(join(tmpdir(), "drwil-claude-release-"));
+  const dir = join(racine, "projet");
+  const origine = join(racine, "origine.git");
+  mkdirSync(dir);
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+  const git = (cwd, ...args) => {
+    const r = spawnSync("git", args, { cwd, env, encoding: "utf8" });
+    assert.equal(r.status, 0, `git ${args.join(" ")} : ${r.stderr}`);
+    return r.stdout.trim();
+  };
+  const ecrire = (chemin, texte) => {
+    mkdirSync(dirname(join(dir, chemin)), { recursive: true });
+    writeFileSync(join(dir, chemin), texte);
+  };
+  git(racine, "init", "-q", "--bare", "-b", "master", origine);
+  git(dir, "init", "-q", "-b", "master");
+  git(dir, "config", "user.email", "test@example.invalid");
+  git(dir, "config", "user.name", "Test");
+  git(dir, "remote", "add", "origin", origine);
+  ecrire(".drwil/ia-first.json", JSON.stringify({ lang: "fr", ciFiles: [".github/workflows/ci.yml"] }));
+  ecrire(".gitignore", ".githooks/\n.drwil/state.json\n.drwil/evidence/\n");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "chore: base");
+  git(dir, "tag", "v1.0.0");
+  ecrire("code.txt", "x");
+  git(dir, "add", "-A");
+  git(dir, "commit", "-q", "-m", "feat: une nouveauté");
+  git(dir, "push", "-q", "origin", "master", "v1.0.0");
+  cpSync(BASE_GITHOOKS, join(dir, ".githooks"), { recursive: true });
+  const keeper = await import(pathToFileURL(join(dir, ".githooks", "release-gesture-agreement.mjs")).href);
+  // Les scripts de release lisent le dépôt depuis le dossier courant.
+  const prepare = () => {
+    const r = keeper.releasePoll(dir);
+    assert.ok(r.poll, r.message);
+    return r.poll;
+  };
+  return { racine, dir, prepare, agreement: () => keeper.readAgreement(dir), tags: () => git(origine, "tag", "-l") };
+}
+
+test("QUA-235 QUA-344 : Copilot CLI — le sondage drwil-release passe par le socle ; seule la réponse de l'humain enregistre l'accord de release", async () => {
+  const s = await projetRelease();
+  try {
+    const c = copilote(s.dir, s.prepare());
+    assert.deepEqual(c.args.requestedSchema, {
+      type: "object",
+      properties: { "drwil-release": { type: "string", title: "drwil-release", enum: ["Publier v1.1.0", "Ne pas publier"] } },
+    });
+    assert.match(c.args.message, /^drwil-release v1\.1\.0 [0-9a-f]{64}\n[\s\S]*\n\nPublier v1\.1\.0 : [^\n]+\nNe pas publier : [^\n]+$/);
+    assert.equal(await c.hook(c.pre(), "pre"), 0, c.denied.join("\n"));
+    assert.equal(s.agreement(), null, "la question posée n'enregistre rien");
+    assert.equal(await c.hook(c.post("User responded: Publier v1.1.0"), "post"), 0);
+    assert.match(c.output.at(-1), /^✓ accord de release enregistré pour v1\.1\.0/);
+    assert.equal(s.agreement().source, "copilot-poll");
+    await c.hook(c.post("User responded: Publier v1.1.0"), "post");
+    assert.match(c.output.at(-1), /préparation absente/, "rejeu sans préparation refusé");
+    // Un « non » de l'humain retire l'accord resté sans publication.
+    assert.equal(await c.hook(c.pre(), "pre"), 0);
+    await c.hook(c.post("User responded: Ne pas publier"), "post");
+    assert.match(c.output.at(-1), /refus choisi par l'humain \(« Ne pas publier »\) : aucun accord enregistré/);
+    assert.equal(s.agreement(), null);
+    assert.equal(s.tags(), "v1.0.0", "le sondage ne publie rien");
+  } finally {
+    rmSync(s.racine, { recursive: true, force: true });
+  }
+});
+
+test("QUA-235 QUA-344 : Copilot CLI — sondage drwil-release refusé, cause dite ; annulation, mode autonome, échec et réponse libre n'enregistrent rien", async () => {
+  const s = await projetRelease();
+  try {
+    const c = copilote(s.dir, s.prepare());
+    const muter = (fn) => {
+      const a = structuredClone(c.args);
+      fn(a, a.requestedSchema.properties["drwil-release"]);
+      return a;
+    };
+    for (const [event, cause] of [
+      [c.pre(muter((_, f) => (f.default = "Publier v1.1.0"))), /champ inattendu \(questions\[0\]\.default\)/],
+      [c.pre(muter((_, f) => (f.enum[0] += " (Recommended)"))), /recommandation dans l'option « Publier v1\.1\.0 \(Recommended\) »/],
+      [c.pre(muter((a) => (a.message = a.message.replace("une nouveauté", "rien")))), /résumé différent .*rien/],
+      [c.pre(muter((a) => (a.requestedSchema.properties.autre = { type: "string", enum: ["a"] }))), /plusieurs questions \(2\)/],
+      [c.pre(muter((a) => (a.answers = { x: "Publier v1.1.0" }))), /champ inattendu \(tool_input\.answers\)/],
+      [c.pre(c.args, { sessionId: undefined }), /appel non corrélable/],
+    ]) {
+      assert.equal(await c.hook(event, "pre"), 2);
+      assert.match(c.denied.at(-1), cause);
+      assert.match(c.denied.at(-1), /^\[drwil\] sondage de release refusé — /);
+      assert.equal(s.agreement(), null);
+    }
+    for (const [event, cause] of [
+      [c.post("User cancelled the request."), /réponse illisible \(tool_response\.answers: 0\)/],
+      [c.post("The user is not available to respond and will review your work later. Work autonomously."), /réponse illisible/],
+      [
+        c.post("User responded: Publier v1.1.0", c.args, {
+          toolResult: { resultType: "failure", textResultForLlm: "User responded: Publier v1.1.0" },
+        }),
+        /réponse illisible/,
+      ],
+      [c.post("User responded: oui vas-y"), /réponse illisible \(« oui vas-y » ∉ options\)/],
+      [c.post("User responded: Publier v1.1.0", c.args, { toolCallId: "toolu_autre" }), /préparation absente/],
+    ]) {
+      assert.equal(await c.hook(c.pre(), "pre"), 0, c.denied.at(-1));
+      assert.equal(await c.hook(event, "post"), 0);
+      assert.match(c.output.at(-1), cause);
+      assert.equal(s.agreement(), null);
+    }
+  } finally {
+    rmSync(s.racine, { recursive: true, force: true });
+  }
+});
+
+test("QUA-235 : Copilot CLI — l'entrée native lit le sondage drwil-release imprimé par le module et converti par tube", async () => {
+  const s = await projetRelease();
+  const { portableMain } = await load("portable-polls.mjs");
+  const dit = [];
+  const log = console.log;
+  try {
+    const poll = spawnSync(process.execPath, [join(s.dir, ".githooks", "release-gesture.mjs"), "poll"], { cwd: s.dir, encoding: "utf8" });
+    assert.equal(poll.status, 0, poll.stderr);
+    const tube = spawnSync(process.execPath, [join(HOOKS, "copilot-polls.mjs")], { input: poll.stdout, encoding: "utf8" });
+    assert.equal(tube.status, 0, tube.stderr);
+    const args = JSON.parse(tube.stdout);
+    const c = copilote(s.dir, JSON.parse(poll.stdout));
+    assert.deepEqual(args, c.args);
+    console.log = (t) => dit.push(t);
+    const entree = (event, phase) => portableMain({ root: s.dir, tool: "copilot", phase, raw: JSON.stringify(event) });
+    assert.equal(await entree(c.pre(args), "pre"), 0);
+    assert.equal(await entree(c.post("User responded: Publier v1.1.0", args), "post"), 0);
+    console.log = log;
+    assert.match(JSON.parse(dit.at(-1)).additionalContext, /accord de release enregistré pour v1\.1\.0/);
+    assert.equal(s.agreement().source, "copilot-poll");
+  } finally {
+    console.log = log;
+    rmSync(s.racine, { recursive: true, force: true });
   }
 });
 

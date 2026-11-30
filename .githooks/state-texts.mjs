@@ -16,6 +16,14 @@ export { fill, STATE_MESSAGES };
 
 const language = (root) => (config(root).lang === "en" ? "en" : "fr");
 
+// A resuming session reads the recorded release agreement (QUA-345). Written here: the release module may be absent.
+const RELEASE_AGREEMENT = {
+  fr: ({ version, at, source }) =>
+    `Accord de release de l'humain enregistré par l'outil : ${version} (${at}, ${source}), ni publié ni échoué. Reprendre : \`node .githooks/release-gesture.mjs run\` en appel de fond (il revérifie tout et efface l'accord ; il le dit si une publication tourne encore) ; y renoncer : \`node .githooks/release-gesture.mjs cancel\`.`,
+  en: ({ version, at, source }) =>
+    `The human's release agreement is recorded by the tool: ${version} (${at}, ${source}), neither published nor failed. Resume: \`node .githooks/release-gesture.mjs run\` in the background (it checks everything again and clears the agreement; it says so if a publication still runs); give it up: \`node .githooks/release-gesture.mjs cancel\`.`,
+};
+
 /** Language of what a visitor reads (map, README, changelog): `docLang`, else the project's (QUA-040). */
 export const docLanguage = (root) => config(root).docLang ?? config(root).lang ?? "fr";
 
@@ -66,6 +74,7 @@ export function context(read, root) {
   if (state.activity !== "SCOPING" && !state.merge_cancelled) lines.push(T.autoMerge);
   // End-of-scoping poll answered « Automatic merge » (QUA-188): the scoping PR of that branch only.
   if (state.scoping_merge) lines.push(fill(STATE_MESSAGES[language(root)].scopingMergeReminder, state.scoping_merge.branch));
+  if (state.release_agreement) lines.push(RELEASE_AGREEMENT[language(root)](state.release_agreement));
   if (state.queue?.length) lines.push(fill(T.queue, state.queue.join(", ")));
   if (state.queue_draft?.length) lines.push(fill(T.queueDraft, state.queue_draft.join(", ")));
   if (state.parallel?.length) lines.push(fill(T.parallel, state.parallel.join(", ")));

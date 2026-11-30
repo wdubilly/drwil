@@ -754,13 +754,23 @@ coverage threshold, file size cap, rights scope…). Your business rules go
 in the same registry: each workstream's acceptance criteria create or cite
 them, with an **Origin** field.
 
+## Release module (installed by default)
+
+`init` installs the release module at installation and at update; installing
+it publishes nothing, and a release is only made on explicit request. With
+`release.mode` set to `solo`, on GitHub or GitLab, one human answer given on
+the proposed version and its content leads, if everything passes, to the
+published release. If your
+project has its own version of one of the module's files, `init` writes none
+of the module and says how to move to the kit's one. See
+`docs/recipes/create-a-release.md`.
+
 ## Optional modules (never installed by default)
 
 | Module | What it does | How to enable |
 |---|---|---|
 | `dashboard` | Static HTML page aggregating work items, contracts and audit history | Copy the script in, see its own README |
 | `front-quality` | Contrast/color-accessibility checks (RGAA/WCAG) for a front-end | Same as above |
-| `create-release` | Git tag + GitHub release note, best-effort semver bump from Conventional Commits | Always manual, on explicit request — see `docs/recipes/create-a-release.md` |
 
 ## Internationalization
 

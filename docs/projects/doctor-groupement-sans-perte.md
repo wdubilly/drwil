@@ -1,0 +1,101 @@
+# Projet : `drwil doctor` guide le groupement des contrôles sans rien faire perdre en silence
+
+**Statut** : cadré le 2026-11-29.
+**Risque** : HIGH
+**Maturité** : prêt
+
+<!-- scope
+files:
+  - packages/drwil/src/doctor.ts
+  - packages/drwil/src/doctor-checks.ts
+  - packages/drwil/src/doctor-fix.ts
+  - packages/drwil/src/doctor-attestations.ts
+  - packages/drwil/test/doctor-checks.test.mjs
+  - packages/drwil/test/doctor-fix.test.mjs
+  - packages/drwil/test/doctor-attestations.test.mjs
+  - docs/contracts.md
+  - docs/architecture.md
+  - docs/projects/kit-mechanics.md
+  - docs/projects/pending.md
+  - docs/projects/journal.md
+  - packages/drwil/CHANGELOG.md
+  - .drwil/ia-first.json
+-->
+
+## 1. Besoin
+
+Deux défauts vus le 2026-11-29 sur un projet adoptant en 0.11.2, au groupement de ses contrôles de contrats (QUA-316).
+
+- **Ligne qui retire un contrôle.** Un de ses contrôles vaut
+  `node scripts/check-design-tokens.mjs && npx vitest run -t "UI-022"`. `drwil doctor` propose de remplacer toute la
+  commande par la forme groupée : la recopier supprime le premier contrôle, sans le dire. Vérifié le 2026-11-29 : sortie
+  de `doctor` sans `--fix` sur le projet, commande lue sur sa branche principale. Cause lue dans le code :
+  `groupedForm` (`packages/drwil/src/doctor-checks.ts`) reconstruit la ligne à partir du lanceur, de l'ID et des
+  fichiers de tests seuls ; les options et les variables sont perdues de la même façon (déduit, non rejoué).
+  `safeGrouped` (`--fix`) refuse ces formes (lu dans le code, non rejoué).
+- **Attestations qui tombent sans avertissement.** La commande entre dans l'empreinte d'une attestation, et le passage de
+  `vitest run -t` au lanceur groupé n'est pas une équivalence reconnue (QUA-183, QUA-184). `doctor` ne le dit ni avant
+  ni après la réécriture. Rapporté par la session du projet, non revérifié ici : 28 contrôles groupés, 10 contrats
+  passés en `MANUAL`.
+
+## Critères d'acceptation
+
+- Pour un contrôle non groupé dont la forme groupée perdrait une partie de la commande (commande enchaînée, option,
+  variable, filtre ou argument non repris), `drwil doctor` le nomme, dit de le regrouper à la main en gardant le reste,
+  et ne propose aucune ligne de remplacement ; une ligne n'est proposée que lorsqu'elle garde tout ce que fait la
+  commande — `QUA-318`
+- Sans `--fix`, quand grouper un contrôle ferait tomber une attestation aujourd'hui valide, `drwil doctor` le dit avant
+  toute réécriture et nomme les contrats concernés, y compris ceux dont l'ID diffère de celui que filtre le contrôle ; il
+  n'écrit rien — `QUA-318`
+- `drwil doctor --fix` réécrit la forme sûre comme aujourd'hui, puis nomme les contrats dont l'attestation est tombée du
+  fait de ses réécritures et qui sont à réattester ; il n'écrit aucune attestation — `QUA-318`
+- La règle qui fait tomber une attestation est inchangée : le passage à la forme groupée la rend toujours obsolète —
+  `QUA-184`
+
+## Contrats modifiés
+
+- `QUA-318` — ancien critère : le contrôle non groupé est nommé et reçoit « sa forme groupée » ; « toute autre commande
+  […] n'est jamais réécrite et reste signalée avec sa ligne » — raison : cette ligne peut retirer une partie de la
+  commande ; elle n'est plus donnée que si elle garde tout, et `doctor` comme `--fix` disent les attestations concernées
+  (validé par le demandeur le 2026-11-29)
+
+## 2. Hors périmètre
+
+- Garder valides les attestations après un groupement (nouvelle équivalence de lanceurs, QUA-183).
+- Proposer une réécriture qui conserve préfixe ou options d'une commande.
+- Le découpage de l'e2e que `--fix` pose sur un runner qui joue un job à la fois, et les autres points de `doctor`.
+
+## 3. Contraintes
+
+- Au moindre doute sur une forme, aucune ligne n'est proposée (QUA-019).
+- Une attestation se juge avec la même fonction que `drwil verify` (`packages/drwil/src/fingerprint.ts`), jamais une
+  seconde règle ; `drwil attest` reste un geste humain.
+- Textes en français et en anglais ; ligne au changelog du paquet.
+- Un fichier de code reste sous le plafond de 200 lignes.
+
+## 4. Décisions
+
+Tranchées par le demandeur le 2026-11-29, au sondage de cadrage :
+
+- **D1 — Commandes non groupables sans perte** : signaler sans ligne. *Écartée* : une ligne qui garde le reste.
+- **D2 — `--fix` et attestations** : réécrire et prévenir. *Écartée* : ne pas réécrire un contrôle attesté.
+- **D3 — Version et priorité** : 0.11.4, P0 ; la file de la 0.11.3 ne change pas.
+
+## 5. Points à trancher
+
+Aucun.
+
+## 6. Increments
+
+- **Lot 1 — aucune ligne qui fait perdre** [IA] : tests en échec d'abord (commande enchaînée, option, variable), puis
+  le signal sans ligne. Rejouer `doctor` sans `--fix` sur une copie d'un projet adoptant, jamais son dépôt d'origine.
+  Critère de sortie : tests verts.
+- **Lot 2 — attestations dites** [IA] : tests en échec d'abord (attestation valide, déjà obsolète, absente, contrat
+  citant un contrôle d'un autre ID, second `--fix`), puis l'avertissement et le compte rendu de `--fix` ; `QUA-318`,
+  carte et changelog. Critère de sortie : `drwil verify --agent` en `GOVERNANCE: PASS`.
+
+## 7. Reprise
+
+- **Dernier état** (2026-11-29) : cadré pendant le chantier `release-en-un-geste`, rien de codé.
+- **Travail non commité** : aucun.
+- **Prochaine étape** : [humain] lancer le chantier, après la publication de la 0.11.3.

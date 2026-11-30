@@ -6,8 +6,55 @@ Each workstream that changes what a user sees adds its line here, in the
 last increment of its build (the closing scope gate refuses this file); the
 release renames this section to its version.
 
+### Added
+
+- Release in one gesture (`/drwil-release`, `release.mode` `solo`), on
+  GitHub and GitLab: one human answer, given on the proposed version and its
+  content, leads from the version bump to the published release (version,
+  changelog, release documents, pull or merge request, CI, merge, tag,
+  release). The answer comes from a chat poll or is typed at a terminal; an
+  agent can neither give it nor replace it. At the first doubt nothing is
+  published and the cause is said; a tag without its release is never
+  reported as a success. An optional `release.trial` command is run before
+  anything is pushed. On GitLab it needs merge commits, and refuses a set
+  `release.requiredOs`. Tried for real once on a throwaway private project on
+  each forge (2026-11-29); everything else with simulated forges.
+- On GitLab, the GitHub-only paths now say so and stop before any call to
+  `gh`: `--candidate` (preview included) is refused before any tarball or
+  tag (before, it posted the tag then failed), as are the verdict, its poll
+  and the promotion. With `release.requiredOs` set, the refusal asks to
+  empty it, instead of proposing a `gh` command. `team` mode has no path on
+  GitLab yet, and its refusal no longer advises `--candidate`.
+- Under Copilot CLI, the `drwil-release` poll is read like the other
+  prepared polls: pipe it through `node .claude/hooks/copilot-polls.mjs` and
+  give the output to `ask_user`. Tried with fictitious events only.
+
+### Changed
+
+- The release module is now installed by default, at installation and at
+  update; installing it publishes nothing. If your project has its own
+  version of one of its files, `init` writes none of the module and says how
+  to move to the kit's one.
+- On GitLab, `.githooks/create-release.mjs` now creates the GitLab release
+  (through `glab`) after the tag; before, only the tag was posted.
+  Candidates, the acceptance verdict and the promotion remain GitHub only.
+- `.githooks/create-release.mjs` exits with code 1 when the release fails
+  after the tag, and removes a tag it could not push.
+- The scope gate accepts a version commit made by the release gesture, for
+  the files a version bump explains only, judged on their content.
+
 ### Fixed
 
+- `pr-watch` no longer waits out its 3-minute grace period after a green CI
+  that skips jobs inside the pull request run itself, as the delivered GitHub
+  workflow does (the release gesture waits through it too). It still waits when
+  that run is not seen finished, or when the runs cannot be listed.
+- `pr-watch` no longer gives up on a single failed read of a pull request it
+  was already following: it gives up after three failures in a row, and now
+  shows the error of each failed forge call.
+- `state.mjs reopen` no longer takes a pattern of the brief's scope block
+  (`folder/*`) for a file to restore, which brought back files the branch had
+  moved or deleted and made the reopening fail.
 - GitHub CI: a pull request could be merged before its own `checks` had run.
   The branch push on the same commit reported the same required name: skipped
   in favor of the open pull request it succeeded without playing anything,

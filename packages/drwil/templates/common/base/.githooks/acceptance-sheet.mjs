@@ -109,13 +109,15 @@ export function testedOs(run, sha) {
 export const ciOs = (run, sha) => testedOs(run, sha).os;
 
 /** Release barrier (QUA-268): each OS of `release.requiredOs` tested green on `sha`; absent or empty, none. */
-export function ciGate(root, run, { sha, ref, dryRun = false }) {
+export function ciGate(root, run, { sha, ref, dryRun = false, forge }) {
   const T = sheetTexts(root);
   const { release, ciFiles } = config(root);
   const required = release?.requiredOs;
   if (required === undefined || (Array.isArray(required) && !required.length)) return { ok: true, message: null };
   let message = fill(T.gateBad, JSON.stringify(required));
-  if (Array.isArray(required) && required.every((o) => typeof o === "string" && o)) {
+  const listed = Array.isArray(required) && required.every((o) => typeof o === "string" && o);
+  if (listed && forge === "gitlab") message = T.gateGitlab;
+  else if (listed) {
     const { os, unreadable } = testedOs(run, sha);
     const missing = required.filter((o) => !os.includes(o));
     if (!missing.length) return { ok: true, message: fill(T.gateOk, sha.slice(0, 7), required.join(", ")) };

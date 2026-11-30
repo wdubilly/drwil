@@ -1853,7 +1853,7 @@ files:
  * Dépôt git : branche principale, branche workstream/exemple où la fiche est commitée puis supprimée
  * par le commit de clôture ; état CLOSING (fusion automatique et file décidées au lancement).
  */
-function depotClos({ lang, intention = false } = {}) {
+function depotClos({ lang, intention = false, motif = false } = {}) {
   const racine = depot({ fiche: false, lang });
   const git = (...args) => {
     const r = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: racine, encoding: "utf8" });
@@ -1869,18 +1869,24 @@ function depotClos({ lang, intention = false } = {}) {
     mkdirSync(join(racine, "docs", "intentions"), { recursive: true });
     writeFileSync(join(racine, "docs", "intentions", "origine.md"), "# Origine\n");
   }
+  if (motif) {
+    mkdirSync(join(racine, "ancien"));
+    writeFileSync(join(racine, "ancien", "b.ts"), "b\n");
+  }
   git("add", "-A");
   git("commit", "-qm", "init");
   git("checkout", "-qb", "workstream/exemple");
+  if (motif) rmSync(join(racine, "ancien"), { recursive: true });
   const citations = intention ? "\n**Intention** : `docs/intentions/origine.md`, `docs/introuvable.md`\n" : "";
-  writeFileSync(join(racine, FICHE), CONTENU_FICHE + citations);
+  const contenu = motif ? CONTENU_FICHE.replace("  - src/a.ts\n", "  - src/a.ts\n  - ancien/*\n") : CONTENU_FICHE;
+  writeFileSync(join(racine, FICHE), contenu + citations);
   git("add", "-A");
   git("commit", "-qm", "cadrage");
   mkdirSync(join(racine, "src"));
   writeFileSync(join(racine, "src", "a.ts"), "a\n");
   git("add", "-A");
   git("commit", "-qm", "travail");
-  writeFileSync(join(racine, FICHE), `${CONTENU_FICHE}${citations}\nDernière retouche avant la clôture.\n`);
+  writeFileSync(join(racine, FICHE), `${contenu}${citations}\nDernière retouche avant la clôture.\n`);
   git("commit", "-qam", "reprise");
   rmSync(join(racine, FICHE));
   if (intention) rmSync(join(racine, "docs", "intentions", "origine.md"));
@@ -1966,6 +1972,15 @@ test("QUA-116 : la réouverture restaure, dans le même commit que la fiche, les
     "docs/intentions/origine.md",
     FICHE,
   ]);
+  assert.equal(git("status", "--porcelain"), "");
+});
+
+test("QUA-116 : un motif à astérisque du bloc scope n'est pas un fichier : rien de ce qu'il désigne n'est recréé", () => {
+  const { racine, git } = depotClos({ motif: true });
+  const r = reopen(racine, { gh: ghSimule(racine, PR_OUVERTE).gh, now: MAINTENANT });
+  assert.equal(r.code, 0, r.message);
+  assert.ok(!existsSync(join(racine, "ancien")), "les fichiers supprimés par la branche le restent");
+  assert.equal(git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"), FICHE);
   assert.equal(git("status", "--porcelain"), "");
 });
 

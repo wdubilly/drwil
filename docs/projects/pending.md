@@ -140,14 +140,16 @@ d'un outil) la dit dans son statut.
 
 ### En tête de la 0.11.3 : montée de version bloquée (2026-11-28)
 
-- [ ] [IA] [P0] (0.11.3) Publier une release en un seul geste, livré dans le kit, GitHub et GitLab ; prêt (cadré le
-  2026-11-28) — `docs/projects/release-en-un-geste.md`.
 - [ ] [IA] [P0] (0.11.3) La PR de mise à jour de drwil valide ses tranches ; prêt (cadré le 2026-11-28) —
   `docs/projects/montee-tranches-refusees.md`.
 - [ ] [IA] [P0] (0.11.3) Une clé `concurrency` du projet ne bloque plus la mise à jour de la CI ; prêt (cadré le
   2026-11-28) — `docs/projects/ci-concurrency-gardee.md`.
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
+
+- [ ] [IA] [P0] (0.11.4) `drwil doctor` ne propose aucune ligne de groupement qui ferait perdre une partie d'une
+  commande, et dit les attestations que le groupement fait tomber ; prêt (cadré le 2026-11-29) —
+  `docs/projects/doctor-groupement-sans-perte.md`.
 
 - [ ] [IA] [P0] (0.11.4) La clôture ne supprime jamais la fiche permanente d'entretien courant ; prêt,
   P1 à P4 tranchés (cadré le 2026-11-26) — `docs/projects/cloture-fiche-permanente.md`.
@@ -371,9 +373,19 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
   release — `docs/intentions/recettes-readme-note-sans-verdict.md`.
 - [ ] [décision] [P3] (0.12.0) Déclarer les copies `.githooks/` du module de release
   dans `scopeMirrors` — `docs/intentions/copies-create-release-dans-scope-mirrors.md`.
+- [ ] [décision] Un test du module de release garde un nom devenu faux, figé par
+  l'inventaire de la découpe des tests — `docs/intentions/nom-de-test-fige-release.md`.
+- [ ] [décision] Candidate, verdict et promotion sur GitLab (mode `team`) —
+  `docs/intentions/candidate-et-promotion-sur-gitlab.md`.
+- [ ] [décision] Prouver les OS exigés à la release sur GitLab —
+  `docs/intentions/os-exiges-sur-gitlab.md`.
 
 ### Clôture, file et chantiers en parallèle
 
+- [ ] [décision] Lancer un chantier depuis un cadrage resté en local, sur le même poste : sans PR de cadrage, fiche et
+  code dans une seule PR (notée le 2026-11-29) — `docs/intentions/lancer-depuis-un-cadrage-local.md`.
+- [ ] [décision] CI GitHub : sortir les actions d'artefacts de Node.js 20, avec l'essai réel sur dépôt protégé (notée le
+  2026-11-30) — `docs/intentions/ci-github-actions-artefacts-node-20.md`.
 - [ ] [décision] [P2] Audit de cohérence des garanties existantes (preuve et clôture, sept thèmes) : rapport seul,
   verdicts couvert, écart démontré, non couvert ; chaque écart devient une fiche (noté le 2026-11-17) —
   `docs/intentions/audit-coherence-des-garanties-existantes.md`.

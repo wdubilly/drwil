@@ -10,7 +10,7 @@ files:
   - packages/drwil/templates/common/base/.githooks/state.mjs
   - packages/drwil/templates/common/base/.githooks/state-texts.mjs
   - packages/drwil/templates/common/base/docs/recipes/create-a-release.md
-  - packages/drwil/templates/common/optional/create-release/acceptance-sheet.mjs
+  - packages/drwil/templates/common/base/.githooks/acceptance-sheet.mjs
   - .githooks/state.test.mjs
   - packages/drwil/test/kit.test.mjs
   - docs/contracts.md
@@ -92,7 +92,7 @@ attribuer à ce moment-là dans le registre.)
 ## 6. Increments
 
 - **Lot 1 — feu vert enregistré** [IA] : champ de l'état, sondage et `state.mjs start`, rappel d'état, effacement à la création de la release et au retour en SCOPING, recette de release (gabarit) mise à jour ; tests de `.githooks/state.test.mjs` ; contrat et contrôle `tests-qua-<id>` ; ligne « Unreleased » du changelog.
-- **Lot 2 — signal de squash** [IA] : `packages/drwil/templates/common/optional/create-release/acceptance-sheet.mjs` détecte la fiche lue après un squash et le dit ; test de `packages/drwil/test/kit.test.mjs` ; contrat et contrôle. Critère de sortie : `node .githooks/run-checks.mjs` OK, `drwil verify --agent` PASS.
+- **Lot 2 — signal de squash** [IA] : `packages/drwil/templates/common/base/.githooks/acceptance-sheet.mjs` détecte la fiche lue après un squash et le dit ; test de `packages/drwil/test/kit.test.mjs` ; contrat et contrôle. Critère de sortie : `node .githooks/run-checks.mjs` OK, `drwil verify --agent` PASS.
 
 ## 7. Reprise
 

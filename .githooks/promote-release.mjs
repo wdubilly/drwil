@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ciGate, fill, readFingerprints, repoUrl, runner, sha256 } from "./acceptance-sheet.mjs";
 import { config } from "./briefs.mjs";
+import { gitlabRefusal } from "./create-release-texts.mjs";
 import { publishNote, noteTexts, renderNote } from "./recette-note.mjs";
 import { asset, CANDIDATE_RE, sheetAsset, VERDICT_ASSET } from "./release-verdict.mjs";
 
@@ -98,7 +99,8 @@ export function releaseNote({ tag, url, verdict, tarballs, repo, final }, T) {
 /** Promotes the candidate `tag`; `run` injected by the tests. Returns { code, message }. */
 export function promote(root, { tag, dryRun = false }, { run = runner(root) } = {}) {
   const T = promoteTexts(root);
-  if (!CANDIDATE_RE.test(tag ?? "")) return refused(fill(T.notCandidate, tag));
+  const elsewhere = gitlabRefusal(root, "promoteGitlab");
+  if (elsewhere || !CANDIDATE_RE.test(tag ?? "")) return refused(elsewhere ?? fill(T.notCandidate, tag));
   const view = json(run("gh", ["release", "view", tag, "--json", "isPrerelease,url,assets"]));
   if (!view) return refused(fill(T.noRelease, tag));
   if (!view.isPrerelease) return refused(fill(T.notPrerelease, tag));

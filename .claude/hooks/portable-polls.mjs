@@ -3,8 +3,8 @@
 // Claude Code's form and handed to the same hook (limit-poll.mjs), so the same refusals apply and only the human's
 // answer, read from the tool's native result, is recorded. No merge poll: the automatic merge is the default (QUA-163).
 // Copilot CLI reads it through `.claude/settings.json` (prompt-hook.mjs without argument); its native entry reads the
-// prepared polls (attestation, acceptance, verdict, transition, detour: copilot-polls.mjs). Any other question goes on
-// to the portable attestation hook, unchanged.
+// prepared polls (attestation, acceptance, verdict, transition, detour, release: copilot-polls.mjs). Any other question
+// goes on to the portable attestation hook, unchanged.
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

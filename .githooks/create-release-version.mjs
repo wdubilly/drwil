@@ -1,8 +1,10 @@
 // Version of a release (create-release.mjs): latest tag, commits since, Conventional Commits bump,
-// publishable npm packages, decision of the version and candidate tag. Re-exported by create-release.mjs.
+// publishable npm packages, decision of the version, candidate tag, tarballs and tag push. Re-exported by
+// create-release.mjs.
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { tmpdir } from "node:os";
 import { fill, texts } from "./create-release-texts.mjs";
 
 export function git(args) {
@@ -134,4 +136,51 @@ export function candidateTag(version, existingTags) {
   const prefix = `${version}-rc.`;
   const n = existingTags.filter((t) => t.startsWith(prefix)).map((t) => parseInt(t.slice(prefix.length), 10) || 0);
   return `${prefix}${Math.max(0, ...n) + 1}`;
+}
+
+// Builds a tarball (npm pack) for each publishable package found, in a temporary folder, and
+// returns the paths of the produced .tgz.
+export function buildTarballs(dirs, T) {
+  const out = [];
+  if (dirs.length === 0) return out;
+  const dest = mkdtempSync(join(tmpdir(), "create-release-"));
+  for (const dir of dirs) {
+    try {
+      const packed = execFileSync("npm", ["pack", "--silent", "--pack-destination", dest], { cwd: dir, encoding: "utf8" }).trim();
+      out.push(join(dest, packed.split("\n").pop()));
+    } catch (e) {
+      console.error(fill(T.packFailed, dir, e.message));
+    }
+  }
+  return out;
+}
+
+/**
+ * The command that creates the release of the tag `tag` on `forge`: GitHub through `gh`, GitLab through `glab`
+ * (QUA-347), which has no draft and, with `--no-update`, never rewrites a release already there. `name` names it
+ * in the messages.
+ */
+export function releaseCommand(forge, tag, tarballs = [], notes) {
+  if (forge === "gitlab")
+    return {
+      name: "GitLab",
+      tool: "glab",
+      args: ["release", "create", tag, ...tarballs, "--name", tag, "--notes-file", notes, "--no-update"],
+    };
+  return { name: "GitHub", tool: "gh", args: ["release", "create", tag, ...tarballs, "--title", tag, "--notes-file", notes] };
+}
+
+/** Posts the annotated tag and pushes it; a push that fails removes the local tag and refuses. */
+export function pushTag(tag, message, T) {
+  git(["tag", "-a", tag, "-m", message]);
+  try {
+    git(["push", "origin", tag]);
+  } catch (e) {
+    git(["tag", "-d", tag]);
+    console.error(fill(T.refused, fill(T.tagNotPushed, tag, e.message)));
+    process.exitCode = 1;
+    return false;
+  }
+  console.log(fill(T.pushed, tag));
+  return true;
 }

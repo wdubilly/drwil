@@ -135,8 +135,13 @@
         "packages/drwil/templates/common/base/.githooks/state-transitions.mjs",
         "packages/drwil/templates/common/base/.githooks/detour.mjs",
         "packages/drwil/templates/common/base/.githooks/detour-texts.mjs",
-        "packages/drwil/templates/common/optional/create-release/release-verdict.mjs",
-        "packages/drwil/templates/common/optional/create-release/release-verdict-poll.mjs",
+        "packages/drwil/templates/common/base/.githooks/release-verdict.mjs",
+        "packages/drwil/templates/common/base/.githooks/release-verdict-poll.mjs",
+        "packages/drwil/templates/common/base/.githooks/release-gesture*.mjs",
+        "packages/drwil/templates/common/base/.githooks/create-release*.mjs",
+        "packages/drwil/templates/common/base/.githooks/state.mjs",
+        "packages/drwil/templates/common/base/.githooks/state-validate.mjs",
+        "packages/drwil/templates/common/base/.githooks/close-checks.mjs",
         "packages/drwil/templates/common/tools/copilot/.github/hooks/**",
         "packages/drwil/templates/common/tools/gemini/.gemini/settings.json",
         "packages/drwil/templates/common/tools/codex/.codex/hooks.json",
@@ -5379,6 +5384,142 @@
       "run": "node .githooks/contract-tests.mjs QUA-338 outils/resserrer-paths.test.mjs",
       "ciJob": "checks",
       "paths": [".githooks/contract-tests.mjs", ".githooks/contract-tests-reporters.mjs", ".githooks/glob.mjs", "outils/resserrer-paths.mjs", "outils/resserrer-paths-lecture.mjs", "outils/resserrer-paths.test.mjs", "package.json", ".drwil/ia-first.json"],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-340",
+      "name": "tests de QUA-340, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-340 packages/drwil/test/release-installation.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false,
+      "needsBuild": true
+    },
+    {
+      "id": "tests-qua-341",
+      "name": "tests de QUA-341, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-341 .githooks/release-gesture.test.mjs .githooks/release-gesture-plan.test.mjs .githooks/release-gesture-files.test.mjs .githooks/release-gesture-forge.test.mjs .githooks/create-release.test.mjs .githooks/release-gesture-agreement.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture.test.mjs",
+        ".githooks/release-gesture-plan.test.mjs",
+        ".githooks/release-gesture-files.test.mjs",
+        ".githooks/release-gesture-forge.test.mjs",
+        ".githooks/create-release.test.mjs",
+        ".githooks/release-gesture-agreement.test.mjs",
+        ".claude/hooks/release-poll.mjs",
+        ".claude/hooks/prepared-poll.mjs"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-342",
+      "name": "tests de QUA-342, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-342 .githooks/release-gesture.test.mjs .githooks/release-gesture-forge.test.mjs .githooks/create-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture.test.mjs",
+        ".githooks/release-gesture-forge.test.mjs",
+        ".githooks/create-release.test.mjs"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-343",
+      "name": "tests de QUA-343, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-343 .githooks/scope-gate-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/scope-gate-release.test.mjs"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-344",
+      "name": "tests de QUA-344, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-344 .githooks/release-gesture-agreement.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture-agreement.test.mjs",
+        ".claude/hooks/release-poll.mjs",
+        ".claude/hooks/prepared-poll.mjs",
+        ".claude/hooks/**"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-347",
+      "name": "tests de QUA-347, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-347 .githooks/release-gesture-gitlab.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture-gitlab.test.mjs"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-346",
+      "name": "tests de QUA-346, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-346 .githooks/release-gesture-agreement.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture-agreement.test.mjs",
+        ".claude/hooks/**"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-345",
+      "name": "tests de QUA-345, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-345 .githooks/release-gesture-agreement.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/release-gesture-agreement.test.mjs",
+        ".claude/hooks/release-poll.mjs",
+        ".claude/hooks/prepared-poll.mjs"
+      ],
       "degradable": false
     }
   ],

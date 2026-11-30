@@ -361,3 +361,14 @@ function capturerSync(fn) {
     Object.assign(console, { log, error });
   }
 }
+
+test("QUA-053 : sur GitLab, le verdict, au terminal comme par son sondage, se dit propre à GitHub avant tout appel gh", async () => {
+  const racine = tmp();
+  writeFileSync(join(racine, ".gitlab-ci.yml"), "stages: []\n");
+  const run = () => assert.fail("aucune commande ne doit être lancée");
+  const attendu = /le verdict de recette est propre à GitHub : sur GitLab, rien n'est lu ni enregistré/;
+  const opts = parseArgs([TAG, "--approve"]);
+  assert.match((await record(racine, opts, { tty: true, confirm: oui, run })).message, attendu);
+  assert.match(sondage.verdictPoll(racine, [TAG, "--approve"], { run }).message, attendu);
+  assert.match(sondage.verdictFromPoll(racine, { args: [TAG, "--approve"], sheet: "x" }, { run }).message, attendu);
+});

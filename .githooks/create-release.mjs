@@ -1,17 +1,18 @@
 #!/usr/bin/env node
-// Puts a Git tag (vX.Y.Z) + a GitHub release note on the current commit, to trace the merged
-// workstreams without publishing to npm.
+// Puts a Git tag (vX.Y.Z) + a release note on the current commit, on GitHub (`gh`) or GitLab (`glab`, QUA-347), to
+// trace the merged workstreams without publishing to npm.
 // NEVER modifies a tracked file (QUA-017: no commit on the main branch): only a Git tag and a
-// GitHub release (outside the repository) are created. Version: that of the repository's
+// release of the forge (outside the repository) are created. Version: that of the repository's
 // publishable npm packages (package.json, single source decided and reviewed in a PR); without an
 // npm package, computed from the commit messages the Conventional Commits way, best-effort (safe
 // default: "patch" bump if no type is recognised). The version logic is in create-release-version.mjs
 // and the messages in create-release-texts.mjs (both re-exported here).
 // `--candidate` (QUA-051): publishes the version as a candidate pre-release (vX.Y.Z-rc.N) with its
 // tarball and its generated acceptance sheet (acceptance-sheet.mjs); the final release only comes
-// from promote-release.mjs, after the human verdict (release-verdict.mjs).
+// from promote-release.mjs, after the human verdict (release-verdict.mjs). Candidates are GitHub only:
+// on GitLab, `--candidate` (preview included) is refused before any tarball or tag (QUA-347).
 // Without `--candidate` (mode "solo"), the version is published directly: its acceptance note,
-// « no verdict », is the body of the GitHub release (`--notes-file`), without any branch or PR
+// « no verdict », is the body of the release (`--notes-file`), without any branch or PR
 // (QUA-079); the tag and the release never depend on writing it (QUA-080). In "team", the note of a
 // version comes from the promotion, through a dedicated branch and a PR (recette-note.mjs).
 // `release.mode` (.drwil/ia-first.json): "solo" (default) publishes directly; "team" refuses a direct
@@ -19,7 +20,9 @@
 // Before any tag, preview included, the review of README.md, docs/features.md and
 // docs/architecture.md must be done (release-review.mjs, QUA-098): otherwise the release is refused.
 // With `release.requiredOs` set, every OS listed must have tested the commit green in CI (QUA-268).
-// Usage: node create-release.mjs [--candidate] [--dry-run]
+// A tag without its release is never a success: exit 1 and the catch-up command; a tag not pushed is removed (QUA-342).
+// `--expect vX.Y.Z` (release-gesture.mjs): refused before any tag if the version differs or a tarball fails (QUA-341).
+// Usage: node create-release.mjs [--candidate] [--dry-run] [--expect vX.Y.Z]
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { existsSync, mkdtempSync, writeFileSync, realpathSync } from "node:fs";
@@ -28,6 +31,7 @@ import { join, basename } from "node:path";
 import { TEXTS, fill, releaseMode, texts } from "./create-release-texts.mjs";
 import {
   candidateTag,
+  buildTarballs,
   commitsSince,
   decideVersion,
   detectBump,
@@ -36,29 +40,16 @@ import {
   nextVersion,
   packageVersions,
   publicPackages,
+  pushTag,
+  releaseCommand,
 } from "./create-release-version.mjs";
 
 export { texts, candidateTag, decideVersion, detectBump, nextVersion, packageVersions, publicPackages };
 
 const dryRun = process.argv.includes("--dry-run");
 const candidate = process.argv.includes("--candidate");
-
-// Builds a tarball (npm pack) for each publishable package found, in a temporary folder, and
-// returns the paths of the produced .tgz.
-function buildTarballs(dirs, T) {
-  const out = [];
-  if (dirs.length === 0) return out;
-  const dest = mkdtempSync(join(tmpdir(), "create-release-"));
-  for (const dir of dirs) {
-    try {
-      const packed = execFileSync("npm", ["pack", "--silent", "--pack-destination", dest], { cwd: dir, encoding: "utf8" }).trim();
-      out.push(join(dest, packed.split("\n").pop()));
-    } catch (e) {
-      console.error(fill(T.packFailed, dir, e.message));
-    }
-  }
-  return out;
-}
+const at = process.argv.indexOf("--expect");
+const expected = at < 0 ? undefined : (process.argv[at + 1] ?? "");
 
 // Candidate pre-release: tarballs and sheet first (a failure leaves no tag), then the tag, then the
 // pre-release carrying the tarballs and the sheet (attached, and as its note: GitHub shows it).
@@ -76,17 +67,20 @@ async function publishCandidate({ tag, next, packages, existingTags }, T) {
   }
   const file = join(mkdtempSync(join(tmpdir(), "create-release-")), `recette-${rc}.md`);
   writeFileSync(file, sheet);
-  git(["tag", "-a", rc, "-m", `Candidate ${rc}`]);
-  git(["push", "origin", rc]);
-  console.log(fill(T.pushed, rc));
+  if (!pushTag(rc, `Candidate ${rc}`, T)) return;
   const args = ["release", "create", rc, ...tarballs, file, "--prerelease", "--title", rc, "--notes-file", file];
   try {
     execFileSync("gh", args, { stdio: "inherit" });
     console.log(fill(T.prerelease, rc, file));
   } catch (e) {
-    console.error(fill(T.ghFailed, e.message));
-    console.error(fill(T.catchUp, `gh ${args.join(" ")}`));
+    ghFailed(e, { name: "GitHub", tool: "gh", args }, T);
   }
+}
+
+function ghFailed(e, { name, tool, args }, T) {
+  console.error(fill(T.ghFailed, e.message, name, tool));
+  console.error(fill(T.catchUp, `${tool} ${args.join(" ")}`));
+  process.exitCode = 1;
 }
 
 // Acceptance note of a version published without a candidate: « no verdict », to complete by hand;
@@ -108,8 +102,14 @@ async function directNote({ next, commits, tarballs }) {
 async function main() {
   const T = texts();
   const { mode, error: badMode } = releaseMode();
-  if (badMode !== undefined || (mode === "team" && !candidate)) {
-    console.error(fill(T.refused, badMode !== undefined ? fill(T.badMode, badMode) : T.teamDirect));
+  const { changeForge } = await import("./close-checks.mjs");
+  const forge = changeForge(process.cwd());
+  const gitlab = forge === "gitlab";
+  let barred = gitlab && candidate ? T.candidateGitlab : null;
+  if (mode === "team" && !candidate) barred = gitlab ? T.teamGitlab : T.teamDirect;
+  if (badMode !== undefined) barred = fill(T.badMode, badMode);
+  if (barred) {
+    console.error(fill(T.refused, barred));
     process.exitCode = 1;
     return;
   }
@@ -131,6 +131,11 @@ async function main() {
     return;
   }
   const next = decision.next;
+  if (expected !== undefined && next !== expected) {
+    console.error(fill(T.refused, fill(T.notExpected, next, expected)));
+    process.exitCode = 1;
+    return;
+  }
   console.log(fill(T.bump, packages.length ? T.suggestion : T.detected, bump, commits.length));
   console.log(fill(T.next, next, decision.source));
   console.log(fill(T.mode, mode));
@@ -145,7 +150,7 @@ async function main() {
   }
   const { ciGate, runner } = await import("./acceptance-sheet.mjs");
   const [sha, branch] = [git(["rev-parse", "HEAD"]), git(["rev-parse", "--abbrev-ref", "HEAD"])];
-  const gate = ciGate(process.cwd(), runner(process.cwd()), { sha, ref: branch === "HEAD" ? sha : branch, dryRun });
+  const gate = ciGate(process.cwd(), runner(process.cwd()), { sha, ref: branch === "HEAD" ? sha : branch, dryRun, forge });
   if (!gate.ok) {
     console.error(fill(T.refused, gate.message));
     process.exitCode = 1;
@@ -154,25 +159,29 @@ async function main() {
   if (gate.message) console.log(gate.message);
   if (candidate) return publishCandidate({ tag, next, packages, existingTags }, T);
   if (dryRun) {
-    console.log(`${T.noteInRelease}\n\n${await directNote({ next, commits, tarballs: packages.length ? null : [] })}`);
+    const intro = fill(T.noteInRelease, releaseCommand(forge).name);
+    console.log(`${intro}\n\n${await directNote({ next, commits, tarballs: packages.length ? null : [] })}`);
     console.log(T.dryRun);
     return;
   }
   const notes = commits.map((c) => `- ${c.subject}`).join("\n");
-  git(["tag", "-a", next, "-m", `Release ${next}\n\n${notes}`]);
-  git(["push", "origin", next]);
-  console.log(fill(T.pushed, next));
+  // Built before the tag: held to an announced version, a missing tarball leaves nothing published.
   const tarballs = buildTarballs(packages, T);
+  if (expected !== undefined && tarballs.length < packages.length) {
+    console.error(fill(T.refused, T.missingTarball));
+    process.exitCode = 1;
+    return;
+  }
+  if (!pushTag(next, `Release ${next}\n\n${notes}`, T)) return;
   const file = join(mkdtempSync(join(tmpdir(), "create-release-")), `recette-${next}.md`);
   writeFileSync(file, await directNote({ next, commits, tarballs }));
-  const args = ["release", "create", next, ...tarballs, "--title", next, "--notes-file", file];
+  const command = releaseCommand(forge, next, tarballs, file);
   try {
-    execFileSync("gh", args, { stdio: "inherit" });
+    execFileSync(command.tool, command.args, { stdio: "inherit" });
     console.log(fill(T.noteWritten, next, file));
     if (tarballs.length > 0) console.log(fill(T.attached, tarballs.join(", ")));
   } catch (e) {
-    console.error(fill(T.ghFailed, e.message));
-    console.error(fill(T.catchUp, `gh ${args.join(" ")}`));
+    ghFailed(e, command, T);
   }
 }
 
