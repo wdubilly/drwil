@@ -4842,3 +4842,11 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 - **Preuve de clôture** : `docs/preuves/release-en-un-geste.md`.
 - **Admis d'office** : 1 — `packages/drwil/templates/common/base/docs/projects/kit-mechanics.md` (cas 4, de `docs/projects/kit-mechanics.md`).
+
+## 2026-12-07 — Détour de docs/projects/montee-tranches-refusees.md : dépendance de développement cross-spawn vulnérable (faille critique, SEC-006)
+
+- **Défaut** : `npm audit` signalait `cross-spawn` 7.0.6, dépendance de développement (c8 → foreground-child), avec un avis critique et deux high (injections de commande sous Windows) ; le contrôle `audit-dependances` (SEC-006) échouait. L'audit de production était vide.
+- **Cause** : le verrou figeait 7.0.6, antérieure aux correctifs ; la plage `^7.0.6` de foreground-child admettait déjà la version corrigée.
+- **Correction** : `package-lock.json` seul, `cross-spawn` porté à 7.1.2 (`npm update cross-spawn`) ; au moins 7.1.1 est nécessaire. Garde : le contrôle `audit-dependances`, vu échouer avant la correction et passer après ; pas de test ajouté.
+- **Limite** : quatre failles moderate restent (c8, test-exclude, glob, minimatch), non bloquantes ; leur correctif demanderait un changement majeur de c8, écarté ici.
+- **Clôturé par** : la branche `detour/cross-spawn-vulnerable`.
