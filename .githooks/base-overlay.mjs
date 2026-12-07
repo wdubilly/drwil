@@ -18,7 +18,13 @@ if (typeof empreinte === "string") console.log(empreinte);`;
 
 /** `{ ref, cfg, id, projects }`: the fingerprint of the check `id` under the hooks of `ref` (the main branch), or `null`. */
 export function baseFingerprint(root, { ref, cfg, id, projects = "docs/projects" }) {
-  let copie;
+  const copie = mkdtempSync(join(tmpdir(), "drwil-base-"));
+  const empreinte = compute(root, copie, { ref, cfg, id, projects });
+  rmSync(copie, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  return empreinte;
+}
+
+function compute(root, copie, { ref, cfg, id, projects }) {
   try {
     const git = (...args) => {
       const r = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -28,7 +34,6 @@ export function baseFingerprint(root, { ref, cfg, id, projects = "docs/projects"
     const hooks = git("ls-tree", "-r", "-z", "--name-only", ref, "--", ".githooks/").split("\0").filter(Boolean);
     if (!hooks.length) return null;
     const gardes = declarations(root, ref, projects);
-    copie = mkdtempSync(join(tmpdir(), "drwil-base-"));
     cpSync(join(root, ".githooks"), join(copie, ".githooks"), { recursive: true, filter: (f) => !f.includes("__pycache__") });
     for (const f of hooks.filter((h) => !hookDeclared(gardes, h))) {
       mkdirSync(dirname(join(copie, f)), { recursive: true });
@@ -45,7 +50,5 @@ export function baseFingerprint(root, { ref, cfg, id, projects = "docs/projects"
     return r.status === 0 ? r.stdout.trim() || null : null;
   } catch {
     return null;
-  } finally {
-    if (copie) rmSync(copie, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }
