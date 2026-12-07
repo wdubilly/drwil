@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { checks, texts } from "./engine.mjs";
+import { baseFingerprint } from "./base-overlay.mjs";
 import { aggregateShards, gitCommit, keepSharded, parseShardArgs, shardMatrix, shardPlan, shardProblem } from "./engine-shards.mjs";
 
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
@@ -419,7 +420,7 @@ function prQuiChangeLeMoteur({ fichierPr = false } = {}) {
 }
 
 /** Agrège deux tranches dont les verdicts portent `control`, sur une PR dont l'empreinte propre (hooks de la PR) est « pr ». */
-function agregerSurPr({ racine }, control, { env = { GITHUB_BASE_REF: "main" }, ...autres } = {}) {
+function agregerSurPr({ racine }, control, { env = { GITHUB_BASE_REF: "main" }, dirs, ...autres } = {}) {
   const commit = gitCommit(racine);
   for (let i = 1; i <= 2; i++)
     ecrire(racine, `t/${i}.json`, JSON.stringify({ check: "project:e2e", control, commit, index: i, total: 2, status: "ok", ...autres }));
@@ -432,7 +433,7 @@ function agregerSurPr({ racine }, control, { env = { GITHUB_BASE_REF: "main" }, 
     fingerprint: () => "pr",
     T,
     env,
-    cfg: { checks: [{ ...E2E, shards: 2 }] },
+    cfg: { checks: [{ ...E2E, shards: 2 }], ...(dirs ? { dirs } : {}) },
     commit,
   });
 }
@@ -464,4 +465,33 @@ test("QUA-288 : sur une PR, une tranche d'une autre empreinte, d'autres fichiers
   // D'autres fichiers jugés : l'empreinte avec les hooks de la branche principale change aussi.
   ecrire(depot.racine, "e2e/b.spec.js", "test 2\n");
   assert.match(refuse(depot.base), /d'autres fichiers ou une autre déclaration/);
+});
+
+test("QUA-288 : empreinte avec les hooks de la base : refus au moindre doute (base sans hooks, moteur de la base en échec, contrôle inconnu, dossier des fiches déclaré)", () => {
+  const depot = prQuiChangeLeMoteur();
+  const cfg = { checks: [{ ...E2E, shards: 2 }] };
+  const id = "project:e2e";
+  // Le dossier des fiches du projet est lu pour les hooks de la base gardés par la branche.
+  assert.equal(baseFingerprint(depot.racine, { ref: "origin/main", cfg, id, projects: "docs/projets" }), depot.base);
+  assert.equal(agregerSurPr(depot, depot.base, { dirs: { projects: "docs/projects" } }).status, "ok");
+  rmSync(join(depot.racine, "t"), { recursive: true });
+  assert.equal(agregerSurPr(depot, "autre", { dirs: { projects: "docs/projects" } }).status, "fail");
+  // Contrôle inconnu de la base : aucune empreinte.
+  assert.equal(baseFingerprint(depot.racine, { ref: "origin/main", cfg, id: "project:inconnu" }), null);
+  // Référence introuvable : Git échoue avant toute copie.
+  assert.equal(baseFingerprint(depot.racine, { ref: "origin/introuvable", cfg, id }), null);
+  // Base sans .githooks/ : rien à poser.
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: depot.racine, encoding: "utf8" });
+  git("checkout", "-q", "--orphan", "vide");
+  git("rm", "-rqf", ".githooks");
+  git("commit", "-qm", "sans hooks");
+  git("update-ref", "refs/remotes/origin/vide", "HEAD");
+  assert.equal(baseFingerprint(depot.racine, { ref: "origin/vide", cfg, id }), null);
+  // Moteur de la base qui échoue : aucune empreinte, jamais une empreinte présumée.
+  git("checkout", "-q", "--orphan", "casse");
+  ecrire(depot.racine, ".githooks/engine.mjs", "throw new Error('moteur cassé');\n");
+  git("add", "-A");
+  git("commit", "-qm", "moteur cassé");
+  git("update-ref", "refs/remotes/origin/casse", "HEAD");
+  assert.equal(baseFingerprint(depot.racine, { ref: "origin/casse", cfg, id }), null);
 });
