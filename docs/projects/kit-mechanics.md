@@ -49,6 +49,7 @@ files:
   - .githooks/wait-command.test.mjs
   - outils/parite-des-outils.test.mjs
   - .githooks/base-checks.mjs
+  - .githooks/base-overlay.mjs
   - .githooks/base-checks.test.mjs
   - .githooks/pr-watch.test.mjs
   - .githooks/merge-auto.test.mjs

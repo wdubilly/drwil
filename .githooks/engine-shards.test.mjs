@@ -1,9 +1,10 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { checks, texts } from "./engine.mjs";
 import { aggregateShards, gitCommit, keepSharded, parseShardArgs, shardMatrix, shardPlan, shardProblem } from "./engine-shards.mjs";
 
@@ -386,4 +387,81 @@ test("QUA-321 : agrégation « auto » : N est le total unique de ses tranches ;
   const zero = deposer([{ index: 1, total: 0 }]);
   assert.equal(zero.status, "fail");
   assert.match(zero.output, /tranche 1\/0 incohérente/);
+});
+
+/**
+ * Dépôt d'essai d'une PR qui change le moteur : la branche principale porte les hooks du dépôt et un contrôle découpé, la branche en
+ * change un module du moteur. Rend `{ racine, base }` : `base` est l'empreinte du contrôle avec les hooks de la branche principale, celle
+ * que laissent les tranches jouées par `base-checks.mjs` (QUA-113), calculée par un processus à part.
+ */
+function prQuiChangeLeMoteur({ fichierPr = false } = {}) {
+  const racine = tmp();
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: racine, encoding: "utf8" });
+  const hooks = dirname(fileURLToPath(import.meta.url));
+  cpSync(hooks, join(racine, ".githooks"), { recursive: true, filter: (f) => !f.includes("__pycache__") });
+  const cfg = { checks: [{ ...E2E, shards: 2 }] };
+  ecrire(racine, ".drwil/ia-first.json", JSON.stringify(cfg));
+  ecrire(racine, "e2e/a.spec.js", "test 1\n");
+  git("init", "-q", "-b", "main");
+  git("add", "-A");
+  git("commit", "-qm", "base");
+  git("update-ref", "refs/remotes/origin/main", "HEAD");
+  const script = `import { checks } from ${JSON.stringify(pathToFileURL(join(racine, ".githooks/engine.mjs")).href)};
+    console.log(checks(process.cwd(), { cfg: ${JSON.stringify(cfg)}, env: {} }).fingerprints().get("project:e2e"));`;
+  const base = spawnSync(process.execPath, ["--input-type=module", "-e", script], { cwd: racine, encoding: "utf8" }).stdout.trim();
+  assert.match(base, /^[0-9a-f]{64}$/);
+  git("checkout", "-q", "-b", "pr");
+  appendFileSync(join(racine, ".githooks/engine-texts.mjs"), "\n// la PR change le moteur\n");
+  if (fichierPr) ecrire(racine, ".githooks/engine-nouveau.mjs", "export const neuf = 1;\n");
+  git("add", "-A");
+  git("commit", "-qm", "la PR change le moteur");
+  return { racine, base, git };
+}
+
+/** Agrège deux tranches dont les verdicts portent `control`, sur une PR dont l'empreinte propre (hooks de la PR) est « pr ». */
+function agregerSurPr({ racine }, control, { env = { GITHUB_BASE_REF: "main" }, ...autres } = {}) {
+  const commit = gitCommit(racine);
+  for (let i = 1; i <= 2; i++)
+    ecrire(racine, `t/${i}.json`, JSON.stringify({ check: "project:e2e", control, commit, index: i, total: 2, status: "ok", ...autres }));
+  return aggregateShards({
+    root: racine,
+    dir: "t",
+    c: { ...E2E, shards: 2 },
+    id: "project:e2e",
+    name: "e2e",
+    fingerprint: () => "pr",
+    T,
+    env,
+    cfg: { checks: [{ ...E2E, shards: 2 }] },
+    commit,
+  });
+}
+
+test("QUA-288 : sur une PR qui change le moteur, des tranches jouées avec les hooks de la branche principale sont acceptées", () => {
+  const depot = prQuiChangeLeMoteur();
+  assert.deepEqual(agregerSurPr(depot, depot.base), { status: "ok" });
+});
+
+test("QUA-288 : un fichier du moteur ajouté par la PR reste dans l'empreinte des tranches jouées avec les hooks de la branche principale", () => {
+  const depot = prQuiChangeLeMoteur({ fichierPr: true });
+  assert.equal(agregerSurPr(depot, depot.base).status, "fail", "l'empreinte sans le fichier ajouté n'est pas celle des tranches");
+});
+
+test("QUA-288 : sur une PR, une tranche d'une autre empreinte, d'autres fichiers ou d'un autre commit reste refusée", () => {
+  const depot = prQuiChangeLeMoteur();
+  const refuse = (control, extra) => {
+    rmSync(join(depot.racine, "t"), { recursive: true, force: true });
+    const r = agregerSurPr(depot, control, extra);
+    assert.equal(r.status, "fail");
+    return r.output;
+  };
+  assert.match(refuse("autre"), /jouée sur d'autres fichiers ou une autre déclaration/);
+  assert.match(refuse(depot.base, { commit: "d".repeat(40) }), /autre commit/);
+  assert.match(refuse(depot.base, { status: "fail" }), /non « ok »/);
+  // Hors PR, ou sans branche principale lisible, les hooks de la branche principale ne comptent pas (QUA-013).
+  assert.match(refuse(depot.base, { env: {} }), /d'autres fichiers ou une autre déclaration/);
+  assert.match(refuse(depot.base, { env: { GITHUB_BASE_REF: "inconnue" } }), /d'autres fichiers ou une autre déclaration/);
+  // D'autres fichiers jugés : l'empreinte avec les hooks de la branche principale change aussi.
+  ecrire(depot.racine, "e2e/b.spec.js", "test 2\n");
+  assert.match(refuse(depot.base), /d'autres fichiers ou une autre déclaration/);
 });

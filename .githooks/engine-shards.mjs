@@ -4,6 +4,7 @@
 import { spawnSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { baseFingerprint } from "./base-overlay.mjs";
 import { declarations } from "./base-checks.mjs";
 
 export const SHARD_MAX = 16;
@@ -118,6 +119,13 @@ export function aggregateShards({ root, dir, c, id, name, fingerprint, T, env = 
     return { status: "fail", message: T.shardsAutoTotals(name, totals.join(", ")) };
   const want = isAuto(c) ? totals[0] : c.shards;
   const control = fingerprint();
+  // On a PR the slices were played with the main branch's hooks (QUA-113): their fingerprint is the one that engine computes, asked only on a mismatch.
+  let own;
+  const sameControl = (v) => {
+    if (v.control === control) return true;
+    own ??= prBase(env) ? baseFingerprint(root, { ref: prBase(env), cfg, id, projects: cfg.dirs?.projects }) : null;
+    return typeof v.control === "string" && v.control === own;
+  };
   const seen = new Set();
   for (const v of mine) {
     const at = `${v.index}/${v.total}`;
@@ -125,7 +133,7 @@ export function aggregateShards({ root, dir, c, id, name, fingerprint, T, env = 
     seen.add(v.index);
     if (v.total !== want || !Number.isInteger(v.index) || v.index < 1 || v.index > want) problems.push(T.shardsTotal(at, want));
     if (!commit || v.commit !== commit) problems.push(T.shardsCommit(at));
-    if (v.control !== control) problems.push(T.shardsControl(at));
+    if (!sameControl(v)) problems.push(T.shardsControl(at));
     if (v.status !== "ok") problems.push(T.shardsFailed(at));
   }
   for (let i = 1; i <= want; i++) if (!seen.has(i)) problems.push(T.shardsMissing(`${i}/${want}`));
@@ -135,15 +143,20 @@ export function aggregateShards({ root, dir, c, id, name, fingerprint, T, env = 
   return { status: "fail", message: T.shardsAggregate(name), output: problems.map((p) => `  ✗ ${p}`).join("\n") };
 }
 
+/** The main branch a pull request targets (`origin/<branch>`), null outside a pull request. */
+const prBase = (env) => {
+  const branch = env.GITHUB_BASE_REF || env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME;
+  return branch ? `origin/${branch}` : null;
+};
+
 /**
  * D6 (iv): on a pull request, N is compared to the one the main branch declares for the check, so that a branch lowering it cannot lose
  * files; a change declared in a « Contrats modifiés » section of the branch is accepted. Without a declaration on the main branch, the
  * branch's N is the only one and the aggregation says so (`note`).
  */
 function againstBase({ root, c, id, name, env, cfg, T }) {
-  const branch = env.GITHUB_BASE_REF || env.CI_MERGE_REQUEST_TARGET_BRANCH_NAME;
-  if (!branch) return null;
-  const ref = `origin/${branch}`;
+  const ref = prBase(env);
+  if (!ref) return null;
   let base;
   try {
     const shown = spawnSync("git", ["show", `${ref}:.drwil/ia-first.json`], { cwd: root, encoding: "utf8" });

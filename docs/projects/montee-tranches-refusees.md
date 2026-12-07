@@ -14,6 +14,7 @@ files:
   - packages/drwil/templates/common/base/.githooks/run-checks-shards.mjs
   - packages/drwil/templates/common/base/.githooks/base-checks.mjs
   - packages/drwil/templates/common/base/.githooks/base-overlay.mjs
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
   - .githooks/engine-shards.mjs
   - .githooks/engine.mjs
   - .githooks/engine-texts.mjs
