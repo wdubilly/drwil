@@ -59,6 +59,7 @@ déclare aucun contrôle découpé : son propre usage ne passe pas par ce cas (d
 ## Contrats modifiés
 
 - `QUA-288` — ancien critère : « une tranche absente, dupliquée, en échec, d'un autre commit ou d'une autre empreinte […] fait échouer l'agrégation » — raison : sur une PR qui change le moteur, l'agrégation accepte aussi l'empreinte calculée avec les hooks de la branche principale sur les mêmes fichiers ; un autre commit, d'autres fichiers ou une autre déclaration restent refusés (validé par le demandeur le 2026-11-28)
+- `.githooks/engine-shards.mjs` — sur une PR, l'agrégation des tranches accepte aussi l'empreinte du contrôle calculée avec les hooks de la branche principale (par le nouveau `.githooks/base-overlay.mjs`) ; autre commit, autres fichiers, autre déclaration, tranche absente, doublée ou en échec, ou branche principale illisible : toujours refusés (validé par le demandeur le 2026-12-07)
 
 ## 2. Hors périmètre
 
