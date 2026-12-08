@@ -36,6 +36,7 @@ files:
   - .githooks/merge-auto-forge.mjs
   - .githooks/pr-checks-early.mjs
   - .githooks/base-checks.mjs
+  - .githooks/base-overlay.mjs
   - .githooks/state-texts.mjs
   - .githooks/close.mjs
   - .githooks/close-mechanics.mjs

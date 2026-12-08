@@ -45,6 +45,14 @@ release renames this section to its version.
 
 ### Fixed
 
+- A project with a sliced check (`shards`) can update the kit through a pull
+  request again: the slices of such a pull request are played with the main
+  branch's hooks, and the first aggregation refused their fingerprint ("played
+  on other files or another declaration of the check") as soon as the pull
+  request changed the engine, whatever the number of reruns. The aggregation
+  now also accepts the fingerprint computed with the main branch's hooks on
+  the same files and the same declaration; another commit, other files,
+  another declaration, a missing, doubled or failed slice stay refused.
 - `pr-watch` no longer waits out its 3-minute grace period after a green CI
   that skips jobs inside the pull request run itself, as the delivered GitHub
   workflow does (the release gesture waits through it too). It still waits when
