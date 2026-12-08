@@ -4868,3 +4868,16 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 - **Preuve de clôture** : `docs/preuves/montee-tranches-refusees.md`.
 - **Admis d'office** : 1 — `packages/drwil/templates/common/base/docs/projects/kit-mechanics.md` (cas 4, de `docs/projects/kit-mechanics.md`).
+
+## 2026-12-08 — Une clé concurrency du projet ne bloque plus la mise à jour de la CI (ci-concurrency-gardee)
+
+- **Défaut** : un projet adoptant avec une clé `concurrency` de premier niveau dans son workflow GitHub ne recevait plus les corrections de la CI : `drwil init` laissait tout le fichier tel quel, avec un message disant la clé définie « par le projet et par le kit », alors que le gabarit n'a pas `concurrency`.
+- **Cause** : `placeProject` (`packages/drwil/src/ci-zone-move.ts`) mettait en conflit toute clé GitHub de premier niveau absente du gabarit, hors `jobs`. Reproduit par des tests vus échouer avant le correctif.
+- **Ce qui est livré** (lot unique [IA]) : une clé `concurrency` du projet, fichier balisé ou non, est gardée à l'identique juste avant `jobs:` et le reste du fichier mis à jour ; rejouer `init` ne change plus rien. Dans un fichier balisé, un `on:` différent du gabarit est toujours remplacé par celui du kit, et `init` l'annonce désormais. Une autre clé de premier niveau sans place laisse le fichier tel quel, dite propre au projet. Nouveau module `packages/drwil/src/ci-zone-keys.ts` (`packages/drwil/src/ci-zone-move.ts` était à 200 lignes). Ligne « Fixed » du changelog du paquet.
+- **Contrats modifiés** (puce de la fiche, validée par le demandeur le 2026-11-28) : `QUA-283` (une clé GitHub de premier niveau du projet sans place : `concurrency` est désormais gardée, le reste du fichier mis à jour).
+- **Attestation** : `QUA-326` (`drwil init` s'installe et se met à jour sur un vrai dépôt existant sans commit refusé ni CI du projet perdue), attesté par le demandeur le 2026-12-08 depuis le chat, sur l'essai réel de l'agent : tarball du chantier sur des copies de marinade-poulet, à neuf (commit d'init accepté, stages et job build gardés à l'identique) et en mise à jour depuis la 0.11.2 publiée (commit accepté, fichier de CI GitLab du projet inchangé à l'octet).
+- **Limites connues** : notée en intention par le demandeur (sondage des limites) : un run annulé par la `concurrency` du projet avant le démarrage du job `checks` sans tranches n'est pas prouvé ne jamais compter comme réussi (`QUA-339`) — `docs/intentions/ci-checks-annule.md`. Les lignes vides autour de la clé `concurrency` ne sont pas gardées (seules la clé et son contenu le sont). La CI GitLab n'est pas concernée : marinade-poulet est un projet GitLab, le correctif GitHub y est prouvé par trois tests et un projet GitHub jetable.
+
+## ci-concurrency-gardee
+
+- **Preuve de clôture** : `docs/preuves/ci-concurrency-gardee.md`.

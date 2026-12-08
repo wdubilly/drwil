@@ -140,8 +140,8 @@ d'un outil) la dit dans son statut.
 
 ### En tête de la 0.11.3 : montée de version bloquée (2026-11-28)
 
-- [ ] [IA] [P0] (0.11.3) Une clé `concurrency` du projet ne bloque plus la mise à jour de la CI ; prêt (cadré le
-  2026-11-28) — `docs/projects/ci-concurrency-gardee.md`.
+- [ ] [décision] Un run de CI annulé ne compte jamais comme un `checks` réussi, cas sans tranches à trancher (notée
+  le 2026-12-08) — `docs/intentions/ci-checks-annule.md`.
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 
