@@ -416,6 +416,9 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 
 ### Fluidité et relecture
 
+- [ ] [décision] [P1] Full IA sans perte de qualité : retirer d'abord les arrêts mesurés au journal (16 réouvertures
+  sur CI rouge en tête), puis un contrôle « rien n'est affaibli » qui vaut accord, puis le tri des contrats « Manuel »
+  (demande du 2026-12-08) — `docs/intentions/full-ia-sans-perte.md`.
 - [ ] [décision] [P1] Lancer les fiches d'un thème depuis `/drwil-start` : ne proposer que ce thème, et le mettre
   en file d'un geste ; le thème déclaré par chaque fiche et contrôlé au cadrage (demande du 2026-11-14) — `docs/intentions/lancer-un-theme.md`.
 - [ ] [décision] [P1] (0.13.0) Fluidité sans perte de rigueur : restent le
