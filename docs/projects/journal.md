@@ -4860,3 +4860,11 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Élargissement du bloc scope** : la carte du kit du gabarit (`packages/drwil/templates/common/base/docs/projects/kit-mechanics.md`), sans quoi le kit installé refusait le nouveau hook comme fichier hors de toute fiche.
 - **Détour** : `cross-spawn` 7.0.6, faille critique de développement (`SEC-006`), porté à 7.1.2 dans le verrou (PR #487, branche `detour/cross-spawn-vulnerable`).
 - **Limites connues** : le cas n'a pas été rejoué avec les hooks de la 0.11.1 publiée (étiquette git) ni sur une copie d'adoptant (`outils/recette-adoptant.mjs`) : prouvé par des tests sur des dépôts temporaires aux hooks du dépôt. La CI GitLab n'a pas été essayée. Quatre failles moderate de développement restent (c8, test-exclude, glob, minimatch).
+
+- **Preuve de clôture** : `docs/preuves/montee-tranches-refusees.md`.
+- **Admis d'office** : 1 — `packages/drwil/templates/common/base/docs/projects/kit-mechanics.md` (cas 4, de `docs/projects/kit-mechanics.md`).
+
+## montee-tranches-refusees
+
+- **Preuve de clôture** : `docs/preuves/montee-tranches-refusees.md`.
+- **Admis d'office** : 1 — `packages/drwil/templates/common/base/docs/projects/kit-mechanics.md` (cas 4, de `docs/projects/kit-mechanics.md`).
