@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "contract": "QUA-326",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-08T10:12:33.669Z",
+  "actor": {
+    "name": "Wilfried Dubilly",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Tarball du chantier sur des copies de marinade-poulet : à neuf (état d'avant adoption, dépôt neuf) commit d'init accepté, stages et job build gardés à l'identique ; en mise à jour depuis la 0.11.2 publiée, commit accepté, .gitlab-ci.yml inchangé à l'octet. Projet GitLab : le correctif concurrency (GitHub) y est prouvé par 3 tests et un projet GitHub jetable.",
+  "fingerprint": "04f32a9630436c33e0c10218918cf2b3053638f3bf4d0eaf36846eb327d6a960",
+  "proof": {},
+  "covers": [
+    "packages/drwil/src/kit-install.ts",
+    "packages/drwil/src/kit-update.ts",
+    "packages/drwil/src/ci-zone-move.ts",
+    ".githooks/run-checks-kit.mjs"
+  ],
+  "coverage": {
+    ".githooks/run-checks-kit.mjs": "64d1c43e364ce8d9efd921aa528da9c9f36e755b65c5c68878d5246a9d40f7ae",
+    "packages/drwil/src/ci-zone-move.ts": "23b88eff3b6c77987af2bbd73e91e3a19a91c44e08894b2427d05e3b76ea82d5",
+    "packages/drwil/src/kit-install.ts": "c2b24a3ed456ae2db1241f283d2d9235b2f55c06b0d7a67af8c1aa211e56162f",
+    "packages/drwil/src/kit-update.ts": "417bb99b7c0a6d34766d7f4e385d704d8e8b4e322e2ea2372a162f8e6c2e8fff"
+  },
+  "commit": "57b9491793b94d37db4da109271f246728f6f79d",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "99378704-a6b6-4a30-ba89-e4c0171c8197",
+    "toolUseId": "toolu_015zXVUJdq1bUFuRtWuDEDtj",
+    "askedAt": "2026-12-08T09:58:38.404Z"
+  }
+}
