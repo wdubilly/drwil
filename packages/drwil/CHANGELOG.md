@@ -45,6 +45,14 @@ release renames this section to its version.
 
 ### Fixed
 
+- A GitHub workflow with a top-level `concurrency` key of the project gets
+  its CI update again: `drwil init` keeps the key as it is (just before
+  `jobs:`) and updates the rest; replaying `init` changes nothing. Before, the
+  whole file was left as it was, with a message saying the kit defined the
+  key too. In a marked file, an `on:` that differs from the template is still
+  replaced by the kit's, and `init` now says so. Any other top-level key of the
+  project with no place still leaves the file as it is, named as the
+  project's own.
 - A project with a sliced check (`shards`) can update the kit through a pull
   request again: the slices of such a pull request are played with the main
   branch's hooks, and the first aggregation refused their fingerprint ("played

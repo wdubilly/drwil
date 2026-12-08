@@ -1,10 +1,11 @@
 // Zones du projet du fichier de CI et placement de ce qui n'est pas du kit (QUA-283) : `init` réécrit la partie du kit et
 // replace dans les zones chaque job et stage qui n'est pas du gabarit, rien du projet n'est perdu. Une clé définie des deux
-// côtés avec un contenu différent, ou sans place dans une zone, laisse le fichier tel quel (D-f) : fusionner deux YAML
+// côtés avec un contenu différent, ou sans place (ci-zone-keys.ts), laisse le fichier tel quel (D-f) : fusionner deux YAML
 // pourrait affaiblir une garde du kit sans que rien ne le dise. Sans balises, un job qui ne diffère d'une version livrée que
 // par des étapes du projet est du kit : celles d'avant le pas qui lance les contrôles vont dans les zones de préparation
 // (`checks` et tranches), les autres dans `steps` ; une étape qu'on ne peut établir laisse le fichier tel quel (D-c étendue).
 import { createHash } from "node:crypto";
+import { type Block, blocksAt, isComment, keyAt, meaning, putKept, topKeys, trimBlank } from "./ci-zone-keys.js";
 
 export type Forge = "github" | "gitlab";
 
@@ -39,25 +40,6 @@ function outsideOf(text: string): string[] {
   return out;
 }
 
-type Block = { key: string; lines: string[] };
-const isComment = (l: string) => /^\s*#/.test(l);
-const keyAt = (indent: number) => new RegExp(`^ {${indent}}([^\\s#-][^:]*?):(?:\\s|$)`);
-
-/** Blocks keyed at `indent`: a key, its comments just above and its lines up to the next key. */
-function blocksAt(all: string[], indent: number): Block[] {
-  const head: string[] = [];
-  const out: Block[] = [];
-  for (const l of all) {
-    const key = keyAt(indent).exec(l)?.[1] ?? "";
-    const prev = out.at(-1)?.lines ?? head;
-    if (!key && prev.push(l)) continue;
-    let n = prev.length;
-    while (n > 0 && isComment(prev[n - 1])) n--;
-    out.push({ key: key.trim(), lines: [...prev.splice(n), l] });
-  }
-  return out;
-}
-
 /** GitLab: every top-level key is movable (jobs, hidden jobs, global keys the kit has not). GitHub: the jobs; its other keys are not. */
 export function unitsOf(forge: Forge, all: string[]): { movable: Block[]; fixed: Block[] } {
   const top = blocksAt(all, 0);
@@ -67,17 +49,6 @@ export function unitsOf(forge: Forge, all: string[]): { movable: Block[]; fixed:
   return { movable: blocksAt(body, 2), fixed: top.filter((b) => b.key !== "jobs") };
 }
 
-const meaning = (b: Block | undefined) =>
-  (b?.lines ?? [])
-    .map((l) => l.trimEnd())
-    .filter((l) => l.trim() && !isComment(l))
-    .join("\n");
-const trimBlank = (ls: string[]) => {
-  let [a, b] = [0, ls.length];
-  while (a < b && !ls[a].trim()) a++;
-  while (b > a && !ls[b - 1].trim()) b--;
-  return ls.slice(a, b);
-};
 export const stagesOf = (b: Block | undefined): string[] => {
   const text = (b?.lines ?? []).filter((l) => !isComment(l)).join("\n");
   const flow = /^stages:\s*\[([^\]]*)\]/m.exec(text)?.[1];
@@ -133,7 +104,12 @@ export interface Placed {
   /** The template, its zones filled with the project's; null when a conflict leaves the file as it is. */
   content: string | null;
   moved: string[];
+  /** Keys both define with different content. */
   conflicts: string[];
+  /** GitHub top-level keys of the project with no place (not `concurrency`): the file is left as it is. */
+  unplaced?: string[];
+  /** GitHub top-level keys of the template, different in a marked file: replaced by the kit's, named. */
+  replaced?: string[];
   unguarded?: string[];
 }
 const SKIP = "      - if: needs.plan.outputs.skip != 'true'";
@@ -166,7 +142,7 @@ export function placeProject(forge: Forge, template: string, existing: string, s
   // In the zone, a key the template has too would be defined twice.
   for (const b of zones ? blocksAt(zones.jobs, forge === "gitlab" ? 0 : 2) : []) if (kitBlock(b.key)) conflicts.add(b.key);
   // Outside a marked file, the template's keys are the kit's; in an unmarked one, they are the project's until proven equal.
-  for (const b of mine.fixed) kitBlock(b.key) ? judge(b) : conflicts.add(b.key);
+  const top = topKeys(mine.fixed, kitBlock, zones !== null, judge);
   for (const b of mine.movable) {
     if (forge === "gitlab" && b.key === "stages") {
       const old = shipped.filter((e) => e.startsWith("stage ")).map((e) => e.slice(6));
@@ -177,7 +153,9 @@ export function placeProject(forge: Forge, template: string, existing: string, s
     else if (kitSteps(forge, shipped, b).extra?.length !== 0) moved.push(b);
   }
   const names = [...moved.map((b) => b.key), ...stages.map((s) => `stage ${s}`), ...[...setup, ...steps].map((s) => `step ${label(s)}`)];
-  if (conflicts.size) return { content: null, moved: [], conflicts: [...conflicts] };
+  const some = (key: string, list: string[]) => (list.length ? { [key]: list } : {});
+  if (conflicts.size || top.unplaced.length)
+    return { content: null, moved: [], conflicts: [...conflicts], ...some("unplaced", top.unplaced) };
   const unguarded: string[] = [];
   const [pre, post] = [skipOf(forge, setup, unguarded), skipOf(forge, steps, unguarded)];
   const added: Record<string, string[]> = {
@@ -196,5 +174,6 @@ export function placeProject(forge: Forge, template: string, existing: string, s
     result = [...result.slice(0, from + 1), ...content, ...result.slice(to)];
   }
   const eol = /\r\n/.test(existing) ? "\r\n" : "\n";
-  return { content: result.join(eol), moved: names, conflicts: [], ...(unguarded.length ? { unguarded } : {}) };
+  const content = putKept(result, top.kept).join(eol);
+  return { content, moved: names, conflicts: [], ...some("replaced", top.replaced), ...some("unguarded", unguarded) };
 }

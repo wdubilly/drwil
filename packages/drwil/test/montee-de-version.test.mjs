@@ -638,7 +638,81 @@ test("QUA-283 : clé globale en conflit (D-f), GitLab et GitHub, fichier balisé
     await conflit("github", (t) => sansBalises(t).replace("on: [push, pull_request]", "on: push")),
     /ia-first\.yml : clé\(s\) on /,
   );
-  assert.match(await conflit("github", (t) => t.replace("jobs:\n", "env:\n  A: b\njobs:\n")), /clé\(s\) env /);
+});
+
+// Clé `concurrency` de premier niveau, signalée par un projet adoptant le 2026-11-28 : gardée telle quelle, sans conflit.
+// Une expression GitHub, sans « ${ » littéral dans une chaîne (lint) : `${{ e }}`.
+const EXPR = (e) => ["$", "{{ ", e, " }}"].join("");
+const CONCURRENCE = ["concurrency:", `  group: ${EXPR("github.workflow")}-${EXPR("github.ref")}`, "  cancel-in-progress: true"];
+const sansBalisesGh = (t) =>
+  t
+    .split("\n")
+    .filter((l) => !l.includes("drwil-project-"))
+    .join("\n");
+
+test("QUA-283 : un workflow GitHub avec une clé concurrency de premier niveau, balisé ou non, est mis à jour ; la clé est gardée à l'identique, rejouer ne change rien", async () => {
+  for (const [cas, avant] of [
+    // Balisé, une ligne du kit d'une ancienne version : le fichier est bien mis à jour.
+    [
+      "balisé",
+      (t) =>
+        t
+          .replace("on: [push, pull_request]\n", `on: [push, pull_request]\n${CONCURRENCE.join("\n")}\n`)
+          .replace("node-version: 24", "node-version: 22"),
+    ],
+    ["sans balises", (t) => sansBalisesGh(t).replace("name: ia-first\n", `name: ia-first\n${CONCURRENCE.join("\n")}\n`)],
+  ]) {
+    const dir = await projetCi("github");
+    const chemin = join(dir, FICHIER_CI.github);
+    const gabarit = readFileSync(chemin, "utf8");
+    writeFileSync(chemin, avant(gabarit));
+    const vus = (
+      await avertissements(() => init({ lang: "fr", targetDir: dir, name: "demo", git: false, ci: "github", tools: "claude" }))
+    ).join("\n");
+    const apres = readFileSync(chemin, "utf8");
+    assert.doesNotMatch(vus, /Rien n'a été changé/, `${cas} : ${vus}`);
+    assert.equal(apres, gabarit.replace("jobs:\n", `${CONCURRENCE.join("\n")}\njobs:\n`), `${cas} : clé gardée, le reste au gabarit`);
+    assert.deepEqual(
+      await avertissements(() => init({ lang: "fr", targetDir: dir, name: "demo", git: false, ci: "github", tools: "claude" })),
+      [],
+      cas,
+    );
+    assert.equal(readFileSync(chemin, "utf8"), apres, `${cas} : rejouer ne change rien`);
+  }
+});
+
+test("QUA-283 : dans un fichier balisé, un on: différent de celui du gabarit est remplacé et init l'annonce", async () => {
+  const dir = await projetCi("github");
+  const chemin = join(dir, FICHIER_CI.github);
+  const gabarit = readFileSync(chemin, "utf8");
+  writeFileSync(chemin, gabarit.replace("on: [push, pull_request]", "on:\n  push:\n    branches: [main]"));
+  const vus = (
+    await avertissements(() => init({ lang: "fr", targetDir: dir, name: "demo", git: false, ci: "github", tools: "claude" }))
+  ).join("\n");
+  assert.equal(readFileSync(chemin, "utf8"), gabarit);
+  assert.match(vus, /ia-first\.yml : clé\(s\) on du projet remplacée\(s\) par celle\(s\) du kit/);
+  const r = placeProject("github", gabarit, gabarit.replace("on: [push, pull_request]", "on: push"));
+  assert.deepEqual([r.content, r.replaced], [gabarit, ["on"]]);
+});
+
+test("QUA-283 : une autre clé GitHub de premier niveau sans place laisse le fichier tel quel, sans dire que le kit la définit", async () => {
+  for (const avant of [
+    (t) => t.replace("jobs:\n", "env:\n  A: b\njobs:\n"),
+    (t) => sansBalisesGh(t).replace("jobs:\n", "defaults:\n  run: { shell: bash }\njobs:\n"),
+  ]) {
+    const vus = await conflit("github", avant);
+    assert.match(
+      vus,
+      /ia-first\.yml : clé\(s\) (env|defaults) propre\(s\) au projet, sans place dans une zone du projet.*Rien n'a été changé/s,
+    );
+    assert.doesNotMatch(vus, /par le kit|définie\(s\) par/);
+  }
+  // Une clé du kit en conflit garde son message, dans le même fichier qu'une clé sans place.
+  const vus = await conflit("github", (t) =>
+    sansBalisesGh(t).replace("on: [push, pull_request]", "on: push").replace("jobs:\n", "env:\n  A: b\njobs:\n"),
+  );
+  assert.match(vus, /clé\(s\) on définie\(s\) par le projet et par le kit/);
+  assert.match(vus, /clé\(s\) env propre\(s\) au projet/);
 });
 
 test("QUA-283 : mise à jour dans un dépôt git : le message nomme la branche principale qui garde l'ancienne version", async () => {

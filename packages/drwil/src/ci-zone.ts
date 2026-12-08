@@ -68,7 +68,11 @@ const TEXTS = {
     kept: " ; la branche « {0} » garde l'ancienne version",
     moved: "{0} : replacé(s) dans la zone du projet : {1}.",
     conflict:
-      "⚠ {0} : clé(s) {1} définie(s) par le projet et par le kit avec un contenu différent, ou sans place dans une zone du projet. Rien n'a été changé : ramener ces clés à la version du kit (gabarit) et porter le réglage du projet dans ses propres jobs ou dans la zone du projet, puis relancer `npx drwil init`.",
+      "⚠ {0} : clé(s) {1} définie(s) par le projet et par le kit avec un contenu différent. Rien n'a été changé : ramener ces clés à la version du kit (gabarit) et porter le réglage du projet dans ses propres jobs ou dans la zone du projet, puis relancer `npx drwil init`.",
+    unplaced:
+      "⚠ {0} : clé(s) {1} propre(s) au projet, sans place dans une zone du projet. Rien n'a été changé : retirer ces clés de premier niveau ou porter leur réglage dans les jobs du projet (zone `jobs`), puis relancer `npx drwil init`.",
+    replaced:
+      "⚠ {0} : clé(s) {1} du projet remplacée(s) par celle(s) du kit, que drwil gère ; pour restreindre un job du projet, lui poser sa propre condition `if:`.",
     others: "{0} autre(s) ligne(s)",
     unguarded:
       "⚠ {0} : étape(s) du projet gardée(s) avec leur propre condition, sans le saut du plan : {1} — y ajouter `needs.plan.outputs.skip != 'true'` si elle(s) a(ont) besoin du dépôt.",
@@ -78,7 +82,11 @@ const TEXTS = {
     kept: '; branch "{0}" keeps the old version',
     moved: "{0}: moved into the project zone: {1}.",
     conflict:
-      "⚠ {0}: key(s) {1} defined by the project and by the kit with different content, or with no place in a project zone. Nothing was changed: bring these keys back to the kit's version (template) and carry the project's setting into its own jobs or into the project zone, then run `npx drwil init` again.",
+      "⚠ {0}: key(s) {1} defined by the project and by the kit with different content. Nothing was changed: bring these keys back to the kit's version (template) and carry the project's setting into its own jobs or into the project zone, then run `npx drwil init` again.",
+    unplaced:
+      "⚠ {0}: key(s) {1} of the project's own, with no place in a project zone. Nothing was changed: remove these top-level keys or carry their setting into the project's jobs (`jobs` zone), then run `npx drwil init` again.",
+    replaced:
+      "⚠ {0}: the project's key(s) {1} replaced by the kit's, which drwil manages; to restrict a project job, give it its own `if:` condition.",
     others: "{0} other line(s)",
     unguarded:
       "⚠ {0}: project step(s) kept with their own condition, without the plan's skip: {1} — add `needs.plan.outputs.skip != 'true'` to it if it needs the repository.",
@@ -112,9 +120,11 @@ export async function ciContent(
   const lang = w.ci?.lang ?? projectLang(dir);
   const T = TEXTS[lang];
   if (placed.content === null) {
-    console.warn(fill(T.conflict, rel, placed.conflicts.join(", ")));
+    if (placed.conflicts.length) console.warn(fill(T.conflict, rel, placed.conflicts.join(", ")));
+    if (placed.unplaced) console.warn(fill(T.unplaced, rel, placed.unplaced.join(", ")));
     return null;
   }
+  if (placed.replaced) console.warn(fill(T.replaced, rel, placed.replaced.join(", ")));
   if (placed.moved.length) console.log(fill(T.moved, rel, placed.moved.join(", ")));
   if (placed.unguarded) console.warn(fill(T.unguarded, rel, placed.unguarded.join(", ")));
   const removed = removedLines(placed.content, existing);
