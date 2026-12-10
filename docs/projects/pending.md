@@ -138,12 +138,10 @@ d'un outil) la dit dans son statut.
 
 ## Fiches cadrées, dans l'ordre de réalisation
 
-### En tête de la 0.11.3 : montée de version bloquée (2026-11-28)
-
-- [ ] [décision] Un run de CI annulé ne compte jamais comme un `checks` réussi, cas sans tranches à trancher (notée
-  le 2026-12-08) — `docs/intentions/ci-checks-annule.md`.
-
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
+
+- [ ] [décision] (0.11.4) Un run de CI annulé ne compte jamais comme un `checks` réussi, cas sans tranches à trancher
+  (notée le 2026-12-08, reportée de la 0.11.3 le 2026-12-10) — `docs/intentions/ci-checks-annule.md`.
 
 - [ ] [IA] [P0] (0.11.4) `drwil doctor` ne propose aucune ligne de groupement qui ferait perdre une partie d'une
   commande, et dit les attestations que le groupement fait tomber ; prêt (cadré le 2026-11-29) —
