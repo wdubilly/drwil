@@ -1,6 +1,7 @@
 # Intention : un run de CI annulé ne compte jamais comme un `checks` réussi
 
 **Statut** : proposée le 2026-12-08 par le demandeur (sondage des limites, chantier `ci-concurrency-gardee`).
+Reportée en 0.11.4 le 2026-12-10 par le demandeur : risque étroit, la 0.11.3 se publie sans elle.
 
 ## Besoin
 
