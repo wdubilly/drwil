@@ -140,6 +140,11 @@ d'un outil) la dit dans son statut.
 
 ## Fiches cadrées, dans l'ordre de réalisation
 
+### D'abord : la release v0.11.3 arrêtée (2026-12-11)
+
+- [ ] [IA] [P0] (0.11.3) La CI de release installe gitleaks sous Windows sans `unzip` ; prêt (cadré le 2026-12-11) —
+  `docs/projects/gitleaks-windows-sans-unzip.md`.
+
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 
 - [ ] [décision] (0.11.4) Un run de CI annulé ne compte jamais comme un `checks` réussi, cas sans tranches à trancher
