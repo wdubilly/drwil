@@ -6,6 +6,8 @@ Each workstream that changes what a user sees adds its line here, in the
 last increment of its build (the closing scope gate refuses this file); the
 release renames this section to its version.
 
+## 0.11.3 (2026-12-11)
+
 ### Added
 
 - Release in one gesture (`/drwil-release`, `release.mode` `solo`), on
