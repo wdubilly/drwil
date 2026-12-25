@@ -1,6 +1,6 @@
 # Projet : drwil programme et suit la fusion en session cloud
 
-**Statut** : cadré le 2026-12-25 — P1 à P4 tranchés ; attend l'essai du lot 1.
+**Statut** : cadré le 2026-12-25 — P1 à P4 tranchés, lot 1 fait ; critères et contrats à valider.
 **Risque** : HIGH
 **Maturité** : à affiner
 
@@ -56,8 +56,20 @@ Constaté le 2026-12-25, dans une session cloud :
 - Acceptés : `gh run list --json`, et par `gh api` : la PR, les PR d'une branche, les contrôles et les statuts d'un
   commit, les issues ouvertes, la dernière release, la création d'une PR.
 - Le message du refus cite, pour la fusion automatique, `PUT` ou `DELETE`
-  `/repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge`. Cette route est propre à l'environnement et **n'a pas été
-  essayée** : l'API REST publique de GitHub ne sait pas programmer une fusion automatique.
+  `/repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge`. Cette route est propre à l'environnement :
+  l'API REST publique de GitHub ne sait pas programmer une fusion automatique.
+
+Essai réel de cette route, sur la PR #496 (2026-12-25, avec l'accord du demandeur) :
+
+- `PUT` avec `merge_method=merge`, la PR ouverte et sa CI en cours : réponse 200, `{"enabled":true,"merge_method":"merge"}`.
+- La programmation se relit par REST : champ `auto_merge` de la PR, rempli au nom du compte du demandeur. La fusion est
+  donc vérifiable comme aujourd'hui (`QUA-162`).
+- La PR a fusionné seule, par un commit de fusion, une fois son dernier contrôle vert.
+- Pendant l'attente, GitHub a annulé `kit-tests (macos-latest)`, faute de machine : la fusion est restée programmée et
+  a abouti après la relance du job par REST (`actions/runs/{id}/rerun-failed-jobs`).
+- Annulation, essayée sur la PR #497 : `DELETE` répond 200, `{"enabled":false}`, et `auto_merge` se relit vide. La
+  même réponse revient quand rien n'est programmé : seule la relecture dit l'état, avant comme après (`QUA-116`).
+- **Pas essayé** : `PUT` sur une PR déjà verte.
 
 Les appels à remplacer, lus dans le gabarit :
 
@@ -72,7 +84,7 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## Critères d'acceptation
 
-(À reprendre après l'essai du lot 1.)
+(Essai du lot 1 fait ; à valider par le demandeur.)
 
 - GraphQL refusé et REST accepté : `merge-auto` programme la fusion de la PR de la branche courante, la relit sur la
   forge et ne la dit programmée qu'après l'avoir vue ; aucune garantie n'est perdue (état inconnu, PR en retard, PR
@@ -94,7 +106,7 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## Contrats modifiés
 
-(À valider par le demandeur après l'essai du lot 1 : aucun ancien critère n'est retiré, le repli REST s'ajoute.)
+(À valider par le demandeur : aucun ancien critère n'est retiré, le repli REST s'ajoute.)
 
 - `QUA-100`, `QUA-116`, `QUA-161`, `QUA-162`, `QUA-251`, `QUA-058`, `QUA-341` : l'état lu par `gh pr view` peut l'être
   par REST quand GraphQL est refusé, avec les mêmes garanties.
@@ -135,11 +147,11 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## 5. Points à trancher
 
-- [décision] Valider les critères et les contrats modifiés, une fois l'essai du lot 1 fait.
+- [décision] Valider les critères et les contrats modifiés ; l'essai du lot 1 les confirme.
 
 ## 6. Increments
 
-- **Lot 1 — essai de la route de fusion** [humain] : en session cloud, sur une PR d'essai accordée par le demandeur,
+- **Lot 1 — essai de la route de fusion** [humain], fait le 2026-12-25 (PR #496 et #497) : en session cloud, sur une PR d'essai accordée par le demandeur,
   programmer, relire, puis annuler la fusion par la route citée ; noter la méthode de fusion acceptée et les réponses.
   Critère de sortie : la route est retenue ou écartée sur ce
   constat (P1), critères et contrats repris puis validés.
@@ -151,5 +163,6 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-25) : cadré, aucun code écrit ; la lecture REST est essayée, la programmation ne l'est pas.
-- **Prochaine étape** : [humain] accorder une PR pour l'essai du lot 1.
+- **Dernier état** (2026-12-25) : cadré, aucun code écrit ; la lecture REST, la programmation de la fusion et
+  son annulation sont essayées.
+- **Prochaine étape** : [humain] valider les critères et les contrats modifiés.
