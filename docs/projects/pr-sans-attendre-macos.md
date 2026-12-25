@@ -1,8 +1,8 @@
 # Projet : une PR n'attend plus une machine macOS ou Windows qui ne teste rien
 
-**Statut** : cadré le 2026-12-25 — P1 et P2 à trancher.
+**Statut** : cadré le 2026-12-25.
 **Risque** : HIGH
-**Maturité** : à affiner
+**Maturité** : prêt
 
 <!-- scope
 files:
@@ -33,11 +33,9 @@ C'est un blocage mesuré, sans aucun gain : la PR attend une machine qui saute t
 
 ## Contrats modifiés
 
-(À valider par le demandeur, P1.)
-
 - `QUA-045` — ancien critère : « Windows et macOS y sont rapportés sous leur nom exigé par le ruleset de master mais
   sautent leurs étapes en disant pourquoi » — raison : le même rapport, fait depuis une machine Ubuntu, sans attendre la
-  leur
+  leur (validé par le demandeur le 2026-12-25)
 
 ## 2. Hors périmètre
 
@@ -58,11 +56,12 @@ C'est un blocage mesuré, sans aucun gain : la PR attend une machine qui saute t
 ## 4. Décisions
 
 - 2026-12-25 (demandeur) : cadrer ce point.
+- 2026-12-25 (demandeur) : P1, accord pour modifier `QUA-045` comme décrit ; P2, priorité P0, en tête de la 0.11.4 :
+  chaque PR suivante en profite.
 
 ## 5. Points à trancher
 
-- [décision] P1 : accord pour modifier `QUA-045` comme décrit. Proposé : oui.
-- [décision] P2 : priorité et version. Proposé : P0, en tête de la 0.11.4 : chaque PR suivante en profite.
+Aucun.
 
 ## 6. Increments
 
@@ -72,4 +71,4 @@ C'est un blocage mesuré, sans aucun gain : la PR attend une machine qui saute t
 ## 7. Reprise
 
 - **Dernier état** (2026-12-25) : cadré, aucun code écrit.
-- **Prochaine étape** : [humain] trancher P1 et P2.
+- **Prochaine étape** : [humain] lancer le chantier (`/drwil-start`).

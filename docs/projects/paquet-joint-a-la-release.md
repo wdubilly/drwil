@@ -1,8 +1,8 @@
 # Projet : GitHub joint lui-même le paquet à chaque release
 
-**Statut** : cadré le 2026-12-25 — P1 à P3 à trancher.
+**Statut** : cadré le 2026-12-25.
 **Risque** : HIGH
-**Maturité** : à affiner
+**Maturité** : prêt
 
 <!-- scope
 files:
@@ -38,6 +38,8 @@ Concerne le **dépôt** drwil seulement (`QUA-018`) : c'est lui qui publie le pa
 - Une release qui porte déjà ce paquet n'est jamais modifiée : le paquet n'est ni remplacé ni doublé — contrat à créer
 - Un tag dont la version n'est pas celle de `packages/drwil/package.json` ne reçoit rien, et le job échoue en disant
   pourquoi — contrat à créer
+- Tant que la suite du kit n'est pas verte sur les trois systèmes exigés pour le commit du tag, rien n'est joint : le job
+  attend la CI du tag, puis joint le paquet ou échoue en le disant — contrat à créer
 - Le job se relance à la main pour un tag donné, pour rattraper une release déjà publiée — contrat à créer
 - Seul ce job a le droit d'écrire sur les releases ; les autres workflows gardent leurs droits — contrat à créer
 - Essai réel : la prochaine release, publiée depuis la page GitHub sans fichier, reçoit son paquet et s'installe par
@@ -63,14 +65,14 @@ Concerne le **dépôt** drwil seulement (`QUA-018`) : c'est lui qui publie le pa
 ## 4. Décisions
 
 - 2026-12-25 (demandeur) : cadrer l'ajout automatique du paquet à chaque release.
+- 2026-12-25 (demandeur) : P1, ce seul job reçoit le droit d'écrire sur les releases du dépôt.
+- 2026-12-25 (demandeur) : P2, une release publiée à la main ne passe pas par la barrière des trois systèmes
+  (`QUA-268`) : le job attend la CI du tag, qui teste déjà les trois, avant de joindre le paquet.
+- 2026-12-25 (demandeur) : P3, priorité P1, en 0.11.4, pour qu'elle en profite.
 
 ## 5. Points à trancher
 
-- [décision] P1 : accorder à ce job le droit d'écrire sur les releases du dépôt. Proposé : oui, à lui seul.
-- [décision] P2 : une release publiée à la main ne passe pas par la barrière des trois OS (`QUA-268`). Le job doit-il
-  refuser de joindre le paquet tant qu'ils ne sont pas verts sur ce commit ? Proposé : oui, il attend la CI du tag, qui
-  teste déjà les trois, puis joint le paquet ou échoue en le disant.
-- [décision] P3 : priorité et version. Proposé : P1, en 0.11.4, pour qu'elle en profite.
+Aucun.
 
 ## 6. Increments
 
@@ -81,4 +83,4 @@ Concerne le **dépôt** drwil seulement (`QUA-018`) : c'est lui qui publie le pa
 ## 7. Reprise
 
 - **Dernier état** (2026-12-25) : cadré, aucun code écrit.
-- **Prochaine étape** : [humain] trancher P1 à P3.
+- **Prochaine étape** : [humain] lancer le chantier (`/drwil-start`).
