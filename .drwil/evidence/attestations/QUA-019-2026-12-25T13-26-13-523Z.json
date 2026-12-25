@@ -1,0 +1,31 @@
+{
+  "version": 4,
+  "contract": "QUA-019",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-25T13:26:13.523Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Une ligne changée dans ia-first.yml : unzip -> Expand-Archive. Aucun contrôle sauté ni affaibli, hooks joués, sha256 toujours vérifié ; en local, git 2.56.1 au lieu de 2.43 (qui fait échouer un test QUA-050). Run manuel : Windows vert (0 échec), gitleaks 8.21.2 installé ; Ubuntu vert ; macOS sans machine GitHub, relancé.",
+  "fingerprint": "9a2e478c815ac88214a5eefb820dba618bf143829fbfdc2e9a972ab91a1fcc54",
+  "proof": {},
+  "covers": [
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
+    ".github/workflows/ia-first.yml"
+  ],
+  "coverage": {
+    ".githooks/pre-commit": "e4716ca9b47a0f4a2d6f8b5d06cfa6a33b605064ff38b929ae3d0b1cb84ed50d",
+    ".githooks/pre-push": "4c227d3ddb75822e136e7fdf4d3b4f024957a153051fd59316cea4ca7129c79a",
+    ".github/workflows/ia-first.yml": "63ab1cd4cb059df09556932901cab82c5b3ac8f785f6af9ae688f76ecb2d942a"
+  },
+  "commit": "6245b1e2f193860c379c3e1fbaa5fb4206f1e501",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01373VjTd5VyVJdnK7GUa1cY",
+    "askedAt": "2026-12-25T13:26:13.242Z"
+  }
+}
