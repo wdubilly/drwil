@@ -1,0 +1,84 @@
+# Projet : GitHub joint lui-même le paquet à chaque release
+
+**Statut** : cadré le 2026-12-25 — P1 à P3 à trancher.
+**Risque** : HIGH
+**Maturité** : à affiner
+
+<!-- scope
+files:
+  - .github/workflows/paquet-release.yml
+  - .github/scripts/paquet-release.mjs
+  - .github/scripts/paquet-release.test.mjs
+  - .github/scripts/workflows-yaml.test.mjs
+  - outils/miroirs.json
+  - .drwil/ia-first.json
+  - docs/contracts.md
+  - docs/recipes/create-a-release.md
+  - docs/projects/kit-mechanics.md
+  - docs/projects/pending.md
+  - docs/projects/journal.md
+-->
+
+## 1. Besoin
+
+La v0.11.3 a été publiée depuis la page GitHub, car une session cloud n'a le droit ni de pousser un tag ni de créer une
+release. Elle est donc restée sans paquet pendant plus d'une heure, alors qu'elle était affichée comme dernière version :
+l'adresse d'installation du README répondait 404. Le demandeur a dû ouvrir un Codespace pour construire et joindre
+`drwil-0.11.3.tgz` à la main.
+
+Seul `.githooks/create-release.mjs` joint aujourd'hui le paquet, et il ne tourne pas quand la release est créée à la
+main. Avec ce chantier, publier depuis la page GitHub, même d'un téléphone, donne une release installable.
+
+Concerne le **dépôt** drwil seulement (`QUA-018`) : c'est lui qui publie le paquet `packages/drwil`.
+
+## Critères d'acceptation
+
+- Une release `vX.Y.Z` publiée sans paquet reçoit `drwil-X.Y.Z.tgz`, construit par la CI sur le commit de son tag —
+  contrat à créer
+- Une release qui porte déjà ce paquet n'est jamais modifiée : le paquet n'est ni remplacé ni doublé — contrat à créer
+- Un tag dont la version n'est pas celle de `packages/drwil/package.json` ne reçoit rien, et le job échoue en disant
+  pourquoi — contrat à créer
+- Le job se relance à la main pour un tag donné, pour rattraper une release déjà publiée — contrat à créer
+- Seul ce job a le droit d'écrire sur les releases ; les autres workflows gardent leurs droits — contrat à créer
+- Essai réel : la prochaine release, publiée depuis la page GitHub sans fichier, reçoit son paquet et s'installe par
+  l'adresse du README [humain] — contrat `Manuel` à créer
+
+## 2. Hors périmètre
+
+- Le livrable (`packages/drwil/templates/`) : un projet adoptant n'a pas forcément de paquet npm.
+- La publication sur npm.
+- La création du tag ou de la release par la CI : le geste de publication reste humain.
+
+## 3. Contraintes
+
+- Déclencheur `release` (`published`) : il part pour une release publiée par une personne ou par `gh`, avec son compte ;
+  pas pour une release créée avec le jeton d'un autre workflow.
+- `gh release create` avec un fichier publie la release une fois le fichier envoyé : le job doit alors trouver le paquet
+  déjà là et ne rien faire.
+- Droit `contents: write` donné au seul job, jamais au workflow entier ; aucune donnée de la release (titre, note) n'est
+  passée au shell.
+- `npm pack` est reproductible : trois constructions du 2026-12-25 (script, copie neuve, Codespace) ont donné la même
+  empreinte sha256. Le job affiche l'empreinte.
+
+## 4. Décisions
+
+- 2026-12-25 (demandeur) : cadrer l'ajout automatique du paquet à chaque release.
+
+## 5. Points à trancher
+
+- [décision] P1 : accorder à ce job le droit d'écrire sur les releases du dépôt. Proposé : oui, à lui seul.
+- [décision] P2 : une release publiée à la main ne passe pas par la barrière des trois OS (`QUA-268`). Le job doit-il
+  refuser de joindre le paquet tant qu'ils ne sont pas verts sur ce commit ? Proposé : oui, il attend la CI du tag, qui
+  teste déjà les trois, puis joint le paquet ou échoue en le disant.
+- [décision] P3 : priorité et version. Proposé : P1, en 0.11.4, pour qu'elle en profite.
+
+## 6. Increments
+
+- **Lot 1 — le job et ses contrôles** [IA] : script testé avec un `gh` simulé (paquet absent, présent, version
+  différente, CI rouge), workflow, contrats, recette de release mise à jour.
+- **Lot 2 — essai réel** [humain] : à la release suivante, publier sans fichier et constater le paquet.
+
+## 7. Reprise
+
+- **Dernier état** (2026-12-25) : cadré, aucun code écrit.
+- **Prochaine étape** : [humain] trancher P1 à P3.

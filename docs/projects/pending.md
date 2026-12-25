@@ -148,8 +148,10 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [humain] (0.11.3) Joindre le paquet `drwil-0.11.3.tgz` à la release v0.11.3, publiée le 2026-12-25 depuis la page
-  GitHub sans lui (`npm pack` dans `packages/drwil`, sur le tag).
+- [ ] [décision] (0.11.4) Une PR n'attend plus une machine macOS ou Windows qui ne teste rien ; à affiner, P1 et P2 ouverts
+  (cadré le 2026-12-25) — `docs/projects/pr-sans-attendre-macos.md`.
+- [ ] [décision] (0.11.4) GitHub joint lui-même le paquet à chaque release ; à affiner, P1 à P3 ouverts (cadré le
+  2026-12-25) — `docs/projects/paquet-joint-a-la-release.md`.
 - [ ] [IA] [P1] (0.11.4) drwil programme et suit la fusion en session cloud, où GitHub refuse `gh pr` : repli sur l'API REST ;
   prêt, P1 à P4 tranchés, route de fusion essayée (cadré le 2026-12-25) — `docs/projects/fusion-en-session-cloud.md`.
 - [ ] [IA] [P0] (0.11.4) Une limite hors cadre dit son lien avec le problème (bloquant, lié, périphérique) et
