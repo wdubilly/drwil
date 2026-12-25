@@ -129,7 +129,8 @@ d'un outil) la dit dans son statut.
 - **0.11.3, courte** (décidée le 2026-11-28 par le demandeur, la montée en 0.11.2 étant bloquée chez un adoptant) : la fusion bloquée jusqu'aux vrais contrôles (fusionnée, PR #483), la release en un geste livrée dans le kit (en premier, décidé le 2026-11-28), les tranches de la PR de mise à jour, la clé `concurrency` gardée ; puis publication.
 - **0.11.4, recentrée sur les arrêts mesurés** (objectif full IA décidé le 2026-12-10, contenu recentré le 2026-12-25 par
   le demandeur) : n'y entre qu'un chantier qui retire un arrêt mesuré (`docs/intentions/full-ia-sans-perte.md`) ou un
-  blocage constaté. Dans l'ordre : le trailer avec un git ancien, la fusion en session cloud ; les réouvertures sur CI
+  blocage constaté. Dans l'ordre : le trailer avec un git ancien (fait le 2026-12-25, PR #499), les PR sans attente de
+  macOS, le paquet joint à la release, la fusion en session cloud ; les réouvertures sur CI
   rouge évitables ; le contrôle « rien n'est affaibli » qui vaut accord, avec les limites classées par lien et la
   relecture critique ; le tri des attestations manuelles ; puis `transitions: agent` à décider. Les volets sans fiche
   sont à cadrer. Proposition de mesure : dix chantiers à risque faible ou moyen d'affilée, sans geste humain ni défaut
@@ -148,8 +149,10 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [humain] (0.11.3) Joindre le paquet `drwil-0.11.3.tgz` à la release v0.11.3, publiée le 2026-12-25 depuis la page
-  GitHub sans lui (`npm pack` dans `packages/drwil`, sur le tag).
+- [ ] [IA] [P0] (0.11.4) Une PR n'attend plus une machine macOS ou Windows qui ne teste rien ; prêt, P1 et P2 tranchés
+  (cadré le 2026-12-25) — `docs/projects/pr-sans-attendre-macos.md`.
+- [ ] [IA] [P1] (0.11.4) GitHub joint lui-même le paquet à chaque release ; prêt, P1 à P3 tranchés (cadré le
+  2026-12-25) — `docs/projects/paquet-joint-a-la-release.md`.
 - [ ] [IA] [P1] (0.11.4) drwil programme et suit la fusion en session cloud, où GitHub refuse `gh pr` : repli sur l'API REST ;
   prêt, P1 à P4 tranchés, route de fusion essayée (cadré le 2026-12-25) — `docs/projects/fusion-en-session-cloud.md`.
 - [ ] [IA] [P0] (0.11.4) Une limite hors cadre dit son lien avec le problème (bloquant, lié, périphérique) et
