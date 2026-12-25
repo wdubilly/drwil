@@ -142,8 +142,8 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la release v0.11.3 arrêtée (2026-12-11)
 
-- [ ] [IA] [P0] (0.11.3) La CI de release installe gitleaks sous Windows sans `unzip` ; prêt (cadré le 2026-12-11) —
-  `docs/projects/gitleaks-windows-sans-unzip.md`.
+- [ ] [humain] [P0] (0.11.3) Relancer la release v0.11.3 par `/drwil-release` ; son correctif de CI est clos (journal du
+  2026-12-25).
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 

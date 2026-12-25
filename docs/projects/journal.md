@@ -4888,3 +4888,16 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Cause** : le programme absent se cherchait dans le PATH de la machine ; un dossier sans droit de parcours dans ce PATH (sous WSL, le PATH Windows ajouté par défaut, avec le dossier `nvm` d'un autre compte) change l'erreur en `EACCES`. Le script `.githooks/wait-command.mjs` rapportait fidèlement l'erreur : seul le test dépendait de la machine. Le test n'existe que dans le dépôt : le livrable n'est pas touché.
 - **Correction** : `.githooks/wait-command.test.mjs` seul : le programme absent se cherche dans un PATH vide, maîtrisé par le test. Garde : ce test, vu échouer avant la correction avec un dossier sans droit en tête du PATH, et passer après, avec ce PATH comme avec celui de la machine.
 - **Clôturé par** : la branche `detour/wait-command-path-inaccessible`.
+
+## 2026-12-25 — La CI de release installe gitleaks sous Windows sans `unzip` (gitleaks-windows-sans-unzip)
+
+- **Défaut** : la release v0.11.3 s'est arrêtée avant le tag (version fusionnée, PR #492) : `kit-tests (windows-latest)` échouait à l'étape « Installer gitleaks 8.21.2 », `unzip: command not found` (run 48826158531).
+- **Cause** : l'image Windows de GitHub n'a plus `unzip` dans Git Bash. Une PR ne pouvait pas le voir : Windows n'est testé qu'à la release (`QUA-045`).
+- **Ce qui est livré** (lot unique [IA]) : dans `.github/workflows/ia-first.yml`, l'archive `.zip` est extraite par `Expand-Archive` (PowerShell intégré à Windows), dans le même dossier du `PATH` ; la somme sha256 reste vérifiée avant l'extraction. Le livrable n'a pas cette étape : il n'est pas touché.
+- **Preuve** : lancement manuel du workflow sur la branche, commit `6245b1e` (run 51788047608) : `kit-tests (windows-latest)` vert, `gitleaks version` répond 8.21.2, 559 tests, 0 échec, 20 sautés ; Ubuntu et `checks` verts ; macOS vert au troisième essai, les deux premiers annulés par GitHub, faute de machine macOS disponible au premier.
+- **Attestations** : `QUA-019` (pas de contournement d'un contrôle) et `QUA-339` (une PR au contrôle en échec reste non fusionnable), attestés par le demandeur le 2026-12-25 depuis le chat.
+- **Limites connues** : l'essai réel de `QUA-339` sur un dépôt GitHub protégé n'a pas été rejoué, ce que le sondage disait ; les noms, conditions et déclencheurs des jobs n'ont pas changé. Le critère vise master : le workflow n'y a pas encore été lancé avec ce correctif, le geste de release le fera.
+
+## gitleaks-windows-sans-unzip
+
+- **Preuve de clôture** : `docs/preuves/gitleaks-windows-sans-unzip.md`.
