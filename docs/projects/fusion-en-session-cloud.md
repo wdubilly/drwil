@@ -71,6 +71,13 @@ Essai réel de cette route, sur la PR #496 (2026-12-25, avec l'accord du demande
   même réponse revient quand rien n'est programmé : seule la relecture dit l'état, avant comme après (`QUA-116`).
 - **Pas essayé** : `PUT` sur une PR déjà verte.
 
+Essai réel de la release v0.11.3 (2026-12-25) : l'environnement **interdit** les deux gestes qui publient.
+
+- `git push` d'un tag : refusé, HTTP 403 ; `.githooks/create-release.mjs` a retiré le tag local, rien n'était publié.
+- Création d'une release par REST, même en brouillon : « Creating, editing, or deleting releases is not permitted for
+  this session type » (HTTP 403).
+- Marchent : lancer le workflow, lire les trois OS exigés, `--dry-run`. Le demandeur a publié depuis la page GitHub.
+
 Les appels à remplacer, lus dans le gabarit :
 
 | Geste | Où | Aujourd'hui |
@@ -155,7 +162,8 @@ Aucune garantie n'est retirée : le repli REST s'ajoute.
 - 2026-12-25 (demandeur) : P2, l'agent ne fusionne jamais directement quand la programmation est impossible : ce serait
   un autre geste que celui prévu par `QUA-163` (programmer sans autorisation).
 - 2026-12-25 (demandeur) : P3, la release est traitée dans ce chantier, en dernier lot de code ; si l'environnement
-  interdit de pousser un tag ou de créer une release (non essayé), elle est refusée clairement avant toute publication.
+  interdit de pousser un tag ou de créer une release, elle est refusée clairement avant toute publication (constaté le
+  même jour : il l'interdit ; le lot 4 se réduit donc à ce refus, avec le lien GitHub prérempli à donner à l'humain).
 - 2026-12-25 (demandeur) : P4, priorité P1, en 0.11.4, dont l'objectif est d'enchaîner les chantiers sans humain.
 - 2026-12-25 (demandeur) : critères d'acceptation et contrats modifiés validés.
 
