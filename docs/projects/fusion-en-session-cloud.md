@@ -1,6 +1,6 @@
 # Projet : drwil programme et suit la fusion en session cloud
 
-**Statut** : cadré le 2026-12-25 — P1 à P4 tranchés ; attend l'essai du lot 1.
+**Statut** : cadré le 2026-12-25 — P1 à P4 tranchés ; lot 1 essayé, sauf l'annulation.
 **Risque** : HIGH
 **Maturité** : à affiner
 
@@ -56,8 +56,18 @@ Constaté le 2026-12-25, dans une session cloud :
 - Acceptés : `gh run list --json`, et par `gh api` : la PR, les PR d'une branche, les contrôles et les statuts d'un
   commit, les issues ouvertes, la dernière release, la création d'une PR.
 - Le message du refus cite, pour la fusion automatique, `PUT` ou `DELETE`
-  `/repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge`. Cette route est propre à l'environnement et **n'a pas été
-  essayée** : l'API REST publique de GitHub ne sait pas programmer une fusion automatique.
+  `/repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge`. Cette route est propre à l'environnement :
+  l'API REST publique de GitHub ne sait pas programmer une fusion automatique.
+
+Essai réel de cette route, sur la PR #496 (2026-12-25, avec l'accord du demandeur) :
+
+- `PUT` avec `merge_method=merge`, la PR ouverte et sa CI en cours : réponse 200, `{"enabled":true,"merge_method":"merge"}`.
+- La programmation se relit par REST : champ `auto_merge` de la PR, rempli au nom du compte du demandeur. La fusion est
+  donc vérifiable comme aujourd'hui (`QUA-162`).
+- La PR a fusionné seule, par un commit de fusion, une fois son dernier contrôle vert.
+- Pendant l'attente, GitHub a annulé `kit-tests (macos-latest)`, faute de machine : la fusion est restée programmée et
+  a abouti après la relance du job par REST (`actions/runs/{id}/rerun-failed-jobs`).
+- **Pas essayés** : `DELETE` (annuler, dont la réouverture a besoin), et `PUT` sur une PR déjà verte.
 
 Les appels à remplacer, lus dans le gabarit :
 
@@ -151,5 +161,6 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-25) : cadré, aucun code écrit ; la lecture REST est essayée, la programmation ne l'est pas.
-- **Prochaine étape** : [humain] accorder une PR pour l'essai du lot 1.
+- **Dernier état** (2026-12-25) : cadré, aucun code écrit ; la lecture REST et la programmation de la
+  fusion sont essayées, l'annulation ne l'est pas.
+- **Prochaine étape** : [humain] accorder une PR pour essayer l'annulation, puis valider critères et contrats.
