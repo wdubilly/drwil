@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { testedOs } from "../../.githooks/acceptance-sheet.mjs";
 import { codeTouche, matrice } from "./ci-multi-os.mjs";
 
 const WORKFLOW = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "workflows", "ia-first.yml"), "utf8");
@@ -50,6 +51,33 @@ test("QUA-045 : une PR de documentation rapporte les trois OS, aucun ne teste, U
   for (const l of m) assert.match(l.raison, /documentation/);
 });
 
+test("QUA-045 : sur une PR, un OS non testé est rapporté depuis une machine Ubuntu, jamais la sienne", () => {
+  for (const fichiers of [[".githooks/state.mjs"], ["docs/projects/x.md"]])
+    for (const l of matrice({ evenement: "pull_request", fichiers })) assert.equal(l.machine, "ubuntu-latest", l.os);
+});
+
+test("QUA-045 : un OS testé l'est sur sa propre machine : tag de release, lancement manuel, événement inattendu, push", () => {
+  for (const e of [
+    { evenement: "push", ref: "refs/tags/v1.0.0" },
+    { evenement: "workflow_dispatch", ref: "refs/heads/x" },
+    { evenement: "schedule" },
+    { evenement: "push", ref: "refs/heads/master" },
+  ])
+    for (const l of matrice(e)) assert.deepEqual([l.tester, l.machine], [true, l.os], JSON.stringify(e));
+});
+
+test("QUA-045 : un OS rapporté depuis Ubuntu ne compte jamais comme testé pour la barrière de release (QUA-268)", () => {
+  // Le job « macos » d'une PR tel que GitHub le rend : machine Ubuntu, toutes ses étapes sautées sauf l'annonce.
+  const etape = (name, conclusion) => ({ name, conclusion });
+  const etapes = (lancees) => ["checkout", "setup-node", "npm ci", "npm test"].map((n) => etape(n, lancees ? "success" : "skipped"));
+  const rapporte = { conclusion: "success", labels: ["ubuntu-latest"], steps: [etape("annonce", "success"), ...etapes(false)] };
+  const run = (jobs) => (_, args) => JSON.stringify(args[0] === "run" ? [{ databaseId: 1 }] : { jobs });
+  assert.deepEqual(testedOs(run([rapporte]), "abc").os, []);
+  // Même ses étapes jouées, il ne prouverait qu'Ubuntu : la machine compte, pas le nom.
+  const joue = { ...rapporte, name: "kit-tests (macos-latest)", steps: etapes(true) };
+  assert.deepEqual(testedOs(run([joue]), "abc").os, ["ubuntu-latest"]);
+});
+
 test("QUA-045 : chaque ligne garde l'archive gitleaks de son OS et sa somme", () => {
   for (const { os, gitleaks, sha256 } of matrice({ evenement: "push", ref: "refs/tags/v1.0.0" })) {
     assert.match(gitleaks, os.startsWith("windows") ? /windows_x64\.zip$/ : os.startsWith("macos") ? /darwin_arm64/ : /linux_x64/);
@@ -74,6 +102,8 @@ test("QUA-045 : kit-tests tire sa matrice du calcul, sous le nom exigé par le r
   assert.match(kit, /needs: matrice-os\n/);
   assert.match(kit, /include: \$\{\{ fromJSON\(needs\.matrice-os\.outputs\.matrice\) \}\}/);
   assert.match(kit, /name: kit-tests \(\$\{\{ matrix\.os \}\}\)/);
+  // La machine vient du calcul, distincte du nom : un OS non testé n'attend pas la sienne.
+  assert.match(kit, /^ {4}runs-on: \$\{\{ matrix\.machine \}\}$/m);
   // Un `if` de job sauterait le check exigé au lieu de le rapporter vert (fiche, section 3).
   assert.doesNotMatch(kit.split("steps:")[0], /^ {4}if:/m);
 });
@@ -100,7 +130,7 @@ test("QUA-045 : le calcul lit tout le diff de la PR, le workflow se lance à la 
   assert.match(calcul, /github\.event\.pull_request\.head\.sha/);
   assert.match(calcul, /node \.github\/scripts\/ci-multi-os\.mjs/);
   // Le push sauté garde la forme de la matrice calculée : sa notice dit aussi pourquoi.
-  assert.match(calcul, /"tester":false,"raison":"[^"]+"/);
+  assert.match(calcul, /"machine":"ubuntu-latest","tester":false,"raison":"[^"]+"/);
   assert.match(job("alert-if-ci-broken"), /needs: \[checks, kit-tests\]/);
   assert.match(WORKFLOW, /^on: \[push, pull_request, workflow_dispatch\]$/m);
 });

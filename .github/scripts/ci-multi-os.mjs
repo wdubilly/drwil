@@ -2,7 +2,8 @@
 // Matrice des OS de kit-tests (contrat QUA-045). Les checks « kit-tests (<os>) » sont exigés par le
 // ruleset de master : sur une PR, les trois sont toujours rapportés, mais seul Ubuntu y lance la suite
 // (aucun si la PR ne touche que la documentation). Windows et macOS ne lancent la suite qu'au push d'un
-// tag de release et à un lancement manuel du workflow : c'est là que la release se joue. Un push de
+// tag de release et à un lancement manuel du workflow : c'est là que la release se joue. Un OS rapporté
+// sans tests l'est depuis une machine Ubuntu : la sienne, rare (macOS), ferait attendre la PR pour rien. Un push de
 // branche, master compris, ne rapporte qu'Ubuntu (un check vert sans tests sur le commit d'une PR
 // masquerait son échec). Les noms exigés ne sont rapportés que par une PR et par le push de la branche principale : tout
 // autre run les suffixe « (push) » dans le workflow (QUA-121).
@@ -43,14 +44,17 @@ const RAISON_RELEASE =
   "Windows et macOS ne lancent la suite qu'au push d'un tag de release (vX.Y.Z, vX.Y.Z-rc.N) ou par un lancement manuel du workflow (QUA-045).";
 const RAISON_DOC = "la PR ne touche que la documentation (docs/, .drwil/usage.jsonl), le job checks y rejoue les contrôles.";
 
-/** Lignes de la matrice : { os, gitleaks, sha256, tester, raison } ; `raison` dit pourquoi un OS rapporté ne teste pas. */
+/**
+ * Lignes de la matrice : { os, gitleaks, sha256, machine, tester, raison } ; `os` est le nom rapporté, `machine` celle qui
+ * exécute le job (la barrière de release ne lit qu'elle, QUA-268) ; `raison` dit pourquoi un OS rapporté ne teste pas.
+ */
 export function matrice({ evenement, ref = "", fichiers = [] }) {
-  const tous = OS.map((o) => ({ ...o, tester: true, raison: "" }));
+  const tous = OS.map((o) => ({ ...o, machine: o.os, tester: true, raison: "" }));
   if (evenement === "pull_request") {
     const code = codeTouche(fichiers);
     return OS.map((o, i) => {
       const tester = code && i === 0;
-      return { ...o, tester, raison: tester ? "" : code ? RAISON_RELEASE : RAISON_DOC };
+      return { ...o, machine: tester ? o.os : OS[0].os, tester, raison: tester ? "" : code ? RAISON_RELEASE : RAISON_DOC };
     });
   }
   if (evenement === "push") return TAG_RELEASE.test(ref) ? tous : [tous[0]];
