@@ -360,6 +360,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/${{ matrix.gitleaks }}
           key: gitleaks-8.21.2-${{ matrix.sha256 }}
+      # Windows : Expand-Archive, car l'image GitHub peut retirer `unzip` de Git Bash.
       - name: Installer gitleaks 8.21.2
         if: ${{ matrix.tester }}
         shell: bash
@@ -368,7 +369,7 @@ jobs:
           cd "$RUNNER_TEMP"
           if command -v sha256sum >/dev/null; then echo "${{ matrix.sha256 }}  ${{ matrix.gitleaks }}" | sha256sum -c -; else echo "${{ matrix.sha256 }}  ${{ matrix.gitleaks }}" | shasum -a 256 -c -; fi
           mkdir -p "$RUNNER_TEMP/gitleaks-bin"
-          case "${{ matrix.gitleaks }}" in *.zip) unzip -q "${{ matrix.gitleaks }}" -d "$RUNNER_TEMP/gitleaks-bin" ;; *) tar -xzf "${{ matrix.gitleaks }}" -C "$RUNNER_TEMP/gitleaks-bin" ;; esac
+          case "${{ matrix.gitleaks }}" in *.zip) powershell -NoProfile -NonInteractive -Command 'Expand-Archive -LiteralPath "$env:RUNNER_TEMP\${{ matrix.gitleaks }}" -DestinationPath "$env:RUNNER_TEMP\gitleaks-bin" -ErrorAction Stop' ;; *) tar -xzf "${{ matrix.gitleaks }}" -C "$RUNNER_TEMP/gitleaks-bin" ;; esac
           echo "$RUNNER_TEMP/gitleaks-bin" >> "$GITHUB_PATH"
       - if: ${{ matrix.tester }}
         run: gitleaks version
