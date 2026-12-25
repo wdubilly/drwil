@@ -1,8 +1,8 @@
 # Projet : le trailer `Drwil-Brief` d'un commit de fusion reste lisible avec un git ancien
 
-**Statut** : cadré le 2026-12-25 — P1 et P2 à trancher.
+**Statut** : cadré le 2026-12-25.
 **Risque** : HIGH
-**Maturité** : à affiner
+**Maturité** : prêt
 
 <!-- scope
 files:
@@ -59,10 +59,8 @@ Deux endroits appellent `git interpret-trailers` : `addTrailer` dans `.githooks/
 
 ## Contrats modifiés
 
-(À valider par le demandeur, P1 : ces deux fichiers sont des hooks.)
-
-- `.githooks/scope-gate.mjs` — `addTrailer` termine le message par un saut de ligne avant d'ajouter les trailers
-- `.githooks/prepare-commit-msg` — même précaution avant son propre ajout
+- `.githooks/scope-gate.mjs` — `addTrailer` termine le message par un saut de ligne avant d'ajouter les trailers (validé par le demandeur le 2026-12-25)
+- `.githooks/prepare-commit-msg` — même précaution avant son propre ajout (validé par le demandeur le 2026-12-25)
 
 ## 2. Hors périmètre
 
@@ -83,12 +81,12 @@ Deux endroits appellent `git interpret-trailers` : `addTrailer` dans `.githooks/
 ## 4. Décisions
 
 - 2026-12-25 (demandeur) : cadrer ce défaut.
+- 2026-12-25 (demandeur) : P1, accord pour modifier les deux hooks comme décrit ; P2, priorité P1, en 0.11.4 : sans
+  cela, une session cloud doit installer un git plus récent pour travailler dans ce dépôt.
 
 ## 5. Points à trancher
 
-- [décision] P1 : accord pour modifier ces deux hooks comme décrit. Proposé : oui.
-- [décision] P2 : priorité et version. Proposé : P1, en 0.11.4 : sans cela, une session cloud doit installer un
-  git plus récent pour travailler dans ce dépôt.
+Aucun.
 
 ## 6. Increments
 
@@ -99,4 +97,4 @@ Deux endroits appellent `git interpret-trailers` : `addTrailer` dans `.githooks/
 
 - **Dernier état** (2026-12-25) : cause reproduite et correction essayée sur un dépôt jetable ; aucun code du dépôt
   modifié.
-- **Prochaine étape** : [humain] trancher P1 et P2.
+- **Prochaine étape** : [humain] lancer le chantier (`/drwil-start`).

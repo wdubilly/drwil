@@ -1,6 +1,6 @@
 # Projet : drwil programme et suit la fusion en session cloud
 
-**Statut** : cadré le 2026-12-25 — P1 à P4 à trancher.
+**Statut** : cadré le 2026-12-25 — P1 à P4 tranchés ; attend l'essai du lot 1.
 **Risque** : HIGH
 **Maturité** : à affiner
 
@@ -72,7 +72,7 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## Critères d'acceptation
 
-(Provisoires, à reprendre une fois P1 à P4 tranchés.)
+(À reprendre après l'essai du lot 1.)
 
 - GraphQL refusé et REST accepté : `merge-auto` programme la fusion de la PR de la branche courante, la relit sur la
   forge et ne la dit programmée qu'après l'avoir vue ; aucune garantie n'est perdue (état inconnu, PR en retard, PR
@@ -94,7 +94,7 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## Contrats modifiés
 
-(À valider par le demandeur avec P1 à P4 : aucun ancien critère n'est retiré, le repli REST s'ajoute.)
+(À valider par le demandeur après l'essai du lot 1 : aucun ancien critère n'est retiré, le repli REST s'ajoute.)
 
 - `QUA-100`, `QUA-116`, `QUA-161`, `QUA-162`, `QUA-251`, `QUA-058`, `QUA-341` : l'état lu par `gh pr view` peut l'être
   par REST quand GraphQL est refusé, avec les mêmes garanties.
@@ -124,25 +124,25 @@ Les appels à remplacer, lus dans le gabarit :
 
 - 2026-12-25 (demandeur) : cadrer ce besoin dans le livrable, sans coder, avec un repli sur REST pour la fusion
   automatique, le suivi de PR, la réouverture et la release.
+- 2026-12-25 (demandeur) : P1, la route `ccr/auto_merge`, propre aux sessions cloud de Claude Code, est utilisée dans
+  le kit seulement après un refus de GraphQL, et une fois l'essai réel du lot 1 réussi ; sinon, `merge-auto` se borne à
+  dire que l'humain fusionne à la main.
+- 2026-12-25 (demandeur) : P2, l'agent ne fusionne jamais directement quand la programmation est impossible : ce serait
+  un autre geste que celui prévu par `QUA-163` (programmer sans autorisation).
+- 2026-12-25 (demandeur) : P3, la release est traitée dans ce chantier, en dernier lot de code ; si l'environnement
+  interdit de pousser un tag ou de créer une release (non essayé), elle est refusée clairement avant toute publication.
+- 2026-12-25 (demandeur) : P4, priorité P1, en 0.11.4, dont l'objectif est d'enchaîner les chantiers sans humain.
 
 ## 5. Points à trancher
 
-- [décision] P1 : utiliser la route `ccr/auto_merge`, propre aux sessions cloud de Claude Code, dans un kit livré à tous ?
-  Proposé : oui, seulement après un refus de GraphQL qui la cite, et après l'essai du lot 1. Sinon, `merge-auto` se
-  borne à dire que l'humain fusionne à la main.
-- [décision] P2 : si la programmation est impossible, l'agent peut-il fusionner directement par REST une fois la CI
-  verte ? Proposé : non, ce serait un autre geste que celui prévu par `QUA-163` (programmer sans autorisation).
-- [décision] P3 : la release entre-t-elle dans ce chantier ou dans un second ? Elle fusionne sa PR, pousse un tag et
-  publie : le droit de pousser un tag et de créer une release en session cloud n'a pas été essayé. Proposé : dernier
-  lot de ce chantier, abandonné avec un refus clair si l'environnement l'interdit.
-- [décision] P4 : priorité et version. Proposé : P1, en 0.11.4, dont l'objectif est d'enchaîner les chantiers sans
-  humain.
+- [décision] Valider les critères et les contrats modifiés, une fois l'essai du lot 1 fait.
 
 ## 6. Increments
 
 - **Lot 1 — essai de la route de fusion** [humain] : en session cloud, sur une PR d'essai accordée par le demandeur,
   programmer, relire, puis annuler la fusion par la route citée ; noter la méthode de fusion acceptée et les réponses.
-  Critère de sortie : P1 tranché sur ce constat.
+  Critère de sortie : la route est retenue ou écartée sur ce
+  constat (P1), critères et contrats repris puis validés.
 - **Lot 2 — lecture par REST** [IA] : `.githooks/forge-rest.mjs` (à créer), suivi de la PR, de la branche principale et des
   branches fusionnées ; tests avec un `gh` simulé qui refuse GraphQL, en échec d'abord.
 - **Lot 3 — programmation et annulation** [IA] : `merge-auto` et la réouverture, selon P1 et P2.
@@ -152,4 +152,4 @@ Les appels à remplacer, lus dans le gabarit :
 ## 7. Reprise
 
 - **Dernier état** (2026-12-25) : cadré, aucun code écrit ; la lecture REST est essayée, la programmation ne l'est pas.
-- **Prochaine étape** : [humain] trancher P1 à P4.
+- **Prochaine étape** : [humain] accorder une PR pour l'essai du lot 1.
