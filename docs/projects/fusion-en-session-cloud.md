@@ -1,0 +1,155 @@
+# Projet : drwil programme et suit la fusion en session cloud
+
+**Statut** : cadré le 2026-12-25 — P1 à P4 tranchés ; attend l'essai du lot 1.
+**Risque** : HIGH
+**Maturité** : à affiner
+
+<!-- scope
+files:
+  - packages/drwil/templates/common/base/.githooks/forge-rest.mjs
+  - packages/drwil/templates/common/base/.githooks/merge-auto-forge.mjs
+  - packages/drwil/templates/common/base/.githooks/merge-auto.mjs
+  - packages/drwil/templates/common/base/.githooks/pr-watch.mjs
+  - packages/drwil/templates/common/base/.githooks/pr-watch-main.mjs
+  - packages/drwil/templates/common/base/.githooks/state-reopen.mjs
+  - packages/drwil/templates/common/base/.githooks/close-branches.mjs
+  - packages/drwil/templates/common/base/.githooks/release-gesture-forge.mjs
+  - packages/drwil/templates/common/base/.githooks/create-release-version.mjs
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - .githooks/forge-rest.mjs
+  - .githooks/merge-auto-forge.mjs
+  - .githooks/merge-auto.mjs
+  - .githooks/pr-watch.mjs
+  - .githooks/pr-watch-main.mjs
+  - .githooks/state-reopen.mjs
+  - .githooks/close-branches.mjs
+  - .githooks/release-gesture-forge.mjs
+  - .githooks/create-release-version.mjs
+  - .githooks/forge-rest.test.mjs
+  - .githooks/merge-auto-forge.test.mjs
+  - .githooks/merge-auto.test.mjs
+  - .githooks/pr-watch.test.mjs
+  - .githooks/state.test.mjs
+  - .githooks/close-branches.test.mjs
+  - .githooks/release-gesture-forge.test.mjs
+  - .githooks/create-release.test.mjs
+  - .drwil/ia-first.json
+  - docs/projects/kit-mechanics.md
+  - docs/contracts.md
+  - docs/projects/pending.md
+  - docs/projects/journal.md
+  - packages/drwil/CHANGELOG.md
+-->
+
+## 1. Besoin
+
+Dans une session cloud de Claude Code, `gh` ne joint GitHub que par son API REST : GraphQL est refusé (HTTP 403), donc
+presque toutes les commandes `gh pr`. Sur la PR #495 (2026-12-25), `merge-auto` a répondu « non exécuté : gh
+injoignable ou non connecté » et `pr-watch` « suivi non exécuté ». Le demandeur a dû fusionner à la main, et l'agent
+lire la CI par des appels `gh api` hors des outils du kit. Une file de chantiers ne peut donc pas s'enchaîner en cloud.
+
+C'est un défaut du **livrable** : tout projet adoptant ouvert en session cloud le rencontre.
+
+Constaté le 2026-12-25, dans une session cloud :
+
+- Refusés (GraphQL) : `gh pr view`, `gh issue list --json`, `gh release view --json`.
+- Acceptés : `gh run list --json`, et par `gh api` : la PR, les PR d'une branche, les contrôles et les statuts d'un
+  commit, les issues ouvertes, la dernière release, la création d'une PR.
+- Le message du refus cite, pour la fusion automatique, `PUT` ou `DELETE`
+  `/repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge`. Cette route est propre à l'environnement et **n'a pas été
+  essayée** : l'API REST publique de GitHub ne sait pas programmer une fusion automatique.
+
+Les appels à remplacer, lus dans le gabarit :
+
+| Geste | Où | Aujourd'hui |
+|---|---|---|
+| Programmer, mettre à jour, relire | `.githooks/merge-auto-forge.mjs` (`forgeClient`) | `gh pr view`, `gh pr update-branch`, `gh pr merge --auto` |
+| Suivre la CI de la PR | `.githooks/merge-auto-forge.mjs` (`look`) | `gh pr view --json statusCheckRollup` |
+| Suivre la branche principale | `.githooks/pr-watch-main.mjs` | `gh pr view`, `gh issue list` |
+| Rouvrir un chantier | `.githooks/state-reopen.mjs` | `gh pr view`, `gh pr merge --disable-auto` |
+| Reconnaître une branche fusionnée | `.githooks/close-branches.mjs` | `gh pr list --state merged` |
+| Publier une release | `.githooks/release-gesture-forge.mjs`, `.githooks/create-release-version.mjs` | `gh pr create`, `merge`, `view`, `close`, `gh issue list`, `gh workflow run`, `gh release view`, `create` |
+
+## Critères d'acceptation
+
+(À reprendre après l'essai du lot 1.)
+
+- GraphQL refusé et REST accepté : `merge-auto` programme la fusion de la PR de la branche courante, la relit sur la
+  forge et ne la dit programmée qu'après l'avoir vue ; aucune garantie n'est perdue (état inconnu, PR en retard, PR
+  d'une autre branche : refus) — `QUA-162`
+- GraphQL refusé et aucune route pour programmer : `merge-auto` dit que la fusion n'est pas programmée et que l'humain
+  fusionne à la main, au lieu de « gh injoignable » ; il ne fusionne jamais directement à la place — `QUA-162`
+- GraphQL refusé : `pr-watch` rend le même verdict que par `gh pr view` (verte, rouge avec le contrôle en échec,
+  fusionnée), tous les contrôles lus même au-delà d'une page ; une lecture partielle n'est jamais « verte » — `QUA-100`
+- GraphQL refusé, la PR fusionnée : la CI de la branche principale est suivie et sa preuve écrite, l'issue d'alerte
+  ouverte est vue — `QUA-251`
+- GraphQL refusé : la réouverture annule la fusion programmée et relit l'annulation avant de toucher à la branche ;
+  sinon elle est refusée — `QUA-116`
+- GraphQL refusé : une branche dont la PR est fusionnée par squash est reconnue fusionnée — `QUA-058`
+- GraphQL refusé : le geste de release va jusqu'à la release publiée, ou refuse avant toute publication en disant ce qui
+  manque — `QUA-341`
+- `gh` complet (poste de l'humain, CI) et GitLab : mêmes commandes et mêmes verdicts qu'aujourd'hui — `QUA-161`
+- Essai réel en session cloud, sur une PR : fusion programmée par `merge-auto`, puis vue fusionnée par `pr-watch`
+  [humain] — contrat `Manuel` à créer
+
+## Contrats modifiés
+
+(À valider par le demandeur après l'essai du lot 1 : aucun ancien critère n'est retiré, le repli REST s'ajoute.)
+
+- `QUA-100`, `QUA-116`, `QUA-161`, `QUA-162`, `QUA-251`, `QUA-058`, `QUA-341` : l'état lu par `gh pr view` peut l'être
+  par REST quand GraphQL est refusé, avec les mêmes garanties.
+
+## 2. Hors périmètre
+
+- GitLab (`glab`) : non concerné.
+- Les candidates et leur verdict (`.githooks/recette-note.mjs`, `.githooks/release-verdict.mjs`,
+  `.githooks/promote-release.mjs`, `.githooks/create-release.mjs`) : elles utilisent aussi `gh pr` et `gh release`, mais
+  servent le mode équipe ; à reprendre si le besoin se présente.
+- Le message d'une fusion perdue : `docs/projects/fusion-auto-perdue-signalee.md`, qui touche les mêmes fichiers ; les
+  deux chantiers se font l'un après l'autre.
+
+## 3. Contraintes
+
+- Le repli ne sert qu'au refus reconnu de GraphQL. Une autre erreur (réseau, authentification, délai) reste « non
+  exécuté », jamais un succès (`QUA-013`, un contrôle non exécuté n'est pas passé).
+- Une seule traduction REST vers la forme de GitHub déjà utilisée (`mergeStateStatus`, `autoMergeRequest`,
+  `statusCheckRollup`), comme `normalizeMr` pour GitLab : la suite des gestes reste un seul code.
+- REST ne donne pas `statusCheckRollup` : il faut réunir les contrôles (`check-runs`) et les statuts (`status`) du
+  commit de tête, page par page (`--paginate` peut s'arrêter sans le dire dans cet environnement).
+- Fichiers à 200 lignes au plus (`QUA-001`) : `.githooks/merge-auto-forge.mjs` et `.githooks/pr-watch.mjs` y sont déjà,
+  d'où un module à part, `.githooks/forge-rest.mjs` (à créer).
+- On édite le gabarit, puis `npm run installer-depot` (`QUA-018`).
+
+## 4. Décisions
+
+- 2026-12-25 (demandeur) : cadrer ce besoin dans le livrable, sans coder, avec un repli sur REST pour la fusion
+  automatique, le suivi de PR, la réouverture et la release.
+- 2026-12-25 (demandeur) : P1, la route `ccr/auto_merge`, propre aux sessions cloud de Claude Code, est utilisée dans
+  le kit seulement après un refus de GraphQL, et une fois l'essai réel du lot 1 réussi ; sinon, `merge-auto` se borne à
+  dire que l'humain fusionne à la main.
+- 2026-12-25 (demandeur) : P2, l'agent ne fusionne jamais directement quand la programmation est impossible : ce serait
+  un autre geste que celui prévu par `QUA-163` (programmer sans autorisation).
+- 2026-12-25 (demandeur) : P3, la release est traitée dans ce chantier, en dernier lot de code ; si l'environnement
+  interdit de pousser un tag ou de créer une release (non essayé), elle est refusée clairement avant toute publication.
+- 2026-12-25 (demandeur) : P4, priorité P1, en 0.11.4, dont l'objectif est d'enchaîner les chantiers sans humain.
+
+## 5. Points à trancher
+
+- [décision] Valider les critères et les contrats modifiés, une fois l'essai du lot 1 fait.
+
+## 6. Increments
+
+- **Lot 1 — essai de la route de fusion** [humain] : en session cloud, sur une PR d'essai accordée par le demandeur,
+  programmer, relire, puis annuler la fusion par la route citée ; noter la méthode de fusion acceptée et les réponses.
+  Critère de sortie : la route est retenue ou écartée sur ce
+  constat (P1), critères et contrats repris puis validés.
+- **Lot 2 — lecture par REST** [IA] : `.githooks/forge-rest.mjs` (à créer), suivi de la PR, de la branche principale et des
+  branches fusionnées ; tests avec un `gh` simulé qui refuse GraphQL, en échec d'abord.
+- **Lot 3 — programmation et annulation** [IA] : `merge-auto` et la réouverture, selon P1 et P2.
+- **Lot 4 — release** [IA] : selon P3.
+- **Lot 5 — essai réel** [humain] : une PR programmée puis vue fusionnée en session cloud ; attestation.
+
+## 7. Reprise
+
+- **Dernier état** (2026-12-25) : cadré, aucun code écrit ; la lecture REST est essayée, la programmation ne l'est pas.
+- **Prochaine étape** : [humain] accorder une PR pour l'essai du lot 1.
