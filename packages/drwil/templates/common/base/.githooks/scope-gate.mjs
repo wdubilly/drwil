@@ -1,20 +1,16 @@
 #!/usr/bin/env node
-// Scope gate (docs/ia-first.md, "Scope barrier"), the engine's "scope-gate" check
-// (.githooks/engine.mjs): commit, push, CI, `drwil verify`.
+// Scope gate (docs/ia-first.md, "Scope barrier"), the engine's "scope-gate" check (.githooks/engine.mjs): commit, push, CI, `drwil verify`.
 //
 // - Briefs (docs/projects/, docs/intentions/…) can always be committed; so can the contracts registry in SCOPING.
-// - At commit time, any other file requires the BUILD activity and must be covered by the
-//   scope block of the active brief as it is in HEAD: widening its scope takes a separate
-//   commit, visible on its own. During a merge, only the resolution is judged (QUA-111).
-// - Elsewhere (pre-push, CI, verify), there is no local state: each commit of the branch is
-//   replayed against the scope of the brief named by its `Drwil-Brief` trailer, read in its
-//   parent. A commit is judged by its parent's rules: without a gate in the parent, it is not
-//   checked.
+// - At commit time, any other file requires the BUILD activity and must be covered by the scope block of the active brief as
+//   it is in HEAD: widening its scope takes a separate commit, visible on its own. In a merge, only the resolution is judged (QUA-111).
+// - Elsewhere (pre-push, CI, verify), there is no local state: each commit of the branch is replayed against the scope of the
+//   brief named by its `Drwil-Brief` trailer, read in its parent, and by its parent's rules: no gate there, not checked.
 // A kit update commit (`Drwil-Kit-Update`, scope-gate-kit.mjs) is judged on its files outside the kit manifest only, a
 // release commit (`Drwil-Release`, scope-gate-release.mjs) on those a version bump does not explain.
 // A file derived from the scope (scope-derived.mjs, never a rules file) is admitted as if cited; at commit time, said.
 // Severity: `scopeGate` setting (off | warning | blocking), warning if missing; a scope block changed always warns (QUA-213).
-import { realpathSync } from "node:fs";
+import { appendFileSync, readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { contractsAddedOnly, isHookTest, isRegistry, rulesFiles, weakenedTests } from "./detour.mjs";
 import { fnmatch, normalize } from "./scope.mjs";
@@ -179,8 +175,9 @@ export function checkScope(root, { cfg = {}, staged = null, env = process.env } 
 /**
  * Adds `Drwil-Brief: <active brief>` to the message (prepare-commit-msg hook), and `Drwil-Lot: <current lot>`
  * when the brief has lots (QUA-246: `resume` reads it back on another clone); nothing without a brief or
- * governance, nor during a rebase: a replayed commit keeps the brief it was made under (a detour's resume
- * rebases the workstream's branch while the state still names the detour's brief).
+ * governance, nor during a rebase: a replayed commit keeps the brief it was made under (a detour's resume rebases
+ * while the state names the detour's brief). `git merge` gives a message without a final newline, to which an old git
+ * (2.43) glues the trailer, unreadable (QUA-349): the newline is added first, an empty message left as it is.
  */
 export function addTrailer(root, messageFile) {
   if (governanceDisabled(root) || replaying(root)) return;
@@ -189,6 +186,9 @@ export function addTrailer(root, messageFile) {
   if (!brief) return;
   const lot = lotStatus(root, read)?.current.n;
   const trailers = [`${TRAILER}: ${brief}`, ...(lot ? [`${LOT_TRAILER}: ${lot}`] : [])].flatMap((t) => ["--trailer", t]);
+  try {
+    if (!/(^|\n)$/.test(readFileSync(messageFile, "utf8"))) appendFileSync(messageFile, "\n");
+  } catch {} // Unreadable message: git leaves it as it is too.
   git(root, ["interpret-trailers", "--in-place", "--if-exists", "replace", ...trailers, messageFile]);
 }
 

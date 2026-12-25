@@ -49,12 +49,12 @@ Deux endroits appellent `git interpret-trailers` : `addTrailer` dans `.githooks/
 ## Critères d'acceptation
 
 - Un message sans saut de ligne final reçoit un trailer `Drwil-Brief` que git relit (`%(trailers:key=Drwil-Brief)`),
-  quelle que soit la version de git ; de même pour `Drwil-Lot` — contrat à créer
+  quelle que soit la version de git ; de même pour `Drwil-Lot` — `QUA-349`
 - Un commit fait par `git merge -m` ou `git merge --no-edit` pendant un chantier porte un `Drwil-Brief` lisible —
-  contrat à créer
-- Le commit de clôture dont le message n'a pas de saut de ligne final garde un `Drwil-Brief` lisible — contrat à créer
+  `QUA-349`
+- Le commit de clôture dont le message n'a pas de saut de ligne final garde un `Drwil-Brief` lisible — `QUA-349`
 - Un message qui finit déjà par un saut de ligne, ou qui porte déjà des trailers (`Co-Authored-By`), donne le même
-  commit qu'aujourd'hui, sans ligne vide en trop — contrat à créer
+  commit qu'aujourd'hui, sans ligne vide en trop — `QUA-349`
 - La reprise d'un détour par fusion passe avec git 2.43 — `QUA-050`
 
 ## Contrats modifiés

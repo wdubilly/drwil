@@ -18,5 +18,7 @@ try {
 ' 2>/dev/null)
 [ -n "$brief" ] || exit 0
 [ -n "$(git diff --cached --name-only --diff-filter=D -- "$brief" 2>/dev/null)" ] || exit 0
+# An old git (2.43) glues the trailer to a message without a final newline (QUA-349).
+[ -z "$(tail -c 1 "$1")" ] || echo >> "$1"
 git interpret-trailers --in-place --if-exists replace --trailer "Drwil-Brief: $brief" "$1" 2>/dev/null
 exit 0
