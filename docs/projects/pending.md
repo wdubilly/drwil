@@ -184,6 +184,8 @@ d'un outil) la dit dans son statut.
 - [ ] [IA] [P1] (0.11.4) Une fusion automatique qui n'est plus programmée est dite par `pr-watch`, avec la commande
   `merge-auto` à relancer ; après l'attente de fusion (cadré le 2026-11-15) —
   `docs/projects/fusion-auto-perdue-signalee.md`.
+- [ ] [décision] drwil programme et suit la fusion en session cloud, où GitHub refuse `gh pr` : repli sur l'API REST ;
+  à affiner, P1 à P4 ouverts (cadré le 2026-12-25) — `docs/projects/fusion-en-session-cloud.md`.
 - [ ] [IA] [P1] (0.12.0) Retirer le hook commit-msg et son refus « Co-Authored-By » (cadré le
   2026-11-06) — `docs/projects/retirer-le-hook-commit-msg.md`.
 - [ ] [IA] [P0] (0.11.4) Une relecture critique légère avant la clôture, sans frein au full auto (cadré le 2026-11-12) —
