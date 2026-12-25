@@ -1,8 +1,8 @@
 # Projet : drwil programme et suit la fusion en session cloud
 
-**Statut** : cadré le 2026-12-25 — P1 à P4 tranchés, lot 1 fait ; critères et contrats à valider.
+**Statut** : cadré le 2026-12-25 — critères et contrats validés le même jour, lot 1 fait.
 **Risque** : HIGH
-**Maturité** : à affiner
+**Maturité** : prêt
 
 <!-- scope
 files:
@@ -71,6 +71,13 @@ Essai réel de cette route, sur la PR #496 (2026-12-25, avec l'accord du demande
   même réponse revient quand rien n'est programmé : seule la relecture dit l'état, avant comme après (`QUA-116`).
 - **Pas essayé** : `PUT` sur une PR déjà verte.
 
+Essai réel de la release v0.11.3 (2026-12-25) : l'environnement **interdit** les deux gestes qui publient.
+
+- `git push` d'un tag : refusé, HTTP 403 ; `.githooks/create-release.mjs` a retiré le tag local, rien n'était publié.
+- Création d'une release par REST, même en brouillon : « Creating, editing, or deleting releases is not permitted for
+  this session type » (HTTP 403).
+- Marchent : lancer le workflow, lire les trois OS exigés, `--dry-run`. Le demandeur a publié depuis la page GitHub.
+
 Les appels à remplacer, lus dans le gabarit :
 
 | Geste | Où | Aujourd'hui |
@@ -84,7 +91,7 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## Critères d'acceptation
 
-(Essai du lot 1 fait ; à valider par le demandeur.)
+(Validés par le demandeur le 2026-12-25.)
 
 - GraphQL refusé et REST accepté : `merge-auto` programme la fusion de la PR de la branche courante, la relit sur la
   forge et ne la dit programmée qu'après l'avoir vue ; aucune garantie n'est perdue (état inconnu, PR en retard, PR
@@ -106,10 +113,23 @@ Les appels à remplacer, lus dans le gabarit :
 
 ## Contrats modifiés
 
-(À valider par le demandeur : aucun ancien critère n'est retiré, le repli REST s'ajoute.)
+Aucune garantie n'est retirée : le repli REST s'ajoute.
 
-- `QUA-100`, `QUA-116`, `QUA-161`, `QUA-162`, `QUA-251`, `QUA-058`, `QUA-341` : l'état lu par `gh pr view` peut l'être
-  par REST quand GraphQL est refusé, avec les mêmes garanties.
+- `QUA-100` — ancien critère : « l'état de la PR et ses contrôles lus par `gh pr view` » — raison : lus par REST (PR, contrôles et statuts du commit, toutes les pages) quand GraphQL est refusé, avec les mêmes garanties (validé par le demandeur le 2026-12-25)
+- `QUA-116` — ancien critère : « état de la PR lu par `gh pr view`, fusion annulée par `gh pr merge --disable-auto` » — raison : état lu par REST et annulation par la route de l'environnement quand GraphQL est refusé, toujours relue, avec les mêmes garanties (validé par le demandeur le 2026-12-25)
+- `QUA-161` — ancien critère : « enchaînement par `gh pr view`, `gh pr update-branch` et `gh pr merge --auto --merge` » — raison : mêmes étapes, dans le même ordre, par REST et par la route de l'environnement quand GraphQL est refusé, avec les mêmes garanties (validé par le demandeur le 2026-12-25)
+- `QUA-162` — ancien critère : « programmation vérifiée par `gh pr view --json autoMergeRequest` » — raison : vérifiée par le champ `auto_merge` de REST quand GraphQL est refusé ; sans route pour programmer, le dire et laisser l'humain fusionner, avec les mêmes garanties (validé par le demandeur le 2026-12-25)
+- `QUA-251` — ancien critère : « issue d'alerte lue par `gh issue list` » — raison : lue par REST quand GraphQL est refusé, avec les mêmes garanties (validé par le demandeur le 2026-12-25)
+- `QUA-058` — ancien critère : « PR fusionnées lues par `gh pr list` » — raison : lues par REST quand GraphQL est refusé, avec les mêmes garanties (validé par le demandeur le 2026-12-25)
+- `QUA-341` — ancien critère : « PR et release de GitHub lues et créées par `gh pr` et `gh release` » — raison : par REST quand GraphQL est refusé, ou refus avant toute publication, avec les mêmes garanties (validé par le demandeur le 2026-12-25)
+- `.githooks/merge-auto-forge.mjs` — programmation, mise à jour et lecture de la PR, avec le repli REST (validé par le demandeur le 2026-12-25)
+- `.githooks/merge-auto.mjs` — message quand la fusion ne peut pas être programmée (validé par le demandeur le 2026-12-25)
+- `.githooks/pr-watch.mjs` — suivi de la PR par le repli REST (validé par le demandeur le 2026-12-25)
+- `.githooks/pr-watch-main.mjs` — suivi de la branche principale et de l'issue d'alerte par le repli REST (validé par le demandeur le 2026-12-25)
+- `.githooks/state-reopen.mjs` — lecture de la PR et annulation de la fusion par le repli REST (validé par le demandeur le 2026-12-25)
+- `.githooks/close-branches.mjs` — PR fusionnées lues par le repli REST (validé par le demandeur le 2026-12-25)
+- `.githooks/release-gesture-forge.mjs` — gestes de la release par le repli REST (validé par le demandeur le 2026-12-25)
+- `.githooks/create-release-version.mjs` — création de la release par le repli REST (validé par le demandeur le 2026-12-25)
 
 ## 2. Hors périmètre
 
@@ -142,12 +162,14 @@ Les appels à remplacer, lus dans le gabarit :
 - 2026-12-25 (demandeur) : P2, l'agent ne fusionne jamais directement quand la programmation est impossible : ce serait
   un autre geste que celui prévu par `QUA-163` (programmer sans autorisation).
 - 2026-12-25 (demandeur) : P3, la release est traitée dans ce chantier, en dernier lot de code ; si l'environnement
-  interdit de pousser un tag ou de créer une release (non essayé), elle est refusée clairement avant toute publication.
+  interdit de pousser un tag ou de créer une release, elle est refusée clairement avant toute publication (constaté le
+  même jour : il l'interdit ; le lot 4 se réduit donc à ce refus, avec le lien GitHub prérempli à donner à l'humain).
 - 2026-12-25 (demandeur) : P4, priorité P1, en 0.11.4, dont l'objectif est d'enchaîner les chantiers sans humain.
+- 2026-12-25 (demandeur) : critères d'acceptation et contrats modifiés validés.
 
 ## 5. Points à trancher
 
-- [décision] Valider les critères et les contrats modifiés ; l'essai du lot 1 les confirme.
+Aucun.
 
 ## 6. Increments
 
@@ -165,4 +187,4 @@ Les appels à remplacer, lus dans le gabarit :
 
 - **Dernier état** (2026-12-25) : cadré, aucun code écrit ; la lecture REST, la programmation de la fusion et
   son annulation sont essayées.
-- **Prochaine étape** : [humain] valider les critères et les contrats modifiés.
+- **Prochaine étape** : [humain] lancer le chantier (`/drwil-start`).
