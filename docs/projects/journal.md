@@ -4881,3 +4881,10 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## ci-concurrency-gardee
 
 - **Preuve de clôture** : `docs/preuves/ci-concurrency-gardee.md`.
+
+## 2026-12-24 — Détour de docs/projects/gitleaks-windows-sans-unzip.md : le test QUA-219 de wait-command ne dépend plus du PATH de la machine
+
+- **Défaut** : le push du chantier était refusé : le test QUA-219 de `.githooks/wait-command.test.mjs` (plusieurs mots lancés sans interpréteur) attendait `ENOENT` pour un programme absent et recevait `EACCES`.
+- **Cause** : le programme absent se cherchait dans le PATH de la machine ; un dossier sans droit de parcours dans ce PATH (sous WSL, le PATH Windows ajouté par défaut, avec le dossier `nvm` d'un autre compte) change l'erreur en `EACCES`. Le script `.githooks/wait-command.mjs` rapportait fidèlement l'erreur : seul le test dépendait de la machine. Le test n'existe que dans le dépôt : le livrable n'est pas touché.
+- **Correction** : `.githooks/wait-command.test.mjs` seul : le programme absent se cherche dans un PATH vide, maîtrisé par le test. Garde : ce test, vu échouer avant la correction avec un dossier sans droit en tête du PATH, et passer après, avec ce PATH comme avec celui de la machine.
+- **Clôturé par** : la branche `detour/wait-command-path-inaccessible`.

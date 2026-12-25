@@ -159,12 +159,15 @@ test("QUA-220 : la commande du kit rend le verdict par ses codes de sortie", () 
 });
 
 test("QUA-219 : plusieurs mots sont lancés sans interpréteur et le stdin passe (git commit -F -, -m à guillemets)", () => {
-  const lance = (input, ...a) => spawnSync(process.execPath, [SCRIPT, "--wait", "15", ...a], { cwd: tmp(), input, encoding: "utf8" });
+  const lance = (input, env, ...a) =>
+    spawnSync(process.execPath, [SCRIPT, "--wait", "15", ...a], { cwd: tmp(), input, env, encoding: "utf8" });
   const echo = "process.stdout.write(process.argv[1] + '|' + require('fs').readFileSync(0, 'utf8'))";
-  const r = lance("lu sur stdin", "node", "-e", echo, 'titre "cité" (parenthèse) $HOME');
+  const r = lance("lu sur stdin", process.env, "node", "-e", echo, 'titre "cité" (parenthèse) $HOME');
   assert.equal(r.status, 0, r.stderr);
   assert.equal(readFileSync(r.stdout.split(" : ")[1].trim(), "utf8"), 'titre "cité" (parenthèse) $HOME|lu sur stdin');
-  const absent = lance("", "programme-absent-drwil", "a");
+  // Un dossier sans droit de parcours dans le PATH de la machine (sous WSL, celui d'un autre compte Windows)
+  // change l'erreur en EACCES : le programme absent se cherche dans un PATH vide, maîtrisé par le test.
+  const absent = lance("", { ...process.env, PATH: tmp() }, "programme-absent-drwil", "a");
   assert.equal(absent.status, 1);
   assert.match(readFileSync(absent.stderr.split(" : ")[1].trim(), "utf8"), /ENOENT/);
 });
