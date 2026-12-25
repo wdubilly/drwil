@@ -2,7 +2,7 @@ import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -210,6 +210,91 @@ test("QUA-246 : trailer : Drwil-Lot du lot courant ajouté quand la fiche active
   const texte = readFileSync(message, "utf8");
   assert.match(texte, /^Drwil-Brief: docs\/projects\/exemple\.md\nDrwil-Lot: 2$/m);
   assert.equal(texte.match(/Drwil-Lot/g).length, 1, "jamais en double");
+});
+
+/** Un `git` en tête du PATH qui colle le trailer à un message sans saut de ligne final, comme git 2.43 ; rend `fin()`. */
+function gitAncien() {
+  const dossier = tmp("git-ancien-");
+  const vrai = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
+  const colle = `for f; do :; done; if [ "$1" = interpret-trailers ] && [ -n "$(tail -c 1 "$f")" ]; then printf '\\nDrwil-Brief: colle\\n' >> "$f"; exit 0; fi`;
+  writeFileSync(join(dossier, "git"), `#!/bin/sh\n${colle}\nexec "${vrai}" "$@"\n`, { mode: 0o755 });
+  const avant = process.env.PATH;
+  process.env.PATH = `${dossier}:${avant}`;
+  return () => {
+    process.env.PATH = avant;
+  };
+}
+
+/** Les trailers que git relit dans le message `texte`. */
+const relus = (texte) => spawnSync("git", ["interpret-trailers", "--parse"], { input: texte, encoding: "utf8" }).stdout;
+const HOOK = fileURLToPath(new URL("./prepare-commit-msg", import.meta.url));
+
+test("QUA-349 : trailer : relu par git sur un message sans saut de ligne final, même avec un git ancien, Drwil-Lot compris", () => {
+  const racine = depot();
+  ecrire(racine, FICHE, `${fiche(["src/a.js"])}\n## 6. Increments\n\n- **Lot 1 — a** [IA] : x.\n- **Lot 2 — b** [IA] : y.\n`);
+  ecrireEtat(racine, "BUILD");
+  const message = join(racine, "MSG");
+  const fin = gitAncien();
+  try {
+    for (const texte of ["Merge branch 'b'", "Titre\n\nUn corps sans fin de ligne"]) {
+      writeFileSync(message, texte);
+      addTrailer(racine, message);
+      assert.equal(relus(readFileSync(message, "utf8")), `Drwil-Brief: ${FICHE}\nDrwil-Lot: 1\n`, texte);
+      assert.ok(readFileSync(message, "utf8").startsWith(`${texte}\n\nDrwil-Brief`), "message gardé, une seule ligne vide");
+    }
+  } finally {
+    fin();
+  }
+});
+
+test("QUA-349 : trailer : un message terminé, à trailers ou vide donne le même texte que git seul ; un fichier absent ne casse rien", () => {
+  const racine = depot();
+  ecrireEtat(racine, "BUILD");
+  const message = join(racine, "MSG");
+  for (const texte of ["Titre\n", "Titre\n\ncorps\n", "Titre\n\ncorps\n\nCo-Authored-By: A <a@example.com>\n", ""]) {
+    const seul = join(racine, "SEUL");
+    writeFileSync(seul, texte);
+    git(racine, "interpret-trailers", "--in-place", "--if-exists", "replace", "--trailer", `Drwil-Brief: ${FICHE}`, seul);
+    writeFileSync(message, texte);
+    addTrailer(racine, message);
+    assert.equal(readFileSync(message, "utf8"), readFileSync(seul, "utf8"), JSON.stringify(texte));
+  }
+  assert.doesNotThrow(() => addTrailer(racine, join(racine, "ABSENT")));
+});
+
+test("QUA-349 : le commit de clôture dont le message n'a pas de saut de ligne final garde un trailer relu par git", () => {
+  const racine = depot();
+  ecrireEtat(racine, "CLOSING");
+  git(racine, "rm", "-q", FICHE);
+  const message = join(racine, "MSG");
+  const fin = gitAncien();
+  try {
+    writeFileSync(message, "Clôture");
+    assert.equal(spawnSync("sh", [HOOK, message], { cwd: racine }).status, 0);
+    assert.equal(relus(readFileSync(message, "utf8")), `Drwil-Brief: ${FICHE}\n`);
+  } finally {
+    fin();
+  }
+});
+
+test("QUA-349 : git merge -m et git merge --no-edit pendant un chantier portent un trailer relu par git", () => {
+  const racine = depot();
+  const principale = git(racine, "symbolic-ref", "--short", "HEAD");
+  ecrireEtat(racine, "BUILD");
+  for (const [branche, option] of [
+    ["un", ["-m", "Fusion de un"]],
+    ["deux", ["--no-edit"]],
+  ]) {
+    git(racine, "checkout", "-q", "-b", branche);
+    ecrire(racine, `src/${branche}.js`, "x\n");
+    git(racine, "add", `src/${branche}.js`);
+    git(racine, "commit", "-q", "-m", branche);
+    git(racine, "checkout", "-q", principale);
+    ecrire(racine, ".git/hooks/prepare-commit-msg", `#!/bin/sh\nexec sh "${HOOK}" "$@"\n`);
+    chmodSync(join(racine, ".git/hooks/prepare-commit-msg"), 0o755);
+    git(racine, "merge", "-q", "--no-ff", ...option, branche);
+    assert.equal(git(racine, "log", "-1", "--format=%(trailers:key=Drwil-Brief,valueonly)"), FICHE, option[0]);
+  }
 });
 
 test("trailer : jamais ajouté quand la gouvernance est désactivée (scopeGate: off)", () => {

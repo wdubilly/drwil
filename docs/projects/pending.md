@@ -150,8 +150,6 @@ d'un outil) la dit dans son statut.
 
 - [ ] [humain] (0.11.3) Joindre le paquet `drwil-0.11.3.tgz` à la release v0.11.3, publiée le 2026-12-25 depuis la page
   GitHub sans lui (`npm pack` dans `packages/drwil`, sur le tag).
-- [ ] [IA] [P1] (0.11.4) Le trailer `Drwil-Brief` d'un commit de fusion reste lisible avec un git ancien (2.43,
-  sessions cloud) ; prêt, P1 et P2 tranchés (cadré le 2026-12-25) — `docs/projects/trailer-colle-git-ancien.md`.
 - [ ] [IA] [P1] (0.11.4) drwil programme et suit la fusion en session cloud, où GitHub refuse `gh pr` : repli sur l'API REST ;
   prêt, P1 à P4 tranchés, route de fusion essayée (cadré le 2026-12-25) — `docs/projects/fusion-en-session-cloud.md`.
 - [ ] [IA] [P0] (0.11.4) Une limite hors cadre dit son lien avec le problème (bloquant, lié, périphérique) et

@@ -3417,3 +3417,13 @@ régression sauf si la fiche active déclare le changement (section
 **Couvre** : `.githooks/release-gesture.mjs`, `.githooks/release-gesture-forge.mjs`, `.githooks/release-gesture-gitlab.mjs`, `.githooks/release-gesture-plan.mjs`, `.githooks/release-gesture-files.mjs`, `.githooks/create-release.mjs`
 **Origine** : release-en-un-geste — « Un vrai passage sur un projet d'essai de chaque forge publie une release en un geste »
 **Raison** : `gh` et `glab` n'ont été que simulés : annoncer le parcours comme tenu sans passage réel serait présumer la preuve.
+
+## QUA-349 — Le trailer `Drwil-Brief` d'un commit est relu par git quelle que soit sa version, message sans saut de ligne final compris
+**Règle** : Livré à tout projet. Le hook `prepare-commit-msg` termine le message par un saut de ligne avant d'y ajouter `Drwil-Brief` (et `Drwil-Lot`), dans `.githooks/scope-gate.mjs` comme dans son propre ajout du commit de clôture : le trailer reste séparé du texte par une ligne vide, donc lisible (`%(trailers:key=Drwil-Brief)`), aussi avec un git qui le colle sinon à la dernière ligne (2.43.0). Un message déjà terminé, ou qui porte déjà des trailers, donne le même texte qu'avec git seul ; un message vide n'est pas touché ; un message illisible ne bloque jamais le commit.
+**Périmètre** : `.githooks/scope-gate.mjs` (`addTrailer`), `.githooks/prepare-commit-msg` ; livrés dans le gabarit.
+**Source de vérité** : `packages/drwil/templates/common/base/.githooks/scope-gate.mjs` (`addTrailer`).
+**Preuve** : tests sur de vrais dépôts git temporaires, avec un `git` en tête du PATH qui reproduit le collage de git 2.43 : trailer et lot relus, commit de clôture, textes identiques à ceux de git seul ; `git merge -m` et `git merge --no-edit` avec le git de la machine (la CI n'a pas de git ancien : joués avec 2.43.0 à la main le 2026-12-25).
+**Contrôle** : `tests-qua-349`
+**Tests** : `.githooks/scope-gate.test.mjs`
+**Origine** : trailer-colle-git-ancien — « Un message sans saut de ligne final reçoit un trailer `Drwil-Brief` que git relit, quelle que soit la version de git »
+**Raison** : `git merge` donne au hook un message sans saut de ligne final : en session cloud (git 2.43), la CI ne savait plus à quelle fiche rattacher le commit de fusion.

@@ -4901,3 +4901,16 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## gitleaks-windows-sans-unzip
 
 - **Preuve de clôture** : `docs/preuves/gitleaks-windows-sans-unzip.md`.
+
+## 2026-12-25 — Le trailer `Drwil-Brief` d'un commit de fusion reste lisible avec un git ancien (trailer-colle-git-ancien)
+
+- **Défaut** : avec git 2.43 (sessions cloud), un commit fait par `git merge` pendant un chantier portait un `Drwil-Brief` collé au titre, illisible : la CI ne savait plus à quelle fiche le rattacher, et un test de reprise d'un détour (`QUA-050`) échouait sur une telle machine.
+- **Cause** : `git merge` donne au hook `prepare-commit-msg` un message sans saut de ligne final, auquel `git interpret-trailers` de git 2.43.0 colle le trailer ; git 2.56.1 insère la ligne vide. Reproduit par des tests vus échouer avant le correctif, avec les deux versions.
+- **Ce qui est livré** (lot unique [IA]) : `.githooks/scope-gate.mjs` (`addTrailer`) et `.githooks/prepare-commit-msg` (commit de clôture) terminent le message par un saut de ligne avant d'ajouter le trailer. Ligne « Fixed » du changelog du paquet.
+- **Contrat créé** : `QUA-349` (le trailer est relu par git quelle que soit sa version). **Hooks modifiés** : les deux ci-dessus, validés par le demandeur le 2026-12-25.
+- **Preuve en réel** : le commit du correctif, la fusion de master dans la branche (`git merge --no-edit`, trailer lu) et `drwil verify` ont tourné avec le git 2.43.0 de la machine, sans git plus récent.
+- **Limites connues** : la CI n'a pas de git ancien ; un `git` simulé y reproduit le collage, les vraies fusions n'y passent qu'avec un git récent. En session cloud (compte `root`), la couverture des hooks échoue hors de ce chantier : les tests de `QUA-133` et `QUA-134` sur un dossier non supprimable s'y sautent ; la CI reste le juge de ce contrôle.
+
+## trailer-colle-git-ancien
+
+- **Preuve de clôture** : `docs/preuves/trailer-colle-git-ancien.md`.
