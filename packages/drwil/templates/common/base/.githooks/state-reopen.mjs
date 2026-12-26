@@ -36,6 +36,12 @@ const GITLAB_TEXTS = {
   },
 };
 
+// GraphQL refused (cloud session), the command the refusal names cannot answer: the page always can.
+const BY_HAND = {
+  fr: "ou, sur la page de la PR, l'humain désactive la fusion automatique (« Disable auto-merge »)",
+  en: "or, on the PR's page, the human disables the automatic merge (« Disable auto-merge »)",
+};
+
 /**
  * Reopens a closed workstream whose pull request revealed a defect before its merge (QUA-116): from
  * CLOSING, on the workstream's branch, clean worktree, its PR open. The automatic merge is cancelled
@@ -47,7 +53,8 @@ const GITLAB_TEXTS = {
  */
 export function reopen(root, { gh = ghRun, glab = glabRun, forge = changeForge(root), now = new Date().toISOString() } = {}) {
   const gitlab = forge === "gitlab";
-  const T = gitlab ? { ...texts(root), ...GITLAB_TEXTS[config(root).lang === "en" ? "en" : "fr"] } : texts(root);
+  const lang = config(root).lang === "en" ? "en" : "fr";
+  const T = gitlab ? { ...texts(root), ...GITLAB_TEXTS[lang] } : texts(root);
   const refused = (key, ...args) => ({ code: 1, message: fill(T[key], ...args) });
   const raw = (...args) => {
     const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
@@ -100,7 +107,12 @@ export function reopen(root, { gh = ghRun, glab = glabRun, forge = changeForge(r
       ? glab(root, ["api", "--method", "POST", `projects/:id/merge_requests/${pr.number}/cancel_merge_when_pipeline_succeeds`])
       : gh(root, ["pr", "merge", String(pr.number), "--disable-auto"]);
     const after = cancel === null ? null : view();
-    if (!after || after.autoMergeRequest) return refused("reopenAutoMerge", pr.number);
+    // Merged meanwhile: nothing left to cancel, nor to reopen (the forge may keep or empty the scheduling).
+    if (after?.state === "MERGED") return refused("reopenNotOpen", pr.number, after.state);
+    if (!after || after.autoMergeRequest) {
+      const r = refused("reopenAutoMerge", pr.number);
+      return gitlab ? r : { ...r, message: `${r.message}\n${BY_HAND[lang]}` };
+    }
     cancelled = `\n${T.reopenCancelled}`;
   }
   if (restoredFiles.length) {

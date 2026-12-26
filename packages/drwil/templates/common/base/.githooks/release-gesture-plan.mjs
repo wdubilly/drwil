@@ -18,6 +18,8 @@ import {
   packageVersions,
   publicPackages,
 } from "./create-release-version.mjs";
+import { graphqlRefused, restClient } from "./forge-rest.mjs";
+import { ghRun } from "./merge-auto-forge.mjs";
 import { gitRun, versionEdits } from "./release-gesture-files.mjs";
 import { asksOs } from "./release-gesture-gitlab.mjs";
 import { fill, gestureLang, TEXTS } from "./release-gesture-texts.mjs";
@@ -70,8 +72,56 @@ function preconditions(root, T, state) {
   return dirty.length ? fill(T.dirty, dirty.join(", ")) : { main, forge, base: head };
 }
 
+// The refusal, the step added while the version is not on the main branch yet, the page's link not read.
+const BARRED = {
+  fr: [
+    "GitHub refuse GraphQL à cette session (HTTP 403, session cloud) : elle ne peut ni pousser le tag {0} ni créer sa release.\nÀ un humain de publier, dans cet ordre :\n{1}- sur {2} à jour, sa CI verte, lancer « node .githooks/create-release.mjs --dry-run{3} » : il dit ce qui manque encore, la note à coller et les tarballs à joindre (npm pack) ;\n- alors seulement, publier depuis {4}",
+    "- mettre la version {0} sur {1} par une PR, puis la fusionner : elle n'y est pas encore ({2}) ;\n",
+    "la page « Releases » du dépôt sur GitHub (lien non lu : {0})",
+  ],
+  en: [
+    "GitHub refuses GraphQL to this session (HTTP 403, cloud session): it can neither push the tag {0} nor create its release.\nA human publishes, in this order:\n{1}- on {2} up to date, its CI green, run `node .githooks/create-release.mjs --dry-run{3}`: it says what is still missing, the note to paste and the tarballs to attach (npm pack);\n- only then, publish from {4}",
+    "- bring the version {0} to {1} by a pull request, then merge it: it is not there yet ({2});\n",
+    'the "Releases" page of the repository on GitHub (link not read: {0})',
+  ],
+};
+
+/**
+ * Why this session cannot publish `tag`, and what a human does instead (QUA-341): a cloud session refused GraphQL may
+ * push no tag nor create a release. Null elsewhere, `gh` not called, and on any other failure of `gh`. `files`: those
+ * the version still has to bring to the main branch; by default, those of the commits not there yet.
+ */
+export function releaseBarred(tag, { files, gh = ghRun } = {}) {
+  const root = process.cwd();
+  if (process.env.CLAUDE_CODE_REMOTE !== "true" || changeForge(root) !== "github") return null;
+  if (!graphqlRefused(gh(["pr", "list", "--limit", "1", "--json", "number"]))) return null;
+  const [steps, first, noLink] = BARRED[gestureLang(root)];
+  const main = mainBranch(root) ?? git(["rev-parse", "--abbrev-ref", "HEAD"]);
+  const missing = files ?? notOnMain(root, main);
+  const candidate = tag.includes("-");
+  let page;
+  try {
+    const { html_url } = restClient((_, args) => gh(args)).api("repos/{owner}/{repo}");
+    const query = new URLSearchParams({ tag, target: main, title: tag, ...(candidate && { prerelease: "1" }) });
+    page = `${html_url}/releases/new?${query}`;
+  } catch (e) {
+    page = fill(noLink, e.message);
+  }
+  const before = missing.length ? fill(first, tag, main, missing.join(", ")) : "";
+  return fill(steps, tag, before, main, candidate ? " --candidate" : "", page);
+}
+
+/** The files of the commits not on the main branch of `origin` yet; that branch unknown is said, never « nothing ». */
+function notOnMain(root, main) {
+  const r = gitRun(root, ["diff", "--name-only", `origin/${main}...HEAD`]);
+  return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : [`origin/${main} ?`];
+}
+
+/** The files of the version commit. */
+const versionFiles = ({ edits, docs }) => [...new Set([...Object.keys(edits), ...docs])];
+
 /** { ok: true, plan } or { ok: false, cause }. `root` is the repository's root and the current folder. */
-export function prepare(root, { date = new Date().toISOString().slice(0, 10), state = readState } = {}) {
+export function prepare(root, { date = new Date().toISOString().slice(0, 10), state = readState, gh } = {}) {
   const lang = gestureLang(root);
   const T = TEXTS[lang];
   const no = (cause) => ({ ok: false, cause });
@@ -95,6 +145,9 @@ export function prepare(root, { date = new Date().toISOString().slice(0, 10), st
   const release = config(root).release ?? {};
   const trial = release.trial;
   if (trial !== undefined && (typeof trial !== "string" || !trial.trim())) return no(fill(T.badTrial, JSON.stringify(trial)));
+  // Last: `gh` is asked only when everything else allows the release, and only in a cloud session (QUA-341).
+  const barred = releaseBarred(version, { files: versionFiles({ edits, docs }), gh });
+  if (barred) return no(barred);
   const subjects = commits.map((c) => c.subject);
   // The date is left out: the announcement and the publication may straddle midnight.
   const shown = [version, found.base, subjects, changelog, docs.map((f) => [f, readFileSync(join(root, f), "utf8")]), trial ?? null];
@@ -108,7 +161,7 @@ export function prepare(root, { date = new Date().toISOString().slice(0, 10), st
 
 /** What the human is shown before agreeing. */
 export function announcement(plan, T) {
-  const files = [...new Set([...Object.keys(plan.edits), ...plan.docs])];
+  const files = versionFiles(plan);
   const lines = [fill(T.announce, plan.version, plan.previous ?? T.none), fill(T.announceBase, plan.base.slice(0, 7), plan.main)];
   lines.push(fill(T.announceCommits, plan.commits.length), ...plan.commits.map((s) => `  - ${s}`));
   for (const c of plan.changelog) lines.push(fill(T.announceChangelog, c.file), c.content);

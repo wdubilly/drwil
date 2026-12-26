@@ -44,6 +44,7 @@ files:
   - .githooks/pr-watch-main.mjs
   - .githooks/merge-auto.mjs
   - .githooks/merge-auto-forge.mjs
+  - .githooks/forge-rest.mjs
   - .githooks/pr-checks-early.mjs
   - .githooks/wait-command.mjs
   - .githooks/wait-command.test.mjs
@@ -54,6 +55,7 @@ files:
   - .githooks/pr-watch.test.mjs
   - .githooks/merge-auto.test.mjs
   - .githooks/merge-auto-forge.test.mjs
+  - .githooks/forge-rest.test.mjs
   - .githooks/state-texts.mjs
   - .githooks/state.test.mjs
   - .githooks/close.mjs

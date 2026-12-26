@@ -149,8 +149,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [IA] [P1] (0.11.4) drwil programme et suit la fusion en session cloud, où GitHub refuse `gh pr` : repli sur l'API REST ;
-  prêt, P1 à P4 tranchés, route de fusion essayée (cadré le 2026-12-25) — `docs/projects/fusion-en-session-cloud.md`.
 - [ ] [IA] [P0] (0.11.4) Une limite hors cadre dit son lien avec le problème (bloquant, lié, périphérique) et
   l'élargissement se compte au journal (cadré le 2026-11-13) — `docs/projects/limites-classees-par-lien.md`.
 - [ ] [IA] [P0] (0.11.4) Une relecture critique légère avant la clôture, sans frein au full auto (cadré le 2026-11-12) —

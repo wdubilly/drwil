@@ -5,6 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { config } from "./briefs.mjs";
 import { changeForge } from "./close-checks.mjs";
+import { withRest } from "./forge-rest.mjs";
 
 const TEXTS = {
   fr: {
@@ -34,8 +35,9 @@ export function mainBranch(root) {
 }
 
 // The forge's tool absent, unauthenticated, on another forge or too slow: null, and the caller falls back to git.
+// GraphQL refused (cloud session): read by REST (forge-rest.mjs).
 const toolRun = (tool) => (root, args) => {
-  const r = spawnSync(tool, args, { cwd: root, encoding: "utf8", timeout: 20000 });
+  const r = withRest()(tool, args, { cwd: root, encoding: "utf8", timeout: 20000 });
   return r.status === 0 ? r.stdout : null;
 };
 export const ghRun = toolRun("gh");

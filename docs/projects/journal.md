@@ -4941,3 +4941,18 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## paquet-joint-a-la-release
 
 - **Preuve de clôture** : `docs/preuves/paquet-joint-a-la-release.md`.
+
+## 2026-12-26 — drwil programme et suit la fusion en session cloud (fusion-en-session-cloud)
+
+- **Défaut** : en session cloud de Claude Code, GitHub refuse GraphQL, donc presque toutes les commandes `gh pr`. Sur la PR #495, `merge-auto` a répondu « gh injoignable », `pr-watch` n'a rien suivi, et le demandeur a fusionné à la main.
+- **Ce qui est livré** (livrable, lots 2 à 4 [IA]) : `.githooks/forge-rest.mjs`, seule traduction de REST vers la forme de `gh … --json`, ne sert qu'au refus reconnu de GraphQL. Suivi de la PR, de la branche principale et des branches fusionnées ; fusion programmée par la route `ccr/auto_merge` de l'environnement, puis relue ; réouverture qui relit l'annulation ; release refusée dès l'annonce et avant tout tag, avec les étapes de l'humain et la page GitHub préremplie.
+- **Contrats modifiés** (puces de la fiche, validées par le demandeur les 2026-12-25 et 2026-12-26) : `QUA-058`, `QUA-100`, `QUA-116`, `QUA-161`, `QUA-162`, `QUA-251`, `QUA-341`. Contrat créé : `QUA-357` (essai réel).
+- **Cadrage élargi** : `docs/architecture.md`, car la carte doit citer tout nouveau hook (`QUA-040`) ; `.githooks/release-gesture-plan.mjs` et trois fichiers de tests de la release, avec l'accord du demandeur, pour refuser avant la question. Le module séparé prévu par cet accord n'a pas été créé : il aurait demandé de modifier aussi `packages/drwil/src/release-module.ts`.
+- **Changement hors session cloud** : une PR relue fusionnée est toujours dite « fusionnée », même si sa programmation reste lisible ; une PR fusionnée pendant l'annulation refuse la réouverture.
+- **Preuve** : `GOVERNANCE: PASS (CI pending)` en local, puis CI de la PR #504 verte sur le commit `69aec0ed`, couvertures et paquet installé compris. Essai réel : PR #503 programmée par `merge-auto`, vue fusionnée par `pr-watch`, CI de `master` verte.
+- **Attestations** : `QUA-357`, `QUA-348` (release en un geste) et `QUA-048` (clôture en un geste), par le demandeur le 2026-12-26 depuis le chat. Critères acceptés de nouveau, le dernier citant désormais `QUA-357`.
+- **Limites connues** : l'annulation d'une fusion n'est éprouvée qu'avec un `gh` simulé ; `QUA-348` et `QUA-048` n'ont pas été rejoués en réel, ce que les sondages disaient. Par REST, une PR venue d'un fork ne se retrouve que par son numéro : sa branche fusionnée en squash est gardée. Le refus de release n'est cherché que si `CLAUDE_CODE_REMOTE` vaut `true`. Les candidates et la promotion du mode équipe restent hors périmètre.
+
+## fusion-en-session-cloud
+
+- **Preuve de clôture** : `docs/preuves/fusion-en-session-cloud.md`.

@@ -8,6 +8,17 @@ release renames this section to its version.
 
 ### Fixed
 
+- In a Claude Code cloud session, where GitHub refuses GraphQL and so nearly
+  every `gh pr` command, the kit no longer gives up with "gh unreachable".
+  `merge-auto` schedules the merge and reads it back, `pr-watch` follows the
+  pull request, its checks and the main branch, reopening a closed workstream
+  cancels its scheduled merge first, and squash-merged branches are
+  recognized, all through the REST API. Where a merge cannot be scheduled,
+  the message says so and leaves the merge to you. Publishing a release is
+  forbidden there: it is now refused before any question, commit or tag, with
+  the steps to follow and a prefilled link to GitHub's release page.
+  Elsewhere, and on GitLab, nothing changes. Scheduling and following were
+  tried on a real pull request; cancelling, with a simulated `gh` only.
 - A merge commit made during a workstream (`git merge -m`, `git merge
   --no-edit`) keeps a readable `Drwil-Brief` trailer with an old git (seen
   with 2.43): git hands the hook a message without a final newline, to which

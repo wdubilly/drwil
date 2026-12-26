@@ -1,7 +1,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
@@ -19,6 +19,8 @@ import { resume } from "./state-resume.mjs";
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+
+const posix = { skip: process.platform === "win32" ? "gh factice en script exécutable" : false };
 
 let dossiers = [];
 afterEach(() => {
@@ -176,6 +178,45 @@ test("QUA-058 : sans simulation injectée, la commande gh du PATH est interrogé
     process.env.PATH = chemin;
   }
 });
+
+test(
+  "QUA-058 : GraphQL refusé (session cloud), la PR fusionnée par squash est lue par REST ; une PR fermée sans fusion ne prouve rien",
+  posix,
+  () => {
+    const { racine, branches } = depotSquash();
+    const outils = dossier();
+    const pr = (id, ref, sha, merged_at) => ({ id, number: id, state: "closed", merged_at, head: { ref, sha } });
+    const prs = [
+      pr(1, "squash", branches.squash, "2026-12-25T10:00:00Z"),
+      pr(2, "plus-loin", branches["plus-loin"], "2026-12-25T10:00:00Z"),
+      pr(3, "autre-pr", branches["autre-pr"], null),
+    ];
+    // Au-delà du tampon par défaut de spawnSync (1 Mo), comme une vraie page de 100 PR.
+    prs[2].body = "x".repeat(1_500_000);
+    const refus = "HTTP 403: GitHub GraphQL is not available from Claude Code sessions (https://api.github.com/graphql)";
+    const journal = join(outils, "appels");
+    writeFileSync(
+      join(outils, "gh"),
+      `#!${process.execPath}
+require("node:fs").appendFileSync(${JSON.stringify(journal)}, process.argv.slice(2).join(" ") + "\\n");
+if (process.argv[2] !== "api") {
+  console.error(${JSON.stringify(refus)});
+  process.exitCode = 1;
+} else console.log(/[?&]page=1$/.test(process.argv[3]) ? ${JSON.stringify(JSON.stringify(prs))} : "[]");
+`,
+      { mode: 0o755 },
+    );
+    const chemin = process.env.PATH;
+    process.env.PATH = `${outils}:${chemin}`;
+    try {
+      assert.deepEqual(mergedPullRequests(racine, { branch: "squash" }), [{ headRefName: "squash", headRefOid: branches.squash }]);
+      assert.match(readFileSync(journal, "utf8"), /pulls\?state=closed&head=\{owner\}:squash&per_page=100&page=1/);
+      assert.deepEqual(pruneMergedBranches(racine), { deleted: ["squash"], unproven: [] });
+    } finally {
+      process.env.PATH = chemin;
+    }
+  },
+);
 
 const GITLAB = "https://gitlab.example.com/o/r.git";
 

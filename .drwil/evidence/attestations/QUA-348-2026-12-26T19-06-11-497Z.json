@@ -1,0 +1,37 @@
+{
+  "version": 4,
+  "contract": "QUA-348",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-26T19:06:11.497Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Aucune release réelle refaite. Seul ajout : refus d'emblée en session cloud, message obtenu en réel. Ailleurs mêmes appels ; 131 tests verts.",
+  "fingerprint": "829f5a8fb4c0dac72f468ae57e66cf01b8b59ae5f269db7d030b41449647d80e",
+  "proof": {},
+  "covers": [
+    ".githooks/release-gesture.mjs",
+    ".githooks/release-gesture-forge.mjs",
+    ".githooks/release-gesture-gitlab.mjs",
+    ".githooks/release-gesture-plan.mjs",
+    ".githooks/release-gesture-files.mjs",
+    ".githooks/create-release.mjs"
+  ],
+  "coverage": {
+    ".githooks/create-release.mjs": "cd66f06ef21feb30b7130f3067f53d06ee8f3b9c54ca289a1b81cff32eae1f3c",
+    ".githooks/release-gesture-files.mjs": "1090c0b3acda2558fec29cdae38c5c271f5f7bd7f72837028281f913de07f65e",
+    ".githooks/release-gesture-forge.mjs": "e4214d84ee8c08c7ef2f4d43016bc94829e0f74872c7780cf61a060798d1eadb",
+    ".githooks/release-gesture-gitlab.mjs": "026e210d710c109aec9d8221733c4f09d1ad28bdfe7c3a2999ee35e49ad22a9d",
+    ".githooks/release-gesture-plan.mjs": "06d98d68aba71a3074db81a81251828ccb330a65cb7c9e9842430e834ebf97e7",
+    ".githooks/release-gesture.mjs": "c95766b0f76e337f30999c582c4945c3cfcf9168d32cb4e0bbba6129544e4c11"
+  },
+  "commit": "4b7b4e2d3d614c875c8b4bac1a6ba2e835e8edd3",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01VxvMeY1pg6tDF894GbaW7U",
+    "askedAt": "2026-12-26T19:06:00.766Z"
+  }
+}

@@ -11,10 +11,13 @@ import { gitlabRefusal } from "./create-release-texts.mjs";
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+// Une session cloud pose cette variable, la CI non : chaque cas qui en dépend la pose lui-même (QUA-341).
+delete process.env.CLAUDE_CODE_REMOTE;
 
 const SCRIPT = fileURLToPath(new URL("./create-release.mjs", import.meta.url));
 let dossiers = [];
 afterEach(() => {
+  delete process.env.CLAUDE_CODE_REMOTE;
   for (const d of dossiers) rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   dossiers = [];
 });
@@ -613,3 +616,93 @@ test("QUA-051 : le refus propre à GitLab suit la langue du projet, en français
   ecrire(racine, ".drwil/ia-first.json", JSON.stringify({ lang: "en" }));
   assert.match(gitlabRefusal(racine, "promoteGitlab"), /the promotion is GitHub only/);
 });
+
+/** Les deux libellés du refus de GraphQL, relevés en session cloud (gh 2.89.0). */
+const REFUS_GRAPHQL = [
+  "HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (https://api.github.com/graphql)",
+  'non-200 OK status code: 403 Forbidden body: "{\\"message\\":\\"GitHub GraphQL is not available from Claude Code sessions\\"}"',
+];
+/** Un `gh` factice de session cloud : GraphQL refusé (`refus`), REST accepté ; chaque appel noté dans `appels`. */
+const GH_CLOUD = (refus, appels, page = `echo '{"html_url":"https://github.com/o/r"}'`) =>
+  `echo "$@" >> "${appels}"; case "$1" in api) ${page} ;; *) echo '${refus}' >&2; exit 1 ;; esac`;
+
+test(
+  "QUA-341 : session cloud, GraphQL refusé sous ses deux libellés — ni tag ni release, la page GitHub préremplie est donnée",
+  posix,
+  () => {
+    process.env.CLAUDE_CODE_REMOTE = "true";
+    for (const refus of REFUS_GRAPHQL) {
+      const { racine, origine } = depotCandidat();
+      git(racine, "push", "-q", "origin", "master");
+      const appels = join(tmp(), "appels");
+      const r = lancer(racine, [], chemin({ npm: NPM_PACK, gh: GH_CLOUD(refus, appels) }));
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stderr, /✗ release refusée : GitHub refuse GraphQL à cette session/);
+      assert.match(r.stderr, /https:\/\/github\.com\/o\/r\/releases\/new\?tag=v1\.1\.0&target=master&title=v1\.1\.0\n$/);
+      assert.doesNotMatch(r.stderr, /par une PR|release create/);
+      assert.equal(git(origine, "tag", "-l"), "");
+      assert.equal(git(racine, "tag", "-l", "v1.1.0"), "");
+      assert.equal(readFileSync(appels, "utf8"), "pr list --limit 1 --json number\napi repos/{owner}/{repo}\n");
+    }
+  },
+);
+
+test(
+  "QUA-341 : session cloud, GraphQL refusé — candidate en pré-release ; commit absent de la branche principale dit ; page non lue dite",
+  posix,
+  () => {
+    process.env.CLAUDE_CODE_REMOTE = "true";
+    const { racine, origine } = depotCandidat();
+    git(racine, "push", "-q", "origin", "master");
+    const appels = join(tmp(), "appels");
+    const gh = GH_CLOUD(REFUS_GRAPHQL[0], appels);
+    const c = lancer(racine, ["--candidate"], chemin({ npm: NPM_PACK, gh }));
+    assert.match(c.stderr, /--dry-run --candidate ».*\n.*tag=v1\.1\.0-rc\.1&target=master&title=v1\.1\.0-rc\.1&prerelease=1\n$/);
+    ecrire(racine, "pas-encore.txt", "x");
+    git(racine, "add", "-A");
+    git(racine, "commit", "-q", "-m", "fix: pas encore poussé");
+    const r = lancer(racine, [], chemin({ npm: NPM_PACK, gh }));
+    assert.match(r.stderr, /mettre la version v1\.1\.0 sur master par une PR.*n'y est pas encore \(pas-encore\.txt\)/);
+    git(racine, "update-ref", "-d", "refs/remotes/origin/master");
+    const panne = GH_CLOUD(REFUS_GRAPHQL[0], appels, 'echo "error connecting to api.github.com" >&2; exit 1');
+    const s = lancer(racine, [], chemin({ npm: NPM_PACK, gh: panne }));
+    assert.match(s.stderr, /n'y est pas encore \(origin\/master \?\)/);
+    assert.match(s.stderr, /page « Releases » du dépôt sur GitHub \(lien non lu : error connecting to api\.github\.com\)\n$/);
+    for (const x of [c, r, s]) assert.equal(x.status, 1);
+    assert.equal(git(origine, "tag", "-l"), "");
+  },
+);
+
+test("QUA-341 : session cloud, GraphQL refusé — --dry-run reste utilisable, sans appeler gh", posix, () => {
+  const { racine } = depotCandidat();
+  const appels = join(tmp(), "appels");
+  const PATH = chemin({ npm: NPM_PACK, gh: GH_CLOUD(REFUS_GRAPHQL[0], appels) });
+  const ailleurs = lancer(racine, ["--dry-run"], PATH);
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  const r = lancer(racine, ["--dry-run"], PATH);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, ailleurs.stdout);
+  assert.equal(existsSync(appels), false);
+});
+
+test(
+  "QUA-341 : hors session cloud, ou en session cloud sur une panne, une authentification ou un quota — mêmes gestes qu'avant",
+  posix,
+  () => {
+    const essai = (cause, cloud) => {
+      const { racine, origine } = depotCandidat();
+      if (cloud) process.env.CLAUDE_CODE_REMOTE = "true";
+      else delete process.env.CLAUDE_CODE_REMOTE;
+      const appels = join(tmp(), "appels");
+      const r = lancer(racine, [], chemin({ npm: NPM_PACK, gh: `echo "$1 $2" >> "${appels}"; echo '${cause}' >&2; exit 1` }));
+      assert.equal(r.status, 1);
+      assert.doesNotMatch(r.stderr, /refuse GraphQL/);
+      assert.match(r.stderr, /rattraper à la main : gh release create v1\.1\.0/);
+      assert.equal(git(origine, "tag", "-l"), "v1.1.0");
+      assert.equal(readFileSync(appels, "utf8"), cloud ? "pr list\nrelease create\n" : "release create\n");
+    };
+    essai(REFUS_GRAPHQL[0], false);
+    for (const cause of ["error connecting to api.github.com", "HTTP 401: Bad credentials", "HTTP 403: API rate limit exceeded"])
+      essai(cause, true);
+  },
+);

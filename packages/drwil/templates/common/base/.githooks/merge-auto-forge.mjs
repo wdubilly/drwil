@@ -2,6 +2,7 @@
 // gestures on GitHub (`gh`) and GitLab (`glab`), the change request always read in GitHub's shape `{ number, state, headRefName, mergeStateStatus, autoMergeRequest }`, so that the
 // merge sequence and its guarantees stay one code for both forges. The forge is chosen by close-checks' `changeForge`.
 import { spawnSync } from "node:child_process";
+import { withRest, writeCall } from "./forge-rest.mjs";
 import { patient, settledByPrRun, traced } from "./pr-checks-early.mjs";
 export { patient, traced };
 
@@ -78,7 +79,7 @@ const GITLAB_TEXTS = {
 
 /**
  * The client of `forge` ("github" or "gitlab"): `tool` for the messages, `view(pr)` (normalized or null),
- * `update(n)`, `updateHint(n)`, `merge(n)` (raw runs), `notAllowed` (refusal of the repository) and `texts` (messages
+ * `update(n)`, `updateHint(n, rest)` (`rest`: by REST), `merge(n)` (raw runs), `notAllowed` (refusal of the repository) and `texts` (messages
  * that differ from GitHub's, per language).
  */
 export function forgeClient(forge, { gh = ghRun, glab = glabRun } = {}) {
@@ -97,15 +98,15 @@ export function forgeClient(forge, { gh = ghRun, glab = glabRun } = {}) {
     tool: "gh",
     view: (pr) => parse(gh(["pr", "view", ...(pr ? [pr] : []), "--json", "number,state,mergeStateStatus,autoMergeRequest,headRefName"])),
     update: (n) => gh(["pr", "update-branch", String(n)]),
-    updateHint: (n) => `gh pr update-branch ${n}`,
+    updateHint: (n, rest) => (rest ? `gh api ${writeCall(["pr", "update-branch", String(n)]).join(" ")}` : `gh pr update-branch ${n}`),
     merge: (n) => gh(["pr", "merge", String(n), "--auto", "--merge"]),
     notAllowed: /not allowed/i,
     texts: { fr: {}, en: {} },
   };
 }
 
-/** `gh` (or `glab`, `tool`) with JSON output, cut at `timeout` ms; null when it fails, is cut or answers something unreadable. */
-export function ghJson(args, run = spawnSync, tool = "gh", timeout = FORGE_TIMEOUT_MS) {
+/** `gh` (or `glab`, `tool`) with JSON output, by REST when GraphQL is refused, cut at `timeout` ms; null when it fails, is cut or is unreadable. */
+export function ghJson(args, run = withRest(), tool = "gh", timeout = FORGE_TIMEOUT_MS) {
   const r = run(tool, args, { encoding: "utf8", timeout });
   // Cut at the limit: whatever it printed is partial, never a state (QUA-013).
   if (r.error || r.signal) return null;
@@ -117,10 +118,7 @@ export function ghJson(args, run = spawnSync, tool = "gh", timeout = FORGE_TIMEO
   }
 }
 
-/**
- * Bucket of one check of `statusCheckRollup`: a check run (status, conclusion) or a commit status
- * (state). Read from `gh pr view`, which every gh version knows (`gh pr checks --json` came later).
- */
+/** Bucket of one check of `statusCheckRollup`: a check run (status, conclusion) or a commit status (state). `gh pr checks --json` came later. */
 export function bucket(c) {
   if (c.state !== undefined)
     return c.state === "SUCCESS" ? "pass" : c.state === "EXPECTED" ? "queued" : c.state === "PENDING" ? "pending" : "fail";
