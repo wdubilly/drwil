@@ -1,0 +1,34 @@
+{
+  "version": 4,
+  "contract": "QUA-018",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-26T10:59:05.857Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Trois fichiers du paquet de release déclarés propres au dépôt dans outils/miroirs.json. La barrière de release change aussi dans le livrable, sur votre réponse « Traiter maintenant ».",
+  "fingerprint": "b3d650bc33cae0b12d132c890dc0950ab4a5f89ac04dd93c27117ed73e60c975",
+  "proof": {
+    "miroirs-gabarit": "b714b4bd26d8bd5451886f96d0c1c45e287d2ef2eafd21a1ea16441b274dcce6"
+  },
+  "covers": [
+    "outils/miroirs.json"
+  ],
+  "coverage": {
+    "outils/miroirs.json": "f02982aa51a6d6e1ff5be019abfdbca6e0e1ea89f60d63af409338a2ded55eb9"
+  },
+  "commit": "46ae9081765b4d1295a67a5aa6f1c2ed5efecf1e",
+  "automated": [
+    {
+      "id": "miroirs-gabarit",
+      "status": "ok"
+    }
+  ],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01UC8ith2ve76WxHdSpt3fk7",
+    "askedAt": "2026-12-26T10:58:27.391Z"
+  }
+}
