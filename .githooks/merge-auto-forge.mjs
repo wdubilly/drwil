@@ -2,7 +2,7 @@
 // gestures on GitHub (`gh`) and GitLab (`glab`), the change request always read in GitHub's shape `{ number, state, headRefName, mergeStateStatus, autoMergeRequest }`, so that the
 // merge sequence and its guarantees stay one code for both forges. The forge is chosen by close-checks' `changeForge`.
 import { spawnSync } from "node:child_process";
-import { withRest } from "./forge-rest.mjs";
+import { withRest, writeCall } from "./forge-rest.mjs";
 import { patient, settledByPrRun, traced } from "./pr-checks-early.mjs";
 export { patient, traced };
 
@@ -79,7 +79,7 @@ const GITLAB_TEXTS = {
 
 /**
  * The client of `forge` ("github" or "gitlab"): `tool` for the messages, `view(pr)` (normalized or null),
- * `update(n)`, `updateHint(n)`, `merge(n)` (raw runs), `notAllowed` (refusal of the repository) and `texts` (messages
+ * `update(n)`, `updateHint(n, rest)` (`rest`: by REST), `merge(n)` (raw runs), `notAllowed` (refusal of the repository) and `texts` (messages
  * that differ from GitHub's, per language).
  */
 export function forgeClient(forge, { gh = ghRun, glab = glabRun } = {}) {
@@ -98,7 +98,7 @@ export function forgeClient(forge, { gh = ghRun, glab = glabRun } = {}) {
     tool: "gh",
     view: (pr) => parse(gh(["pr", "view", ...(pr ? [pr] : []), "--json", "number,state,mergeStateStatus,autoMergeRequest,headRefName"])),
     update: (n) => gh(["pr", "update-branch", String(n)]),
-    updateHint: (n) => `gh pr update-branch ${n}`,
+    updateHint: (n, rest) => (rest ? `gh api ${writeCall(["pr", "update-branch", String(n)]).join(" ")}` : `gh pr update-branch ${n}`),
     merge: (n) => gh(["pr", "merge", String(n), "--auto", "--merge"]),
     notAllowed: /not allowed/i,
     texts: { fr: {}, en: {} },

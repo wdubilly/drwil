@@ -5,6 +5,8 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { withRest } from "./forge-rest.mjs";
+import { forgeRun } from "./merge-auto-forge.mjs";
 import { ghRun, mergeAuto, parseArgs } from "./merge-auto.mjs";
 import { context, readState } from "./state.mjs";
 
@@ -363,4 +365,190 @@ test("QUA-181 : tant que la marque « fusion annulée » est dans l'état, merge
       assert.deepEqual(readState(dir).state.merge_cancelled, { pr: 7 });
     }
   }
+});
+
+/** Les deux libellés du refus de GraphQL constatés en session cloud (le second : `gh pr merge`, `gh issue list --search`). */
+const REFUS = [
+  "HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API. (https://api.github.com/graphql)",
+  'non-200 OK status code: 403 Forbidden body: "{\\"message\\":\\"GitHub GraphQL is not available from Claude Code sessions\\"}"',
+];
+const echec = (stderr) => ({ status: 1, stdout: "", stderr });
+const prRest = (mergeable_state, extra = {}) => ({
+  id: 1,
+  number: 7,
+  state: "open",
+  merged: false,
+  mergeable_state,
+  auto_merge: null,
+  head: { ref: BRANCHE, sha: "a".repeat(40) },
+  ...extra,
+});
+const AUTO = { auto_merge: { merge_method: "merge" } };
+
+/**
+ * Session cloud simulée : GraphQL refusé, la PR lue par REST (`vues` se succèdent, la dernière se répète) ; `put` et
+ * `maj` : réponses de la route qui programme et de la mise à jour. `appels` : les appels REST, dans l'ordre.
+ */
+function cloud({ vues, put = ok({ enabled: true, merge_method: "merge" }), maj = ok({ message: "Updating" }), refus = REFUS[0] }) {
+  const appels = [];
+  const lancer = (_outil, args) => {
+    if (args[0] !== "api") return echec(refus);
+    appels.push(args.slice(1).join(" ").replace("repos/{owner}/{repo}/", ""));
+    if (args.some((a) => a.endsWith("/ccr/auto_merge"))) return put;
+    if (args.some((a) => a.endsWith("/update-branch"))) return maj;
+    const v = vues.length > 1 ? vues.shift() : vues[0];
+    return v.status === undefined ? ok(v) : v;
+  };
+  return { gh: (args) => forgeRun("gh", args, { run: withRest(lancer) }), appels };
+}
+const PROGRAMMER = "--method PUT pulls/7/ccr/auto_merge -f merge_method=merge";
+
+test("QUA-161 GraphQL refusé, sous ses deux libellés : même enchaînement par REST — état attendu, mise à jour, programmation par la route, relecture", async () => {
+  for (const refus of REFUS) {
+    const { gh, appels } = cloud({
+      refus,
+      vues: [prRest("unknown"), prRest("behind"), prRest("behind"), prRest("blocked"), prRest("blocked", AUTO)],
+    });
+    const journal = [];
+    const r = await mergeAuto(options(projet(), { gh, log: (m) => journal.push(m) }));
+    assert.deepEqual(
+      [r.code, r.message],
+      [0, "[merge-auto] fusion de la PR #7 programmée et vérifiée. Suivre : node .githooks/pr-watch.mjs 7"],
+    );
+    assert.deepEqual(appels, ["pulls/7", "pulls/7", "--method PUT pulls/7/update-branch", "pulls/7", "pulls/7", PROGRAMMER, "pulls/7"]);
+    assert.match(journal[0], /mise à jour/);
+  }
+});
+
+test("QUA-162 GraphQL refusé : rien n'est programmé sur un état inconnu, en retard, en conflit, une PR fermée ou d'une autre branche ; lecture en échec : non exécuté", async () => {
+  let t = 0;
+  const attente = { now: () => t, sleep: async () => (t += 61_000), timeout: 1 };
+  const autre = { head: { ref: "workstream/autre", sha: "b".repeat(40) } };
+  for (const [vue, code, motif, extra] of [
+    [prRest(null), 2, /non calculé ou pas à jour/],
+    [prRest("behind"), 2, /non calculé ou pas à jour/],
+    [prRest("dirty"), 1, /en conflit/],
+    [prRest("clean", { state: "closed" }), 1, /pas ouverte \(CLOSED\)/],
+    [prRest("clean", { state: "closed", merged: true, ...AUTO }), 1, /pas ouverte \(MERGED\)/],
+    [prRest("clean", autre), 1, /celle de la branche workstream\/autre/],
+    [echec("error connecting to api.github.com"), 2, /non exécuté/],
+    [echec("gh: Bad credentials (HTTP 401)"), 2, /non exécuté/],
+    [{ status: null, stdout: "", stderr: "", signal: "SIGTERM", error: { code: "ETIMEDOUT", message: "ETIMEDOUT" } }, 2, /non exécuté/],
+    [
+      prRest("behind"),
+      2,
+      /à faire à la main \(`gh api --method PUT repos\/\{owner\}\/\{repo\}\/pulls\/7\/update-branch`\)/,
+      { maj: echec("HTTP 422") },
+    ],
+  ]) {
+    const { gh, appels } = cloud({ vues: [vue], ...extra });
+    const r = await mergeAuto(options(projet(), { gh, ...attente }));
+    assert.equal(r.code, code, r.message);
+    assert.match(r.message, motif);
+    assert.ok(!appels.includes(PROGRAMMER), "aucune programmation");
+  }
+});
+
+test("QUA-162 GraphQL refusé, route absente ou refusée : la fusion est dite non programmée et l'humain fusionne à la main ; jamais de fusion directe", async () => {
+  for (const cause of [
+    "gh: Not Found (HTTP 404)",
+    "gh: Method Not Allowed (HTTP 405)",
+    "gh: Not permitted for this session type (HTTP 403)",
+    "gh: Pull request is in clean status (HTTP 422)",
+  ]) {
+    for (const [lang, motif] of [
+      ["fr", /L'humain fusionne à la main.*La fusion n'est PAS programmée\.$/],
+      ["en", /The human merges by hand.*The merge is NOT scheduled\.$/],
+    ]) {
+      const { gh, appels } = cloud({ vues: [prRest("clean")], put: echec(cause) });
+      const r = await mergeAuto(options(projet({ lang }), { gh }));
+      assert.equal(r.code, 1, cause);
+      assert.match(r.message, motif);
+      assert.ok(r.message.includes(cause), "la cause est dite");
+      assert.doesNotMatch(r.message, /injoignable|unreachable/);
+      assert.deepEqual(appels, ["pulls/7", PROGRAMMER, "pulls/7"], "aucun autre geste, aucune fusion directe");
+    }
+  }
+  // Le dépôt n'autorise pas la fusion automatique : la même sortie qu'avec un gh complet.
+  const put = echec("gh: Auto merge is not allowed for this repository (HTTP 422)");
+  const r = await mergeAuto(options(projet(), { gh: cloud({ vues: [prRest("clean")], put }).gh }));
+  assert.match(r.message, /auto-merge non autorisé par le dépôt/);
+});
+
+test("QUA-162 GraphQL refusé : seule la relecture dit l'état — réponse 200 sans programmation vue, PR fusionnée sur-le-champ, appel coupé ou authentification en échec", async () => {
+  const lancer = (vues, put) => mergeAuto(options(projet(), { gh: cloud({ vues, ...(put ? { put } : {}) }).gh }));
+  let r = await lancer([prRest("clean")]);
+  assert.deepEqual([r.code, /n'apparaît pas programmée/.test(r.message)], [1, true], "200 ne prouve rien");
+  r = await lancer([prRest("clean"), echec("HTTP 500")]);
+  assert.deepEqual([r.code, /n'apparaît pas programmée/.test(r.message)], [1, true]);
+  // PR déjà verte, fusionnée par la route : REST y garde `auto_merge` rempli (constaté sur la PR #496).
+  const fusionnee = prRest("unknown", { state: "closed", merged: true, merge_commit_sha: "f".repeat(40), ...AUTO });
+  r = await lancer([prRest("clean"), fusionnee]);
+  assert.deepEqual([r.code, /PR #7 fusionnée par la commande/.test(r.message)], [0, true], r.message);
+  assert.doesNotMatch(r.message, /programmée/);
+  // Réseau, authentification, délai, quota, panne : non exécuté, jamais un refus de la route ni un succès.
+  const coupe = {
+    status: null,
+    stdout: "",
+    stderr: "",
+    signal: "SIGTERM",
+    error: { code: "ETIMEDOUT", message: "spawnSync gh ETIMEDOUT" },
+  };
+  for (const put of [
+    coupe,
+    echec("error connecting to api.github.com"),
+    echec("gh: Bad credentials (HTTP 401)"),
+    echec("gh: API rate limit exceeded (HTTP 403)"),
+    echec("gh: Server Error (HTTP 502)"),
+  ]) {
+    r = await lancer([prRest("clean")], put);
+    assert.equal(r.code, 2, r.message);
+    assert.match(r.message, /^\[merge-auto\] non exécuté.*pas été vue programmée/);
+  }
+  // Coupé après avoir abouti : la relecture la voit.
+  assert.equal((await lancer([prRest("clean"), prRest("clean", AUTO)], coupe)).code, 0);
+  assert.match((await lancer([prRest("clean"), fusionnee], coupe)).message, /fusionnée/);
+});
+
+test("QUA-161 QUA-162 gh complet : mêmes commandes qu'avant, aucun appel REST, même quand gh refuse la fusion", async () => {
+  const lances = [];
+  const refuse = (_outil, args) => {
+    lances.push(args.join(" "));
+    return args[1] === "view" ? ok(vue("CLEAN")) : echec("HTTP 403: Resource not accessible by personal access token");
+  };
+  const r = await mergeAuto(options(projet(), { gh: (args) => forgeRun("gh", args, { run: withRest(refuse) }) }));
+  assert.equal(r.code, 1);
+  assert.match(r.message, /refusé par gh pour la PR #7 : HTTP 403/);
+  assert.deepEqual(lances, ["pr view 7 --json number,state,mergeStateStatus,autoMergeRequest,headRefName", "pr merge 7 --auto --merge"]);
+});
+
+test("QUA-163 GraphQL refusé, en ligne de commande : la PR de la branche courante, sans numéro, est programmée par REST puis relue", {
+  skip: process.platform === "win32" ? "gh factice en script exécutable" : false,
+}, () => {
+  const outils = mkdtempSync(join(tmpdir(), "drwil-merge-auto-cloud-"));
+  const marque = join(outils, "programmee");
+  writeFileSync(
+    join(outils, "gh"),
+    `#!${process.execPath}
+const { existsSync, writeFileSync } = require("node:fs");
+const args = process.argv.slice(2);
+if (args[0] !== "api") {
+  console.error(${JSON.stringify(REFUS[0])});
+  process.exitCode = 1;
+} else if (args.includes("PUT")) {
+  writeFileSync(${JSON.stringify(marque)}, args.join(" "));
+  console.log('{"enabled":true}');
+} else {
+  const pr = ${JSON.stringify(prRest("clean"))};
+  if (existsSync(${JSON.stringify(marque)})) pr.auto_merge = { merge_method: "merge" };
+  console.log(JSON.stringify(!args[1].includes("?") ? pr : args[1].endsWith("&page=1") ? [pr] : []));
+}
+`,
+    { mode: 0o755 },
+  );
+  const env = { ...process.env, PATH: `${outils}:${process.env.PATH}` };
+  const r = spawnSync(process.execPath, [SCRIPT], { cwd: depotGit(projet()), encoding: "utf8", env });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /fusion de la PR #7 programmée et vérifiée/);
+  assert.equal(readFileSync(marque, "utf8"), "api --method PUT repos/{owner}/{repo}/pulls/7/ccr/auto_merge -f merge_method=merge");
 });

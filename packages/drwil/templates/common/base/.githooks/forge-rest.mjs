@@ -1,8 +1,10 @@
-// Reading GitHub through its REST API when GraphQL is refused (a Claude Code cloud session answers HTTP 403 to nearly
-// every `gh pr` command): the one translation from REST to the JSON `gh` gives (`mergeStateStatus`, `autoMergeRequest`,
+// GitHub through its REST API when GraphQL is refused (a Claude Code cloud session answers HTTP 403 to nearly every
+// `gh pr` command): the one translation from REST to the JSON `gh` gives (`mergeStateStatus`, `autoMergeRequest`,
 // `statusCheckRollup`), so that following a PR (QUA-100), the main branch (QUA-251) and merged branches (QUA-058) stay
-// one code. `withRest` wraps the launcher (`spawnSync`): `gh` is always asked first, and only the recognised refusal is
-// read again by `gh api`; any other failure stays one (QUA-013). A partial reading is a failure, never a shorter list.
+// one code. An automatic merge is scheduled or cancelled (QUA-162, QUA-116) by the environment's own route,
+// `ccr/auto_merge`, absent from GitHub's public API: its answer proves nothing, the caller reads the PR again.
+// `withRest` wraps the launcher (`spawnSync`): `gh` is always asked first, and only the recognised refusal is asked
+// again by `gh api`; any other failure stays one (QUA-013). A partial reading is a failure, never a shorter list.
 import { spawnSync } from "node:child_process";
 
 const REPO = "repos/{owner}/{repo}";
@@ -17,7 +19,8 @@ export const graphqlRefused = (r) => r.status === 1 && /\b403\b.*GraphQL is not 
 
 /**
  * REST calls through `run` (as `spawnSync`) with its `options`: `api(...args)` (`gh api …`, parsed JSON), `pages(path, key)`
- * (the whole list, `key` its field next to `total_count`), `branch()` (the current one). Each throws on any failure.
+ * (the whole list, `key` its field next to `total_count`), `send(...args)` (a writing, its raw answer), `branch()` (the
+ * current one). Each throws on any failure.
  */
 export function restClient(run = spawnSync, options = {}) {
   const text = (tool, args) => {
@@ -25,7 +28,8 @@ export function restClient(run = spawnSync, options = {}) {
     if (r.status === 0 && !r.error) return r.stdout;
     throw new Error(r.error?.message || r.stderr?.trim() || `${tool} ${args.join(" ")}: failed`);
   };
-  const api = (...args) => JSON.parse(text("gh", ["api", ...args]));
+  const send = (...args) => text("gh", ["api", ...args]);
+  const api = (...args) => JSON.parse(send(...args));
   // Page by page: `--paginate` may stop without saying so. A list without a total ends on an empty page only.
   const pages = (path, { key, enough = () => false } = {}) => {
     const seen = new Map();
@@ -41,7 +45,7 @@ export function restClient(run = spawnSync, options = {}) {
       if (seen.size === before) throw new Error(`gh api ${path}: partial reading (${seen.size} read, page ${page})`);
     }
   };
-  return { api, pages, branch: () => text("git", ["symbolic-ref", "--quiet", "--short", "HEAD"]).trim() };
+  return { api, send, pages, branch: () => text("git", ["symbolic-ref", "--quiet", "--short", "HEAD"]).trim() };
 }
 
 const upper = (s) => String(s ?? "").toUpperCase();
@@ -120,6 +124,31 @@ const READS = {
   "issue list": { read: issueList, known: ["--json", "--state", "--search"] },
 };
 
+/** The writings, by `gh`'s arguments without the PR's number: method, path under it, fields. A direct merge is not one of them. */
+const WRITES = {
+  "pr update-branch": ["PUT", "update-branch"],
+  "pr merge --auto --merge": ["PUT", "ccr/auto_merge", "-f", "merge_method=merge"],
+  "pr merge --disable-auto": ["DELETE", "ccr/auto_merge"],
+};
+
+/** The call `gh api` of a writing of `gh`, without `api`; undefined when it has none. */
+export function writeCall(args) {
+  const [method, path, ...fields] = WRITES[args.filter((_, i) => i !== 2).join(" ")] ?? [];
+  return method && /^\d+$/.test(args[2]) ? ["--method", method, `${REPO}/pulls/${args[2]}/${path}`, ...fields] : undefined;
+}
+
+// An answer of GitHub or of the environment about the request itself; an authentication, a quota, a breakdown is not one.
+const refusal = (message) => /\bHTTP (403|404|405|409|410|422)\b/.test(message) && !/rate limit/i.test(message);
+
+/** A writing by REST, in the shape of a run, marked `rest`; failed, `refused` tells a refusal from a call that did not go through. */
+function write(client, call) {
+  try {
+    return { status: 0, stdout: client.send(...call), stderr: "", rest: true };
+  } catch (e) {
+    return { status: 1, stdout: "", stderr: e.message, rest: true, refused: refusal(e.message) };
+  }
+}
+
 /** `gh`'s arguments after the command: `{ target, flags, fields }`; an option not translated is refused, never ignored. */
 function parse(args, known) {
   const target = args[0]?.startsWith("--") ? undefined : args[0];
@@ -139,11 +168,14 @@ const pick = (fields) => (o) =>
     }),
   );
 
-/** `run` (as `spawnSync`) whose `gh` readings refused by GraphQL are answered by REST, in the same shape; the rest unchanged. */
+/** `run` (as `spawnSync`) whose `gh` commands refused by GraphQL are answered by REST, in the same shape; the rest unchanged. */
 export function withRest(run = spawnSync) {
   return (tool, args, options) => {
     const r = run(tool, args, options);
-    const command = tool === "gh" && graphqlRefused(r) ? READS[args.slice(0, 2).join(" ")] : undefined;
+    if (tool !== "gh" || !graphqlRefused(r)) return r;
+    const call = writeCall(args);
+    if (call) return write(restClient(run, options), call);
+    const command = READS[args.slice(0, 2).join(" ")];
     if (!command) return r;
     try {
       const asked = parse(args.slice(2), command.known);

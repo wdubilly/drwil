@@ -44,6 +44,7 @@ import {
 import { accept, acceptanceCheck, acceptancePoll, acceptFromPoll, criteriaFingerprint, recordAcceptance } from "./state-acceptance.mjs";
 import { mainTip, writeProof } from "./pr-watch-main.mjs";
 import { close } from "./close.mjs";
+import { withRest } from "./forge-rest.mjs";
 import { intentPath, limitChoice, recordLimits } from "./state-limits.mjs";
 import { moveFromPoll, movePoll } from "./state-polls.mjs";
 
@@ -2035,6 +2036,83 @@ test("QUA-116 : réouverture refusée sans rien changer — hors CLOSING, arbre 
     assert.ok(!appels.some((a) => a.args.includes("--disable-auto")), `${nom} : fusion automatique laissée`);
     assert.equal(d.git("rev-parse", "HEAD"), tete, `${nom} : aucun commit`);
     assert.deepEqual(readState(d.racine).state, etat, `${nom} : état inchangé`);
+  }
+});
+
+/**
+ * Session cloud simulée pour la réouverture : GraphQL refusé (`refus`), la PR lue par REST ; `apres` : ce que devient la PR
+ * au `DELETE` de la route, `reponse` ce qu'il répond. Mêmes appels consignés que `ghSimule`, REST compris.
+ */
+function ghCloud(racine, { refus, programmee = true, apres = { auto_merge: null }, reponse = '{"enabled":false}' } = {}) {
+  const appels = [];
+  let pr = {
+    id: 1,
+    number: 42,
+    state: "open",
+    merged: false,
+    auto_merge: programmee ? { merge_method: "merge" } : null,
+    head: { ref: "workstream/exemple", sha: "a".repeat(40) },
+  };
+  const lancer = withRest((_outil, args) => {
+    appels.push({ args, head: spawnSync("git", ["rev-parse", "HEAD"], { cwd: racine, encoding: "utf8" }).stdout.trim() });
+    if (args[0] !== "api") return { status: 1, stdout: "", stderr: refus };
+    // Une liste finit sur une page vide.
+    const corps = !args[1].includes("?") ? pr : args[1].endsWith("&page=1") ? [pr] : [];
+    if (!args.includes("DELETE")) return { status: 0, stdout: JSON.stringify(corps), stderr: "" };
+    pr = { ...pr, ...apres };
+    return reponse === null ? { status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)" } : { status: 0, stdout: reponse, stderr: "" };
+  });
+  const gh = (_root, args) => {
+    const r = lancer("gh", args, {});
+    return r.status === 0 ? r.stdout : null;
+  };
+  return { gh, appels };
+}
+const REFUS_GRAPHQL = [
+  "HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API. (https://api.github.com/graphql)",
+  'non-200 OK status code: 403 Forbidden body: "{\\"message\\":\\"GitHub GraphQL is not available from Claude Code sessions\\"}"',
+];
+
+test("QUA-116 : GraphQL refusé, la réouverture annule la fusion par la route REST et la relit vide avant tout commit ; rien de programmé : rien d'annulé", () => {
+  for (const refus of REFUS_GRAPHQL) {
+    const { racine, git } = depotClos();
+    const avant = git("rev-parse", "HEAD");
+    const { gh, appels } = ghCloud(racine, { refus });
+    const r = reopen(racine, { gh, now: MAINTENANT });
+    assert.equal(r.code, 0, r.message);
+    assert.match(r.message, /fusion automatique annulée/);
+    const i = appels.findIndex((a) => a.args.includes("DELETE"));
+    assert.deepEqual(appels[i].args, ["api", "--method", "DELETE", "repos/{owner}/{repo}/pulls/42/ccr/auto_merge"]);
+    assert.equal(appels.at(-1).args[1], "repos/{owner}/{repo}/pulls/42", "relue après l'annulation");
+    assert.ok(appels.length - 1 > i);
+    assert.ok(
+      appels.every((a) => a.head === avant),
+      "annulation et relecture avant le premier commit",
+    );
+    assert.equal(readState(racine).state.activity, "BUILD");
+  }
+  const { racine } = depotClos();
+  const { gh, appels } = ghCloud(racine, { refus: REFUS_GRAPHQL[0], programmee: false });
+  assert.equal(reopen(racine, { gh, now: MAINTENANT }).code, 0);
+  assert.ok(!appels.some((a) => a.args.includes("DELETE")));
+});
+
+test("QUA-116 : GraphQL refusé, réouverture refusée sans toucher à la branche — route absente, 200 mais fusion relue programmée, PR fusionnée entre-temps", () => {
+  for (const [options, motif] of [
+    [{ reponse: null, apres: {} }, /fusion automatique de la PR #42 n'a pas pu être annulée.*\n.*page de la PR/],
+    [{ apres: {} }, /fusion automatique de la PR #42 n'a pas pu être annulée/],
+    // REST garde `auto_merge` sur une PR fusionnée, ou le vide : dans les deux cas, plus rien à rouvrir.
+    [{ apres: { state: "closed", merged: true } }, /PR #42 est MERGED, pas ouverte/],
+    [{ apres: { state: "closed", merged: true, auto_merge: null } }, /PR #42 est MERGED, pas ouverte/],
+  ]) {
+    const { racine, git } = depotClos();
+    const tete = git("rev-parse", "HEAD");
+    const r = reopen(racine, { gh: ghCloud(racine, { refus: REFUS_GRAPHQL[0], ...options }).gh });
+    assert.equal(r.code, 1, r.message);
+    assert.match(r.message, motif);
+    assert.equal(git("rev-parse", "HEAD"), tete);
+    assert.equal(git("status", "--porcelain"), "");
+    assert.equal(readState(racine).state.activity, "CLOSING");
   }
 });
 

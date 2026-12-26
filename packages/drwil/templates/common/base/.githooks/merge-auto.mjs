@@ -3,6 +3,8 @@
 // computed the PR, update it if it is behind the main branch (BEHIND), `gh pr merge --auto --merge`, then
 // check that the merge is really scheduled. On GitLab, the same sequence on the merge request through `glab`
 // (QUA-161, client in merge-auto-forge.mjs: `glab mr rebase`, `glab mr merge --auto-merge`, merge_when_pipeline_succeeds).
+// GraphQL refused (Claude Code cloud session): the same steps by REST (forge-rest.mjs), the merge scheduled by the
+// environment's route; without it, the human merges by hand, never this tool directly (QUA-162).
 // No authorisation needed: the guard is the proof — only the PR of the current git branch (QUA-162), never while a
 // failed reopening's `merge_cancelled` mark is in the state (QUA-181: rescheduling stays the human's), never on a PR
 // whose state is unknown or not up to date, never claimed scheduled without having seen it (QUA-013). The legacy
@@ -15,7 +17,8 @@ import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changeForge } from "./close-checks.mjs";
-import { forgeClient, ghRun } from "./merge-auto-forge.mjs";
+import { withRest } from "./forge-rest.mjs";
+import { forgeClient, forgeRun, ghRun } from "./merge-auto-forge.mjs";
 import { texts } from "./pr-watch.mjs";
 import { STATE_MESSAGES } from "./state-messages.mjs";
 import { readState } from "./state.mjs";
@@ -38,6 +41,9 @@ const TEXTS = {
       "[merge-auto] auto-merge non autorisé par le dépôt ({0}) : un administrateur coche « Allow auto-merge » (réglages GitHub, General → Pull Requests), ou l'humain fusionne à la main. Rester en CLOSING ; la fusion n'est PAS programmée.",
     refused: "[merge-auto] refusé par {2} pour la {0} : {1} La fusion n'est PAS programmée.",
     notScheduled: "[merge-auto] la fusion de la {0} n'apparaît pas programmée (autoMergeRequest vide) : la fusion n'est PAS programmée.",
+    noRoute:
+      "[merge-auto] fusion automatique impossible pour la {0} : GraphQL est refusé dans cette session, et la route qui le remplace est absente ou refuse ({1}). L'humain fusionne à la main, sur la page de la PR. La fusion n'est PAS programmée.",
+    noAnswer: "[merge-auto] non exécuté : programmation de la {0} sans réponse ({1}) ; la fusion n'a pas été vue programmée, relancer.",
     scheduled: "[merge-auto] fusion de la {0} programmée et vérifiée. Suivre : node .githooks/pr-watch.mjs {1}",
   },
   en: {
@@ -57,6 +63,9 @@ const TEXTS = {
       "[merge-auto] auto-merge not allowed by the repository ({0}): an admin ticks « Allow auto-merge » (GitHub settings, General → Pull Requests), or the human merges by hand. Stay in CLOSING; the merge is NOT scheduled.",
     refused: "[merge-auto] refused by {2} for {0}: {1} The merge is NOT scheduled.",
     notScheduled: "[merge-auto] the merge of {0} does not appear scheduled (empty autoMergeRequest): the merge is NOT scheduled.",
+    noRoute:
+      "[merge-auto] automatic merge impossible for {0}: GraphQL is refused in this session, and the route replacing it is missing or refuses ({1}). The human merges by hand, on the PR's page. The merge is NOT scheduled.",
+    noAnswer: "[merge-auto] not run: no answer when scheduling {0} ({1}); the merge was not seen scheduled, run again.",
     scheduled: "[merge-auto] merge of {0} scheduled and checked. Follow it: node .githooks/pr-watch.mjs {1}",
   },
 };
@@ -71,6 +80,8 @@ const lang = (root) => {
 };
 
 export { ghRun };
+/** `gh`, by REST when GraphQL is refused; `ghRun` alone stays the release's (release-gesture-forge.mjs). */
+const ghOrRest = (args) => forgeRun("gh", args, { run: withRest() });
 
 /** The current git branch of `root`, or null (not a repository, detached head). */
 export function currentBranch(root) {
@@ -86,7 +97,7 @@ export async function mergeAuto({
   interval = 5000,
   root = process.cwd(),
   branch = currentBranch(root),
-  gh = ghRun,
+  gh = ghOrRest,
   glab,
   forge = changeForge(root),
   sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
@@ -113,20 +124,26 @@ export async function mergeAuto({
     if (v.state !== "OPEN") return out(1, "notOpen", v.number, v.state);
     if (v.mergeStateStatus === "DIRTY") return out(1, "conflict", v.number);
     if (v.mergeStateStatus === "BEHIND" && !updated) {
-      if (client.update(v.number).status !== 0) return out(2, "updateFailed", v.number, client.updateHint(v.number));
+      const u = client.update(v.number);
+      if (u.status !== 0) return out(2, "updateFailed", v.number, client.updateHint(v.number, u.rest));
       updated = true;
       log(fill(T.updated, name(v.number)));
     } else if (!["UNKNOWN", "BEHIND", undefined].includes(v.mergeStateStatus)) {
       const m = client.merge(v.number);
-      if (m.status !== 0) {
-        const why = `${m.stderr ?? ""}${m.stdout ?? ""}`.trim();
-        return client.notAllowed.test(why) ? out(1, "notAllowed", v.number) : out(1, "refused", v.number, why || "(?)", client.tool);
-      }
+      const why = `${m.stderr ?? ""}${m.stdout ?? ""}`.trim();
+      // A missing route may answer « Method Not Allowed »: by REST, the repository's refusal has to name the auto-merge.
+      const notAllowed = m.status !== 0 && client.notAllowed.test(why) && (!m.rest || /auto.?merge/i.test(why));
+      if (m.status !== 0 && !m.rest)
+        return notAllowed ? out(1, "notAllowed", v.number) : out(1, "refused", v.number, why || "(?)", client.tool);
+      // By REST, a call cut may have gone through: only reading the PR again tells.
       // With the whole CI already green, `gh pr merge --auto` (or `glab mr merge --auto-merge`) merges at once (QUA-162).
       const seen = client.view(String(v.number));
+      // Merged first: REST keeps `auto_merge` filled on a merged PR.
+      if (seen?.state === "MERGED") return T.merged ? out(0, "merged", v.number) : { code: 0, message: fill(M.mergeAutoMerged, v.number) };
       if (seen?.autoMergeRequest) return out(0, "scheduled", v.number, v.number);
-      if (seen?.state !== "MERGED") return out(1, "notScheduled", v.number);
-      return T.merged ? out(0, "merged", v.number) : { code: 0, message: fill(M.mergeAutoMerged, v.number) };
+      if (m.status === 0) return out(1, "notScheduled", v.number);
+      if (notAllowed) return out(1, "notAllowed", v.number);
+      return m.refused ? out(1, "noRoute", v.number, why) : out(2, "noAnswer", v.number, why);
     }
     if (now() >= end) return notRun(fill(T.timeout, name(v.number), timeout, v.mergeStateStatus));
     await sleep(interval);
