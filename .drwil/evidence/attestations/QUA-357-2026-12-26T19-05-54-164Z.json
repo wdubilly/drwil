@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "contract": "QUA-357",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-26T19:05:54.164Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Essai réel, PR #503, GraphQL refusé : programmée par merge-auto, relue sur GitHub, vue fusionnée par pr-watch, CI de master verte.",
+  "fingerprint": "180bcfaec944dee9c7904d11ad32b0461385401cc52aeb21edd592408b382500",
+  "proof": {},
+  "covers": [
+    ".githooks/forge-rest.mjs",
+    ".githooks/merge-auto.mjs",
+    ".githooks/merge-auto-forge.mjs",
+    ".githooks/pr-watch.mjs"
+  ],
+  "coverage": {
+    ".githooks/forge-rest.mjs": "eb6871e465e09e0e3ff7d8af08f65fa4513017907562c979d221367fe46bc4cd",
+    ".githooks/merge-auto-forge.mjs": "8cbe83efa9ad95821465ff2d105d5b2dc67b9e98f45899498966152d3fb1adcc",
+    ".githooks/merge-auto.mjs": "f6dd7156447322d32165890c38d3c180388c53752be34d153c6f6f49a14244fa",
+    ".githooks/pr-watch.mjs": "9f42694fb348abf3bf250575e0cc6ec153c7515014c66c75e57174b4f223953a"
+  },
+  "commit": "4b7b4e2d3d614c875c8b4bac1a6ba2e835e8edd3",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01Q7SdsjomvEHcQPJuvX4rh1",
+    "askedAt": "2026-12-26T19:03:02.422Z"
+  }
+}

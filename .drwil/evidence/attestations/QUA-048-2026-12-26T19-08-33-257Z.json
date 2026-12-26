@@ -1,0 +1,38 @@
+{
+  "version": 4,
+  "contract": "QUA-048",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-26T19:08:33.257Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Clôture non rejouée. Seul changement : PR fusionnées lues par REST si GraphQL refusé.",
+  "fingerprint": "c37bce64056c8a236aa2757ed6b5c34c826f60318f78ff34714aaf500451c4d4",
+  "proof": {
+    "tests-qua-048": "cdb538b1a751e318de6699116c6436f203817383752094ee39e3b89c5ee051e2"
+  },
+  "covers": [
+    ".githooks/close.mjs",
+    ".githooks/close-done.mjs",
+    ".githooks/close-branches.mjs"
+  ],
+  "coverage": {
+    ".githooks/close-branches.mjs": "d7c238884d5f0006076a93d2b9674924ceef3d39077317c2fea377581902da2d",
+    ".githooks/close-done.mjs": "47d8e92c99580015d969ca74767498d7498982b96c0d600cd28468165f7b1fa3",
+    ".githooks/close.mjs": "6cd79335bd0dc693f0decf4d0f17c6c7f78315fbb9c9c0947a2d509f461ae0b5"
+  },
+  "commit": "4b7b4e2d3d614c875c8b4bac1a6ba2e835e8edd3",
+  "automated": [
+    {
+      "id": "tests-qua-048",
+      "status": "ok"
+    }
+  ],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_0152Eh2mF4qPkPQQneLRXpGr",
+    "askedAt": "2026-12-26T19:07:41.766Z"
+  }
+}

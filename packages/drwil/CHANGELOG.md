@@ -17,7 +17,8 @@ release renames this section to its version.
   the message says so and leaves the merge to you. Publishing a release is
   forbidden there: it is now refused before any question, commit or tag, with
   the steps to follow and a prefilled link to GitHub's release page.
-  Elsewhere, and on GitLab, nothing changes. Tested with a simulated `gh`.
+  Elsewhere, and on GitLab, nothing changes. Scheduling and following were
+  tried on a real pull request; cancelling, with a simulated `gh` only.
 - A merge commit made during a workstream (`git merge -m`, `git merge
   --no-edit`) keeps a readable `Drwil-Brief` trailer with an old git (seen
   with 2.43): git hands the hook a message without a final newline, to which

@@ -213,7 +213,8 @@ Aucun.
 - **À rejuger** : `QUA-348` (release réussie en réel) couvre `.githooks/release-gesture-plan.mjs`. Hors session cloud,
   le chemin de la release ne gagne qu'une lecture de variable d'environnement : mêmes appels à `gh`, dans le même
   ordre. En session cloud sur GitHub, une lecture de plus (`gh pr list`) à chaque annonce, et un arrêt si elle est refusée.
-- **Prochaine étape** : vérification complète, attestations, clôture.
+- **Lot 5 fait** (2026-12-26) : PR #503 programmée par `merge-auto`, vue fusionnée par `pr-watch`, `QUA-357` attesté.
+- **Prochaine étape** : clôture.
 - **Le module `.githooks/forge-rest.mjs`** :
   - `withRest(run)` enveloppe un lanceur de la forme de `spawnSync` : `gh` est toujours appelé d'abord, seul le refus
     reconnu (`graphqlRefused`, deux libellés) passe par REST. Lectures (`READS`) : `pr view`, `pr list --state merged`,
