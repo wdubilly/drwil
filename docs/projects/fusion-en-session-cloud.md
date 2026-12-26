@@ -15,6 +15,7 @@ files:
   - packages/drwil/templates/common/base/.githooks/close-branches.mjs
   - packages/drwil/templates/common/base/.githooks/release-gesture-forge.mjs
   - packages/drwil/templates/common/base/.githooks/create-release-version.mjs
+  - packages/drwil/templates/common/base/.githooks/release-gesture-plan.mjs
   - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
   - .githooks/forge-rest.mjs
   - .githooks/merge-auto-forge.mjs
@@ -25,6 +26,7 @@ files:
   - .githooks/close-branches.mjs
   - .githooks/release-gesture-forge.mjs
   - .githooks/create-release-version.mjs
+  - .githooks/release-gesture-plan.mjs
   - .githooks/forge-rest.test.mjs
   - .githooks/merge-auto-forge.test.mjs
   - .githooks/merge-auto.test.mjs
@@ -33,6 +35,9 @@ files:
   - .githooks/close-branches.test.mjs
   - .githooks/release-gesture-forge.test.mjs
   - .githooks/create-release.test.mjs
+  - .githooks/release-gesture.test.mjs
+  - .githooks/release-gesture-plan.test.mjs
+  - .githooks/release-gesture-agreement.test.mjs
   - .drwil/ia-first.json
   - docs/projects/kit-mechanics.md
   - docs/contracts.md
@@ -133,6 +138,10 @@ Aucune garantie n'est retirée : le repli REST s'ajoute.
 - `.githooks/create-release-version.mjs` — création de la release par le repli REST (validé par le demandeur le 2026-12-25)
 - `.githooks/state.test.mjs` — cas ajoutés : réouverture quand GraphQL est refusé, fusion annulée puis relue par REST, sinon refus (validé par le demandeur le 2026-12-26)
 - `.githooks/create-release.test.mjs` — cas ajoutés : release quand GraphQL est refusé, refus avant toute publication avec le lien GitHub prérempli (validé par le demandeur le 2026-12-26)
+- `.githooks/release-gesture-plan.mjs` — refus dès l'annonce, avant toute question, quand GraphQL est refusé en session cloud (validé par le demandeur le 2026-12-26)
+- `.githooks/release-gesture.test.mjs` — cas de refus ajoutés, variable de session cloud retirée de l'environnement des tests, aucun cas retiré ni affaibli (validé par le demandeur le 2026-12-26)
+- `.githooks/release-gesture-plan.test.mjs` — cas de refus ajoutés, variable de session cloud retirée de l'environnement des tests, aucun cas retiré ni affaibli (validé par le demandeur le 2026-12-26)
+- `.githooks/release-gesture-agreement.test.mjs` — cas de refus ajoutés, variable de session cloud retirée de l'environnement des tests, aucun cas retiré ni affaibli (validé par le demandeur le 2026-12-26)
 
 ## 2. Hors périmètre
 
@@ -169,6 +178,12 @@ Aucune garantie n'est retirée : le repli REST s'ajoute.
   même jour : il l'interdit ; le lot 4 se réduit donc à ce refus, avec le lien GitHub prérempli à donner à l'humain).
 - 2026-12-25 (demandeur) : P4, priorité P1, en 0.11.4, dont l'objectif est d'enchaîner les chantiers sans humain.
 - 2026-12-25 (demandeur) : critères d'acceptation et contrats modifiés validés.
+- 2026-12-26 (demandeur) : périmètre du lot 4 élargi. Le refus de la release est une précondition de l'annonce, dans
+  `.githooks/release-gesture-plan.mjs`, donc avant toute question ; ses trois fichiers de tests entrent dans le
+  périmètre, sans cas retiré ni affaibli.
+- 2026-12-26 (réalisation) : l'accord prévoyait aussi un module neuf (release-by-hand). Il n'est pas créé : tout
+  fichier livré nommé `release-*` doit figurer dans `packages/drwil/src/release-module.ts` (`QUA-340`), hors
+  périmètre. La fonction commune va dans `.githooks/create-release-version.mjs`, déjà importé par l'annonce.
 
 ## 5. Points à trancher
 
