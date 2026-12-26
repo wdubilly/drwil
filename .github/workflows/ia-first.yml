@@ -316,7 +316,7 @@ jobs:
           echo "saute=$saute" >> "$GITHUB_OUTPUT"
       - id: saute
         if: steps.pr.outputs.saute == 'true'
-        run: echo 'matrice=[{"os":"ubuntu-latest","tester":false,"raison":"ce push a une PR ouverte qui porte déjà ces checks."}]' >> "$GITHUB_OUTPUT"
+        run: echo 'matrice=[{"os":"ubuntu-latest","machine":"ubuntu-latest","tester":false,"raison":"ce push a une PR ouverte qui porte déjà ces checks."}]' >> "$GITHUB_OUTPUT"
       - id: calcul
         if: steps.pr.outputs.saute != 'true'
         env:
@@ -333,7 +333,8 @@ jobs:
     strategy:
       matrix:
         include: ${{ fromJSON(needs.matrice-os.outputs.matrice) }}
-    runs-on: ${{ matrix.os }}
+    # La machine, distincte du nom rapporté : un OS non testé l'est depuis Ubuntu, sans attendre la sienne (QUA-045).
+    runs-on: ${{ matrix.machine }}
     # Pas de `if` de job : un job de matrice sauté n'est pas rapporté sous son nom et la PR attendrait
     # un check exigé qui ne vient jamais. Sans tests, chaque étape est sautée, et le saut est dit.
     steps:

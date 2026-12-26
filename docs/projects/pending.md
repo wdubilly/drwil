@@ -149,8 +149,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [IA] [P0] (0.11.4) Une PR n'attend plus une machine macOS ou Windows qui ne teste rien ; prêt, P1 et P2 tranchés
-  (cadré le 2026-12-25) — `docs/projects/pr-sans-attendre-macos.md`.
 - [ ] [IA] [P1] (0.11.4) GitHub joint lui-même le paquet à chaque release ; prêt, P1 à P3 tranchés (cadré le
   2026-12-25) — `docs/projects/paquet-joint-a-la-release.md`.
 - [ ] [IA] [P1] (0.11.4) drwil programme et suit la fusion en session cloud, où GitHub refuse `gh pr` : repli sur l'API REST ;

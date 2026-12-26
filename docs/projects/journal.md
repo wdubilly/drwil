@@ -4914,3 +4914,16 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## trailer-colle-git-ancien
 
 - **Preuve de clôture** : `docs/preuves/trailer-colle-git-ancien.md`.
+
+## 2026-12-26 — Une PR n'attend plus une machine macOS ou Windows qui ne teste rien (pr-sans-attendre-macos)
+
+- **Défaut** : sur une PR, `kit-tests (macos-latest)` et `kit-tests (windows-latest)` ne testent rien (`QUA-045`), mais réservaient leur vraie machine. Le 2026-12-25, GitHub a annulé celui de macOS faute de machine sur les PR #496, #498 et #499 ; chaque fusion a attendu une relance à la main.
+- **Ce qui est livré** (lot unique [IA]) : la matrice de `.github/scripts/ci-multi-os.mjs` donne la machine (`machine`) à part du nom rapporté (`os`), et `runs-on` lit la machine. Un système non testé est rapporté sous son nom exigé depuis Ubuntu ; un système testé l'est toujours sur sa machine. Propre au dépôt : le livrable n'a pas de matrice.
+- **Contrat modifié** (puce de la fiche, validée par le demandeur le 2026-12-25) : `QUA-045`. Tests vus échouer avant le correctif. Un test tient aussi que la barrière de release (`QUA-268`), qui lit la machine du job, ne compte jamais un système rapporté depuis Ubuntu.
+- **Preuve en réel** : lancement manuel sur la branche, commit `8ea4409` (run 51864375558), vert sur les vraies machines Ubuntu, Windows et macOS. L'autre moitié, une PR verte sans machine macOS ni Windows, se lit sur la PR de ce chantier.
+- **Attestations** : `QUA-019` (pas de contournement d'un contrôle) et `QUA-339` (une PR au contrôle en échec reste non fusionnable), attestés par le demandeur les 2026-12-25 et 2026-12-26 depuis le chat.
+- **Limites connues** : l'essai réel de `QUA-339` sur un dépôt GitHub protégé n'a pas été rejoué, ce que le sondage disait. Une release et un lancement manuel ont toujours besoin d'une machine macOS et peuvent encore l'attendre.
+
+## pr-sans-attendre-macos
+
+- **Preuve de clôture** : `docs/preuves/pr-sans-attendre-macos.md`.

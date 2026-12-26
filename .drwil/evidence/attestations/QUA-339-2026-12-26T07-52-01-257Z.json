@@ -1,0 +1,29 @@
+{
+  "version": 4,
+  "contract": "QUA-339",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-26T07:52:01.257Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Essai réel sur dépôt protégé NON rejoué. Lu dans le diff : seule la machine (runs-on) des jobs kit-tests change ; noms exigés, conditions et déclencheurs inchangés, checks et kit-tests Ubuntu testent toujours la PR.",
+  "fingerprint": "80e4d8f47a63b8b74853cf81576bbf1379502f8006ca8168dff5f46e0739f6cd",
+  "proof": {},
+  "covers": [
+    ".github/workflows/ia-first.yml",
+    "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml"
+  ],
+  "coverage": {
+    ".github/workflows/ia-first.yml": "d17fab5b8208cb5d4db241e9113c7eabc785c5238d7d9dfed3279b7cad145f3f",
+    "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml": "4d21f31280fccf5d8b56dd796cfdd050f30d7e8a4b1081716da780868ed57931"
+  },
+  "commit": "8ea44098fce156aa0620aaa0677520173f24a7fd",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01AQFUeT6GTsHozUUGDFtybt",
+    "askedAt": "2026-12-26T07:52:01.029Z"
+  }
+}
