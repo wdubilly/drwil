@@ -1,6 +1,8 @@
 # Projet : version 0.11.2, montée de version, changelog et mise à jour de marinade-poulet
 
-**Statut** : cadré le 2026-11-24.
+**Statut** : cadré le 2026-11-24 ; constat du 2026-12-26 : la `v0.11.2` est publiée depuis le 2026-11-25 et la `v0.11.3`
+depuis le 2026-12-25, les lots 1 et 2 sont donc dépassés. À relire par le demandeur avant tout lancement : seule la mise à
+jour de marinade-poulet (lot 3) peut rester à faire, non vérifiée ici.
 **Risque** : LOW
 **Maturité** : prêt
 
