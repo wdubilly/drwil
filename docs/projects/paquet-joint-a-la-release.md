@@ -114,4 +114,6 @@ Aucun.
 - **Oui humain attendu avant la clôture** : deux fichiers non nommés au sondage sont modifiés sans puce « Contrats
   modifiés » (QUA-137) : `.githooks/release-gesture-forge.mjs` (le geste lit la même suite que la barrière) et
   `.githooks/create-release.test.mjs` (un projet de test y reçoit son workflow de CI).
+- **Attestation à refaire** : QUA-348 (release en un geste, essai réel sur GitHub et GitLab) couvre
+  `.githooks/release-gesture-forge.mjs`, modifié ici (lecture des OS exigés, message) : l'humain juge s'il la redonne.
 - **Prochaine étape** : [humain] QUA-356, essai réel à la prochaine release (lot 2), possible seulement après la fusion.
