@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { BRIEF_DIRS, config, MODEL_RE } from "./briefs.mjs";
 import { historyProblem } from "./state-history.mjs";
+import { LIMIT_CATEGORIES, LIMIT_TEXTS } from "./state-limits-texts.mjs";
 import { fill, STATE_MESSAGES } from "./state-texts.mjs";
 
 export const ACTIVITIES = ["SCOPING", "EXPECTATION", "REQUEST", "BUILD", "EVIDENCE", "VERIFY", "CLOSING"];
@@ -33,7 +34,8 @@ export const NEUTRAL_STATE = Object.freeze({ version: 1, activity: "SCOPING", ac
 // merge_cancelled: the automatic merge a failed reopening cancelled, `{ pr }`, until a reopening succeeds or back in SCOPING.
 // scoping_merge (QUA-188): legacy mark of the end-of-scoping automatic merge for `{ branch }`, SCOPING only; no longer
 // written, still read like auto_merge.
-// limits (QUA-253): the human's answers to the limits poll, `[{ intent, choice: "now" | "note" }]`, from BUILD to CLOSING.
+// limits (QUA-253): the human's answers to the limits poll, `[{ intent, choice: "now" | "note", category }]`, from BUILD
+// to CLOSING; category (QUA-359): "blocking" | "related" | "peripheral", absent from an answer recorded before it.
 // release_agreement (QUA-345): the human's yes to a release, `{ version, digest, source, at, pid? }`, SCOPING only,
 // written by .githooks/release-gesture-agreement.mjs and cleared once published or failed.
 // history (QUA-305): the workstream's transitions, `[{ activity, at, reopened? }]`, from its start to the next one.
@@ -90,7 +92,7 @@ export function validateState(state, root) {
     problems.push(T.scopingMergeType);
   else if (s !== undefined && state.activity !== "SCOPING") problems.push(T.scopingMergeActivity);
   if (state.limits !== undefined && !(validLimits(state.limits) && ["BUILD", "EVIDENCE", "VERIFY", "CLOSING"].includes(state.activity)))
-    problems.push(T.limitsType);
+    problems.push(`${T.limitsType}${LIMIT_TEXTS[config(root).lang === "en" ? "en" : "fr"].categoryType}`);
   const a = state.release_agreement;
   if (a !== undefined && !(validAgreement(a) && state.activity === "SCOPING")) problems.push(T.releaseAgreementType);
   const history = historyProblem(state.history, ACTIVITIES, config(root).lang);
@@ -130,16 +132,17 @@ function validAgreement(a) {
   return Object.entries(AGREEMENT).every(([k, ok]) => ok(a[k]));
 }
 
-/** The limits answers: each a `.md` intent path, once, and a choice "now" or "note", nothing else. */
+/** The limits answers: each a `.md` intent path, once, a choice "now" or "note", and a known category if any, nothing else. */
 function validLimits(limits) {
   if (!Array.isArray(limits)) return false;
   const ok = (l) =>
     l &&
     typeof l === "object" &&
-    Object.keys(l).length === 2 &&
+    Object.keys(l).every((k) => ["intent", "choice", "category"].includes(k)) &&
     typeof l.intent === "string" &&
     l.intent.endsWith(".md") &&
-    ["now", "note"].includes(l.choice);
+    ["now", "note"].includes(l.choice) &&
+    (!("category" in l) || Object.hasOwn(LIMIT_CATEGORIES.en, l.category));
   return limits.every(ok) && new Set(limits.map((l) => l.intent)).size === limits.length;
 }
 

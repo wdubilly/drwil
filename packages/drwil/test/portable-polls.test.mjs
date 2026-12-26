@@ -98,7 +98,9 @@ const OPTIONS = {
     { label: "Manual merge", description: "geste humain" },
   ],
 };
-const texte = (chemin) => `Limite : sondes absentes. Fichiers : src/a.mjs. Deviendrait \`${chemin}\`. Que faire ?`;
+const CATEGORIE = "Catégorie : lié — même fonction que la cause racine";
+const nu = (chemin) => `Limite : sondes absentes. Fichiers : src/a.mjs. Deviendrait \`${chemin}\`. Que faire ?`;
+const texte = (chemin) => `${nu(chemin)}\n${CATEGORIE}`;
 /** Questions natives (Gemini, Codex) d'un sondage : en-tête, texte, réponses. */
 const natives = (tool, liste) =>
   liste.map(([header, question, options], i) => ({
@@ -144,11 +146,11 @@ for (const tool of ["gemini", "codex"]) {
       assert.equal(r.status, 0, r.stderr);
       assert.match(r.contexte, /\[drwil\] ✓ .*docs\/intentions\/sondes\.md → « Noter en intention »/);
       if (tool === "codex") assert.equal(JSON.parse(r.stdout).hookSpecificOutput.hookEventName, "PostToolUse");
-      assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note" }]);
+      assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note", category: "related" }]);
       // Deux limites, une seule répondue : la réponse lue est enregistrée, l'autre dite à soumettre de nouveau.
       r = await lancer(p.root, tool, false, apres(tool, limite(tool, LIMITE, AUTRE), ["Traiter maintenant", null]));
       assert.match(r.contexte, /« Traiter maintenant ».*à soumettre de nouveau : docs\/intentions\/autre-limite\.md/);
-      assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "now" }]);
+      assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "now", category: "related" }]);
       // Sans réponse lue (résultat illisible, en erreur, réponse libre ou double) : rien n'est écrit.
       const avantEtat = JSON.stringify(p.etat());
       const sans = [
@@ -184,7 +186,7 @@ for (const tool of ["gemini", "codex"]) {
         recommandée: { questions: [{ ...q, options: [{ label: "Traiter maintenant (Recommandé)" }, q.options[1]] }] },
         "choix multiple": { questions: [{ ...q, multiSelect: true }] },
         "autre réponse": { questions: [{ ...q, options: [q.options[0], { label: "Plus tard" }] }] },
-        "sans chemin d'intention": { questions: [{ ...q, question: "Que faire ?" }] },
+        "sans chemin d'intention": { questions: [{ ...q, question: `Que faire ?\n${CATEGORIE}` }] },
         "options illisibles": { questions: [{ ...q, options: ["Traiter maintenant", null] }] },
       };
       if (tool === "gemini") refuses["question texte"] = { questions: [{ ...q, type: "text" }] };
@@ -231,7 +233,9 @@ test("QUA-266 : copilot, les sondages passent par .claude/settings.json ; l'entr
   try {
     const sondage = {
       message: `drwil-limite : que faire de chaque limite hors cadre ?`,
-      requestedSchema: { properties: { [LIMITE]: { type: "string", enum: ["Traiter maintenant", "Noter en intention"] } } },
+      requestedSchema: {
+        properties: { [LIMITE]: { type: "string", description: CATEGORIE, enum: ["Traiter maintenant", "Noter en intention"] } },
+      },
     };
     const fusionCopilot = {
       message: "drwil-merge : fusion de la PR de ce chantier ?",
@@ -266,14 +270,21 @@ test("QUA-266 : copilot, les sondages passent par .claude/settings.json ; l'entr
       (await lancer(p.root, "claude", false, claude(false, sondage, "Noter en intention"))).contexte,
       /✓ .*« Noter en intention »/,
     );
-    assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note" }]);
+    assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note", category: "related" }]);
     const lu = await lancer(p.root, "claude", false, claude(false, fusionCopilot, "Automatic merge"));
     assert.equal(lu.contexte, "", "plus de sondage de fusion lu");
     assert.equal(p.etat().auto_merge, undefined);
     const prerempli = {
       ...sondage,
       requestedSchema: {
-        properties: { [LIMITE]: { type: "string", enum: ["Traiter maintenant", "Noter en intention"], default: "Noter en intention" } },
+        properties: {
+          [LIMITE]: {
+            type: "string",
+            description: CATEGORIE,
+            enum: ["Traiter maintenant", "Noter en intention"],
+            default: "Noter en intention",
+          },
+        },
       },
     };
     const r = await lancer(p.root, "claude", true, claude(true, prerempli));
@@ -333,7 +344,7 @@ test("QUA-266 : cursor, le client ACP dédié lit la réponse humaine au sondage
     });
     assert.match(vu, /^drwil-limite\nLimite : sondes absentes/);
     assert.match(m, /✓ .*« Noter en intention »/);
-    assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note" }]);
+    assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note", category: "related" }]);
     // Plus de sondage de fusion (QUA-163) : un ancien `drwil-merge` n'est pas lu, rien n'est écrit.
     m = await cursor(p, acp("drwil-merge", "Fusion de la PR ?", ["Automatic merge", "Manual merge"]), async (_, choix) => choix[0].id);
     assert.doesNotMatch(m, /sondage de fusion/);
@@ -350,7 +361,7 @@ test("QUA-266 : cursor, le client ACP dédié lit la réponse humaine au sondage
     });
     assert.equal(affiche, false, "refusé avant affichage");
     assert.equal(p.etat().auto_merge, undefined);
-    assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note" }]);
+    assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note", category: "related" }]);
     // Le crochet lu par le client, et le module du gabarit qu'il charge : réponse étrangère, double ou absente,
     // rien d'enregistré.
     const gabarit = (e, o) => portablePollHook(e, o);
@@ -369,12 +380,12 @@ test("QUA-266 : cursor, le client ACP dédié lit la réponse humaine au sondage
       null,
     ])
       assert.equal(await crochet({ sessionId: "s", params, response }, ctx("post")), 0);
-    assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note" }]);
+    assert.deepEqual(p.etat().limits, [{ intent: LIMITE, choice: "note", category: "related" }]);
     const choisi = { outcome: { outcome: "answered", answers: [{ questionId: "q", selectedOptionIds: ["o0"] }] } };
     assert.equal(await crochet({ sessionId: "s", params, response: choisi }, ctx("post")), 0);
     assert.deepEqual(p.etat().limits, [
-      { intent: LIMITE, choice: "note" },
-      { intent: AUTRE, choice: "now" },
+      { intent: LIMITE, choice: "note", category: "related" },
+      { intent: AUTRE, choice: "now", category: "related" },
     ]);
     assert.equal(
       await crochet({ sessionId: "s", params: acp("autre", "Question ?", ["Oui", "Non"]) }, ctx("pre")),
@@ -403,5 +414,125 @@ test("QUA-266 : cursor, le client ACP dédié lit la réponse humaine au sondage
     assert.equal(await (await crochetCursor(ancien.root))({ sessionId: "s", params }, options), null);
   } finally {
     ancien.dispose();
+  }
+});
+
+// QUA-358 : chaque question du sondage porte sa catégorie et le fait qui la fonde ; sinon, refus avant affichage.
+const SANS_CATEGORIE = {
+  "sans catégorie": nu(LIMITE),
+  "mot « lié » dans une phrase": `${nu(LIMITE)}\nCe défaut est lié — même fonction que la cause racine`,
+  "catégorie sans fait": `${nu(LIMITE)}\nCatégorie : lié`,
+  "fait laissé à remplir": `${nu(LIMITE)}\nCatégorie : lié — <fait>`,
+  "deux catégories": `${nu(LIMITE)}\nCatégorie : bloquant — le commit est refusé\n${CATEGORIE}`,
+  "catégorie au choix": `${nu(LIMITE)}\nCatégorie : bloquant ou lié — le commit est refusé`,
+  "catégorie inconnue": `${nu(LIMITE)}\nCatégorie : important — le commit est refusé`,
+};
+const ACCEPTEES = [
+  "Catégorie : bloquant — le commit est refusé par taille-fichiers",
+  CATEGORIE,
+  "Catégorie : périphérique — aucun critère n'en dépend",
+  "Category: blocking — the commit is refused",
+  "Category: related — same function as the root cause",
+  "Category: peripheral — no criterion depends on it",
+];
+const FORME = {
+  fr: "`Catégorie : <bloquant | lié | périphérique> — <fait>`",
+  en: "`Category: <blocking | related | peripheral> — <fact>`",
+};
+const LIBELLES = ["Traiter maintenant", "Noter en intention"];
+/** Le sondage d'une limite et de sa ligne de catégorie, dans la forme de chaque outil : `{ tool, event }`. */
+const FORMES = {
+  claude: (question, options = OPTIONS.limite) => ({
+    hook_event_name: "PreToolUse",
+    tool_name: "AskUserQuestion",
+    tool_input: { questions: [{ header: "drwil-limite", question, multiSelect: false, options }] },
+  }),
+  copilot: (description, options = OPTIONS.limite) => ({
+    hook_event_name: "PreToolUse",
+    tool_name: "ask_user",
+    tool_input: {
+      message: "drwil-limite : que faire de chaque limite hors cadre ?",
+      requestedSchema: { properties: { [LIMITE]: { type: "string", description, enum: options.map((o) => o.label) } } },
+    },
+  }),
+  gemini: (question, options = OPTIONS.limite) => avant("gemini", { questions: natives("gemini", [["drwil-limite", question, options]]) }),
+  codex: (question, options = OPTIONS.limite) => avant("codex", { questions: natives("codex", [["drwil-limite", question, options]]) }),
+};
+
+for (const [tool, forme] of Object.entries(FORMES))
+  test(`QUA-358 : ${tool}, un sondage sans catégorie lisible ou sans fait est refusé avant affichage, et le refus montre la forme`, async () => {
+    const p = await projet(tool);
+    const en = await projet(tool, "en");
+    // Copilot CLI lit ce sondage par les réglages de Claude Code.
+    const entree = tool === "copilot" ? "claude" : tool;
+    const jouer = (racine, ...args) => lancer(racine, entree, true, forme(...args));
+    try {
+      for (const [cas, question] of Object.entries(SANS_CATEGORIE)) {
+        const r = await jouer(p.root, question);
+        assert.equal(r.status, 2, cas);
+        assert.ok(r.stderr.includes(FORME.fr), `${cas} : ${r.stderr}`);
+      }
+      assert.ok((await jouer(en.root, nu(LIMITE))).stderr.includes(FORME.en));
+      for (const ligne of ACCEPTEES) {
+        assert.equal((await jouer(p.root, `${nu(LIMITE)}\n${ligne}`)).status, 0, ligne);
+        // La catégorie ne change pas les réponses : ni recommandation, ni réponse retirée.
+        for (const labels of [["Traiter maintenant (Recommandé)", LIBELLES[1]], [LIBELLES[0]]])
+          assert.equal(
+            (
+              await jouer(
+                p.root,
+                `${nu(LIMITE)}\n${ligne}`,
+                labels.map((label) => ({ label })),
+              )
+            ).status,
+            2,
+            `${ligne} : ${labels}`,
+          );
+      }
+    } finally {
+      p.dispose();
+      en.dispose();
+    }
+  });
+
+test("QUA-358 : copilot, la catégorie se lit dans la description du champ, jamais dans le message commun", async () => {
+  const p = await projet("copilot");
+  try {
+    const event = FORMES.copilot(undefined);
+    event.tool_input.message += `\n${CATEGORIE}`;
+    assert.equal((await lancer(p.root, "claude", true, event)).status, 2);
+  } finally {
+    p.dispose();
+  }
+});
+
+test("QUA-358 : cursor, le client ACP ne montre pas un sondage sans catégorie lisible ou sans fait", async () => {
+  const p = await projet("cursor");
+  try {
+    const montre = async (question, libelles = LIBELLES) => {
+      let affiche = false;
+      const messages = await cursor(p, acp("drwil-limite", question, libelles), async () => {
+        affiche = true;
+        return null;
+      });
+      return { affiche, messages };
+    };
+    for (const [cas, question] of Object.entries(SANS_CATEGORIE)) assert.equal((await montre(question)).affiche, false, cas);
+    for (const ligne of ACCEPTEES) assert.equal((await montre(`${nu(LIMITE)}\n${ligne}`)).affiche, true, ligne);
+    assert.equal((await montre(texte(LIMITE), ["Traiter maintenant (Recommandé)", LIBELLES[1]])).affiche, false);
+    // Le crochet du client refuse avec le même message que sous les autres outils.
+    const erreurs = [];
+    const error = console.error;
+    console.error = (m) => erreurs.push(m);
+    try {
+      const params = acp("drwil-limite", nu(LIMITE), LIBELLES);
+      const options = { root: p.root, tool: "cursor", phase: "pre", tell: () => {}, isActive: () => true };
+      assert.equal(await (await crochetCursor(p.root))({ sessionId: "s", params }, options), 2);
+    } finally {
+      console.error = error;
+    }
+    assert.ok(erreurs.join("\n").includes(FORME.fr));
+  } finally {
+    p.dispose();
   }
 });

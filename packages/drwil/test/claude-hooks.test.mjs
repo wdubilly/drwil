@@ -2057,7 +2057,8 @@ test("limit-poll : sondage des limites lu sous les deux formes ; refusé s'il es
     {
       ".githooks/state-limits.mjs": `export const limitChoice = (l) => ({ "Traiter maintenant": "now", "Noter en intention": "note" })[l] ?? null;
 export const intentPath = (r, t) => /docs\\/intentions\\/[a-z-]+\\.md/.exec(String(t))?.[0] ?? null;
-export const recordLimits = async (r, a) => ({ code: a.some((x) => x.intent.includes("refus")) ? 1 : 0, message: a.map((x) => x.intent + "=" + x.choice).join(",") });
+export const recordLimits = async (r, a) => ({ code: a.some((x) => x.intent.includes("refus")) ? 1 : 0, message: a.map((x) => x.intent + "=" + x.choice + "/" + x.category).join(",") });
+export const limitCategory = (t) => (/^Catégorie : lié — /m.test(String(t)) ? "related" : null);
 `,
     },
   );
@@ -2065,7 +2066,7 @@ export const recordLimits = async (r, a) => ({ code: a.some((x) => x.intent.incl
   const ctx = (lang = "fr", root = racine) => ({ root, lang, tell: (t) => dit.push(t) });
   const q = (chemin, extra = {}) => ({
     header: "drwil-limite",
-    question: `Limite : deviendrait ${chemin}`,
+    question: `Limite : deviendrait ${chemin}\nCatégorie : lié — même cause`,
     options: [{ label: "Traiter maintenant" }, { label: "Noter en intention" }],
     ...extra,
   });
@@ -2084,6 +2085,7 @@ export const recordLimits = async (r, a) => ({ code: a.some((x) => x.intent.incl
     claude([q(A, { options: undefined })]),
     claude([q("sans chemin")]),
     claude([q(A), q(A)]),
+    claude([q(A), q(B, { question: `Limite : deviendrait ${B}` })]),
   ])
     assert.equal(await avant(refus), 2);
   assert.equal(await avant(claude([q(A, { options: [{ label: "Traiter maintenant" }] })]), "en"), 2);
@@ -2093,9 +2095,10 @@ export const recordLimits = async (r, a) => ({ code: a.some((x) => x.intent.incl
     tool_input: { message: "drwil-limite : que faire ?", requestedSchema: { properties: { [A]: champ } } },
     tool_result: { text_result_for_llm: text },
   });
-  const champ = { type: "string", enum: ["Traiter maintenant", "Noter en intention"] };
+  const champ = { type: "string", description: "Catégorie : lié — même cause", enum: ["Traiter maintenant", "Noter en intention"] };
   assert.equal(await avant(copilot(champ)), 0);
-  for (const refus of [{ ...champ, default: "Noter en intention" }, { type: "array", items: champ, enum: champ.enum }, undefined])
+  assert.equal(await avant(copilot({ ...champ, description: undefined })), 2, "sans catégorie dans la description du champ");
+  for (const refus of [{ ...champ, default: "Noter en intention" }, { ...champ, type: "array", items: champ, enum: champ.enum }, undefined])
     assert.equal(await avant(copilot(refus)), 2);
   assert.equal(
     await avant({
@@ -2111,20 +2114,26 @@ export const recordLimits = async (r, a) => ({ code: a.some((x) => x.intent.incl
   await post(claude([q(A), q(B)], undefined, { [q(A).question]: "Traiter maintenant", [q(B).question]: "Noter en intention" }));
   await post(claude([q(A), q(B)], undefined, { [q(A).question]: "Traiter maintenant" }));
   await post(claude([q(A)]));
-  await post(claude([q("docs/intentions/refus.md")], undefined, { "Limite : deviendrait docs/intentions/refus.md": "Noter en intention" }));
+  await post(claude([q("docs/intentions/refus.md")], undefined, { [q("docs/intentions/refus.md").question]: "Noter en intention" }));
   await post(copilot(champ));
   await post(copilot(champ, "User responded: Traiter maintenant"));
   await post(copilot(champ, "pas de réponse"));
   await post(claude([q(A), q(B)], undefined, { [q(A).question]: "Traiter maintenant" }), "en");
+  // Sans catégorie lisible (le refus avant affichage n'a pas joué) : la réponse n'est pas enregistrée, et le hook le dit.
+  const nue = q(B, { question: `Limite : deviendrait ${B}` });
+  await post(claude([q(A), nue], undefined, { [q(A).question]: "Traiter maintenant", [nue.question]: "Noter en intention" }));
+  await post(claude([nue], undefined, { [nue.question]: "Noter en intention" }), "en");
   assert.deepEqual(dit, [
-    `✓ ${A}=now,${B}=note`,
-    `✓ ${A}=now Sans réponse lue, non enregistrée(s), à soumettre de nouveau : ${B}.`,
+    `✓ ${A}=now/related,${B}=note/related`,
+    `✓ ${A}=now/related Sans réponse lue, non enregistrée(s), à soumettre de nouveau : ${B}.`,
     "✗ aucune réponse lue dans le sondage des limites : rien n'est enregistré, l'état est inchangé.",
-    "✗ docs/intentions/refus.md=note",
-    `✓ ${A}=note`,
-    `✓ ${A}=now`,
+    "✗ docs/intentions/refus.md=note/related",
+    `✓ ${A}=note/related`,
+    `✓ ${A}=now/related`,
     "✗ aucune réponse lue dans le sondage des limites : rien n'est enregistré, l'état est inchangé.",
-    `✓ ${A}=now No answer read, not recorded, to ask again: ${B}.`,
+    `✓ ${A}=now/related No answer read, not recorded, to ask again: ${B}.`,
+    `✓ ${A}=now/related Sans catégorie lisible, réponse(s) non enregistrée(s), à soumettre de nouveau : ${B}.`,
+    `✗ No readable category, answer(s) not recorded, to ask again: ${B}.`,
   ]);
   // Module d'état absent : jamais bloquant avant le sondage, l'erreur dite après.
   const sansEtat = projet();

@@ -1,6 +1,7 @@
 // Limits poll (`drwil-limite`) outside Claude Code (QUA-266): Gemini CLI (`ask_user`), Codex (`request_user_input`)
 // and Cursor's dedicated ACP client (`cursor/ask_question`) ask it in their native form; it is translated here into
-// Claude Code's form and handed to the same hook (limit-poll.mjs), so the same refusals apply and only the human's
+// Claude Code's form and handed to the same hook (limit-poll.mjs), so the same refusals apply (a question without
+// its category and fact included, QUA-358: read in the question's text) and only the human's
 // answer, read from the tool's native result, is recorded. No merge poll: the automatic merge is the default (QUA-163).
 // Copilot CLI reads it through `.claude/settings.json` (prompt-hook.mjs without argument); its native entry reads the
 // prepared polls (attestation, acceptance, verdict, transition, detour, release: copilot-polls.mjs). Any other question

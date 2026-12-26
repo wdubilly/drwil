@@ -66,9 +66,9 @@ clôture compte les élargissements. La décision reste celle de l'humain, sans 
   « bloquant », « lié » ou « périphérique » (« blocking », « related », « peripheral »), suivie du fait qui la
   fonde — et lit la catégorie dans le texte de la question (sous Copilot CLI, dans la description du champ) ; les
   deux réponses restent « Traiter maintenant » et « Noter en intention », sans recommandation ni réponse par défaut,
-  quelle que soit la catégorie — contrat à créer
+  quelle que soit la catégorie — `QUA-358`
 - La catégorie lue est enregistrée dans l'état avec la réponse de l'humain (`limits: [{ intent, choice, category }]`),
-  listée par le contexte de BUILD, et un état antérieur sans catégorie reste valide — contrat à créer
+  listée par le contexte de BUILD, et un état antérieur sans catégorie reste valide — `QUA-359`
 - À la clôture, `node .githooks/close.mjs` mesure le bloc `scope` de la fiche à son lancement (sa version à la base
   de fusion de la branche) et au moment de la clôture, et écrit dans l'entrée du journal du chantier le nombre et
   la liste des chemins ajoutés, avec, pour chaque limite enregistrée, sa catégorie et la réponse de l'humain ;
@@ -133,5 +133,14 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-11-13) : cadrage terminé.
-- **Prochaine étape** : [humain] `/drwil-start`.
+- **Dernier état** (2026-12-26) : lot 1 fait. Le hook refuse une question du sondage sans catégorie ni fait (`QUA-358`) ;
+  la catégorie est gardée dans l'état et listée par le contexte (`QUA-359`) ; `QUA-253` réécrit, consignes à jour.
+- **Forme de la catégorie** : une seule ligne étiquetée par question, `Catégorie : <bloquant | lié | périphérique> — <fait>`
+  (« Category: <blocking | related | peripheral> — <fact> »), lue par `limitCategory` de `.githooks/state-limits.mjs`.
+- **Forme de l'état** : `limits: [{ intent, choice, category }]`, `choice` : `now` ou `note` ; `category` : `blocking`,
+  `related` ou `peripheral`, absente d'une réponse antérieure (le lot 2 doit le dire, pas l'inventer). Le fait n'est pas
+  dans l'état. Libellés : `LIMIT_CATEGORIES` de `.githooks/state-limits-texts.mjs`, `LIMIT_LABELS` de
+  `.githooks/state-limits.mjs`.
+- **Prochaine étape** : lot 2, le compte à la clôture ; il crée le contrat du troisième critère et écrit la ligne du
+  changelog, qui couvre aussi le lot 1. [humain] Accepter de nouveau les critères, dont les contrats sont maintenant
+  cités ; dire oui ou non aux puces « Contrats modifiés » de `.githooks/state.test.mjs` et `.githooks/close-limits.test.mjs`.

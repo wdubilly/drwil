@@ -45,7 +45,7 @@ import { accept, acceptanceCheck, acceptancePoll, acceptFromPoll, criteriaFinger
 import { mainTip, writeProof } from "./pr-watch-main.mjs";
 import { close } from "./close.mjs";
 import { withRest } from "./forge-rest.mjs";
-import { intentPath, limitChoice, recordLimits } from "./state-limits.mjs";
+import { intentPath, limitCategory, limitChoice, recordLimits } from "./state-limits.mjs";
 import { moveFromPoll, movePoll } from "./state-polls.mjs";
 
 // Un hook lancé par `git commit -a` ou depuis un worktree reçoit GIT_INDEX_FILE, GIT_DIR… :
@@ -3057,8 +3057,9 @@ function projetLimites({ lang, activite = "BUILD", config } = {}) {
   return racine;
 }
 
+const CATEGORIE = "Catégorie : lié — même fonction que la cause racine";
 const questionLimite = (chemin, extra = {}) => ({
-  question: `Limite hors cadre : export CSV absent ; fichiers touchés : src/export.mjs ; deviendrait \`${chemin}\``,
+  question: `Limite hors cadre : export CSV absent ; fichiers touchés : src/export.mjs ; deviendrait \`${chemin}\`\n${CATEGORIE}`,
   header: "drwil-limite",
   multiSelect: false,
   options: [
@@ -3068,10 +3069,11 @@ const questionLimite = (chemin, extra = {}) => ({
   ...extra,
 });
 const SONDAGE_LIMITES = { questions: [questionLimite(LIMITE_A), questionLimite(LIMITE_B)] };
-const SONDAGE_LIMITES_COPILOT = (champ = { type: "string", enum: ["Traiter maintenant", "Noter en intention"] }) => ({
+const CHAMP_LIMITE = { type: "string", description: CATEGORIE, enum: ["Traiter maintenant", "Noter en intention"] };
+const SONDAGE_LIMITES_COPILOT = (champ = CHAMP_LIMITE) => ({
   message: "drwil-limite : que faire de chaque limite hors cadre ?",
   requestedSchema: {
-    properties: { [LIMITE_A]: champ, [LIMITE_B]: { type: "string", enum: ["Traiter maintenant", "Noter en intention"] } },
+    properties: { [LIMITE_A]: champ, [LIMITE_B]: CHAMP_LIMITE },
   },
 });
 
@@ -3103,7 +3105,7 @@ test("QUA-253 : le hook refuse un sondage des limites prérempli, recommandé, �
     "une seule réponse": { questions: [{ ...q, options: [q.options[0]] }] },
     "trois réponses": { questions: [{ ...q, options: [...q.options, { label: "Plus tard" }] }] },
     "deux fois la même réponse": { questions: [{ ...q, options: [q.options[0], q.options[0]] }] },
-    "sans chemin d'intention": { questions: [{ ...q, question: "Limite hors cadre : export CSV absent" }] },
+    "sans chemin d'intention": { questions: [{ ...q, question: `Limite hors cadre : export CSV absent\n${CATEGORIE}` }] },
     "chemin hors du dossier des intentions": { questions: [questionLimite("docs/projects/limite-a.md")] },
     "deux chemins dans une question": { questions: [{ ...q, question: `${q.question} ou \`${LIMITE_B}\`` }] },
     "même chemin deux fois": { questions: [q, questionLimite(LIMITE_A)] },
@@ -3116,9 +3118,9 @@ test("QUA-253 : le hook refuse un sondage des limites prérempli, recommandé, �
   }
   // Copilot CLI : un champ par limite, choix unique (`enum` seul), jamais de valeur par défaut, de tableau ni de recommandation.
   assert.equal(avant(SONDAGE_LIMITES_COPILOT()).status, 0);
-  const champ = { type: "string", enum: ["Traiter maintenant", "Noter en intention"] };
+  const champ = CHAMP_LIMITE;
   assert.equal(avant(SONDAGE_LIMITES_COPILOT({ ...champ, default: "Noter en intention" })).status, 2);
-  assert.equal(avant(SONDAGE_LIMITES_COPILOT({ type: "array", items: champ, enum: champ.enum })).status, 2);
+  assert.equal(avant(SONDAGE_LIMITES_COPILOT({ ...champ, type: "array", items: champ, enum: champ.enum })).status, 2);
   assert.equal(avant(SONDAGE_LIMITES_COPILOT({ ...champ, enum: ["Traiter maintenant (Recommended)", "Noter en intention"] })).status, 2);
   // Le dossier des intentions suit la configuration (`dirs.intentions`).
   const autre = projetLimites({ config: { dirs: { intentions: "notes/intentions" } } });
@@ -3139,18 +3141,18 @@ test("QUA-253 : la réponse humaine, lue par le hook, est enregistrée dans l'é
   let r = reponseLimites(racine, { [LIMITE_A]: "Traiter maintenant", [LIMITE_B]: "Noter en intention" });
   assert.match(
     r.contexte,
-    /^\[drwil\] ✓ réponses de l'humain au sondage des limites enregistrées : docs\/intentions\/limite-a\.md → « Traiter maintenant » ; docs\/intentions\/limite-b\.md → « Noter en intention »/,
+    /^\[drwil\] ✓ réponses de l'humain au sondage des limites enregistrées : docs\/intentions\/limite-a\.md → « Traiter maintenant » \(lié\) ; docs\/intentions\/limite-b\.md → « Noter en intention » \(lié\)/,
   );
   assert.deepEqual(limites(), [
-    { intent: LIMITE_A, choice: "now" },
-    { intent: LIMITE_B, choice: "note" },
+    { intent: LIMITE_A, choice: "now", category: "related" },
+    { intent: LIMITE_B, choice: "note", category: "related" },
   ]);
   // Une nouvelle réponse pour un chemin remplace la précédente ; une question sans réponse n'est pas enregistrée et le hook le dit.
   r = reponseLimites(racine, { [LIMITE_A]: "Noter en intention" });
   assert.match(r.contexte, /Sans réponse lue, non enregistrée\(s\), à soumettre de nouveau : docs\/intentions\/limite-b\.md/);
   assert.deepEqual(limites(), [
-    { intent: LIMITE_B, choice: "note" },
-    { intent: LIMITE_A, choice: "note" },
+    { intent: LIMITE_B, choice: "note", category: "related" },
+    { intent: LIMITE_A, choice: "note", category: "related" },
   ]);
   // Aucune réponse, ou une réponse libre : rien n'est enregistré, l'état est inchangé.
   const avant = readFileSync(join(racine, ".drwil", "state.json"), "utf8");
@@ -3168,8 +3170,8 @@ test("QUA-253 : la réponse humaine, lue par le hook, est enregistrée dans l'é
     tool_result: { text_result_for_llm: `User responded: ${LIMITE_A}=Noter en intention, ${LIMITE_B}=Traiter maintenant` },
   });
   assert.deepEqual(readState(copilot).state.limits, [
-    { intent: LIMITE_A, choice: "note" },
-    { intent: LIMITE_B, choice: "now" },
+    { intent: LIMITE_A, choice: "note", category: "related" },
+    { intent: LIMITE_B, choice: "now", category: "related" },
   ]);
   // Hors de BUILD à CLOSING : rien n'est enregistré, l'état est inchangé.
   const cadrage = projetCadrage();
@@ -3181,7 +3183,7 @@ test("QUA-253 : la réponse humaine, lue par le hook, est enregistrée dans l'é
   // En CLOSING (refus de clôture), la réponse s'enregistre ; en anglais selon la langue du projet.
   const cloture = projetLimites({ activite: "CLOSING" });
   assert.match(reponseLimites(cloture, { [LIMITE_A]: "Record as intent" }).contexte, /✓ /);
-  assert.deepEqual(readState(cloture).state.limits, [{ intent: LIMITE_A, choice: "note" }]);
+  assert.deepEqual(readState(cloture).state.limits, [{ intent: LIMITE_A, choice: "note", category: "related" }]);
   assert.match(
     reponseLimites(projetLimites({ lang: "en" }), { [LIMITE_A]: "Handle now", [LIMITE_B]: "Record as intent" }).contexte,
     /the human's answers to the limits poll recorded: docs\/intentions\/limite-a\.md → « Handle now »/,
@@ -3265,6 +3267,121 @@ test("QUA-253 : recordLimits, appelée par le hook : de BUILD à CLOSING, la der
   assert.equal(readFileSync(join(invalide, ".drwil", "state.json"), "utf8"), "{ pas du json");
   r = await recordLimits(depot({ state: NEUTRAL_STATE }), [{ intent: LIMITE_A, choice: "now" }]);
   assert.match(r.message, /l'activité est SCOPING/);
+});
+
+// Catégorie d'une limite (QUA-359) : lue dans le sondage, gardée dans l'état avec la réponse.
+test("QUA-359 : la catégorie ne se lit que sur une ligne étiquetée, suivie de son fait, en français ou en anglais", () => {
+  const lues = {
+    "Catégorie : bloquant — le commit est refusé par taille-fichiers": "blocking",
+    "Limite : export absent\r\n  catégorie : LIÉ – même fonction que la cause racine\r\nQue faire ?": "related",
+    "Cate\u0301gorie\u00a0: périphérique - aucun critère n'en dépend": "peripheral",
+    "Category: blocking — the commit is refused": "blocking",
+    "Category: related — same function as the root cause": "related",
+    "Category: peripheral — no criterion depends on it": "peripheral",
+  };
+  for (const [texte, categorie] of Object.entries(lues)) assert.equal(limitCategory(texte), categorie, texte);
+  for (const texte of [
+    undefined,
+    "",
+    "Ce défaut est lié — même fonction que la cause racine",
+    "Limite bloquant le commit",
+    "Un défaut de Catégorie : lié — au milieu d'une phrase",
+    "Catégorie : lié",
+    "Catégorie : lié — ",
+    "Catégorie : lié — …",
+    "Catégorie : lié — <fait>",
+    "Catégorie : lié même fonction",
+    "Catégorie : important — le commit est refusé",
+    "Catégorie : bloquant ou lié — le commit est refusé",
+    "Catégorie : <bloquant | lié | périphérique> — le commit est refusé",
+    "Catégorie : bloquant — lié",
+    "Catégorie : bloquant — lié — même fonction",
+    "Catégorie : bloquant — le commit est refusé. Catégorie : lié — même fonction",
+    "Catégorie : bloquant — le commit est refusé\nCatégorie : lié — même fonction",
+    "Catégorie : bloquante\nCatégorie : lié — même fonction",
+  ])
+    assert.equal(limitCategory(texte), null, String(texte));
+});
+
+test("QUA-359 : la catégorie est enregistrée avec la réponse et listée par le contexte de BUILD ; un état sans catégorie reste valide", async () => {
+  const racine = projetLimites();
+  const questions = [
+    [LIMITE_A, "Catégorie : bloquant — le commit est refusé"],
+    [LIMITE_B, "Catégorie : périphérique — aucun critère n'en dépend"],
+  ].map(([chemin, ligne]) => ({ ...questionLimite(chemin), question: `Limite : deviendrait \`${chemin}\`\n${ligne}` }));
+  const r = hookCadrage(racine, {
+    hook_event_name: "PostToolUse",
+    tool_name: "AskUserQuestion",
+    tool_input: { questions },
+    tool_response: { answers: { [questions[0].question]: "Noter en intention", [questions[1].question]: "Traiter maintenant" } },
+  });
+  assert.match(r.contexte, /limite-a\.md → « Noter en intention » \(bloquant\) ; .*limite-b\.md → « Traiter maintenant » \(périphérique\)/);
+  const limits = [
+    { intent: LIMITE_A, choice: "note", category: "blocking" },
+    { intent: LIMITE_B, choice: "now", category: "peripheral" },
+  ];
+  assert.deepEqual(readState(racine).state.limits, limits);
+  assert.match(
+    context(readState(racine), racine),
+    /Réponses de l'humain aux limites hors cadre .*limite-a\.md → « Noter en intention » \(bloquant\) ; .*limite-b\.md → « Traiter maintenant » \(périphérique\)/,
+  );
+  const en = depot({ lang: "en", state: actif("BUILD", { limits }) });
+  assert.match(context(readState(en), en), /limite-a\.md → « Record as intent » \(blocking\) ; .*« Handle now » \(peripheral\)/);
+  // Un état antérieur, sans catégorie : valide, listé tel quel, et une réponse nouvelle s'y ajoute sans y toucher.
+  const ancien = depot({ state: actif("BUILD", { limits: [{ intent: LIMITE_A, choice: "note" }] }) });
+  assert.deepEqual(readState(ancien).problems, []);
+  assert.match(context(readState(ancien), ancien), /limite-a\.md → « Noter en intention »\.$/m);
+  await recordLimits(ancien, [{ intent: LIMITE_B, choice: "now", category: "related" }]);
+  assert.deepEqual(readState(ancien).state.limits, [
+    { intent: LIMITE_A, choice: "note" },
+    { intent: LIMITE_B, choice: "now", category: "related" },
+  ]);
+  // Une catégorie inconnue rend l'état invalide, et le message la nomme.
+  for (const category of ["lié", "", null, 1])
+    assert.match(
+      validateState(actif("BUILD", { limits: [{ intent: LIMITE_A, choice: "now", category }] }), racine)[0] ?? "",
+      /limits : .*category.* blocking, related ou peripheral/,
+      String(category),
+    );
+  assert.match(
+    validateState(actif("BUILD", { limits: [{ intent: LIMITE_A, choice: "now", category: "x" }] }), en)[0],
+    /limits: .*category.* blocking, related or peripheral/,
+  );
+});
+
+test("QUA-253 : les consignes et le rappel de BUILD disent les trois catégories, leur critère et que la décision reste humaine", () => {
+  const racine = depot({ state: actif("BUILD") });
+  const fr = context(readState(racine), racine);
+  assert.match(fr, /`Catégorie : <bloquant \| lié \| périphérique> — <fait>`/);
+  assert.match(fr, /bloquant : le chantier ne peut pas aboutir sans .*lié : même cause ou même défaut .*périphérique : tout le reste/);
+  assert.match(fr, /ne recommande rien : la décision reste celle de l'humain/);
+  const depotEn = depot({ lang: "en", state: actif("BUILD") });
+  const en = context(readState(depotEn), depotEn);
+  assert.match(en, /`Category: <blocking \| related \| peripheral> — <fact>`/);
+  assert.match(en, /blocking: the workstream cannot succeed without .*related: same cause or same defect .*peripheral: everything else/);
+  assert.match(en, /recommends nothing: the decision stays the human's/);
+  const verif = depot({ state: actif("VERIFY") });
+  assert.doesNotMatch(context(readState(verif), verif), /périphérique/, "la règle en BUILD seulement");
+  const lire = (chemin) => readFileSync(fileURLToPath(new URL(`../${chemin}`, import.meta.url)), "utf8").replace(/\s+/g, " ");
+  const gabarit = "packages/drwil/templates/common/base/";
+  assert.match(
+    lire("AGENTS.md"),
+    /bloquant \(le chantier n'aboutit pas sans\), lié \(même cause ou même défaut\) ou périphérique \(le reste\)[^.]*l'humain décide/,
+  );
+  assert.match(
+    lire(`${gabarit}AGENTS.md`),
+    /blocking \(the workstream cannot succeed without it\), related \(same cause or defect\) or peripheral \(the rest\)[^.]*the human decides/,
+  );
+  for (const dossier of [gabarit, ""]) {
+    const conduite = lire(`${dossier}docs/ia-first/8-conduct-rules.md`);
+    assert.match(conduite, /`Category: <blocking \| related \| peripheral> — <fact>`/);
+    assert.match(
+      conduite,
+      /blocking, the workstream cannot succeed without .*related, same cause or same defect .*peripheral, everything else/,
+    );
+    assert.match(conduite, /the decision stays the human's/);
+    assert.match(lire(`${dossier}docs/ia-first/7-starting-and-closing.md`), /category \(blocking, related or peripheral\)/);
+  }
 });
 
 test("QUA-036 : le rappel de BUILD et les règles de conduite disent la règle des limites — dans le cadre, traitée ; hors cadre, sondage avant VERIFY", () => {

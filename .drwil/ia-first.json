@@ -5618,6 +5618,43 @@
         ".drwil/ia-first.json"
       ],
       "degradable": false
+    },
+    {
+      "id": "tests-qua-358",
+      "name": "tests de QUA-358, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-358 packages/drwil/test/portable-polls.test.mjs",
+      "needsBuild": true,
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".claude/**",
+        "packages/drwil/templates/**",
+        "packages/drwil/src/cli-cursor.ts",
+        "packages/drwil/test/portable-polls.test.mjs",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-359",
+      "name": "tests de QUA-359, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-359 .githooks/state.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".claude/**",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false,
+      "needsBuild": true
     }
   ],
   "worktreeInstall": "npm ci",
