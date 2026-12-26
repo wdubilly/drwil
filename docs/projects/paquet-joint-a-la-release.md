@@ -14,6 +14,19 @@ files:
   - .drwil/ia-first.json
   - docs/contracts.md
   - docs/recipes/create-a-release.md
+  - docs/architecture.md
+  - .githooks/acceptance-sheet.mjs
+  - .githooks/acceptance-sheet-ci.mjs
+  - .githooks/acceptance-sheet.test.mjs
+  - .githooks/release-gesture-forge.mjs
+  - .githooks/create-release.test.mjs
+  - packages/drwil/templates/common/base/.githooks/acceptance-sheet.mjs
+  - packages/drwil/templates/common/base/.githooks/acceptance-sheet-ci.mjs
+  - packages/drwil/templates/common/base/.githooks/release-gesture-forge.mjs
+  - packages/drwil/templates/common/base/docs/recipes/create-a-release.md
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - packages/drwil/src/release-module.ts
+  - packages/drwil/CHANGELOG.md
   - docs/projects/kit-mechanics.md
   - docs/projects/pending.md
   - docs/projects/journal.md
@@ -45,9 +58,15 @@ Concerne le **dépôt** drwil seulement (`QUA-018`) : c'est lui qui publie le pa
 - Essai réel : la prochaine release, publiée depuis la page GitHub sans fichier, reçoit son paquet et s'installe par
   l'adresse du README [humain] — contrat `Manuel` à créer — `QUA-356`
 
+## Contrats modifiés
+
+- `QUA-268` — ancien critère : « tant qu'un OS exigé n'a pas de job de CI réussi qui a réellement lancé ses étapes de test sur le commit visé » — raison : un job vert étranger aux tests (CodeQL) suffisait à tenir son OS pour testé ; un OS n'est testé que par un job de la suite de tests (validé par le demandeur le 2026-12-26, réponse « Traiter maintenant » au sondage des limites)
+- `.githooks/acceptance-sheet.mjs` — la lecture des OS testés ne compte que les jobs de la suite de tests (validé par le demandeur le 2026-12-26, réponse « Traiter maintenant » au sondage des limites)
+
 ## 2. Hors périmètre
 
-- Le livrable (`packages/drwil/templates/`) : un projet adoptant n'a pas forcément de paquet npm.
+- Le livrable (`packages/drwil/templates/`), pour le paquet joint : un projet adoptant n'a pas forcément de paquet npm.
+  Seule la barrière de release (`QUA-268`), limite traitée dans ce chantier, y change.
 - La publication sur npm.
 - La création du tag ou de la release par la CI : le geste de publication reste humain.
 
@@ -69,6 +88,9 @@ Concerne le **dépôt** drwil seulement (`QUA-018`) : c'est lui qui publie le pa
 - 2026-12-25 (demandeur) : P2, une release publiée à la main ne passe pas par la barrière des trois systèmes
   (`QUA-268`) : le job attend la CI du tag, qui teste déjà les trois, avant de joindre le paquet.
 - 2026-12-25 (demandeur) : P3, priorité P1, en 0.11.4, pour qu'elle en profite.
+
+- 2026-12-26 (demandeur) : la limite de la barrière de release (`QUA-268`), tout job vert y valait un OS testé, est
+  traitée dans ce chantier (réponse « Traiter maintenant » au sondage des limites).
 
 ## 5. Points à trancher
 
