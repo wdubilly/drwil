@@ -27,7 +27,8 @@ included: a document unchanged since the latest tag must be recorded
 name between backticks), and a document still carrying skeleton text
 blocks the release; `.githooks/acceptance-sheet.mjs` (if present) writes
 the candidate's sheet (with `.githooks/acceptance-sheet-texts.mjs`
-(if present) and `.githooks/acceptance-sheet-works.mjs` (if present));
+(if present), `.githooks/acceptance-sheet-works.mjs` (if present) and
+`.githooks/acceptance-sheet-ci.mjs` (if present));
 `.githooks/release-verdict.mjs` (if present) and
 `.githooks/release-verdict-poll.mjs` (if present) record the human
 verdict; `.githooks/promote-release.mjs` (if present) promotes; and
@@ -72,9 +73,11 @@ release tag and on a manual run of the workflow.
 `node .githooks/create-release.mjs` (direct release or `--candidate`) and
 `node .githooks/promote-release.mjs` refuse,
 without creating any tag or release, as long as one of those OS has no
-successful CI job that really ran its test steps on the commit concerned
-(`HEAD`, or the candidate's commit); a job whose test steps were skipped
-never counts, nor in the acceptance sheet. The refusal names the missing
+successful job of the test suite that really ran its steps on the commit
+concerned (`HEAD`, or the candidate's commit); a job whose test steps were
+skipped never counts, nor in the acceptance sheet. The suite is
+`release.testJobs`, here `kit-tests` and its matrix: a green CodeQL proves
+no OS. The refusal names the missing
 OS and the command; `gh` unavailable is a refusal too, never a release
 guessed green; `--dry-run` says it without refusing. The setting is
 absent by default in the kit's template (an update never adds it). On
@@ -125,6 +128,27 @@ part on GitHub.
 5. Wrong version for once (miscalculated tag): delete the tag (`git tag
    -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`) and rerun once the
    fix is in place — never rewrite shared history.
+
+## A release published without its tarball (this repository)
+
+A release created from the GitHub page carries no file. On this repository,
+`.github/workflows/paquet-release.yml` (if present) starts when a release is
+published and attaches `drwil-X.Y.Z.tgz` itself (QUA-350 to QUA-355):
+
+- it waits for the CI of the tag, green on the three required OS (90 minutes
+  at most), then builds the tarball on the tag's commit, prints its sha256 and
+  attaches it; until then the release has no tarball, and the README address
+  answers 404;
+- a release that already carries the tarball is left as it is;
+- it fails, attaching nothing, when the CI of the tag is red or when the tag
+  is not `v` + the version of `packages/drwil/package.json` (a candidate
+  `vX.Y.Z-rc.N` included: `.githooks/create-release.mjs` attaches its tarball, so the
+  red run changes nothing).
+
+To catch up on a release already published, or after rerunning a red CI:
+`gh workflow run paquet-release.yml -f tag=vX.Y.Z` (or « Run workflow » on
+the Actions page). A tag with no CI run needs one first:
+`gh workflow run ia-first.yml --ref vX.Y.Z`.
 
 ## Acceptance before publication (candidate, verdict, promotion)
 

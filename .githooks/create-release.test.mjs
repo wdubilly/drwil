@@ -485,7 +485,7 @@ test("QUA-268 : HEAD détaché sans workflow déclaré — la commande de rattra
 
 test("QUA-268 : les trois OS exigés verts — la release est créée ; réglage absent — la CI n'est pas lue", posix, () => {
   const { racine, origine } = depotCandidat();
-  reglerMode(racine, EXIGES);
+  ecrire(racine, ".drwil/ia-first.json", JSON.stringify({ lang: "fr", ciFiles: [".github/workflows/ia-first.yml"], release: EXIGES }));
   const { appel, gh } = ghCi(racine, EXIGES.requiredOs);
   const r = lancer(racine, [], chemin({ npm: NPM_PACK, gh }));
   assert.equal(r.status, 0, r.stderr);

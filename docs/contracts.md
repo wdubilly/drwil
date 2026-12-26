@@ -2630,14 +2630,15 @@ régression sauf si la fiche active déclare le changement (section
 **Raison** : Le demandeur veut que le sondage d'abord soit une règle du kit, pas une mémoire de l'agent (décidé le 2026-11-06) ; preuve par un test en dur, pas une attestation de lisibilité.
 
 ## QUA-268 — Avec des OS exigés, la release et la promotion attendent leur CI verte sur le commit visé
-**Règle** : Livré à tout projet, avec le module de release installé par défaut (QUA-340). Avec `release.requiredOs` renseigné dans `.drwil/ia-first.json` (libellés de runner, par exemple `ubuntu-latest`), `node .githooks/create-release.mjs` (release directe ou `--candidate`) et `node .githooks/promote-release.mjs` refusent, sans tag ni release, tant qu'un OS exigé n'a pas de job de CI réussi qui a réellement lancé ses étapes de test sur le commit visé (HEAD, ou le commit de la candidate), et, sur GitHub, disent lesquels et la commande qui lance le workflow à la main ; sur GitLab, aucun OS n'est prouvable : le refus le dit, sans lecture ni commande `gh`, et demande de vider `release.requiredOs` pour publier ; `--dry-run` le dit sans refuser. Un job réussi dont la plupart des étapes propres ont été sautées ne compte jamais comme OS testé, ni pour la barrière ni dans la fiche de recette (« OS testés par la CI »). `gh` indisponible ou CI illisible : refus qui le dit, jamais une release devinée verte (QUA-013). Un réglage qui n'est pas une liste de libellés est refusé. Absent ou vide (défaut livré), la release est inchangée et la CI n'est pas lue ; une installation ou une mise à jour du kit ne l'ajoute jamais.
-**Périmètre** : `.githooks/acceptance-sheet.mjs` (`ciGate`, `testedOs`, `testedJob`), `.githooks/create-release.mjs`, `.githooks/promote-release.mjs` ; module de release livré dans la base du gabarit (`templates/common/base/.githooks/`) ; `packages/drwil/src/config-write.ts` (réglage `release` jamais complété).
-**Source de vérité** : `.githooks/acceptance-sheet.mjs` (`ciGate`).
-**Preuve** : tests en dur : barrière sur des réponses `gh` simulées (OS manquant, étapes sautées, CI illisible, réglage invalide, `--dry-run`, réglage absent sans lecture de la CI) ; release directe et candidate sur un vrai dépôt git temporaire (origin nu local, gh et npm simulés) : refus sans tag, création une fois les trois OS verts ; promotion refusée puis faite ; installation et réinstallation par `init` sans le réglage, réglage du projet gardé.
+**Règle** : Livré à tout projet, avec le module de release installé par défaut (QUA-340). Avec `release.requiredOs` renseigné dans `.drwil/ia-first.json` (libellés de runner, par exemple `ubuntu-latest`), `node .githooks/create-release.mjs` (release directe ou `--candidate`) et `node .githooks/promote-release.mjs` refusent, sans tag ni release, tant qu'un OS exigé n'a pas de job réussi de la suite de tests qui a réellement lancé ses étapes sur le commit visé (HEAD, ou le commit de la candidate), et, sur GitHub, disent lesquels et la commande qui lance le workflow à la main ; sur GitLab, aucun OS n'est prouvable : le refus le dit, sans lecture ni commande `gh`, et demande de vider `release.requiredOs` pour publier ; `--dry-run` le dit sans refuser. La suite de tests est désignée par `release.testJobs` (noms de jobs ; « tests » vaut aussi pour sa matrice, « tests (…) »), dans tout workflow : aucun autre job ne compte, et un job de la suite en échec, annulé ou en cours sur un OS l'écarte pour ce passage. Réglage absent ou vide (défaut livré, jamais ajouté par une installation ou une mise à jour) : seuls comptent les jobs d'un passage entièrement vert d'un workflow GitHub de `ciFiles` ; ni l'un ni l'autre, ou réglage qui n'est pas une liste de noms : refus qui dit quoi régler, sans lire la CI. Le message de la barrière dit toujours quels jobs ont été comptés ; la fiche de recette et le geste de release lisent la même suite. Un job réussi dont la plupart des étapes propres ont été sautées ne compte jamais comme OS testé, ni pour la barrière ni dans la fiche de recette (« OS testés par la CI »). `gh` indisponible ou CI illisible : refus qui le dit, jamais une release devinée verte (QUA-013). Un réglage qui n'est pas une liste de libellés est refusé. Absent ou vide (défaut livré), la release est inchangée et la CI n'est pas lue ; une installation ou une mise à jour du kit ne l'ajoute jamais.
+**Périmètre** : `.githooks/acceptance-sheet-ci.mjs` (`ciGate`, `testedOs`, `testedJob`), `.githooks/acceptance-sheet.mjs` (fiche de recette), `.githooks/create-release.mjs`, `.githooks/promote-release.mjs`, `.githooks/release-gesture-forge.mjs` (`waitRequiredOs`) ; module de release livré dans la base du gabarit (`templates/common/base/.githooks/`) ; `packages/drwil/src/config-write.ts` (réglage `release` jamais complété).
+**Source de vérité** : `.githooks/acceptance-sheet-ci.mjs` (`ciGate`).
+**Preuve** : tests en dur : barrière sur des réponses `gh` simulées (OS manquant, étapes sautées, CI illisible, réglage invalide, `--dry-run`, réglage absent sans lecture de la CI ; CodeQL vert et suite rouge sur le même OS, refusé avec et sans `release.testJobs` ; jobs nommés, matrice comprise, seuls comptés ; sans ce réglage, passage entièrement vert accepté, passage rouge ou job rouge toléré refusés ; aucune suite connue ou réglage invalide refusés sans lecture) ; release directe et candidate sur un vrai dépôt git temporaire (origin nu local, gh et npm simulés) : refus sans tag, création une fois les trois OS verts ; promotion refusée puis faite ; installation et réinstallation par `init` sans le réglage, réglage du projet gardé.
 **Contrôle** : `tests-qua-268`
 **Tests** : `.githooks/acceptance-sheet.test.mjs`, `.githooks/create-release.test.mjs`, `.githooks/promote-release.test.mjs`, `packages/drwil/test/config-write.test.mjs`
 **Origine** : ci-multi-os-a-la-release — « Avec le réglage des OS exigés renseigné dans `.drwil/ia-first.json`, `.githooks/create-release.mjs` (création directe ou candidate) et `.githooks/promote-release.mjs` refusent, sans rien créer, tant qu'un OS exigé n'a pas réellement lancé la suite avec succès sur le commit visé »
 **Raison** : Windows et macOS ne sont plus testés à chaque PR (QUA-045) : sans barrière, une release que Windows casserait partirait sans que personne ne l'ait vue (décidé le 2026-11-07, sondage « Barrière »).
+**Modifié** : 2026-12-26 — un OS n'est testé que par un job de la suite de tests ; ancien critère : « tant qu'un OS exigé n'a pas de job de CI réussi qui a réellement lancé ses étapes de test sur le commit visé » ; raison : un job vert étranger aux tests (CodeQL) suffisait à tenir son OS pour testé ; validé par le demandeur le 2026-12-26, réponse « Traiter maintenant » au sondage des limites (chantier paquet-joint-a-la-release).
 
 ## QUA-269 — Les trois CI retentent le téléchargement de gitleaks et cachent son archive vérifiée
 **Règle** : Livré à tout projet (CI GitHub et GitLab du gabarit) ; la CI de ce dépôt suit la même règle. Le téléchargement de gitleaks se remet de ses échecs passagers : nouvelles tentatives sur toute erreur, y compris une erreur HTTP (`--retry 5 --retry-all-errors`, dans `~/.curlrc` pour l'étape du dépôt, dont le texte est comparé à celui du banc par QUA-109). L'archive est cachée sous la version épinglée (clé `gitleaks-<version>-linux-x64`, sans hash) et sa somme sha256 publiée est vérifiée à chaque passe, cache lu ou non : une archive cachée altérée échoue, jamais un succès (QUA-013).
@@ -3428,3 +3429,63 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.githooks/scope-gate.test.mjs`
 **Origine** : trailer-colle-git-ancien — « Un message sans saut de ligne final reçoit un trailer `Drwil-Brief` que git relit, quelle que soit la version de git »
 **Raison** : `git merge` donne au hook un message sans saut de ligne final : en session cloud (git 2.43), la CI ne savait plus à quelle fiche rattacher le commit de fusion.
+
+## QUA-350 — Une release publiée sans paquet reçoit celui que la CI construit sur le commit de son tag
+**Règle** : Propre à ce dépôt (QUA-018). À la publication d'une release `vX.Y.Z`, `.github/workflows/paquet-release.yml` lance `.github/scripts/paquet-release.mjs`, qui construit `drwil-X.Y.Z.tgz` par `npm ci` puis `npm pack` dans une copie neuve du commit du tag, jamais sur un autre commit, affiche le commit et l'empreinte sha256, puis joint le paquet à la release. `npm` ne reçoit pas le jeton du job. Une release créée avec le jeton d'un autre workflow ne déclenche rien : c'est une règle de GitHub.
+**Périmètre** : `.github/scripts/paquet-release.mjs`, `.github/workflows/paquet-release.yml` ; rien n'est livré.
+**Source de vérité** : `.github/scripts/paquet-release.mjs` (`joindrePaquet`).
+**Preuve** : tests sur un vrai dépôt git temporaire dont le tag n'est pas le dernier commit, `gh` et `npm` simulés : contenu du tag joint, empreinte dite, jeton absent de l'environnement de `npm` ; déclencheur et étapes du workflow lus. Essayé à la main le 2026-12-26 sur v0.11.3, CI et tag réels, envoi simulé : même empreinte que le paquet publié. L'envoi réel relève de QUA-356.
+**Contrôle** : `tests-qua-350`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Une release `vX.Y.Z` publiée sans paquet reçoit `drwil-X.Y.Z.tgz`, construit par la CI sur le commit de son tag »
+**Raison** : La v0.11.3, publiée depuis la page GitHub, est restée plus d'une heure sans paquet : l'adresse d'installation du README répondait 404.
+
+## QUA-351 — Une release qui porte déjà son paquet n'est jamais modifiée
+**Règle** : Propre à ce dépôt. Si la release porte déjà `drwil-X.Y.Z.tgz`, `.github/scripts/paquet-release.mjs` ne construit rien, ne joint rien et réussit en le disant ; la présence est relue juste avant l'envoi, et l'envoi se fait sans `--clobber`. Un fichier de ce nom dont l'envoi est resté incomplet est un échec dit, jamais un remplacement.
+**Périmètre** : `.github/scripts/paquet-release.mjs`.
+**Source de vérité** : `.github/scripts/paquet-release.mjs` (`dejaJoint`).
+**Preuve** : tests avec un `gh` simulé : paquet présent au départ, joint par un autre pendant l'attente, envoi incomplet ; aucun envoi dans les trois cas.
+**Contrôle** : `tests-qua-351`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Une release qui porte déjà ce paquet n'est jamais modifiée : le paquet n'est ni remplacé ni doublé »
+**Raison** : `gh release create` avec un fichier publie la release paquet compris : le job part quand même et ne doit pas toucher à ce que l'humain a publié.
+
+## QUA-352 — Un tag dont la version n'est pas celle du paquet ne reçoit rien
+**Règle** : Propre à ce dépôt. `.github/scripts/paquet-release.mjs` échoue sans rien joindre, en disant pourquoi, quand le tag n'a pas la forme `vX.Y.Z` (vérifiée avant toute commande) ou n'est pas `v` suivi de la version de `packages/drwil/package.json` lue sur le commit du tag. Une candidate `vX.Y.Z-rc.N` est donc refusée : son paquet est joint par `.githooks/create-release.mjs` (QUA-051).
+**Périmètre** : `.github/scripts/paquet-release.mjs`.
+**Source de vérité** : `.github/scripts/paquet-release.mjs` (`joindrePaquet`).
+**Preuve** : tests : version différente, formes refusées (candidate, option, saut de ligne, commande) sans qu'aucune commande ne parte.
+**Contrôle** : `tests-qua-352`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Un tag dont la version n'est pas celle de `packages/drwil/package.json` ne reçoit rien, et le job échoue en disant pourquoi »
+**Raison** : Un paquet au nom d'une version et au contenu d'une autre tromperait celui qui l'installe.
+
+## QUA-353 — Rien n'est joint tant que la CI du tag n'est pas verte sur les trois systèmes
+**Règle** : Propre à ce dépôt. `.github/scripts/paquet-release.mjs` attend le dernier run de `.github/workflows/ia-first.yml` lancé pour ce tag sur son commit, et ne construit le paquet que si ce run est réussi et si chaque système de `release.requiredOs` y a un job `kit-tests` réussi qui a réellement joué ses tests (`testedJob`, QUA-268). Un run rouge ou annulé, ou un système non testé, fait échouer le job avec le lien du run ; une CI absente, en cours ou illisible s'attend, 90 minutes au plus, puis fait échouer le job. Un run vert d'une branche sur le même commit ne compte pas. Un `release.requiredOs` vide est un refus.
+**Périmètre** : `.github/scripts/paquet-release.mjs`, `release.requiredOs` de `.drwil/ia-first.json`.
+**Source de vérité** : `.github/scripts/paquet-release.mjs` (`etatCi`).
+**Preuve** : tests avec un `gh` simulé et une horloge simulée : attente (aucun run, run d'une autre branche, erreur HTTP, run en cours) puis paquet joint ; run rouge, annulé ou expiré malgré un ancien run vert ; système absent, sauté ou rapporté depuis une autre machine ; limite atteinte ; réglage vide.
+**Contrôle** : `tests-qua-353`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Tant que la suite du kit n'est pas verte sur les trois systèmes exigés pour le commit du tag, rien n'est joint : le job attend la CI du tag, puis joint le paquet ou échoue en le disant »
+**Raison** : Une release publiée à la main ne passe pas par la barrière de QUA-268 (décision P2 du demandeur, 2026-12-25).
+
+## QUA-354 — Le paquet d'une release déjà publiée se rattrape à la main, pour un tag donné
+**Règle** : Propre à ce dépôt. `.github/workflows/paquet-release.yml` se lance à la main avec un tag obligatoire et suit le même chemin, avec les mêmes refus (QUA-350 à QUA-353) ; le script vient du commit du workflow, le paquet du commit du tag, si bien qu'un tag antérieur au workflow se rattrape aussi.
+**Périmètre** : `.github/workflows/paquet-release.yml`, `.github/scripts/paquet-release.mjs`.
+**Source de vérité** : `.github/workflows/paquet-release.yml` (`workflow_dispatch`).
+**Preuve** : tests : entrée `tag` obligatoire du workflow ; script lancé en vrai processus avec `gh` et `npm` factices : paquet joint, refus en code 1 avec sa raison. Aucun lancement réel du workflow avant sa fusion : GitHub ne le propose que depuis la branche principale.
+**Contrôle** : `tests-qua-354`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Le job se relance à la main pour un tag donné, pour rattraper une release déjà publiée »
+**Raison** : Une release restée sans paquet demandait d'ouvrir un Codespace pour le construire et le joindre.
+
+## QUA-355 — Seul le job qui joint le paquet peut écrire sur les releases
+**Règle** : Propre à ce dépôt. `contents: write` n'est donné qu'au job `joindre-paquet` de `.github/workflows/paquet-release.yml`, jamais au workflow entier ; aucun autre workflow ne le demande et chacun garde ses droits déclarés. Aucune donnée de la release n'est interpolée dans une commande : le tag seul est lu, par une variable d'environnement ; ni titre ni note. Le jeton n'est pas laissé dans la copie du dépôt. Le job ne tourne pas sous un libellé de `release.requiredOs` : vert, il compterait comme système testé pour QUA-268.
+**Périmètre** : `.github/workflows/*.yml`.
+**Source de vérité** : `.github/workflows/paquet-release.yml`.
+**Preuve** : tests : droits déclarés de tous les workflows, au niveau du fichier et de chaque job, comparés à une liste en dur ; aucune expression `${{ }}` dans les commandes du workflow ; seul champ de la release lu : le tag. Non prouvé par un test : les droits par défaut du dépôt, réglés sur GitHub, qui valent pour un job sans droits déclarés (lecture seule, lu dans le journal de la CI de v0.11.3).
+**Contrôle** : `tests-qua-355`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Seul ce job a le droit d'écrire sur les releases ; les autres workflows gardent leurs droits »
+**Raison** : Le titre et la note d'une release sont du texte libre : passés au shell d'un job qui peut écrire, ils deviendraient des commandes (décision P1 du demandeur, 2026-12-25).

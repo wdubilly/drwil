@@ -4927,3 +4927,17 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## pr-sans-attendre-macos
 
 - **Preuve de clôture** : `docs/preuves/pr-sans-attendre-macos.md`.
+
+## 2026-12-26 — GitHub joint lui-même le paquet à chaque release (paquet-joint-a-la-release)
+
+- **Défaut** : la v0.11.3, publiée depuis la page GitHub, est restée plus d'une heure sans `drwil-0.11.3.tgz` : l'adresse d'installation du README répondait 404, et le paquet a été joint à la main.
+- **Ce qui est livré** (dépôt) : le workflow `.github/workflows/paquet-release.yml` part à chaque release publiée, ou à la main pour un tag. Il attend la CI du tag, verte sur les trois systèmes (90 minutes au plus), construit le paquet sur le commit du tag et le joint. Un paquet déjà là n'est jamais touché ; une version différente ou une CI rouge fait échouer le job, qui dit pourquoi. Contrats `QUA-350` à `QUA-355`.
+- **Limite traitée** (dépôt et livrable, sondage « Traiter maintenant » du 2026-12-26) : la barrière de release (`QUA-268`) tenait un système pour testé dès qu'un job vert quelconque y avait tourné, CodeQL compris. Elle ne compte plus que la suite de tests, nommée par `release.testJobs`, sinon les jobs d'un passage entièrement vert d'un workflow de `ciFiles`. La fiche de recette, la promotion et la release en un geste lisent la même chose.
+- **Cadrage changé** (demandeur, 2026-12-26) : l'essai réel sort du chantier, car il n'est possible qu'une fois le workflow fusionné ; il est suivi dans `docs/intentions/essais-reels-en-attente.md`. Critères acceptés de nouveau par le demandeur.
+- **Preuve** : `GOVERNANCE: PASS (CI pending)` en local, puis CI de la PR #502 verte sur le commit `794815d`, couvertures et paquet installé compris. Tests à `gh` et `npm` simulés. Script joué à la main sur la v0.11.3, vraie CI et vrai tag, envoi simulé : même sha256 que le paquet publié.
+- **Attestations** : `QUA-018` (périmètre dépôt ou livrable) et `QUA-348` (release en un geste), par le demandeur le 2026-12-26 depuis le chat.
+- **Limites connues** : le workflow n'a jamais tourné sur GitHub. Pour une candidate `vX.Y.Z-rc.N`, il échoue sans rien joindre ; `.githooks/create-release.mjs` joint déjà son paquet. Le passage réel de `QUA-348` n'a pas été rejoué, ce que le sondage disait. Sans `release.testJobs`, un job de lint dans un passage entièrement vert compte encore pour son système.
+
+## paquet-joint-a-la-release
+
+- **Preuve de clôture** : `docs/preuves/paquet-joint-a-la-release.md`.

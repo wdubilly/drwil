@@ -149,8 +149,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [IA] [P1] (0.11.4) GitHub joint lui-même le paquet à chaque release ; prêt, P1 à P3 tranchés (cadré le
-  2026-12-25) — `docs/projects/paquet-joint-a-la-release.md`.
 - [ ] [IA] [P1] (0.11.4) drwil programme et suit la fusion en session cloud, où GitHub refuse `gh pr` : repli sur l'API REST ;
   prêt, P1 à P4 tranchés, route de fusion essayée (cadré le 2026-12-25) — `docs/projects/fusion-en-session-cloud.md`.
 - [ ] [IA] [P0] (0.11.4) Une limite hors cadre dit son lien avec le problème (bloquant, lié, périphérique) et
@@ -257,6 +255,9 @@ En attente d'une décision (à affiner) ou d'un geste humain :
   décider — `docs/intentions/parite-des-outils-suites.md`.
 - [ ] [humain] [P2] Essais réels de l'attestation depuis la conversation, cinq outils, au fil des développements du
   demandeur — `docs/intentions/essais-reels-en-attente.md` (partie « ex-attestation-chat-essais-reels »).
+- [ ] [humain] [P1] (0.11.4) Essai réel du paquet joint : publier la prochaine release depuis la page GitHub sans fichier,
+  constater son paquet et l'installer — `docs/intentions/essais-reels-en-attente.md` (partie « le paquet joint à une vraie
+  release »).
 - [ ] [décision] [P3] Les formes PowerShell des hooks de repli jouées en CI —
   `docs/intentions/formes-powershell-des-hooks-non-jouees-en-ci.md`.
 - [ ] [décision] [P3] Un message de repli pour les hooks de Gemini sous Windows —

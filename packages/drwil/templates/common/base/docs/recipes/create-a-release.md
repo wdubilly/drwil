@@ -22,9 +22,9 @@ included: a document unchanged since the latest tag must be recorded
 name between backticks), and a document still carrying skeleton text
 blocks the release; `.githooks/acceptance-sheet.mjs` (if present) writes
 the candidate's sheet (with `.githooks/acceptance-sheet-texts.mjs`
-(if present) and `.githooks/acceptance-sheet-works.mjs` (if present));
-`.githooks/release-verdict.mjs` (if present) and
-`.githooks/release-verdict-poll.mjs` (if present) record the human
+(if present), `.githooks/acceptance-sheet-works.mjs` (if present) and
+`.githooks/acceptance-sheet-ci.mjs` (if present)); `.githooks/release-verdict.mjs`
+(if present) and `.githooks/release-verdict-poll.mjs` (if present) record the human
 verdict; `.githooks/promote-release.mjs` (if present) promotes; and
 `.githooks/recette-note.mjs` (if present) writes the acceptance note (with
 `.githooks/recette-note-texts.mjs` (if present)).
@@ -60,19 +60,21 @@ following ones, and never an npm publication (see « Assumed limits »).
 
 ## Required OS: green CI before the release
 
-Optional setting, absent by default (an update of the kit never adds
-it): `release.requiredOs` in `.drwil/ia-first.json`, a list of runner
-labels — e.g. `["ubuntu-latest", "windows-latest", "macos-latest"]` — for
-a project whose CI does not test every OS at each pull request. Once set,
-`node .githooks/create-release.mjs` (direct release or
-`--candidate`) and `node .githooks/promote-release.mjs` refuse, without creating any tag or release, as long
-as one of those OS has no successful CI job that really ran its test steps
-on the commit concerned (`HEAD`, or the candidate's commit); a job whose
-test steps were skipped never counts, nor in the acceptance sheet. The
-refusal names the missing OS and the command that runs the workflow by
-hand; `gh` unavailable is a refusal too, never a release guessed green;
-`--dry-run` says it without refusing. On GitLab no OS is provable: refused
-without calling `gh`; empty the setting to publish. On GitHub, then:
+Optional setting, absent by default (never added by an update):
+`release.requiredOs` in `.drwil/ia-first.json`, a list of runner labels (e.g.
+`["ubuntu-latest", "macos-latest"]`), when pull requests do not test every OS.
+Once set, `node .githooks/create-release.mjs` (direct release or
+`--candidate`) and `node .githooks/promote-release.mjs` refuse, without
+creating any tag or release, as long as one of those OS has no successful job
+of the test suite on the commit concerned (`HEAD`, or the candidate's commit);
+a job whose test steps were skipped never counts (nor in the sheet). Name the
+jobs of the suite in `release.testJobs`, e.g. `["tests"]` (matrix included):
+only they count. Without it, every job of a fully green run of the `ciFiles`
+workflow counts: set it if the suite is elsewhere or other jobs (lint) run on
+these OS. The refusal names the missing OS, the jobs counted and the command
+that runs the workflow; `gh` unavailable is a refusal too; `--dry-run` says it
+without refusing. On GitLab no OS is provable: refused; empty the setting to
+publish. On GitHub, then:
 
 1. Run the workflow on the commit to release:
    `gh workflow run <workflow file> --ref <branch>` (the workflow needs a

@@ -12,6 +12,13 @@ release renames this section to its version.
   --no-edit`) keeps a readable `Drwil-Brief` trailer with an old git (seen
   with 2.43): git hands the hook a message without a final newline, to which
   that version glued the trailer, so CI could not tell the commit's brief.
+- With `release.requiredOs` set, a green job unrelated to the tests (static
+  analysis, for instance) no longer proves its OS: it let a release through
+  with a red test suite. The new optional `release.testJobs` setting names
+  the jobs of the suite, the only ones counted. Without it, only a fully
+  green run of the workflow in `ciFiles` counts: a project whose suite is in
+  another workflow, or whose run is red elsewhere, is now refused, and the
+  message says which setting to fill in.
 
 ## 0.11.3 (2026-12-11)
 

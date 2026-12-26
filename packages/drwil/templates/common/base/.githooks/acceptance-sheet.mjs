@@ -6,16 +6,19 @@
 // automated non-regression already proved.
 // Imported by create-release.mjs (`--candidate`); release-verdict.mjs and promote-release.mjs read
 // the points and fingerprints back from the sheet attached to the pre-release. The messages are in
-// acceptance-sheet-texts.mjs, the workstreams and points in acceptance-sheet-works.mjs (re-exported).
+// acceptance-sheet-texts.mjs, the workstreams and points in acceptance-sheet-works.mjs, the OS tested by the CI
+// and the release barrier in acceptance-sheet-ci.mjs (re-exported).
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { config } from "./briefs.mjs";
 import { readContracts } from "./contracts.mjs";
+import { ciGate, ciOs, testedJob, testedOs } from "./acceptance-sheet-ci.mjs";
 import { fill, sheetTexts } from "./acceptance-sheet-texts.mjs";
 import { knownLimits, points, realTrials, repoUrl, sections, workstreams } from "./acceptance-sheet-works.mjs";
 
+export { ciGate, ciOs, testedJob, testedOs };
 export { fill, sheetTexts, knownLimits, points, realTrials, repoUrl, sections, workstreams };
 
 /**
@@ -73,59 +76,6 @@ export function provenByTest(root, verdict) {
       : [],
   );
   return (verdict?.results ?? []).filter((k) => k.status === "pass" && tested.has(k.id)).map(({ id, title }) => ({ id, title }));
-}
-
-const parse = (text, fallback) => {
-  try {
-    return JSON.parse(text ?? "");
-  } catch {
-    return fallback;
-  }
-};
-
-/**
- * A successful job tested its OS only when most of its own steps ran (QUA-268): a matrix job whose test
- * steps were skipped still concludes « success »; GitHub's set up, complete and post steps always run.
- */
-export function testedJob(job) {
-  const own = (job.steps ?? []).filter((s) => !/^(Set up job|Complete job|Post )/.test(s.name));
-  const ran = own.filter((s) => s.conclusion !== "skipped").length;
-  return job.conclusion === "success" && ran > own.length - ran;
-}
-
-/** Runner labels of the jobs that tested successfully on `sha` (gh), sorted; `unreadable` when gh did not answer. */
-export function testedOs(run, sha) {
-  const runs = parse(run("gh", ["run", "list", "--commit", sha, "--json", "databaseId", "--limit", "50"]), null);
-  const os = new Set();
-  let unreadable = !Array.isArray(runs);
-  for (const { databaseId } of unreadable ? [] : runs) {
-    const jobs = parse(run("gh", ["api", `repos/{owner}/{repo}/actions/runs/${databaseId}/jobs`]), {}).jobs;
-    if (!Array.isArray(jobs)) unreadable = true;
-    for (const j of jobs ?? []) if (testedJob(j)) for (const l of j.labels ?? []) os.add(l);
-  }
-  return { os: [...os].sort(), unreadable };
-}
-
-export const ciOs = (run, sha) => testedOs(run, sha).os;
-
-/** Release barrier (QUA-268): each OS of `release.requiredOs` tested green on `sha`; absent or empty, none. */
-export function ciGate(root, run, { sha, ref, dryRun = false, forge }) {
-  const T = sheetTexts(root);
-  const { release, ciFiles } = config(root);
-  const required = release?.requiredOs;
-  if (required === undefined || (Array.isArray(required) && !required.length)) return { ok: true, message: null };
-  let message = fill(T.gateBad, JSON.stringify(required));
-  const listed = Array.isArray(required) && required.every((o) => typeof o === "string" && o);
-  if (listed && forge === "gitlab") message = T.gateGitlab;
-  else if (listed) {
-    const { os, unreadable } = testedOs(run, sha);
-    const missing = required.filter((o) => !os.includes(o));
-    if (!missing.length) return { ok: true, message: fill(T.gateOk, sha.slice(0, 7), required.join(", ")) };
-    const wf = ciFiles?.map((f) => /^\.github\/workflows\/([^/]+\.ya?ml)$/.exec(f)?.[1]).find(Boolean) ?? "<workflow>";
-    const how = `gh workflow run ${wf} --ref ${ref}`;
-    message = fill(unreadable ? T.gateUnreadable : T.gateMissing, sha.slice(0, 7), missing.join(", "), how);
-  }
-  return dryRun ? { ok: true, message: fill(T.gateDryRun, message) } : { ok: false, message };
 }
 
 /** sha256 of a file, hexadecimal. */
@@ -192,7 +142,7 @@ export function buildSheet(root, { tag, version, from, tarballs, packages }, run
     points: points(version, works, verdict, T),
     verdict,
     proven: provenByTest(root, verdict),
-    os: ciOs(run, commit),
+    os: ciOs(run, commit, root),
     tarballs: tarballs ? tarballs.map((f) => ({ name: f.split(/[\\/]/).pop(), sha256: sha256(f) })) : null,
     packages,
   };
