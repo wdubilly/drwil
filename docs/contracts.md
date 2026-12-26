@@ -3428,3 +3428,73 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.githooks/scope-gate.test.mjs`
 **Origine** : trailer-colle-git-ancien — « Un message sans saut de ligne final reçoit un trailer `Drwil-Brief` que git relit, quelle que soit la version de git »
 **Raison** : `git merge` donne au hook un message sans saut de ligne final : en session cloud (git 2.43), la CI ne savait plus à quelle fiche rattacher le commit de fusion.
+
+## QUA-350 — Une release publiée sans paquet reçoit celui que la CI construit sur le commit de son tag
+**Règle** : Propre à ce dépôt (QUA-018). À la publication d'une release `vX.Y.Z`, `.github/workflows/paquet-release.yml` lance `.github/scripts/paquet-release.mjs`, qui construit `drwil-X.Y.Z.tgz` par `npm ci` puis `npm pack` dans une copie neuve du commit du tag, jamais sur un autre commit, affiche le commit et l'empreinte sha256, puis joint le paquet à la release. `npm` ne reçoit pas le jeton du job. Une release créée avec le jeton d'un autre workflow ne déclenche rien : c'est une règle de GitHub.
+**Périmètre** : `.github/scripts/paquet-release.mjs`, `.github/workflows/paquet-release.yml` ; rien n'est livré.
+**Source de vérité** : `.github/scripts/paquet-release.mjs` (`joindrePaquet`).
+**Preuve** : tests sur un vrai dépôt git temporaire dont le tag n'est pas le dernier commit, `gh` et `npm` simulés : contenu du tag joint, empreinte dite, jeton absent de l'environnement de `npm` ; déclencheur et étapes du workflow lus. Essayé à la main le 2026-12-26 sur v0.11.3, CI et tag réels, envoi simulé : même empreinte que le paquet publié. L'envoi réel relève de QUA-356.
+**Contrôle** : `tests-qua-350`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Une release `vX.Y.Z` publiée sans paquet reçoit `drwil-X.Y.Z.tgz`, construit par la CI sur le commit de son tag »
+**Raison** : La v0.11.3, publiée depuis la page GitHub, est restée plus d'une heure sans paquet : l'adresse d'installation du README répondait 404.
+
+## QUA-351 — Une release qui porte déjà son paquet n'est jamais modifiée
+**Règle** : Propre à ce dépôt. Si la release porte déjà `drwil-X.Y.Z.tgz`, `.github/scripts/paquet-release.mjs` ne construit rien, ne joint rien et réussit en le disant ; la présence est relue juste avant l'envoi, et l'envoi se fait sans `--clobber`. Un fichier de ce nom dont l'envoi est resté incomplet est un échec dit, jamais un remplacement.
+**Périmètre** : `.github/scripts/paquet-release.mjs`.
+**Source de vérité** : `.github/scripts/paquet-release.mjs` (`dejaJoint`).
+**Preuve** : tests avec un `gh` simulé : paquet présent au départ, joint par un autre pendant l'attente, envoi incomplet ; aucun envoi dans les trois cas.
+**Contrôle** : `tests-qua-351`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Une release qui porte déjà ce paquet n'est jamais modifiée : le paquet n'est ni remplacé ni doublé »
+**Raison** : `gh release create` avec un fichier publie la release paquet compris : le job part quand même et ne doit pas toucher à ce que l'humain a publié.
+
+## QUA-352 — Un tag dont la version n'est pas celle du paquet ne reçoit rien
+**Règle** : Propre à ce dépôt. `.github/scripts/paquet-release.mjs` échoue sans rien joindre, en disant pourquoi, quand le tag n'a pas la forme `vX.Y.Z` (vérifiée avant toute commande) ou n'est pas `v` suivi de la version de `packages/drwil/package.json` lue sur le commit du tag. Une candidate `vX.Y.Z-rc.N` est donc refusée : son paquet est joint par `.githooks/create-release.mjs` (QUA-051).
+**Périmètre** : `.github/scripts/paquet-release.mjs`.
+**Source de vérité** : `.github/scripts/paquet-release.mjs` (`joindrePaquet`).
+**Preuve** : tests : version différente, formes refusées (candidate, option, saut de ligne, commande) sans qu'aucune commande ne parte.
+**Contrôle** : `tests-qua-352`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Un tag dont la version n'est pas celle de `packages/drwil/package.json` ne reçoit rien, et le job échoue en disant pourquoi »
+**Raison** : Un paquet au nom d'une version et au contenu d'une autre tromperait celui qui l'installe.
+
+## QUA-353 — Rien n'est joint tant que la CI du tag n'est pas verte sur les trois systèmes
+**Règle** : Propre à ce dépôt. `.github/scripts/paquet-release.mjs` attend le dernier run de `.github/workflows/ia-first.yml` lancé pour ce tag sur son commit, et ne construit le paquet que si ce run est réussi et si chaque système de `release.requiredOs` y a un job `kit-tests` réussi qui a réellement joué ses tests (`testedJob`, QUA-268). Un run rouge ou annulé, ou un système non testé, fait échouer le job avec le lien du run ; une CI absente, en cours ou illisible s'attend, 90 minutes au plus, puis fait échouer le job. Un run vert d'une branche sur le même commit ne compte pas. Un `release.requiredOs` vide est un refus.
+**Périmètre** : `.github/scripts/paquet-release.mjs`, `release.requiredOs` de `.drwil/ia-first.json`.
+**Source de vérité** : `.github/scripts/paquet-release.mjs` (`etatCi`).
+**Preuve** : tests avec un `gh` simulé et une horloge simulée : attente (aucun run, run d'une autre branche, erreur HTTP, run en cours) puis paquet joint ; run rouge, annulé ou expiré malgré un ancien run vert ; système absent, sauté ou rapporté depuis une autre machine ; limite atteinte ; réglage vide.
+**Contrôle** : `tests-qua-353`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Tant que la suite du kit n'est pas verte sur les trois systèmes exigés pour le commit du tag, rien n'est joint : le job attend la CI du tag, puis joint le paquet ou échoue en le disant »
+**Raison** : Une release publiée à la main ne passe pas par la barrière de QUA-268 (décision P2 du demandeur, 2026-12-25).
+
+## QUA-354 — Le paquet d'une release déjà publiée se rattrape à la main, pour un tag donné
+**Règle** : Propre à ce dépôt. `.github/workflows/paquet-release.yml` se lance à la main avec un tag obligatoire et suit le même chemin, avec les mêmes refus (QUA-350 à QUA-353) ; le script vient du commit du workflow, le paquet du commit du tag, si bien qu'un tag antérieur au workflow se rattrape aussi.
+**Périmètre** : `.github/workflows/paquet-release.yml`, `.github/scripts/paquet-release.mjs`.
+**Source de vérité** : `.github/workflows/paquet-release.yml` (`workflow_dispatch`).
+**Preuve** : tests : entrée `tag` obligatoire du workflow ; script lancé en vrai processus avec `gh` et `npm` factices : paquet joint, refus en code 1 avec sa raison. Aucun lancement réel du workflow avant sa fusion : GitHub ne le propose que depuis la branche principale.
+**Contrôle** : `tests-qua-354`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Le job se relance à la main pour un tag donné, pour rattraper une release déjà publiée »
+**Raison** : Une release restée sans paquet demandait d'ouvrir un Codespace pour le construire et le joindre.
+
+## QUA-355 — Seul le job qui joint le paquet peut écrire sur les releases
+**Règle** : Propre à ce dépôt. `contents: write` n'est donné qu'au job `joindre-paquet` de `.github/workflows/paquet-release.yml`, jamais au workflow entier ; aucun autre workflow ne le demande et chacun garde ses droits déclarés. Aucune donnée de la release n'est interpolée dans une commande : le tag seul est lu, par une variable d'environnement ; ni titre ni note. Le jeton n'est pas laissé dans la copie du dépôt. Le job ne tourne pas sous un libellé de `release.requiredOs` : vert, il compterait comme système testé pour QUA-268.
+**Périmètre** : `.github/workflows/*.yml`.
+**Source de vérité** : `.github/workflows/paquet-release.yml`.
+**Preuve** : tests : droits déclarés de tous les workflows, au niveau du fichier et de chaque job, comparés à une liste en dur ; aucune expression `${{ }}` dans les commandes du workflow ; seul champ de la release lu : le tag. Non prouvé par un test : les droits par défaut du dépôt, réglés sur GitHub, qui valent pour un job sans droits déclarés (lecture seule, lu dans le journal de la CI de v0.11.3).
+**Contrôle** : `tests-qua-355`
+**Tests** : `.github/scripts/paquet-release.test.mjs`
+**Origine** : paquet-joint-a-la-release — « Seul ce job a le droit d'écrire sur les releases ; les autres workflows gardent leurs droits »
+**Raison** : Le titre et la note d'une release sont du texte libre : passés au shell d'un job qui peut écrire, ils deviendraient des commandes (décision P1 du demandeur, 2026-12-25).
+
+## QUA-356 — Une release publiée sans fichier depuis la page GitHub a reçu son paquet et s'installe
+**Règle** : Propre à ce dépôt. L'ajout automatique du paquet (QUA-350 à QUA-355) n'est tenu en réel qu'après une vraie release publiée depuis la page GitHub sans fichier, qui a reçu `drwil-X.Y.Z.tgz` du workflow et s'installe par l'adresse du README. Les tests à `gh` simulé ne le prouvent pas.
+**Périmètre** : `.github/workflows/paquet-release.yml`, `.github/scripts/paquet-release.mjs`.
+**Source de vérité** : `.github/workflows/paquet-release.yml`.
+**Preuve** : Humaine — seule une vraie publication montre que GitHub déclenche le workflow, lui accorde l'écriture et sert le fichier joint.
+**Manuel** : publier la prochaine release depuis la page GitHub sans y joindre de fichier ; constater, une fois la CI du tag verte, le paquet `drwil-X.Y.Z.tgz` sur la release ; l'installer dans un projet d'essai par l'adresse du README.
+**Couvre** : `.github/workflows/paquet-release.yml`, `.github/scripts/paquet-release.mjs`
+**Origine** : paquet-joint-a-la-release — « Essai réel : la prochaine release, publiée depuis la page GitHub sans fichier, reçoit son paquet et s'installe par l'adresse du README »
+**Raison** : `gh` n'a été que simulé pour l'envoi : annoncer le paquet joint sans publication réelle serait présumer la preuve.

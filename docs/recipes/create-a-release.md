@@ -126,6 +126,27 @@ part on GitHub.
    -d vX.Y.Z && git push origin :refs/tags/vX.Y.Z`) and rerun once the
    fix is in place — never rewrite shared history.
 
+## A release published without its tarball (this repository)
+
+A release created from the GitHub page carries no file. On this repository,
+`.github/workflows/paquet-release.yml` (if present) starts when a release is
+published and attaches `drwil-X.Y.Z.tgz` itself (QUA-350 to QUA-355):
+
+- it waits for the CI of the tag, green on the three required OS (90 minutes
+  at most), then builds the tarball on the tag's commit, prints its sha256 and
+  attaches it; until then the release has no tarball, and the README address
+  answers 404;
+- a release that already carries the tarball is left as it is;
+- it fails, attaching nothing, when the CI of the tag is red or when the tag
+  is not `v` + the version of `packages/drwil/package.json` (a candidate
+  `vX.Y.Z-rc.N` included: `.githooks/create-release.mjs` attaches its tarball, so the
+  red run changes nothing).
+
+To catch up on a release already published, or after rerunning a red CI:
+`gh workflow run paquet-release.yml -f tag=vX.Y.Z` (or « Run workflow » on
+the Actions page). A tag with no CI run needs one first:
+`gh workflow run ia-first.yml --ref vX.Y.Z`.
+
 ## Acceptance before publication (candidate, verdict, promotion)
 
 GitHub only: candidates, their verdict and their promotion are not

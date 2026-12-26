@@ -192,6 +192,9 @@ files:
   - .githooks/promote-release.mjs
   - .githooks/recette-note.mjs
   - .github/workflows/ia-first.yml
+  - .github/workflows/paquet-release.yml
+  - .github/scripts/paquet-release.mjs
+  - .github/scripts/paquet-release.test.mjs
   - .claude/settings.json
 -->
 
@@ -248,6 +251,12 @@ et la barrière de périmètre calculent les mêmes chemins. `.githooks/format-s
 sans rien réécrire. Propres au dépôt : `outils/recette-adoptant.mjs` rejoue une mise à jour réelle sur des copies
 d'adoptants, `outils/verifier-recette-reelle.mjs` rappelle, sans bloquer, une fiche d'installation sans recette réelle
 au lot 1. Règles : QUA-141, QUA-087, QUA-238, QUA-303, QUA-328 à QUA-331, non recopiées ici.
+
+## 7. Paquet joint à une release publiée sans lui
+
+Propre au dépôt : `.github/workflows/paquet-release.yml` part à la publication d'une release, ou à la main pour un tag,
+et lance `.github/scripts/paquet-release.mjs`, qui attend la CI du tag puis joint le paquet. Usage : la recette de
+release ; règles : QUA-350 à QUA-356, non recopiées ici.
 
 ## Reprise
 

@@ -1,0 +1,43 @@
+# Joint le paquet drwil-X.Y.Z.tgz à une release publiée sans lui, par exemple depuis la page GitHub (QUA-350 à QUA-355).
+# Propre à ce dépôt (QUA-018), jamais livré. Toute la logique est dans .github/scripts/paquet-release.mjs.
+name: paquet-release
+on:
+  release:
+    types: [published]
+  # Rattrapage d'une release déjà publiée : gh workflow run paquet-release.yml -f tag=vX.Y.Z
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag de la release à compléter (vX.Y.Z)"
+        type: string
+        required: true
+permissions:
+  contents: read
+# Deux passages sur le même tag se suivent, jamais en même temps : le second trouve le paquet du premier.
+concurrency:
+  group: paquet-release-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+jobs:
+  joindre-paquet:
+    # Pas `ubuntu-latest` : ce job ne teste rien, et la barrière de release (QUA-268) compte tout job vert à ce libellé.
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    # Seul job du dépôt qui peut écrire sur les releases (QUA-355) ; `actions: read` pour lire la CI du tag.
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      # Le script vient du commit du workflow ; le paquet, du commit du tag (copie faite par le script).
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # Le tag passe par l'environnement, jamais interpolé dans la commande.
+      - name: Attendre la CI du tag, puis joindre le paquet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: node .github/scripts/paquet-release.mjs

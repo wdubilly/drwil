@@ -5536,6 +5536,84 @@
         ".claude/hooks/prepared-poll.mjs"
       ],
       "degradable": false
+    },
+    {
+      "id": "tests-qua-350",
+      "name": "tests de QUA-350, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-350 .github/scripts/paquet-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".github/**",
+        ".githooks/**",
+        "!.githooks/*.test.mjs",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-351",
+      "name": "tests de QUA-351, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-351 .github/scripts/paquet-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".github/**",
+        ".githooks/**",
+        "!.githooks/*.test.mjs",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-352",
+      "name": "tests de QUA-352, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-352 .github/scripts/paquet-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".github/**",
+        ".githooks/**",
+        "!.githooks/*.test.mjs",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-353",
+      "name": "tests de QUA-353, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-353 .github/scripts/paquet-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".github/**",
+        ".githooks/**",
+        "!.githooks/*.test.mjs",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-354",
+      "name": "tests de QUA-354, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-354 .github/scripts/paquet-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".github/**",
+        ".githooks/**",
+        "!.githooks/*.test.mjs",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-355",
+      "name": "tests de QUA-355, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-355 .github/scripts/paquet-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".github/**",
+        ".githooks/**",
+        "!.githooks/*.test.mjs",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",

@@ -34,16 +34,16 @@ Concerne le **dépôt** drwil seulement (`QUA-018`) : c'est lui qui publie le pa
 ## Critères d'acceptation
 
 - Une release `vX.Y.Z` publiée sans paquet reçoit `drwil-X.Y.Z.tgz`, construit par la CI sur le commit de son tag —
-  contrat à créer
-- Une release qui porte déjà ce paquet n'est jamais modifiée : le paquet n'est ni remplacé ni doublé — contrat à créer
+  `QUA-350`
+- Une release qui porte déjà ce paquet n'est jamais modifiée : le paquet n'est ni remplacé ni doublé — `QUA-351`
 - Un tag dont la version n'est pas celle de `packages/drwil/package.json` ne reçoit rien, et le job échoue en disant
-  pourquoi — contrat à créer
+  pourquoi — `QUA-352`
 - Tant que la suite du kit n'est pas verte sur les trois systèmes exigés pour le commit du tag, rien n'est joint : le job
-  attend la CI du tag, puis joint le paquet ou échoue en le disant — contrat à créer
-- Le job se relance à la main pour un tag donné, pour rattraper une release déjà publiée — contrat à créer
-- Seul ce job a le droit d'écrire sur les releases ; les autres workflows gardent leurs droits — contrat à créer
+  attend la CI du tag, puis joint le paquet ou échoue en le disant — `QUA-353`
+- Le job se relance à la main pour un tag donné, pour rattraper une release déjà publiée — `QUA-354`
+- Seul ce job a le droit d'écrire sur les releases ; les autres workflows gardent leurs droits — `QUA-355`
 - Essai réel : la prochaine release, publiée depuis la page GitHub sans fichier, reçoit son paquet et s'installe par
-  l'adresse du README [humain] — contrat `Manuel` à créer
+  l'adresse du README [humain] — contrat `Manuel` à créer — `QUA-356`
 
 ## 2. Hors périmètre
 
@@ -82,5 +82,8 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-25) : cadré, aucun code écrit.
-- **Prochaine étape** : [humain] lancer le chantier (`/drwil-start`).
+- **Dernier état** (2026-12-26) : lot 1 fait. Script, workflow, contrats QUA-350 à QUA-356, recette. Essayé à la main sur
+  v0.11.3 avec la vraie CI et le vrai tag, envoi simulé : même empreinte sha256 que le paquet publié.
+- **Ambiguïté** : le job part aussi pour une candidate `vX.Y.Z-rc.N` et finit alors en échec, rien joint (lecture stricte
+  du critère sur la version) ; son paquet est joint par `.githooks/create-release.mjs`.
+- **Prochaine étape** : [humain] QUA-356, essai réel à la prochaine release (lot 2), possible seulement après la fusion.
