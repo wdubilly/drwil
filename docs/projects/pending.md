@@ -257,6 +257,9 @@ En attente d'une décision (à affiner) ou d'un geste humain :
   décider — `docs/intentions/parite-des-outils-suites.md`.
 - [ ] [humain] [P2] Essais réels de l'attestation depuis la conversation, cinq outils, au fil des développements du
   demandeur — `docs/intentions/essais-reels-en-attente.md` (partie « ex-attestation-chat-essais-reels »).
+- [ ] [humain] [P1] (0.11.4) Essai réel du paquet joint : publier la prochaine release depuis la page GitHub sans fichier,
+  constater son paquet et l'installer — `docs/intentions/essais-reels-en-attente.md` (partie « le paquet joint à une vraie
+  release »).
 - [ ] [décision] [P3] Les formes PowerShell des hooks de repli jouées en CI —
   `docs/intentions/formes-powershell-des-hooks-non-jouees-en-ci.md`.
 - [ ] [décision] [P3] Un message de repli pour les hooks de Gemini sous Windows —

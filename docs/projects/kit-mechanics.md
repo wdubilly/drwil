@@ -257,7 +257,7 @@ au lot 1. Règles : QUA-141, QUA-087, QUA-238, QUA-303, QUA-328 à QUA-331, non 
 
 Propre au dépôt : `.github/workflows/paquet-release.yml` part à la publication d'une release, ou à la main pour un tag,
 et lance `.github/scripts/paquet-release.mjs`, qui attend la CI du tag puis joint le paquet. Usage : la recette de
-release ; règles : QUA-350 à QUA-356, non recopiées ici.
+release ; règles : QUA-350 à QUA-355, non recopiées ici.
 
 ## Reprise
 

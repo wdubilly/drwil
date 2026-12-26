@@ -50,6 +50,12 @@ Le chantier a livré la reprise des verdicts en CI (QUA-250), la levée de « à
 (QUA-252) et la file qui attend une branche principale verte (QUA-251). Tout est prouvé par des
 tests, rien encore sur une vraie fusion ni sur un vrai GitLab.
 
+### le paquet joint à une vraie release publiée depuis la page GitHub
+
+Ajouté le 2026-12-26 — sorti du chantier « GitHub joint lui-même le paquet à chaque release » (décision du demandeur).
+
+Le workflow qui joint le paquet à une release (QUA-350 à QUA-355) n'est prouvé que par des tests où `gh` et `npm` sont simulés. L'essai : publier une release depuis la page GitHub sans y joindre de fichier, constater le paquet `drwil-X.Y.Z.tgz` une fois la CI du tag verte, puis l'installer dans un projet d'essai par l'adresse du README. Jusque-là, le déclenchement par GitHub, le droit d'écriture effectif et l'envoi ne sont pas tenus pour acquis.
+
 ## Existant
 
 Chaque partie garde l'existant relevé à sa date, non revérifié au ménage.
@@ -108,6 +114,10 @@ réglage `shards: N` (tranches parallèles GitHub et GitLab) et la reprise d'un 
 (QUA-288 à QUA-291), prouvés par un projet d'essai synthétique. Restent ouverts ici : la mesure réelle d'un gain
 (sur un projet adoptant) et l'essai sur un vrai GitLab.
 
+### le paquet joint à une vraie release publiée depuis la page GitHub
+
+Existant (relevé le 2026-12-26) : script joué à la main sur la v0.11.3, avec la vraie CI et le vrai tag, envoi simulé ; même sha256 que le paquet publié. Le workflow n'a jamais tourné sur GitHub.
+
 ## Questions à trancher
 
 - [décision] Mener ces essais au fil des développements du demandeur, ou les grouper avant une publication (0.12.0) ?
@@ -147,3 +157,7 @@ réglage `shards: N` (tranches parallèles GitHub et GitLab) et la reprise d'un 
   de la CI, la fusion programmée, le suivi de la CI de la branche principale après la fusion et
   l'issue d'alerte (déjà ouverte par le job `alert-if-ci-broken` du gabarit GitLab), pour que la
   fusion automatique et le verrou de QUA-251 y valent aussi (`glab` ou API v4, à trancher).
+
+### le paquet joint à une vraie release publiée depuis la page GitHub
+
+- [humain] Faire l'essai à la première release publiée après la fusion (0.11.4 prévue) et noter le résultat ici ; un défaut ouvre une fiche de correction.

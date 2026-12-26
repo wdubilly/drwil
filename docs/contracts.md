@@ -3489,13 +3489,3 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.github/scripts/paquet-release.test.mjs`
 **Origine** : paquet-joint-a-la-release — « Seul ce job a le droit d'écrire sur les releases ; les autres workflows gardent leurs droits »
 **Raison** : Le titre et la note d'une release sont du texte libre : passés au shell d'un job qui peut écrire, ils deviendraient des commandes (décision P1 du demandeur, 2026-12-25).
-
-## QUA-356 — Une release publiée sans fichier depuis la page GitHub a reçu son paquet et s'installe
-**Règle** : Propre à ce dépôt. L'ajout automatique du paquet (QUA-350 à QUA-355) n'est tenu en réel qu'après une vraie release publiée depuis la page GitHub sans fichier, qui a reçu `drwil-X.Y.Z.tgz` du workflow et s'installe par l'adresse du README. Les tests à `gh` simulé ne le prouvent pas.
-**Périmètre** : `.github/workflows/paquet-release.yml`, `.github/scripts/paquet-release.mjs`.
-**Source de vérité** : `.github/workflows/paquet-release.yml`.
-**Preuve** : Humaine — seule une vraie publication montre que GitHub déclenche le workflow, lui accorde l'écriture et sert le fichier joint.
-**Manuel** : publier la prochaine release depuis la page GitHub sans y joindre de fichier ; constater, une fois la CI du tag verte, le paquet `drwil-X.Y.Z.tgz` sur la release ; l'installer dans un projet d'essai par l'adresse du README.
-**Couvre** : `.github/workflows/paquet-release.yml`, `.github/scripts/paquet-release.mjs`
-**Origine** : paquet-joint-a-la-release — « Essai réel : la prochaine release, publiée depuis la page GitHub sans fichier, reçoit son paquet et s'installe par l'adresse du README »
-**Raison** : `gh` n'a été que simulé pour l'envoi : annoncer le paquet joint sans publication réelle serait présumer la preuve.
