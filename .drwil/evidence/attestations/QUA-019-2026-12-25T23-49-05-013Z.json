@@ -1,0 +1,31 @@
+{
+  "version": 4,
+  "contract": "QUA-019",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-25T23:49:05.013Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Sur une PR, kit-tests Windows et macOS, qui n'y testent rien, sont rapportés depuis Ubuntu au lieu de leur machine. Aucun test retiré ni sauté de plus : un tag de release et un lancement manuel testent toujours les vrais systèmes. Run manuel 51864375558 vert sur les vraies machines Ubuntu, Windows et macOS. Hooks joués, aucun contournement.",
+  "fingerprint": "9a2e478c815ac88214a5eefb820dba618bf143829fbfdc2e9a972ab91a1fcc54",
+  "proof": {},
+  "covers": [
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
+    ".github/workflows/ia-first.yml"
+  ],
+  "coverage": {
+    ".githooks/pre-commit": "e4716ca9b47a0f4a2d6f8b5d06cfa6a33b605064ff38b929ae3d0b1cb84ed50d",
+    ".githooks/pre-push": "4c227d3ddb75822e136e7fdf4d3b4f024957a153051fd59316cea4ca7129c79a",
+    ".github/workflows/ia-first.yml": "d17fab5b8208cb5d4db241e9113c7eabc785c5238d7d9dfed3279b7cad145f3f"
+  },
+  "commit": "8ea44098fce156aa0620aaa0677520173f24a7fd",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_012eVhfjbsxFA1VJw8JVvc6A",
+    "askedAt": "2026-12-25T23:46:13.965Z"
+  }
+}
