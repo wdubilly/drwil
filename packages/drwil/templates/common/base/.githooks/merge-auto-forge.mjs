@@ -2,6 +2,7 @@
 // gestures on GitHub (`gh`) and GitLab (`glab`), the change request always read in GitHub's shape `{ number, state, headRefName, mergeStateStatus, autoMergeRequest }`, so that the
 // merge sequence and its guarantees stay one code for both forges. The forge is chosen by close-checks' `changeForge`.
 import { spawnSync } from "node:child_process";
+import { withRest } from "./forge-rest.mjs";
 import { patient, settledByPrRun, traced } from "./pr-checks-early.mjs";
 export { patient, traced };
 
@@ -104,8 +105,8 @@ export function forgeClient(forge, { gh = ghRun, glab = glabRun } = {}) {
   };
 }
 
-/** `gh` (or `glab`, `tool`) with JSON output, cut at `timeout` ms; null when it fails, is cut or answers something unreadable. */
-export function ghJson(args, run = spawnSync, tool = "gh", timeout = FORGE_TIMEOUT_MS) {
+/** `gh` (or `glab`, `tool`) with JSON output, by REST when GraphQL is refused, cut at `timeout` ms; null when it fails, is cut or is unreadable. */
+export function ghJson(args, run = withRest(), tool = "gh", timeout = FORGE_TIMEOUT_MS) {
   const r = run(tool, args, { encoding: "utf8", timeout });
   // Cut at the limit: whatever it printed is partial, never a state (QUA-013).
   if (r.error || r.signal) return null;
@@ -117,10 +118,7 @@ export function ghJson(args, run = spawnSync, tool = "gh", timeout = FORGE_TIMEO
   }
 }
 
-/**
- * Bucket of one check of `statusCheckRollup`: a check run (status, conclusion) or a commit status
- * (state). Read from `gh pr view`, which every gh version knows (`gh pr checks --json` came later).
- */
+/** Bucket of one check of `statusCheckRollup`: a check run (status, conclusion) or a commit status (state). `gh pr checks --json` came later. */
 export function bucket(c) {
   if (c.state !== undefined)
     return c.state === "SUCCESS" ? "pass" : c.state === "EXPECTED" ? "queued" : c.state === "PENDING" ? "pending" : "fail";

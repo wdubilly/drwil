@@ -1,6 +1,6 @@
 # Projet : drwil programme et suit la fusion en session cloud
 
-**Statut** : cadré le 2026-12-25 — critères et contrats validés le même jour, lot 1 fait.
+**Statut** : cadré le 2026-12-25 — critères et contrats validés le même jour, lots 1 et 2 faits.
 **Risque** : HIGH
 **Maturité** : prêt
 
@@ -188,6 +188,22 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-25) : cadré, aucun code écrit ; la lecture REST, la programmation de la fusion et
-  son annulation sont essayées.
-- **Prochaine étape** : [humain] lancer le chantier (`/drwil-start`).
+- **Dernier état** (2026-12-26) : lot 2 fait. `pr-watch`, le suivi de la branche principale, l'issue d'alerte et les
+  branches fusionnées se lisent par REST quand GraphQL est refusé. Essai réel en session cloud,
+  `node .githooks/pr-watch.mjs 502` : PR vue fusionnée, CI de la branche principale verte, preuve écrite, code 0.
+- **Prochaine étape** : lot 3, programmation et annulation de la fusion.
+- **Le module `.githooks/forge-rest.mjs`, pour les lots 3 et 4** :
+  - `withRest(run)` enveloppe un lanceur de la forme de `spawnSync` : `gh` est toujours appelé d'abord, seul le refus
+    reconnu (`graphqlRefused`) est relu par REST, et la réponse a la forme de `gh … --json`. Traduits : `pr view`
+    (numéro, branche ou branche courante), `pr list --state merged`, `issue list`. Une option ou un champ non traduit
+    est un échec qui le nomme : le lot 4 ajoutera les siens dans `READS` et `restPr`.
+  - `restClient(run, options)` sert aux écritures : `api(...args)` lance `gh api` et lève une erreur sur tout échec,
+    `pages` lit une liste entière, `branch` donne la branche courante.
+  - Le refus a **deux libellés** : « HTTP 403: … » et, pour `gh issue list --search`, « status code: 403 … ».
+  - `ghRun` de `.githooks/merge-auto-forge.mjs` n'est **pas** branché : `merge-auto` et la release répondent comme
+    avant. Le lot 3 peut lancer `forgeRun("gh", args, { run: withRest() })` : `view` donnera `mergeStateStatus` et
+    `autoMergeRequest` ; `gh pr merge` et `gh pr update-branch` gardent leur refus, à remplacer par `api`.
+  - `ghRun` de `.githooks/close-branches.mjs` est branché, donc la réouverture lit déjà la PR par REST. Fusion
+    programmée : l'annulation par `gh pr merge --disable-auto` échoue encore et la réouverture est refusée. Rien de
+    programmé : elle aboutit. Ses tests avec GraphQL refusé (`QUA-116`) restent à écrire au lot 3.
+  - Limite : par REST, une PR venue d'un fork ne se retrouve pas par sa branche, seulement par son numéro.

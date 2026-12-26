@@ -1815,7 +1815,7 @@
     {
       "id": "tests-qua-100",
       "name": "tests de QUA-100, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-100 .githooks/pr-watch.test.mjs packages/drwil/test/guarantees.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-100 .githooks/pr-watch.test.mjs .githooks/forge-rest.test.mjs packages/drwil/test/guarantees.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
@@ -1827,6 +1827,7 @@
         ".drwil/ia-first.json",
         "!.githooks/*.test.mjs",
         ".githooks/pr-watch.test.mjs",
+        ".githooks/forge-rest.test.mjs",
         "!packages/drwil/test/*.test.mjs",
         "packages/drwil/test/guarantees.test.mjs",
         "!packages/drwil/CHANGELOG.md",
@@ -3772,7 +3773,7 @@
     {
       "id": "tests-qua-251",
       "name": "tests de QUA-251, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-251 .githooks/pr-watch.test.mjs .githooks/state.test.mjs .github/scripts/workflows-yaml.test.mjs packages/drwil/test/ci-shards.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-251 .githooks/pr-watch.test.mjs .githooks/forge-rest.test.mjs .githooks/state.test.mjs .github/scripts/workflows-yaml.test.mjs packages/drwil/test/ci-shards.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
