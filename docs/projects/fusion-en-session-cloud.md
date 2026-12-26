@@ -110,7 +110,7 @@ Les appels à remplacer, lus dans le gabarit :
   manque — `QUA-341`
 - `gh` complet (poste de l'humain, CI) et GitLab : mêmes commandes et mêmes verdicts qu'aujourd'hui — `QUA-161`
 - Essai réel en session cloud, sur une PR : fusion programmée par `merge-auto`, puis vue fusionnée par `pr-watch`
-  [humain] — contrat `Manuel` à créer
+  [humain] — `QUA-357`
 
 ## Contrats modifiés
 
@@ -190,9 +190,13 @@ Aucun.
 
 - **Dernier état** (2026-12-26) : lots 2 et 3 faits. GraphQL refusé, `pr-watch`, la branche principale, l'issue d'alerte
   et les branches fusionnées se lisent par REST ; `merge-auto` met à jour, programme et relit la PR ; la réouverture
-  annule puis relit. Écritures éprouvées par un `gh` simulé seulement : l'essai réel est le lot 5.
-- **Prochaine étape** : lot 4, la release (P3 : refus avant toute publication, avec le lien GitHub prérempli), puis la
-  ligne « Unreleased » de `packages/drwil/CHANGELOG.md` pour tout le chantier.
+  annule puis relit. Écritures éprouvées par un `gh` simulé seulement : l'essai réel est le lot 5 (`QUA-357`, à attester).
+- **Lot 4 arrêté, aucun code commité** : le refus ne tient pas dans le bloc scope. Le geste pousse sa branche avant son
+  premier appel à `gh` ; il faut donc une lecture GraphQL avant, au seul endroit du périmètre qui la permette (`forgeFor`),
+  mais `.githooks/release-gesture.test.mjs`, hors périmètre, exige qu'un `gh` complet ne reçoive aucun appel de plus.
+- **Prochaine étape** : accord du demandeur sur l'élargissement (le refus dès l'annonce, dans
+  `.githooks/release-gesture-plan.mjs`, et ses tests), puis le lot 4 et la ligne « Unreleased » de
+  `packages/drwil/CHANGELOG.md` pour tout le chantier.
 - **Le module `.githooks/forge-rest.mjs`, pour le lot 4** :
   - `withRest(run)` enveloppe un lanceur de la forme de `spawnSync` : `gh` est toujours appelé d'abord, seul le refus
     reconnu (`graphqlRefused`, deux libellés) passe par REST. Lectures (`READS`) : `pr view`, `pr list --state merged`,

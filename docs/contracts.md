@@ -3495,3 +3495,13 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.github/scripts/paquet-release.test.mjs`
 **Origine** : paquet-joint-a-la-release — « Seul ce job a le droit d'écrire sur les releases ; les autres workflows gardent leurs droits »
 **Raison** : Le titre et la note d'une release sont du texte libre : passés au shell d'un job qui peut écrire, ils deviendraient des commandes (décision P1 du demandeur, 2026-12-25).
+
+## QUA-357 — En session cloud, une fusion programmée par `merge-auto` a abouti, vue par `pr-watch`
+**Règle** : Livré à tout projet. Le repli REST de la programmation et du suivi d'une PR (QUA-100, QUA-161, QUA-162) n'est tenu en réel qu'après un vrai passage dans une session cloud de Claude Code où GraphQL est refusé : `merge-auto` programme la fusion et la relit, la PR fusionne seule, `pr-watch` la dit fusionnée. Les tests à `gh` simulé ne le prouvent pas.
+**Périmètre** : la programmation et le suivi d'une PR GitHub par REST ; hors GitLab, réouverture et release.
+**Source de vérité** : `.githooks/forge-rest.mjs`.
+**Preuve** : Humaine — seul un vrai passage montre que GitHub et la route `ccr/auto_merge` de l'environnement acceptent les appels du kit.
+**Manuel** : dans une session cloud où `gh pr view` est refusé (HTTP 403, GraphQL), sur une PR ouverte dont la CI n'est pas finie, lancer `node .githooks/merge-auto.mjs <numéro>` et constater qu'il dit la fusion programmée et que GitHub la montre ; puis `node .githooks/pr-watch.mjs <numéro>` jusqu'à « fusionnée », sans fusion à la main.
+**Couvre** : `.githooks/forge-rest.mjs`, `.githooks/merge-auto.mjs`, `.githooks/merge-auto-forge.mjs`, `.githooks/pr-watch.mjs`
+**Origine** : fusion-en-session-cloud — « Essai réel en session cloud, sur une PR : fusion programmée par `merge-auto`, puis vue fusionnée par `pr-watch` »
+**Raison** : La route est propre à l'environnement, absente de l'API publique de GitHub : elle peut changer sans que les tests simulés le voient.
