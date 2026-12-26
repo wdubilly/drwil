@@ -36,6 +36,7 @@ files:
   - .drwil/ia-first.json
   - docs/projects/kit-mechanics.md
   - docs/contracts.md
+  - docs/architecture.md
   - docs/projects/pending.md
   - docs/projects/journal.md
   - packages/drwil/CHANGELOG.md
@@ -130,6 +131,8 @@ Aucune garantie n'est retirée : le repli REST s'ajoute.
 - `.githooks/close-branches.mjs` — PR fusionnées lues par le repli REST (validé par le demandeur le 2026-12-25)
 - `.githooks/release-gesture-forge.mjs` — gestes de la release par le repli REST (validé par le demandeur le 2026-12-25)
 - `.githooks/create-release-version.mjs` — création de la release par le repli REST (validé par le demandeur le 2026-12-25)
+- `.githooks/state.test.mjs` — cas ajoutés : réouverture quand GraphQL est refusé, fusion annulée puis relue par REST, sinon refus (validé par le demandeur le 2026-12-26)
+- `.githooks/create-release.test.mjs` — cas ajoutés : release quand GraphQL est refusé, refus avant toute publication avec le lien GitHub prérempli (validé par le demandeur le 2026-12-26)
 
 ## 2. Hors périmètre
 
