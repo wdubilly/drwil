@@ -1,6 +1,6 @@
 # Projet : drwil programme et suit la fusion en session cloud
 
-**Statut** : cadré le 2026-12-25 — critères et contrats validés le même jour, lots 1 à 3 faits.
+**Statut** : cadré le 2026-12-25 — critères et contrats validés le même jour, lots 1 à 4 faits.
 **Risque** : HIGH
 **Maturité** : prêt
 
@@ -183,7 +183,9 @@ Aucune garantie n'est retirée : le repli REST s'ajoute.
   périmètre, sans cas retiré ni affaibli.
 - 2026-12-26 (réalisation) : l'accord prévoyait aussi un module neuf (release-by-hand). Il n'est pas créé : tout
   fichier livré nommé `release-*` doit figurer dans `packages/drwil/src/release-module.ts` (`QUA-340`), hors
-  périmètre. La fonction commune va dans `.githooks/create-release-version.mjs`, déjà importé par l'annonce.
+  périmètre. La fonction commune, `releaseBarred`, est dans `.githooks/release-gesture-plan.mjs` ;
+  `.githooks/create-release-version.mjs`, que ce fichier importe déjà et qui n'a plus la place (`QUA-001`), l'appelle
+  avant le tag. Les deux modules s'importent donc l'un l'autre, par des fonctions seulement.
 
 ## 5. Points à trancher
 
@@ -203,24 +205,24 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-26) : lots 2 et 3 faits. GraphQL refusé, `pr-watch`, la branche principale, l'issue d'alerte
-  et les branches fusionnées se lisent par REST ; `merge-auto` met à jour, programme et relit la PR ; la réouverture
-  annule puis relit. Écritures éprouvées par un `gh` simulé seulement : l'essai réel est le lot 5 (`QUA-357`, à attester).
-- **Lot 4 arrêté, aucun code commité** : le refus ne tient pas dans le bloc scope. Le geste pousse sa branche avant son
-  premier appel à `gh` ; il faut donc une lecture GraphQL avant, au seul endroit du périmètre qui la permette (`forgeFor`),
-  mais `.githooks/release-gesture.test.mjs`, hors périmètre, exige qu'un `gh` complet ne reçoive aucun appel de plus.
-- **Prochaine étape** : accord du demandeur sur l'élargissement (le refus dès l'annonce, dans
-  `.githooks/release-gesture-plan.mjs`, et ses tests), puis le lot 4 et la ligne « Unreleased » de
-  `packages/drwil/CHANGELOG.md` pour tout le chantier.
-- **Le module `.githooks/forge-rest.mjs`, pour le lot 4** :
+- **Dernier état** (2026-12-26) : lots 2, 3 et 4 faits. GraphQL refusé, `pr-watch`, la branche principale, l'issue
+  d'alerte et les branches fusionnées se lisent par REST ; `merge-auto` met à jour, programme et relit la PR ; la
+  réouverture annule puis relit ; la release est refusée dès l'annonce, et avant le tag si `create-release` est lancé
+  seul, avec les étapes de l'humain et la page GitHub préremplie. Écritures éprouvées par un `gh` simulé seulement :
+  l'essai réel est le lot 5 (`QUA-357`, à attester).
+- **À rejuger** : `QUA-348` (release réussie en réel) couvre `.githooks/release-gesture-plan.mjs`. Hors session cloud,
+  le chemin de la release ne gagne qu'une lecture de variable d'environnement : mêmes appels à `gh`, dans le même
+  ordre. En session cloud sur GitHub, une lecture de plus (`gh pr list`) à chaque annonce, et un arrêt si elle est refusée.
+- **Prochaine étape** : vérification complète, attestations, clôture.
+- **Le module `.githooks/forge-rest.mjs`** :
   - `withRest(run)` enveloppe un lanceur de la forme de `spawnSync` : `gh` est toujours appelé d'abord, seul le refus
     reconnu (`graphqlRefused`, deux libellés) passe par REST. Lectures (`READS`) : `pr view`, `pr list --state merged`,
     `issue list`, dans la forme de `gh … --json` ; une option ou un champ non traduit est un échec qui le nomme.
   - Écritures (`WRITES`) : `pr update-branch <n>`, `pr merge <n> --auto --merge`, `pr merge <n> --disable-auto`, ces
     arguments exacts. Le résultat porte `rest: true`, et `refused` en cas d'échec : vrai pour un refus (403, 404, 405,
     409, 410, 422), faux pour réseau, authentification, quota ou panne. Toute autre écriture garde le refus de GraphQL.
-  - `ghRun` de `.githooks/merge-auto-forge.mjs`, celui de la release, n'est **pas** branché : la release répond comme
-    avant. `merge-auto` a son propre lanceur, `ghOrRest`. Le lot 4 branche le sien, ou appelle `restClient`.
+  - `ghRun` de `.githooks/merge-auto-forge.mjs`, celui de la release, n'est **pas** branché : la release est refusée, jamais
+    traduite. `merge-auto` a son propre lanceur, `ghOrRest`.
   - REST garde `auto_merge` rempli sur une PR **fusionnée** (PR #496 et #497) : lire `state` avant `autoMergeRequest`.
   - `gh pr merge <n> --merge --match-head-commit` de la release n'a volontairement pas de traduction : une fusion
     directe n'est permise qu'au geste de release, sur la réponse de l'humain.

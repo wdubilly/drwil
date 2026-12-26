@@ -20,11 +20,14 @@ import { context, prepareTransition, readState, validateState } from "./state.mj
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+// Une session cloud pose cette variable, la CI non : chaque cas qui en dépend la pose lui-même (QUA-341).
+delete process.env.CLAUDE_CODE_REMOTE;
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const CWD = process.cwd();
 let dossiers = [];
 afterEach(() => {
+  delete process.env.CLAUDE_CODE_REMOTE;
   process.chdir(CWD);
   for (const d of dossiers) rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   dossiers = [];
@@ -602,4 +605,34 @@ test("QUA-345 une reprise sans branche de release laissée n'en nomme aucune ; u
   git(suffixee.racine, "branch", "release/v1.1.0-2");
   poser(suffixee, { ...accordDe(suffixee), digest: perime, pid: pidMort() });
   assert.match((await runAgreed(suffixee.racine, suffixee.deps)).message, /interrompue a laissé : release\/v1\.1\.0-2 /);
+});
+
+test("QUA-344 QUA-341 session cloud, GraphQL refusé : aucune question posée, aucun accord enregistré, l'accord ancien rendu", async () => {
+  const p = projet();
+  const { data } = releasePoll(p.racine);
+  const gh = (a) =>
+    a[0] === "api"
+      ? { status: 0, stdout: '{"html_url":"https://github.com/o/r"}', stderr: "" }
+      : { status: 1, stdout: "", stderr: "HTTP 403: GitHub GraphQL is not available from Claude Code sessions" };
+  const refus =
+    /GitHub refuse GraphQL à cette session[\s\S]*https:\/\/github\.com\/o\/r\/releases\/new\?tag=v1\.1\.0&target=master&title=v1\.1\.0$/;
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  const sondage = releasePoll(p.racine, { gh });
+  assert.equal(sondage.code, 1);
+  assert.equal(sondage.poll, undefined);
+  assert.match(sondage.message, refus);
+  const ask = () => assert.fail("question posée");
+  assert.match((await agreeAtTerminal(p.racine, { tty: true, ask, gh, log: ask })).message, refus);
+  assert.match(agreementFromPoll(p.racine, data, { gh }).message, refus);
+  assert.equal(readAgreement(p.racine), null);
+  // L'accord donné avant, ailleurs : le lancement le refuse et l'efface, sans rien publier.
+  delete process.env.CLAUDE_CODE_REMOTE;
+  assert.equal(agreementFromPoll(p.racine, data).code, 0);
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  const r = await runAgreed(p.racine, { ...p.deps, gh });
+  assert.equal(r.code, 1);
+  assert.match(r.message, refus);
+  assert.deepEqual(p.publications, []);
+  assert.deepEqual(p.tags(), ["v1.0.0"]);
+  assert.equal(readAgreement(p.racine), null);
 });

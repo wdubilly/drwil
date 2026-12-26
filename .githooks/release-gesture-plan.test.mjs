@@ -4,15 +4,18 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { announcement, isReleaseDocument, prepare, proposeVersion } from "./release-gesture-plan.mjs";
+import { announcement, isReleaseDocument, prepare, proposeVersion, releaseBarred } from "./release-gesture-plan.mjs";
 import { gestureLang, gestureTexts, TEXTS } from "./release-gesture-texts.mjs";
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+// Une session cloud pose cette variable, la CI non : chaque cas qui en dépend la pose lui-même (QUA-341).
+delete process.env.CLAUDE_CODE_REMOTE;
 
 const CWD = process.cwd();
 let dossiers = [];
 afterEach(() => {
+  delete process.env.CLAUDE_CODE_REMOTE;
   process.chdir(CWD);
   for (const d of dossiers) rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   dossiers = [];
@@ -152,4 +155,102 @@ test("QUA-341 la date du changelog ne change pas l'empreinte ; l'annonce sans ta
   assert.notDeepEqual(a.edits, b.edits);
   ecrire(racine, ".drwil/ia-first.json", "{ illisible");
   assert.equal(gestureLang(racine), "fr");
+});
+
+/** Les deux libellés du refus de GraphQL, relevés en session cloud (gh 2.89.0). */
+const REFUS_GRAPHQL = [
+  "HTTP 403: GitHub GraphQL is not available from Claude Code sessions; use the REST API (https://api.github.com/graphql)",
+  'non-200 OK status code: 403 Forbidden body: "{\\"message\\":\\"GitHub GraphQL is not available from Claude Code sessions\\"}"',
+];
+const PAGE = "https://github.com/o/r/releases/new?tag=v1.1.0&target=master&title=v1.1.0";
+/** Un `gh` de session cloud, GraphQL refusé (`refus`) et REST accepté, qui note ses appels ; `page` : la réponse de REST. */
+function ghCloud(refus, page = { status: 0, stdout: '{"html_url":"https://github.com/o/r"}', stderr: "" }) {
+  const appels = [];
+  const gh = (a) => {
+    appels.push(a.join(" "));
+    return a[0] === "api" ? page : { status: 1, stdout: "", stderr: refus };
+  };
+  return { gh, appels };
+}
+/** Un projet publié en v1.0.0, avec un commit à publier ; `paquet` : une version à commiter avant le tag. */
+function aPublier({ paquet = true, lang = "fr" } = {}) {
+  const d = depot({ lang });
+  if (paquet) {
+    ecrire(d.racine, "package.json", JSON.stringify({ name: "a", version: "1.0.0" }));
+    ecrire(d.racine, "CHANGELOG.md", "# Journal\n\n## Unreleased\n\n- une nouveauté\n");
+  }
+  d.publier("chore: base");
+  git(d.racine, "tag", "v1.0.0");
+  d.publier("feat: une nouveauté");
+  return d;
+}
+
+test("QUA-341 session cloud : GraphQL refusé, sous ses deux libellés — l'annonce est refusée, l'humain a ses étapes puis la page", () => {
+  const { racine, origine } = aPublier();
+  const vu = () => [
+    git(racine, "rev-parse", "HEAD"),
+    git(racine, "branch"),
+    git(racine, "status", "--porcelain"),
+    git(origine, "show-ref"),
+  ];
+  const avant = vu();
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  for (const refus of REFUS_GRAPHQL) {
+    const { gh, appels } = ghCloud(refus);
+    const dit = cause(racine, { gh });
+    assert.match(dit, /^GitHub refuse GraphQL à cette session.*ni pousser le tag v1\.1\.0 ni créer sa release/);
+    assert.match(dit, /\n- mettre la version v1\.1\.0 sur master par une PR.*n'y est pas encore \(package\.json, CHANGELOG\.md\)/);
+    assert.match(dit, /\n- sur master à jour, sa CI verte, lancer « node \.githooks\/create-release\.mjs --dry-run »/);
+    assert.ok(dit.endsWith(`\n- alors seulement, publier depuis ${PAGE}`), dit);
+    assert.ok(dit.indexOf("par une PR") < dit.indexOf("--dry-run"), dit);
+    assert.deepEqual(appels, ["pr list --limit 1 --json number", "api repos/{owner}/{repo}"], "deux lectures, aucune écriture");
+  }
+  assert.deepEqual(vu(), avant);
+});
+
+test("QUA-341 session cloud : sans commit de version, pas de PR à faire ; la page non lue est dite ; en anglais aussi", () => {
+  const { racine } = aPublier({ paquet: false, lang: "en" });
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  const dit = cause(racine, { gh: ghCloud(REFUS_GRAPHQL[0]).gh });
+  assert.match(dit, /^GitHub refuses GraphQL to this session/);
+  assert.doesNotMatch(dit, /pull request/);
+  assert.ok(dit.endsWith(PAGE), dit);
+  const panne = { status: 1, stdout: "", stderr: "error connecting to api.github.com" };
+  assert.match(
+    cause(racine, { gh: ghCloud(REFUS_GRAPHQL[0], panne).gh }),
+    /"Releases" page .*\(link not read: error connecting to api\.github\.com\)$/,
+  );
+  // Ni main ni master : la page vise la branche courante.
+  git(racine, "branch", "-m", "master", "tronc");
+  assert.match(releaseBarred("v1.1.0", { gh: ghCloud(REFUS_GRAPHQL[0]).gh }), /releases\/new\?tag=v1\.1\.0&target=tronc&title=v1\.1\.0$/);
+});
+
+test("QUA-341 hors session cloud, sur GitLab ou déjà refusée pour une autre cause : l'annonce n'appelle pas gh", () => {
+  const { racine, publier } = aPublier();
+  const gh = () => assert.fail("gh appelé");
+  for (const valeur of [undefined, "false", ""]) {
+    if (valeur !== undefined) process.env.CLAUDE_CODE_REMOTE = valeur;
+    assert.equal(prepare(racine, { gh }).plan.version, "v1.1.0");
+  }
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  ecrire(racine, "x.js", "x");
+  assert.match(cause(racine, { gh }), /x\.js/);
+  rmSync(join(racine, "x.js"));
+  ecrire(racine, ".gitlab-ci.yml", "a: 1\n");
+  publier("chore: gitlab");
+  assert.equal(prepare(racine, { gh }).plan.forge, "gitlab");
+});
+
+test("QUA-341 session cloud : réseau, authentification, quota ou délai ne sont pas dits « GraphQL refusé », l'annonce est la même", () => {
+  const { racine } = aPublier();
+  const attendu = prepare(racine).plan;
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  for (const r of [
+    { status: 1, stdout: "", stderr: "error connecting to api.github.com" },
+    { status: 1, stdout: "", stderr: "HTTP 401: Bad credentials (https://api.github.com/graphql)" },
+    { status: 1, stdout: "", stderr: "HTTP 403: API rate limit exceeded (https://api.github.com/graphql)" },
+    { status: null, stdout: "", stderr: "gh : délai de 60 s dépassé (time limit reached)" },
+    { status: 0, stdout: "[]", stderr: "" },
+  ])
+    assert.deepEqual(prepare(racine, { gh: () => r }).plan, attendu, r.stderr);
 });

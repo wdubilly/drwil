@@ -11,12 +11,15 @@ import { gestureTexts, TEXTS } from "./release-gesture-texts.mjs";
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+// Une session cloud pose cette variable, la CI non : chaque cas qui en dépend la pose lui-même (QUA-341).
+delete process.env.CLAUDE_CODE_REMOTE;
 
 const posix = { skip: process.platform === "win32" ? "forge simulée en script sh" : false };
 const ICI = dirname(fileURLToPath(import.meta.url));
 const [PATH, CWD] = [process.env.PATH, process.cwd()];
 let dossiers = [];
 afterEach(() => {
+  delete process.env.CLAUDE_CODE_REMOTE;
   process.env.PATH = PATH;
   delete process.env.FORGE_SIMULEE;
   process.chdir(CWD);
@@ -39,7 +42,7 @@ function git(racine, ...args) {
 }
 
 // La forge simulée : un `gh` qui tient son état dans un fichier et fusionne pour de bon dans l'origin nu.
-// Réglages (champ `regles`) : ci, mainCi, os, tag, release, mergeRefuse, avance, autreContenu.
+// Réglages (champ `regles`) : ci, mainCi, os, tag, release, mergeRefuse, avance, autreContenu, graphqlRefuse.
 const FAUX_GH = `
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -57,6 +60,9 @@ const echec = (texte) => { process.stderr.write(texte); fin(undefined, 1); };
 etat.appels.push(a.join(" "));
 const option = (nom) => a[a.indexOf(nom) + 1];
 const [x, y] = a;
+if (x === "api" && y === "repos/{owner}/{repo}") fin({ html_url: "https://github.com/o/r" });
+if (regles.graphqlRefuse && x !== "api") echec("HTTP 403: GitHub GraphQL is not available from Claude Code sessions");
+if (x === "pr" && y === "list") fin([]);
 if (x === "pr" && y === "create") {
   etat.pr = { branche: option("--head"), corps: option("--body"), etat: "OPEN" };
   if (regles.prRefusee) echec("pas de droit");
@@ -471,4 +477,30 @@ test("QUA-341 arrêt sûr — retour impossible sur la branche principale : dit,
   const r = await geste(p.racine, { forge });
   arret(r, p, /rouge/);
   assert.match(r.message, /L'arbre de travail n'a pas pu être remis sur master/);
+});
+
+test("QUA-341 session cloud — GraphQL refusé : ni l'annonce ni le geste n'ont d'effet, même avec un accord déjà donné", posix, async () => {
+  const p = projet({ regles: { graphqlRefuse: true } });
+  const agreement = accord(p.racine);
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  const [dits, refuses] = [[], []];
+  assert.equal(main(p.racine, { log: (l) => dits.push(l), error: (l) => refuses.push(l) }), 1);
+  assert.deepEqual(dits, []);
+  assert.match(refuses.join("\n"), /GitHub refuse GraphQL à cette session/);
+  const distant = git(p.origine, "show-ref");
+  arret(await geste(p.racine, { agreement, publish: () => assert.fail("publication lancée") }), p, /GitHub refuse GraphQL à cette session/);
+  assert.equal(git(p.origine, "show-ref"), distant, "aucune branche envoyée");
+  assert.equal(git(p.racine, "branch", "--format=%(refname:short)"), "master");
+  assert.ok(
+    p.etat().appels.every((a) => a.startsWith("pr list ") || a === "api repos/{owner}/{repo}"),
+    p.etat().appels.join("\n"),
+  );
+});
+
+test("QUA-341 session cloud — gh complet : le geste va jusqu'à la release, comme ailleurs", posix, async () => {
+  const p = projet();
+  process.env.CLAUDE_CODE_REMOTE = "true";
+  const r = await geste(p.racine);
+  assert.equal(r.code, 0, r.message);
+  assert.deepEqual(tags(p.origine), ["v1.0.0", "v1.1.0"]);
 });

@@ -6,6 +6,8 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fill, texts } from "./create-release-texts.mjs";
+// The plan imports this file back: used only inside functions, on both sides.
+import { releaseBarred } from "./release-gesture-plan.mjs";
 
 export function git(args) {
   return execFileSync("git", args, { encoding: "utf8" }).trim();
@@ -170,16 +172,21 @@ export function releaseCommand(forge, tag, tarballs = [], notes) {
   return { name: "GitHub", tool: "gh", args: ["release", "create", tag, ...tarballs, "--title", tag, "--notes-file", notes] };
 }
 
-/** Posts the annotated tag and pushes it; a push that fails removes the local tag and refuses. */
+/** Posts the annotated tag and pushes it; barred, no tag at all; a push that fails removes the local tag and refuses. */
 export function pushTag(tag, message, T) {
+  const refuse = (cause) => {
+    console.error(fill(T.refused, cause));
+    process.exitCode = 1;
+    return false;
+  };
+  const barred = releaseBarred(tag);
+  if (barred) return refuse(barred);
   git(["tag", "-a", tag, "-m", message]);
   try {
     git(["push", "origin", tag]);
   } catch (e) {
     git(["tag", "-d", tag]);
-    console.error(fill(T.refused, fill(T.tagNotPushed, tag, e.message)));
-    process.exitCode = 1;
-    return false;
+    return refuse(fill(T.tagNotPushed, tag, e.message));
   }
   console.log(fill(T.pushed, tag));
   return true;
