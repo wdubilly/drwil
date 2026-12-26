@@ -8,6 +8,7 @@ import { PUBLISHED_RELEASE_FILES } from "./release-module-published.js";
 import { fill, type MessageLang } from "./i18n.js";
 
 export const RELEASE_MODULE = [
+  "acceptance-sheet-ci.mjs",
   "acceptance-sheet-texts.mjs",
   "acceptance-sheet-works.mjs",
   "acceptance-sheet.mjs",

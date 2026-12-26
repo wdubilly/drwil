@@ -3,7 +3,7 @@
 // cause to stop, never a go (QUA-013). One client per forge, same methods: GitHub (`gh`) here, GitLab (`glab`) in
 // release-gesture-gitlab.mjs (QUA-347).
 import { config } from "./briefs.mjs";
-import { testedOs } from "./acceptance-sheet.mjs";
+import { countedJobs, testedOs } from "./acceptance-sheet-ci.mjs";
 import { ghRun } from "./merge-auto-forge.mjs";
 import { ALERT_TITLE } from "./pr-watch-main.mjs";
 import { texts as watchTexts, watch } from "./pr-watch.mjs";
@@ -125,8 +125,9 @@ export function githubForge(options) {
     async waitRequiredOs({ sha, main, required, run }) {
       // A malformed or empty setting is create-release's to judge: it refuses before any tag.
       if (!Array.isArray(required) || !required.length || !required.every((o) => typeof o === "string" && o)) return null;
+      const untested = () => fill(T.osMissing, short(sha), `${left.join(", ")} (${countedJobs(root)})`);
       const missing = () => {
-        const { os } = testedOs(run, sha);
+        const { os } = testedOs(run, sha, root);
         return required.filter((o) => !os.includes(o));
       };
       let left = missing();
@@ -143,17 +144,14 @@ export function githubForge(options) {
       const before = new Set(listed.map((r) => r.databaseId));
       const r = gh(["workflow", "run", workflow, "--ref", main]);
       if (r.status !== 0) return fill(T.dispatchFailed, said(r));
-      return until(
-        () => {
-          const mine = (runsOf(sha) ?? []).filter((x) => x.event === "workflow_dispatch" && !before.has(x.databaseId));
-          const red = failedRun(mine);
-          if (red) return fill(T.osFailed, short(sha), red.workflowName ?? red.databaseId);
-          left = missing();
-          if (!left.length) return null;
-          return mine.length && mine.every((x) => x.status === "completed") ? fill(T.osMissing, short(sha), left.join(", ")) : undefined;
-        },
-        () => fill(T.osMissing, short(sha), left.join(", ")),
-      );
+      return until(() => {
+        const mine = (runsOf(sha) ?? []).filter((x) => x.event === "workflow_dispatch" && !before.has(x.databaseId));
+        const red = failedRun(mine);
+        if (red) return fill(T.osFailed, short(sha), red.workflowName ?? red.databaseId);
+        left = missing();
+        if (!left.length) return null;
+        return mine.length && mine.every((x) => x.status === "completed") ? untested() : undefined;
+      }, untested);
     },
     /** The release of `version` on the forge: { isDraft, tagName, assets, url } or null. */
     release: (version) => json(["release", "view", version, "--json", "tagName,isDraft,assets,url"]),

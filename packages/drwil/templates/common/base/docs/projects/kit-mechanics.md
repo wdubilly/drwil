@@ -124,6 +124,7 @@ files:
   - .githooks/scope-gate-release.mjs
   - .githooks/release-review.mjs
   - .githooks/acceptance-sheet.mjs
+  - .githooks/acceptance-sheet-ci.mjs
   - .githooks/acceptance-sheet-texts.mjs
   - .githooks/acceptance-sheet-works.mjs
   - .githooks/release-verdict.mjs

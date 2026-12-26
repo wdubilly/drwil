@@ -193,8 +193,9 @@ test("QUA-052 : non-régression — verify, contrats prouvés par un test, OS de
   });
   assert.deepEqual(provenByTest(racine, verdict), [{ id: "QUA-001", title: "Testé" }]);
   const gh = (reponses) => (_cmd, args) => reponses[args.join(" ")] ?? null;
-  assert.deepEqual(ciOs(gh({}), "abc"), []);
-  assert.deepEqual(ciOs(gh({ "run list --commit abc --json databaseId --limit 50": "{}" }), "abc"), []);
+  const suite = reglerSuite({ testJobs: ["tests"] });
+  assert.deepEqual(ciOs(gh({}), "abc", suite), []);
+  assert.deepEqual(ciOs(gh({ "run list --commit abc --json databaseId --limit 50": "{}" }), "abc", suite), []);
   const reponses = {
     "run list --commit abc --json databaseId --limit 50": JSON.stringify([{ databaseId: 1 }, { databaseId: 2 }, { databaseId: 3 }]),
     "api repos/{owner}/{repo}/actions/runs/1/jobs": JSON.stringify({
@@ -205,7 +206,7 @@ test("QUA-052 : non-régression — verify, contrats prouvés par un test, OS de
     }),
     "api repos/{owner}/{repo}/actions/runs/3/jobs": "{}",
   };
-  assert.deepEqual(ciOs(gh(reponses), "abc"), ["macos-latest", "ubuntu-latest"]);
+  assert.deepEqual(ciOs(gh(reponses), "abc", suite), ["macos-latest", "ubuntu-latest"]);
   ecrire(racine, { "x.tgz": "contenu" });
   assert.match(sha256(join(racine, "x.tgz")), /^[0-9a-f]{64}$/);
 });
@@ -420,13 +421,13 @@ test("QUA-052 : créée sur la branche principale, la fiche ne fait pas tomber v
 });
 
 /** Job de CI tel que le rend l'API GitHub : `testees` faux, ses étapes propres sautées sauf la notice. */
-function job(conclusion, labels, testees = true) {
+function job(conclusion, labels, testees = true, name = "tests") {
   const propre = (name, ok) => ({ name, conclusion: ok ? "success" : "skipped" });
   const steps = [{ name: "Set up job", conclusion: "success" }, propre("Run echo notice", !testees)];
   for (const n of ["Run actions/checkout@v7", "Run npm ci", "Installer gitleaks", "Run npm test --workspace packages/drwil"])
     steps.push(propre(n, testees));
   steps.push(propre("Post Run actions/checkout@v7", testees), { name: "Complete job", conclusion: "success" });
-  return { conclusion, labels, steps };
+  return { name, conclusion, labels, steps };
 }
 const RUNS = "run list --commit abc --json databaseId --limit 50";
 const ghFaux =
@@ -439,6 +440,19 @@ const CI = (jobs) => ({
   [RUNS]: JSON.stringify([{ databaseId: 1 }]),
   "api repos/{owner}/{repo}/actions/runs/1/jobs": JSON.stringify({ jobs }),
 });
+/** Projet dont la CI est `ci.yml`, avec ce réglage `release`. */
+function reglerSuite(release, ciFiles = [".github/workflows/ci.yml"], lang = "fr") {
+  const racine = tmp();
+  ecrire(racine, { ".drwil/ia-first.json": JSON.stringify({ lang, ciFiles, release }) });
+  return racine;
+}
+/** gh simulé qui filtre comme la forge : `runs`, [{ workflow, conclusion, jobs }], sur le commit demandé. */
+const forgeCi = (runs) => (_cmd, args) => {
+  const option = (nom) => (args.includes(nom) ? args[args.indexOf(nom) + 1] : undefined);
+  if (args[0] === "api") return JSON.stringify({ jobs: runs[Number(/runs\/(\d+)\/jobs$/.exec(args[1])[1])].jobs });
+  const garde = (r) => [undefined, r.workflow].includes(option("--workflow")) && [undefined, r.conclusion].includes(option("--status"));
+  return JSON.stringify(runs.flatMap((r, databaseId) => (garde(r) ? [{ databaseId }] : [])));
+};
 const TROIS = ["ubuntu-latest", "windows-latest", "macos-latest"];
 
 test("QUA-268 : un job réussi dont les étapes de test ont été sautées ne compte pas comme OS testé (barrière et fiche)", () => {
@@ -451,10 +465,11 @@ test("QUA-268 : un job réussi dont les étapes de test ont été sautées ne co
     job("success", ["windows-latest"], false),
     job("success", ["macos-latest"], false),
   ]);
-  assert.deepEqual(ciOs(ghFaux(reponses), "abc"), ["ubuntu-latest"]);
-  assert.deepEqual(testedOs(ghFaux(reponses), "abc"), { os: ["ubuntu-latest"], unreadable: false });
-  assert.deepEqual(testedOs(ghFaux({}), "abc"), { os: [], unreadable: true }, "gh muet : CI illisible");
-  assert.equal(testedOs(ghFaux({ [RUNS]: JSON.stringify([{ databaseId: 1 }]) }), "abc").unreadable, true);
+  const suite = reglerSuite({ testJobs: ["tests"] });
+  assert.deepEqual(ciOs(ghFaux(reponses), "abc", suite), ["ubuntu-latest"]);
+  assert.deepEqual(testedOs(ghFaux(reponses), "abc", suite), { os: ["ubuntu-latest"], unreadable: false });
+  assert.deepEqual(testedOs(ghFaux({}), "abc", suite), { os: [], unreadable: true }, "gh muet : CI illisible");
+  assert.equal(testedOs(ghFaux({ [RUNS]: JSON.stringify([{ databaseId: 1 }]) }), "abc", suite).unreadable, true);
 });
 
 test("QUA-268 : barrière — réglage absent ou vide sans effet ; OS manquant, CI illisible ou réglage invalide refusés ; --dry-run le dit sans refuser", () => {
@@ -468,7 +483,7 @@ test("QUA-268 : barrière — réglage absent ou vide sans effet ; OS manquant, 
     assert.deepEqual(ciGate(racine, avec({}), { sha: "abc", ref: "master" }), { ok: true, message: null });
   }
   assert.deepEqual(appels, [], "sans réglage, la CI n'est même pas lue");
-  regler({ requiredOs: TROIS });
+  regler({ requiredOs: TROIS, testJobs: ["tests"] });
   const partielle = CI([job("success", ["ubuntu-latest"]), job("success", ["windows-latest"], false), job("success", ["macos-latest"])]);
   let g = ciGate(racine, avec(partielle), { sha: "abc", ref: "master" });
   assert.equal(g.ok, false);
@@ -484,7 +499,8 @@ test("QUA-268 : barrière — réglage absent ou vide sans effet ; OS manquant, 
   g = ciGate(racine, avec(CI(TROIS.map((os) => job("success", [os])))), { sha: "abc", ref: "master" });
   assert.deepEqual(g, {
     ok: true,
-    message: "[release] ✓ CI verte sur le commit abc pour les OS exigés (release.requiredOs) : ubuntu-latest, windows-latest, macos-latest",
+    message:
+      "[release] ✓ CI verte sur le commit abc pour les OS exigés (release.requiredOs) : ubuntu-latest, windows-latest, macos-latest ; jobs comptés : « tests » (release.testJobs)",
   });
   for (const requiredOs of ["ubuntu-latest", [""], [3]]) {
     regler({ requiredOs });
@@ -492,4 +508,67 @@ test("QUA-268 : barrière — réglage absent ou vide sans effet ; OS manquant, 
     assert.equal(g.ok, false);
     assert.match(g.message, /release\.requiredOs vaut .* une liste de libellés de runner/);
   }
+});
+
+const barriere = (racine, runs) => ciGate(racine, forgeCi(runs), { sha: "abc", ref: "master" });
+const CODEQL = { workflow: "codeql.yml", conclusion: "success", jobs: [job("success", ["ubuntu-latest"], true, "codeql")] };
+
+test("QUA-268 : CodeQL vert et suite rouge sur le même OS — il n'est pas testé, avec ou sans release.testJobs", () => {
+  const rouge = { workflow: "ci.yml", conclusion: "failure", jobs: [job("failure", ["ubuntu-latest"], true, "kit-tests (ubuntu-latest)")] };
+  for (const release of [{ testJobs: ["kit-tests"] }, {}, { testJobs: [] }]) {
+    const racine = reglerSuite({ requiredOs: ["ubuntu-latest"], ...release });
+    assert.deepEqual(ciOs(forgeCi([CODEQL, rouge]), "abc", racine), [], "fiche de recette");
+    const g = barriere(racine, [CODEQL, rouge]);
+    assert.equal(g.ok, false, JSON.stringify(release));
+    assert.match(g.message, /CI verte manquante sur le commit abc pour : ubuntu-latest/);
+  }
+});
+
+test("QUA-268 : release.testJobs — seuls ces jobs comptent, matrice comprise, dans tout workflow ; un autre job du nommage échoué ou en cours sur l'OS l'écarte", () => {
+  const racine = reglerSuite({ requiredOs: ["ubuntu-latest"], testJobs: ["unit", "e2e"] });
+  const passage = (...jobs) => [{ workflow: "autre.yml", conclusion: "failure", jobs }];
+  const u = (name, conclusion = "success") => job(conclusion, ["ubuntu-latest"], true, name);
+  assert.equal(barriere(racine, passage(u("unit"), u("lint", "failure"))).ok, true, "un job hors de la suite ne juge rien");
+  assert.equal(barriere(racine, passage(u("unit (ubuntu-latest, 24)"), u("e2e"))).ok, true);
+  for (const name of ["unit-lint", "plan", "mon unit", ""]) assert.equal(barriere(racine, passage(u(name))).ok, false, name);
+  for (const conclusion of ["failure", "cancelled", null])
+    assert.equal(barriere(racine, passage(u("unit"), u("e2e", conclusion))).ok, false, String(conclusion));
+  assert.equal(barriere(racine, passage(u("unit"), u("e2e", "skipped"))).ok, true);
+  const g = barriere(racine, passage(u("plan")));
+  assert.match(g.message, /jobs comptés : « unit », « e2e » \(release\.testJobs\)/);
+});
+
+test("QUA-268 : sans release.testJobs — les jobs d'un passage entièrement vert du workflow de ciFiles comptent, et le message dit le réglage", () => {
+  const racine = reglerSuite({ requiredOs: ["ubuntu-latest"] });
+  const vert = { workflow: "ci.yml", conclusion: "success", jobs: [job("success", ["ubuntu-latest"], true, "checks")] };
+  let g = barriere(racine, [vert]);
+  assert.equal(g.ok, true, "un projet déjà adopté, CI verte, publie comme avant");
+  assert.match(g.message, /jobs comptés : tous ceux d'un passage entièrement vert de ci\.yml, faute de release\.testJobs/);
+  // Un job préparatoire vert ne dit rien d'une suite rouge, sur le même OS ou un autre.
+  const partiel = { ...vert, conclusion: "failure", jobs: [...vert.jobs, job("failure", ["windows-latest"])] };
+  g = barriere(racine, [CODEQL, partiel]);
+  assert.equal(g.ok, false);
+  assert.match(g.message, /faute de release\.testJobs/);
+  // Toléré par `continue-on-error`, un job rouge laisse son passage vert : son OS n'est pas testé pour autant.
+  assert.equal(barriere(racine, [{ ...vert, jobs: [...vert.jobs, job("failure", ["ubuntu-latest"])] }]).ok, false);
+});
+
+test("QUA-268 : aucune suite désignée, ou release.testJobs invalide — refus qui dit quoi régler, sans lire la CI", () => {
+  const muet = () => assert.fail("la CI ne doit pas être lue");
+  const juger = (racine) => ciGate(racine, muet, { sha: "abc", ref: "master" });
+  for (const ciFiles of [undefined, [".gitlab-ci.yml"]]) {
+    const g = juger(reglerSuite({ requiredOs: ["ubuntu-latest"] }, ciFiles ?? null));
+    assert.equal(g.ok, false);
+    assert.match(g.message, /release\.testJobs/);
+    assert.match(g.message, /`gh workflow run <workflow> --ref master`/);
+  }
+  for (const testJobs of ["tests", [""], [3]]) {
+    const racine = reglerSuite({ requiredOs: ["ubuntu-latest"], testJobs });
+    const g = juger(racine);
+    assert.equal(g.ok, false);
+    assert.match(g.message, /release\.testJobs vaut .* une liste de noms de jobs/);
+    assert.deepEqual(testedOs(muet, "abc", racine), { os: [], unreadable: false });
+  }
+  const en = ciGate(reglerSuite({ requiredOs: ["ubuntu-latest"] }, undefined, "en"), forgeCi([]), { sha: "abc", ref: "master" });
+  assert.match(en.message, /jobs counted: all those of a fully green run of ci\.yml/);
 });

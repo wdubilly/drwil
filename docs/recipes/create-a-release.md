@@ -27,7 +27,8 @@ included: a document unchanged since the latest tag must be recorded
 name between backticks), and a document still carrying skeleton text
 blocks the release; `.githooks/acceptance-sheet.mjs` (if present) writes
 the candidate's sheet (with `.githooks/acceptance-sheet-texts.mjs`
-(if present) and `.githooks/acceptance-sheet-works.mjs` (if present));
+(if present), `.githooks/acceptance-sheet-works.mjs` (if present) and
+`.githooks/acceptance-sheet-ci.mjs` (if present));
 `.githooks/release-verdict.mjs` (if present) and
 `.githooks/release-verdict-poll.mjs` (if present) record the human
 verdict; `.githooks/promote-release.mjs` (if present) promotes; and
@@ -72,9 +73,11 @@ release tag and on a manual run of the workflow.
 `node .githooks/create-release.mjs` (direct release or `--candidate`) and
 `node .githooks/promote-release.mjs` refuse,
 without creating any tag or release, as long as one of those OS has no
-successful CI job that really ran its test steps on the commit concerned
-(`HEAD`, or the candidate's commit); a job whose test steps were skipped
-never counts, nor in the acceptance sheet. The refusal names the missing
+successful job of the test suite that really ran its steps on the commit
+concerned (`HEAD`, or the candidate's commit); a job whose test steps were
+skipped never counts, nor in the acceptance sheet. The suite is
+`release.testJobs`, here `kit-tests` and its matrix: a green CodeQL proves
+no OS. The refusal names the missing
 OS and the command; `gh` unavailable is a refusal too, never a release
 guessed green; `--dry-run` says it without refusing. The setting is
 absent by default in the kit's template (an update never adds it). On

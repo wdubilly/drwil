@@ -88,7 +88,6 @@ Concerne le **dépôt** drwil seulement (`QUA-018`) : c'est lui qui publie le pa
 - 2026-12-25 (demandeur) : P2, une release publiée à la main ne passe pas par la barrière des trois systèmes
   (`QUA-268`) : le job attend la CI du tag, qui teste déjà les trois, avant de joindre le paquet.
 - 2026-12-25 (demandeur) : P3, priorité P1, en 0.11.4, pour qu'elle en profite.
-
 - 2026-12-26 (demandeur) : la limite de la barrière de release (`QUA-268`), tout job vert y valait un OS testé, est
   traitée dans ce chantier (réponse « Traiter maintenant » au sondage des limites).
 
@@ -108,4 +107,11 @@ Aucun.
   v0.11.3 avec la vraie CI et le vrai tag, envoi simulé : même empreinte sha256 que le paquet publié.
 - **Ambiguïté** : le job part aussi pour une candidate `vX.Y.Z-rc.N` et finit alors en échec, rien joint (lecture stricte
   du critère sur la version) ; son paquet est joint par `.githooks/create-release.mjs`.
+- **Limite traitée** (2026-12-26, sondage « Traiter maintenant ») : la barrière de release (QUA-268) ne compte que la
+  suite de tests, nommée par `release.testJobs` (ici `kit-tests`), sinon un passage entièrement vert de `ciFiles`.
+  Lecture déplacée dans `.githooks/acceptance-sheet-ci.mjs` : `.githooks/acceptance-sheet.mjs` était à son plafond de
+  200 lignes.
+- **Oui humain attendu avant la clôture** : deux fichiers non nommés au sondage sont modifiés sans puce « Contrats
+  modifiés » (QUA-137) : `.githooks/release-gesture-forge.mjs` (le geste lit la même suite que la barrière) et
+  `.githooks/create-release.test.mjs` (un projet de test y reçoit son workflow de CI).
 - **Prochaine étape** : [humain] QUA-356, essai réel à la prochaine release (lot 2), possible seulement après la fusion.

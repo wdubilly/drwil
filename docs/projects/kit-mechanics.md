@@ -149,6 +149,7 @@ files:
   - .githooks/contracts-validate.mjs
   - .githooks/check-control-coverage-jobs.mjs
   - .githooks/glossary-labels.mjs
+  - .githooks/acceptance-sheet-ci.mjs
   - .githooks/acceptance-sheet-texts.mjs
   - .githooks/acceptance-sheet-works.mjs
   - .githooks/create-release-texts.mjs

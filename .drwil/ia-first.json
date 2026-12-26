@@ -40,6 +40,9 @@
       "ubuntu-latest",
       "windows-latest",
       "macos-latest"
+    ],
+    "testJobs": [
+      "kit-tests"
     ]
   },
   "scopeReminder": "blocking",
