@@ -45,6 +45,12 @@ queue.
   workstream's PR. An intent brief added by such a scoping commit (briefs
   and intents only, the active brief untouched) is no limit: the closing
   does not ask the « Record as intent » answer for it (limits below).
+- **Review before closing**: at the end of BUILD, before the limits poll and
+  VERIFY, the agent rereads the workstream's diff against the brief's
+  criteria (`.claude/skills/review-before-closing/SKILL.md` (if present)):
+  10 findings at most, fixed on the spot within the scope, put to the limits
+  poll outside it, summed up in the journal entry. It is advisory and never
+  blocks the closing or the merge.
 - **Limits outside the scope**: at the end of BUILD and
   before VERIFY, the human answers, per limit, a poll headed
   `drwil-limite` (« Handle now » or « Record as intent », read by the hook

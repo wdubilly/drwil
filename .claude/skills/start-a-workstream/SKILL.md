@@ -112,6 +112,9 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
    the scheduled merge, restores the brief and moves back to BUILD on the same branch; fix,
    close again (journal entry updated, never doubled), then schedule the merge again with
    `node .githooks/merge-auto.mjs <number>`.
+   At the end of BUILD (after the last [IA] lot), before the limits poll and VERIFY, whoever carries the
+   workstream runs the skill `review-before-closing` once: an advisory review of the workstream's diff
+   against the brief's criteria, which never blocks the closing.
 5. **Subagent from the first workstream** (Claude Code and Copilot CLI, queue or not): run each
    workstream in a subagent (fresh context), the first one right after the poll — Claude Code:
    the Agent tool; Copilot CLI: the `task` tool, `general-purpose` agent, `mode: "sync"`. The

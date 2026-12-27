@@ -8,6 +8,12 @@ release renames this section to its version.
 
 ### Added
 
+- Before closing a workstream, the agent now rereads its own diff against the
+  brief's acceptance criteria (Claude Code skill `review-before-closing`): 10
+  findings at most, each with a severity and a real piece of evidence. It is
+  advisory and never blocks the closing or the merge: findings within the
+  scope are fixed, the others are put to you by the limits poll, and the
+  journal entry sums up what became of each.
 - Each limit put to you by the limits poll now says how it relates to the
   workstream's problem: blocking, related or peripheral, with the fact
   behind it. The category is mandatory: an agent whose poll leaves it out is
