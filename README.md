@@ -62,8 +62,6 @@ produce it.
 
 ```bash
 npm install -D https://github.com/wdubilly/drwil/releases/download/v<version>/drwil-<version>.tgz
-# first install in a repository that already has commits only (`init` refuses a dirty tree; git-ignore node_modules/):
-git add package.json package-lock.json && git commit -m "Add drwil"
 npx drwil init       # new or existing project; asks which AI tools you use (without a terminal: --tools claude,codex…)
 npx drwil verify     # without a CI: VERIFY ERROR, expected — see Installation, step 3
 ```
@@ -642,26 +640,20 @@ npm install -D https://github.com/wdubilly/drwil/releases/download/v<version>/dr
 `<version>` is the one shown on the latest release page. `package.json`
 then points to that URL, and `npx drwil` uses this version.
 
-**The repository already has commits?** `init` commits the kit on its own
-branch and refuses a dirty tree, which `npm install` has just made. On a
-first install, commit the dependency before going on (`node_modules/` must be
-in your `.gitignore`):
-
-```bash
-git add package.json package-lock.json
-git commit -m "Add drwil"
-```
-
-An empty folder needs no commit: `init` creates the repository and makes the
-first one. To leave `package.json` untouched, replace `npx drwil` with
+Leave `package.json` and `package-lock.json` as `npm install` has just changed
+them: `init` commits them with the kit, on its own branch, when nothing but
+drwil changes in them. Any other change in the working tree is refused and
+named before anything is written; `node_modules/` must be in your
+`.gitignore`. To leave `package.json` untouched, replace `npx drwil` with
 `npx --package https://github.com/wdubilly/drwil/releases/download/v<version>/drwil-<version>.tgz drwil`
 in the commands below.
 
-To upgrade, run the same command with the new release's URL, then set the
-changed `package.json` and lock file aside while `init` commits the update:
-`git stash`, `npx drwil init`, `git stash pop`. Do not commit them first: the
-scope gate refuses a file outside a workstream. They go in with a workstream
-whose scope lists them. A project
+To upgrade, run the same command with the new release's URL, then
+`npx drwil init`: one commit holds the new kit, `package.json` and its lock
+file. Upgrading from 0.11.3 or earlier, `init` leaves these two files modified
+in the working tree this one time, and says why: the project's scope gate does
+not know them yet, the next upgrade commits them. With pnpm or yarn, `init`
+refuses a modified lock file and gives the commands to run. A project
 installed from a downloaded tarball (`file:drwil-*.tgz` in `package.json`)
 switches the same way; the old `drwil-*.tgz` file can then be deleted.
 
@@ -674,8 +666,7 @@ npx drwil init              # install, never overwriting a project file
 
 On a first install, `init` asks which AI tools to configure; there is no
 default. Without a terminal, name them: `--tools claude,codex`. No CI yet?
-Add `--ci github` or `--ci gitlab` now, or later, once the installation is
-merged (step 3).
+Add `--ci github` or `--ci gitlab` now, or later (step 3).
 
 The same command works for an empty folder, an existing project, and an
 update. Then run `/drwil-adopt` with your agent: on an empty folder it
@@ -721,9 +712,9 @@ A project without a CI reads `GOVERNANCE: VERIFY ERROR` here, and that is
 expected: the CI-coverage contract (QUA-013) is not run, and a check that did
 not run never counts as passed. Declare a CI to get out of it:
 `npx drwil init --ci github` (or `--ci gitlab`). `verify` and `doctor` say the
-same. Merge the installation branch into your main branch first: `init` starts
-from the main branch, where your settings are not yet; without a main branch,
-it leaves the change uncommitted.
+same. Before the installation is merged, `init` goes on on its branch, settings
+kept; afterwards, it commits the change on a branch of its own. Without a main
+branch, it leaves the change uncommitted.
 
 `npx drwil serve` shows a live, read-only view of the project on
 `127.0.0.1` (`--detach` runs it in the background, one server per project or

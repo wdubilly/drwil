@@ -11,7 +11,8 @@ import { shardsPoints } from "./doctor-shards.js";
 import { staleFingerprints } from "./doctor-checks.js";
 import { COMPLETED_PATH } from "./manifest-completed.js";
 import { repathConfig } from "./guarantees-e2e-tools.js";
-import { cutBranch, firstLines, run } from "./kit-update-branch.js";
+import { cutBranch, firstLines, run, tryGit } from "./kit-update-branch.js";
+import { stageKit, twoPassesNotice } from "./kit-update-package.js";
 
 export const UPDATE_BRANCH = "workstream/kit-update";
 /** Trailer et variable que la barrière de périmètre reconnaît (scope-gate-kit.mjs, livré par le gabarit). */
@@ -26,6 +27,8 @@ export interface UpdatePlan {
   main: string;
   /** Branche sur laquelle l'utilisateur se trouvait, où revenir si rien ne change ; `branch` elle-même : `init` y continue. */
   from: string;
+  /** `package.json` and its lock file when `npm install -D drwil` modified them: they go with the kit (kit-update-package.ts). */
+  carried: string[];
   previousVersion: string | null;
   /** QUA-141: the installed engine predates this kit's per-check fingerprint: the first pass after the update replays every check. */
   firstFullPass?: boolean;
@@ -35,8 +38,7 @@ export interface UpdatePlan {
 
 const TEXTS = {
   fr: {
-    dirty:
-      "Mise à jour refusée, rien n'a été modifié : l'arbre de travail n'est pas propre ({0}). Commiter ou remiser ces changements (`git stash`), puis relancer `npx drwil init`.",
+    refused: "Mise à jour refusée, rien n'a été modifié",
     identity:
       "Mise à jour refusée, rien n'a été modifié : aucune identité git pour commiter la mise à jour. Régler `git config user.name` et `git config user.email`, puis relancer `npx drwil init`.",
     behind:
@@ -59,8 +61,7 @@ const TEXTS = {
     shards: "Reste à décider : {0} — {1}. La mise à jour n'y écrit rien : lancer `npx drwil doctor --fix`.",
   },
   en: {
-    dirty:
-      "Update refused, nothing was changed: the working tree is not clean ({0}). Commit or stash those changes (`git stash`), then run `npx drwil init` again.",
+    refused: "Update refused, nothing was changed",
     identity:
       "Update refused, nothing was changed: no git identity to commit the update. Set `git config user.name` and `git config user.email`, then run `npx drwil init` again.",
     behind:
@@ -92,7 +93,7 @@ const FIRST_FULL_PASS: Record<MessageLang, string> = {
 /** An update of an equipped project (a manifest) in a git repository; a first install is prepared by kit-install.ts. */
 export function prepareUpdate(dir: string): UpdatePlan | null {
   if (!existsSync(join(dir, ".git")) || !Object.keys(readManifest(dir)).length) return null;
-  const cut = cutBranch(dir, UPDATE_BRANCH, TEXTS[projectLang(dir)]);
+  const cut = cutBranch(dir, UPDATE_BRANCH, TEXTS[projectLang(dir)], projectLang(dir));
   const previousVersion = readInstall(dir)?.version ?? null;
   const subject = (lang: MessageLang, version: string) =>
     `${lang === "fr" ? "Mise à jour du kit drwil" : "Update the drwil kit"}: ${previousVersion ?? "?"} → ${version}`;
@@ -103,22 +104,27 @@ export function prepareUpdate(dir: string): UpdatePlan | null {
 /** Commits the kit on its branch (hooks included, the scope gate recognises it by its manifest), then says what was done. */
 export function finishUpdate(dir: string, lang: MessageLang, plan: UpdatePlan, version: string, drifted: number): void {
   const T = plan.texts[lang];
-  run(dir, ["add", "-A"]);
-  repathConfig(dir, lang); // QUA-141: computed on what the commit holds, as the scope gate recomputes them (QUA-238).
-  const changed = run(dir, ["status", "--porcelain", "-uall"]);
+  const left = stageKit(dir, plan.carried, lang).held;
+  // QUA-141: computed on what the commit holds, as the scope gate recomputes them (QUA-238); a new file left out of it would
+  // be counted here and not by the gate: the next update rewrites them.
+  if (left.every((f) => tryGit(dir, ["cat-file", "-e", `HEAD:${f}`]) !== null)) repathConfig(dir, lang);
+  const { held, notice } = stageKit(dir, plan.carried, lang);
+  const changed = run(dir, ["diff", "--cached", "--name-status"]);
   // The note of the files the last pass completed (QUA-244), dropped by this one, is not worth a commit alone.
-  if (!changed || changed === `D  ${COMPLETED_PATH}`) {
-    run(dir, ["checkout", "--quiet", "HEAD", "--", "."]);
+  if (!changed || changed === `D\t${COMPLETED_PATH}`) {
+    // Never the files left out of the commit: the user's own change would be lost.
+    run(dir, ["checkout", "--quiet", "HEAD", "--", ".", ...held.map((f) => `:(exclude)${f}`)]);
     // An installation not merged yet, continued on its own branch (QUA-206): nothing to go back to, nothing to delete.
     if (plan.from !== plan.branch) {
       run(dir, ["checkout", "--quiet", plan.from]);
       run(dir, ["branch", "-D", plan.branch]);
     }
     console.log(fill(T.upToDate, plan.from));
+    if (notice) console.log(notice);
     return;
   }
+  const twoPasses = twoPassesNotice(dir, plan.main, plan.branch, lang);
   try {
-    run(dir, ["add", "-A"]);
     console.log(T.committing);
     // No time limit (QUA-237): the project's hooks may take minutes; their output is shown as they run.
     execFileSync("git", ["commit", "--quiet", "-m", plan.subject(lang, version), "-m", `${TRAILER}: ${version}`], {
@@ -127,9 +133,12 @@ export function finishUpdate(dir: string, lang: MessageLang, plan: UpdatePlan, v
       env: { ...process.env, [ENV]: version },
     });
     console.log(fill(T.committed, version, plan.branch, plan.main, changed.split("\n").length));
+    if (notice && !held.length) console.log(notice);
   } catch (e) {
     console.warn(fill(T.notCommitted, plan.branch, firstLines(e)));
   }
+  if (held.length) console.log(notice);
+  if (twoPasses) console.log(twoPasses);
   // Never written here: the scope gate (QUA-238) admits a changed check's `paths` only; `doctor --fix` sets the shards.
   for (const p of shardsPoints(dir, readConfig(dir)?.checks, lang)) console.log(fill(T.shards, p.label, p.detail));
   const hooks = hooksPath(dir);

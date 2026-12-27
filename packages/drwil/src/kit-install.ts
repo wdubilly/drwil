@@ -69,8 +69,7 @@ export function setupGit(targetDir: string, allowInit: boolean, lang: MessageLan
 
 const TEXTS: Record<MessageLang, KitTexts> = {
   fr: {
-    dirty:
-      "Installation refusée, rien n'a été modifié : l'arbre de travail n'est pas propre ({0}). Commiter ou remiser ces changements (`git stash`), puis relancer `npx drwil init`.",
+    refused: "Installation refusée, rien n'a été modifié",
     identity:
       "Installation refusée, rien n'a été modifié : aucune identité git pour commiter le kit. Régler `git config user.name` et `git config user.email`, puis relancer `npx drwil init`.",
     behind:
@@ -93,8 +92,7 @@ const TEXTS: Record<MessageLang, KitTexts> = {
     shards: "Reste à décider : {0} — {1}. L'installation n'y écrit rien : lancer `npx drwil doctor --fix`.",
   },
   en: {
-    dirty:
-      "Installation refused, nothing was changed: the working tree is not clean ({0}). Commit or stash those changes (`git stash`), then run `npx drwil init` again.",
+    refused: "Installation refused, nothing was changed",
     identity:
       "Installation refused, nothing was changed: no git identity to commit the kit. Set `git config user.name` and `git config user.email`, then run `npx drwil init` again.",
     behind:
@@ -150,11 +148,12 @@ function continueInstall(dir: string): UpdatePlan | null {
   const hasKit = (rev: string) => tryGit(dir, ["cat-file", "-e", `${rev}:.drwil/installed-files.json`]) !== null;
   const main = mainBranch(dir);
   if (!main || !hasKit("HEAD") || hasKit(`refs/heads/${main}`)) return null;
-  const T = continuedTexts[projectLang(dir)];
+  const lang = projectLang(dir);
+  const T = continuedTexts[lang];
   const branch = tryGit(dir, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
   if (!branch) throw new Error(T.detached);
-  assertCommittable(dir, main, T);
-  return { branch, main, from: branch, previousVersion: null, texts: continuedTexts, subject: continuedSubject };
+  const carried = assertCommittable(dir, main, "HEAD", T, lang);
+  return { branch, main, from: branch, carried, previousVersion: null, texts: continuedTexts, subject: continuedSubject };
 }
 
 /**
@@ -166,6 +165,6 @@ export function prepareKitCommit(dir: string, lang: MessageLang): UpdatePlan | n
   if (!existsSync(join(dir, ".git"))) return null;
   const plan = continueInstall(dir) ?? prepareUpdate(dir);
   if (plan || Object.keys(readManifest(dir)).length) return plan;
-  const cut = cutBranch(dir, INSTALL_BRANCH, TEXTS[lang]);
+  const cut = cutBranch(dir, INSTALL_BRANCH, TEXTS[lang], lang);
   return cut && { ...cut, previousVersion: null, texts: TEXTS, subject };
 }

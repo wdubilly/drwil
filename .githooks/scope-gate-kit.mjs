@@ -5,8 +5,10 @@
 // l'empreinte de chaque fichier doit être celle que le manifeste du commit déclare. Le commit d'installation dans
 // un dépôt existant (parent sans manifeste) crée la configuration : admise si aucune garde n'y est coupée. Les
 // chemins que le kit donne à ses contrôles (`kitPaths`) sont calculés ici, pour la CLI comme pour la barrière.
+// `package.json` et son verrou, que `npm install -D drwil` modifie, sont jugés sur leur contenu (scope-gate-package.mjs).
 import { createHash } from "node:crypto";
 import { git } from "./scope-gate-merge.mjs";
+import { PACKAGE_FILES, packageProblems, packageTexts } from "./scope-gate-package.mjs";
 
 export const KIT_TRAILER = "Drwil-Kit-Update";
 export const KIT_ENV = "DRWIL_KIT_UPDATE";
@@ -128,9 +130,19 @@ function configFromInit(before, after, files) {
 }
 
 /**
+ * The kit really changes in this commit: its manifest, or the version recorded. A trailer alone does not make a kit commit,
+ * which `package.json` and its lock file need to be admitted.
+ */
+function updated(root, before, after, was, now) {
+  const version = (rev) => parse(show(root, rev, RECORD))?.version;
+  return Object.keys(now).length > 0 && (!same(was, now) || version(before) !== version(after));
+}
+
+/**
  * Among `files` (changed between `before` and `after`, null: the index), those that a kit update does not
  * explain: a file present after must carry the fingerprint of the manifest after, or the one noted aside after
- * completion; a file removed, that of the manifest before (an obsolete file never modified).
+ * completion; a file removed, that of the manifest before (an obsolete file never modified). `package.json` and its lock
+ * file are explained when only drwil changes in them and the kit is updated in the same commit.
  */
 export function nonKitFiles(root, before, after, files) {
   const was = manifestAt(root, before);
@@ -140,7 +152,10 @@ export function nonKitFiles(root, before, after, files) {
   const completed = JSON.stringify({ ...parse(show(root, after, COMPLETED)) }.files);
   const args = after === null ? ["ls-files", "-z"] : ["ls-tree", "-r", "-z", "--name-only", "--full-tree", after];
   const tree = () => (git(root, args) ?? "").split("\0").filter(Boolean);
+  const npm = files.some((f) => PACKAGE_FILES.includes(f)) && updated(root, before, after, was, now);
+  const problems = npm ? packageProblems(packageTexts(root, before), packageTexts(root, after)) : {};
   const fromKit = (f) => {
+    if (PACKAGE_FILES.includes(f)) return problems[f]?.length === 0;
     if (f === MANIFEST || f === RECORD || f === COMPLETED) return true;
     // Installation (parent sans manifeste) : configuration créée, jugée comme un ajout de réglages à une configuration vide.
     if (f === CONFIG) return configFromInit(show(root, before, f) ?? (Object.keys(was).length ? null : "{}"), show(root, after, f), tree);

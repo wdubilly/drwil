@@ -3,7 +3,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -622,6 +622,87 @@ test("QUA-206 : init relancé sur une installation non fusionnée refuse avant d
   assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
 });
 
+// `npm install -D drwil` avant `init` (D1) : `package.json` et le verrou partent avec l'installation, ou avec sa suite.
+const paquets = (dir, v, plus = {}) => {
+  const devDependencies = { drwil: `https://github.com/wdubilly/drwil/releases/download/v${v}/drwil-${v}.tgz` };
+  const pkg = JSON.parse(git(dir, "show", "HEAD:package.json").stdout || "{}");
+  const drwil = { version: v, resolved: devDependencies.drwil, dev: true };
+  const { name, dependencies } = pkg;
+  const packages = { "": { ...(name ? { name, dependencies } : {}), devDependencies }, "node_modules/drwil": drwil };
+  const verrou = { name: name ?? "dossier", lockfileVersion: 3, requires: true, packages };
+  writeFileSync(join(dir, "package.json"), `${JSON.stringify({ ...pkg, devDependencies, ...plus }, null, 2)}\n`);
+  writeFileSync(join(dir, "package-lock.json"), `${JSON.stringify(verrou, null, 2)}\n`);
+};
+
+test("QUA-206 : npm install -D drwil puis init sur un dépôt existant : package.json et le verrou commités avec l'installation, puis avec sa suite", async () => {
+  for (const nouveau of [false, true]) {
+    const dir = depotExistant();
+    // Projet npm sans dépendance, ou dossier où `npm install` vient de créer les deux fichiers.
+    if (nouveau) git(dir, "rm", "-q", "package.json");
+    else writeFileSync(join(dir, "package.json"), '{ "name": "app" }\n');
+    assert.equal(git(dir, "commit", "-q", "-am", "paquets").status, 0);
+    paquets(dir, "1.0.0");
+    const voulu = readFileSync(join(dir, "package.json"), "utf8");
+    const r = cli(dir, "init", "--lang", "en", "--tools", "codex");
+    assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", r.stdout + r.stderr);
+    assert.equal(git(dir, "show", "HEAD:package.json").stdout, voulu);
+    assert.match(r.stdout, /`package\.json`, `package-lock\.json` committed with the kit: only drwil changes in them/);
+    assert.deepEqual(await rejouer(dir), ["ok", []]);
+    // Relancé avant la fusion, une autre version installée : à la suite, avec le changement demandé.
+    paquets(dir, "2.0.0");
+    const suite = cli(dir, "init", "--ci", "github");
+    assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", suite.stdout + suite.stderr);
+    assert.equal(courante(dir), "workstream/kit-installation");
+    assert.match(git(dir, "show", "HEAD:package.json").stdout, /v2\.0\.0/);
+    assert.doesNotMatch(suite.stdout, /two passes/, "la principale n'a pas de hooks : la CI n'en rejoue aucun");
+    assert.deepEqual(await rejouer(dir), ["ok", []]);
+    // Rien à changer dans le kit : les fichiers restent dans l'arbre, sur la branche de l'installation.
+    paquets(dir, "3.0.0");
+    const rien = cli(dir, "init");
+    assert.match(rien.stdout, /Kit already up to date[\s\S]*left modified in the working tree: the kit does not change/);
+    assert.match(readFileSync(join(dir, "package.json"), "utf8"), /v3\.0\.0/);
+    assert.match(readFileSync(join(dir, "package-lock.json"), "utf8"), /v3\.0\.0/);
+  }
+});
+
+test("QUA-206 : suite d'une installation non fusionnée faite par une version sans la règle : package.json laissé modifié sur la branche en cours", async () => {
+  const dir = await installationNonFusionnee();
+  git(dir, "config", "--unset", "core.hooksPath");
+  barriereAncienne(dir);
+  paquets(dir, "2.0.0");
+  rmSync(join(dir, "package-lock.json"));
+  const voulu = read(dir, "package.json");
+  const r = cli(dir, "init");
+  assert.deepEqual(modifies(dir), [" M package.json"], r.stdout + r.stderr);
+  assert.equal(read(dir, "package.json"), voulu);
+  assert.equal(courante(dir), "workstream/kit-installation");
+  assert.match(r.stdout, /laissé\(s\) modifié\(s\).*barrière de périmètre déjà en place/);
+});
+
+test("QUA-206 : installation refusée avant d'écrire quand package.json change au-delà de drwil, ou avec un verrou pnpm ou yarn", async () => {
+  const dir = depotExistant();
+  const refus = (motif) => {
+    const avant = git(dir, "status", "--porcelain").stdout;
+    const r = cli(dir, "init", "--lang", "fr", "--tools", "codex");
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, motif);
+    assert.equal(git(dir, "status", "--porcelain").stdout, avant, "rien n'a été écrit");
+    assert.deepEqual(branches(dir), ["main"]);
+  };
+  paquets(dir, "1.0.0", { scripts: { postinstall: "x" } });
+  refus(/Installation refusée, rien n'a été modifié : .*que si seul drwil y change \(package\.json : scripts\)/);
+  paquets(dir, "1.0.0");
+  rmSync(join(dir, "package-lock.json"));
+  writeFileSync(join(dir, "pnpm-lock.yaml"), "x\n");
+  refus(
+    /pnpm-lock\.yaml modifié.*Commiter d'abord sur « main » \(`git add package\.json pnpm-lock\.yaml && git commit -m "Ajout de drwil"`\)/,
+  );
+  git(dir, "add", "-A");
+  assert.equal(git(dir, "commit", "-q", "-m", "Ajout de drwil").status, 0);
+  const r = cli(dir, "init", "--lang", "fr", "--tools", "codex");
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", r.stdout + r.stderr);
+});
+
 // Carte écrite par le projet, ou par la 0.11.3 : elle ne cite ni `.github/workflows/` ni `.githooks/`, et init ne la réécrit pas.
 test("QUA-040 : un projet dont la carte ne cite aucun dossier du kit installe le kit puis ajoute une CI GitHub sans refus, carte intacte", async () => {
   const dir = depotExistant();
@@ -640,6 +721,320 @@ test("QUA-040 : un projet dont la carte ne cite aucun dossier du kit installe le
   propre(cli(dir, "init", "--ci", "github"));
   assert.equal(courante(dir), "workstream/kit-update");
   assert.ok(git(dir, "ls-files", ".github/workflows/ia-first.yml").stdout.trim(), "CI commitée");
+});
+
+// `package.json` et `package-lock.json`, que `npm install -D drwil` modifie, dans le commit de la mise à jour (D1).
+const read = (dir, f) => readFileSync(join(dir, f), "utf8");
+const config = (dir) => JSON.parse(read(dir, ".drwil/ia-first.json"));
+const TGZ = (v) => `https://github.com/wdubilly/drwil/releases/download/v${v}/drwil-${v}.tgz`;
+const DEUX = ["package.json", "package-lock.json"];
+/** Les deux fichiers d'un projet npm qui dépend de `is-odd` et de drwil (version `v`, null : pas encore). */
+function npm(v, { pkg = {}, lock = {} } = {}) {
+  const sections = { dependencies: { "is-odd": "^3.0.1" }, ...(v ? { devDependencies: { drwil: TGZ(v) } } : {}) };
+  const packages = { "": { name: "app", ...sections }, "node_modules/is-odd": { version: "3.0.1" }, ...lock };
+  if (v) {
+    packages["node_modules/commander"] = { version: "12.1.0", dev: true };
+    packages["node_modules/drwil"] = { version: v, resolved: TGZ(v), dev: true, dependencies: { commander: "^12.1.0" } };
+  }
+  const texte = (o) => `${JSON.stringify(o, null, 2)}\n`;
+  return {
+    "package.json": texte({ name: "app", scripts: { test: "node --test" }, ...sections, ...pkg }),
+    "package-lock.json": texte({ name: "app", lockfileVersion: 3, requires: true, packages }),
+  };
+}
+const deposer = (dir, fichiers) => {
+  for (const [f, texte] of Object.entries(fichiers)) writeFileSync(join(dir, f), texte);
+};
+const lus = (dir, rev) => Object.fromEntries(DEUX.map((f) => [f, rev ? git(dir, "show", `${rev}:${f}`).stdout : read(dir, f)]));
+const commiter = (dir, message) => {
+  git(dir, "add", "-A");
+  assert.equal(git(dir, "commit", "-q", "-m", message).status, 0, message);
+};
+/** Projet équipé d'une version antérieure (un hook et une recette d'une autre empreinte), commité sur `master`, hooks pas encore actifs. */
+async function projetAncien(lang = "fr") {
+  const dir = tmp();
+  git(dir, "init", "-q", "-b", "master");
+  for (const [cle, valeur] of [
+    ["core.autocrlf", "false"],
+    ["user.email", "t@t"],
+    ["user.name", "t"],
+  ])
+    git(dir, "config", cle, valeur);
+  await silence(() => init({ lang, targetDir: dir, name: "demo", git: false }));
+  enregistrer(dir, "0.0.1");
+  vieillir(dir, {
+    ".githooks/pre-push": `${read(dir, ".githooks/pre-push")}\n# ancienne version\n`,
+    "docs/recipes/adopt-the-kit.md": `${read(dir, "docs/recipes/adopt-the-kit.md")}\nancienne version\n`,
+  });
+  return dir;
+}
+const refuse = async (dir) => {
+  try {
+    await silence(() => init({ targetDir: dir }));
+  } catch (e) {
+    return e;
+  }
+  return assert.fail("refus attendu");
+};
+const etatDuDepot = (dir) =>
+  [git(dir, "rev-parse", "HEAD").stdout, git(dir, "status", "--porcelain").stdout, read(dir, ".drwil/install.json")].join("|");
+/** Projet équipé par une version antérieure, `package.json` et le verrou dans la branche principale (hooks pas encore actifs). */
+async function projetNpm(v = "0.0.1", lang = "fr") {
+  const dir = await projetAncien(lang);
+  deposer(dir, npm(v));
+  commiter(dir, "paquets");
+  return dir;
+}
+const fichiersDuCommit = (dir) => git(dir, "show", "--name-only", "--format=", "HEAD").stdout.trim().split("\n");
+const modifies = (dir) => git(dir, "status", "--porcelain").stdout.split("\n").filter(Boolean);
+const lancer = (dir, options = {}) => sortieDe(() => init({ targetDir: dir, ...options }));
+/** Rejeu de la branche en cours par la barrière de la branche principale, comme la CI (QUA-113). */
+async function rejeuDeLaPrincipale(dir) {
+  const hooks = join(tmp(), "principale");
+  assert.equal(git(dir, "worktree", "add", "-q", "--detach", hooks, "master").status, 0);
+  const { checkScope } = await import(pathToFileURL(join(hooks, ".githooks/scope-gate.mjs")).href);
+  const { status, problems } = checkScope(dir, { cfg: config(dir), env: { DRWIL_BASE: "master" } });
+  git(dir, "worktree", "remove", "--force", hooks);
+  return [status, problems];
+}
+/** Fichiers du kit tels qu'une version antérieure les aurait installés (null : absent), empreintes du manifeste comprises. */
+function vieillir(dir, fichiers) {
+  const manifeste = JSON.parse(read(dir, ".drwil/installed-files.json"));
+  for (const [f, texte] of Object.entries(fichiers)) {
+    if (texte === null) rmSync(join(dir, f));
+    else writeFileSync(join(dir, f), texte);
+    if (texte === null) delete manifeste[f];
+    else manifeste[f] = createHash("sha256").update(texte).digest("hex");
+  }
+  writeFileSync(join(dir, ".drwil/installed-files.json"), JSON.stringify(manifeste, null, 2) + "\n");
+  commiter(dir, "kit antérieur");
+}
+/** Barrière d'avant la règle : le module qui la porte absent, son appel et sa ligne dans la fiche de mécanique retirés. */
+function barriereAncienne(dir) {
+  const [kit, module, fiche] = [".githooks/scope-gate-kit.mjs", ".githooks/scope-gate-package.mjs", "docs/projects/kit-mechanics.md"];
+  const sans = (f, motif, n) => {
+    const lignes = read(dir, f).split("\n");
+    const gardees = lignes.filter((l) => !motif.test(l));
+    assert.equal(lignes.length - gardees.length, n, f);
+    return gardees.join("\n");
+  };
+  vieillir(dir, {
+    [kit]: sans(kit, /scope-gate-package\.mjs|PACKAGE_FILES|packageProblems/, 5),
+    [fiche]: sans(fiche, /scope-gate-package\.mjs/, 1),
+    [module]: null,
+  });
+}
+
+test("QUA-237 : package.json et package-lock.json où seul drwil change sont commités avec la mise à jour, arbre propre, rejeu admis", async () => {
+  const dir = await projetNpm();
+  // Depuis une autre branche, où ces fichiers sont ceux de la principale : ils suivent, sans rien d'autre de la branche.
+  git(dir, "checkout", "-q", "-b", "travail");
+  writeFileSync(join(dir, "notes.txt"), "à moi\n");
+  commiter(dir, "travail en cours");
+  const voulu = npm("9.9.9");
+  deposer(dir, voulu);
+  const sortie = await lancer(dir);
+  assert.equal(courante(dir), "workstream/kit-update", sortie);
+  assert.deepEqual(modifies(dir), [], sortie);
+  assert.deepEqual(lus(dir, "HEAD"), voulu);
+  for (const f of [...DEUX, ".githooks/pre-push"]) assert.ok(fichiersDuCommit(dir).includes(f), f);
+  assert.ok(!existsSync(join(dir, "notes.txt")), "coupée depuis la principale, pas depuis la branche en cours");
+  assert.match(sortie, /`package\.json`, `package-lock\.json` commité\(s\) avec le kit : seul drwil y change/);
+  assert.deepEqual(await rejeuDeLaPrincipale(dir), ["ok", []]);
+});
+
+test("QUA-237 : tout autre changement dans package.json, le verrou ou ailleurs est refusé avant d'écrire, et nommé", async () => {
+  const dir = await projetNpm();
+  const refus = async (motif, fichiers) => {
+    deposer(dir, fichiers);
+    const avant = etatDuDepot(dir);
+    const { message } = await refuse(dir);
+    assert.match(message, motif);
+    assert.match(message, /^Mise à jour refusée, rien n'a été modifié : /);
+    assert.equal(etatDuDepot(dir), avant, "rien n'a été écrit");
+    for (const [f, texte] of Object.entries(fichiers)) assert.equal(read(dir, f), texte, `${f} intact`);
+    git(dir, "checkout", "-q", "--", ".");
+    git(dir, "clean", "-q", "-fd");
+  };
+  const v = npm("9.9.9");
+  await refus(/que si seul drwil y change.*package\.json : scripts\)/, npm("9.9.9", { pkg: { scripts: { postinstall: "x" } } }));
+  await refus(/package-lock\.json : node_modules\/evil\)/, npm("9.9.9", { lock: { "node_modules/evil": { version: "1.0.0" } } }));
+  await refus(/package\.json : JSON illisible ou clé en double\)/, { ...v, "package.json": "{" });
+  await refus(/arbre de travail n'est pas propre \(notes\.txt\).*git stash/, { ...v, "notes.txt": "à moi\n" });
+  const six = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`n${n}.txt`, "x\n"]));
+  await refus(/\(n1\.txt, n2\.txt, n3\.txt, n4\.txt, n5\.txt… \+2\)/, six);
+  // Verrou d'un autre gestionnaire : la marche à suivre exacte.
+  for (const verrou of ["pnpm-lock.yaml", "yarn.lock"])
+    await refus(new RegExp(`git stash push -u -- package\\.json ${verrou}\`.*npx drwil init.*git stash pop.*bloc scope`), {
+      "package.json": v["package.json"],
+      [verrou]: "x\n",
+    });
+  // Un lien, ou un fichier supprimé, n'est pas une mise à jour de drwil.
+  rmSync(join(dir, "package.json"));
+  assert.match((await refuse(dir)).message, /package\.json : JSON illisible/);
+  if (process.platform !== "win32") {
+    symlinkSync("package-lock.json", join(dir, "package.json"));
+    assert.match((await refuse(dir)).message, /package\.json : JSON illisible/);
+  }
+  git(dir, "checkout", "-q", "--", ".");
+  // `node_modules/` suivi par rien : `git stash` n'y peut rien, le message dit quoi faire.
+  writeFileSync(join(dir, ".gitignore"), read(dir, ".gitignore").replace("node_modules/\n", ""));
+  commiter(dir, "node_modules visible");
+  mkdirSync(join(dir, "node_modules/drwil"), { recursive: true });
+  writeFileSync(join(dir, "node_modules/drwil/package.json"), "{}");
+  assert.match((await refuse(dir)).message, /`node_modules\/` n'est pas ignoré par git.*\.gitignore/);
+  writeFileSync(join(dir, "notes.txt"), "à moi\n");
+  assert.match((await refuse(dir)).message, /\(node_modules\/, notes\.txt\).*`node_modules\/` n'est pas ignoré par git/);
+  const en = await projetNpm("0.0.1", "en");
+  writeFileSync(join(en, "notes.txt"), "mine\n");
+  const { message } = await refuse(en);
+  assert.match(message, /^Update refused, nothing was changed: the working tree is not clean \(notes\.txt\)\./);
+});
+
+test("QUA-237 : package.json différent entre la branche en cours et la principale : refus avant d'écrire, sans rien perdre ni mélanger", async () => {
+  const dir = await projetNpm();
+  git(dir, "checkout", "-q", "-b", "travail");
+  deposer(dir, npm("0.0.1", { pkg: { scripts: { test: "autre" } } }));
+  commiter(dir, "script de la branche");
+  const voulu = npm("9.9.9", { pkg: { scripts: { test: "autre" } } });
+  deposer(dir, voulu);
+  const avant = etatDuDepot(dir);
+  const { message } = await refuse(dir);
+  assert.match(
+    message,
+    /package\.json diffère entre la branche en cours et « master ».*git stash push -u -- package\.json.*git checkout master/,
+  );
+  assert.equal(etatDuDepot(dir), avant);
+  assert.deepEqual(lus(dir), voulu);
+  assert.equal(courante(dir), "travail");
+  // Un fichier ignoré sur la branche en cours seulement : vu une fois la branche coupée, tout est remis en place.
+  git(dir, "checkout", "-q", "--", ".");
+  git(dir, "checkout", "-q", "-B", "travail", "master");
+  appendFileSync(join(dir, ".gitignore"), "brouillon/\n");
+  commiter(dir, "brouillon ignoré ici");
+  mkdirSync(join(dir, "brouillon"));
+  writeFileSync(join(dir, "brouillon/a.txt"), "à moi\n");
+  deposer(dir, npm("9.9.9"));
+  assert.match((await refuse(dir)).message, /arbre de travail n'est pas propre \(brouillon\/\)/);
+  assert.equal(courante(dir), "travail");
+  assert.equal(git(dir, "branch", "--list", "workstream/kit-update").stdout.trim(), "", "branche coupée puis retirée");
+  assert.deepEqual(lus(dir), npm("9.9.9"));
+  assert.equal(read(dir, "brouillon/a.txt"), "à moi\n");
+});
+
+test("QUA-237 : la barrière de la principale ne connaît pas encore la règle : kit commité seul, les deux fichiers laissés modifiés et expliqués ; la mise à jour suivante les commite", async () => {
+  const dir = await projetNpm();
+  barriereAncienne(dir);
+  deposer(dir, npm("9.9.8"));
+  const sortie = await lancer(dir);
+  assert.deepEqual(
+    modifies(dir),
+    DEUX.toReversed().map((f) => ` M ${f}`),
+    sortie,
+  );
+  assert.deepEqual(lus(dir), npm("9.9.8"), "contenu intact");
+  assert.ok(fichiersDuCommit(dir).includes(".githooks/scope-gate-package.mjs"));
+  for (const f of DEUX) assert.ok(!fichiersDuCommit(dir).includes(f), `${f} hors du commit`);
+  assert.match(
+    sortie,
+    /`package\.json`, `package-lock\.json` laissé\(s\) modifié\(s\).*la barrière de périmètre déjà en place.*la CI.*mise à jour suivante/s,
+  );
+  assert.deepEqual(await rejeuDeLaPrincipale(dir), ["ok", []], "l'ancienne barrière admet le commit");
+  // Fusionnée : `npm install -D` de la version suivante, et tout part ensemble.
+  git(dir, "checkout", "-q", "master");
+  git(dir, "merge", "-q", "--ff-only", "workstream/kit-update");
+  git(dir, "branch", "-q", "-d", "workstream/kit-update");
+  assert.deepEqual(lus(dir), npm("9.9.8"), "les changements suivent d'une branche à l'autre");
+  // Rien de neuf dans le kit : les fichiers restent dans l'arbre, rien n'est perdu.
+  const rien = await lancer(dir);
+  assert.match(rien, /Kit déjà à jour/);
+  assert.match(rien, /laissé\(s\) modifié\(s\) dans l'arbre : le kit ne change pas/);
+  assert.equal(courante(dir), "master");
+  assert.equal(git(dir, "branch", "--list", "workstream/kit-update").stdout.trim(), "");
+  assert.deepEqual(lus(dir), npm("9.9.8"));
+  writeFileSync(join(dir, ".drwil/install.json"), JSON.stringify({ format: 1, version: "0.0.2", firstVersion: "0.0.1" }));
+  git(dir, "add", ".drwil/install.json");
+  assert.equal(git(dir, "commit", "-q", "-m", "version antérieure").status, 1, "les hooks sont actifs");
+  git(dir, "config", "--unset", "core.hooksPath");
+  assert.equal(git(dir, "commit", "-q", "-m", "version antérieure").status, 0);
+  git(dir, "config", "core.hooksPath", ".githooks");
+  deposer(dir, npm("9.9.9"));
+  const suivante = await lancer(dir);
+  assert.deepEqual(modifies(dir), [], suivante);
+  assert.deepEqual(lus(dir, "HEAD"), npm("9.9.9"));
+  assert.deepEqual(await rejeuDeLaPrincipale(dir), ["ok", []]);
+});
+
+test("QUA-237 : commit refusé par un hook ou fichiers créés par npm sans mise à jour : package.json et le verrou restent dans l'arbre", async () => {
+  const dir = await projetNpm();
+  const cfg = config(dir);
+  cfg.checks = [...(cfg.checks ?? []), { id: "rouge", name: "rouge", run: 'node -e "process.exit(1)"' }];
+  writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify(cfg, null, 2));
+  commiter(dir, "contrôle rouge");
+  deposer(dir, npm("9.9.9"));
+  const sortie = await lancer(dir);
+  assert.match(sortie, /mais commit non fait/);
+  assert.deepEqual(lus(dir), npm("9.9.9"));
+  assert.doesNotMatch(sortie, /commité\(s\) avec le kit/);
+  // Fichiers créés par npm dans un projet déjà à jour : laissés non suivis, tels quels.
+  const neuf = await projetAncien();
+  await lancer(neuf);
+  git(neuf, "checkout", "-q", "master");
+  git(neuf, "merge", "-q", "--ff-only", "workstream/kit-update");
+  git(neuf, "branch", "-q", "-d", "workstream/kit-update");
+  const seul = { "package.json": `${JSON.stringify({ devDependencies: { drwil: TGZ("9.9.9") } }, null, 2)}\n` };
+  deposer(neuf, seul);
+  assert.match(await lancer(neuf), /Kit déjà à jour/);
+  assert.deepEqual(modifies(neuf), ["?? package.json"]);
+  assert.equal(read(neuf, "package.json"), seul["package.json"]);
+  assert.equal(courante(neuf), "master");
+});
+
+test("QUA-237 : package.json créé par npm et laissé hors du commit ne compte pas dans les chemins des contrôles, que l'ancienne barrière recalcule", async () => {
+  const dir = await projetAncien();
+  writeFileSync(join(dir, "a.py"), "a = 1\n");
+  const cfg = config(dir);
+  cfg.checks = [...(cfg.checks ?? []), { id: "coverage-root", name: "couverture", run: "true", paths: ["**"] }];
+  writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify(cfg, null, 2));
+  barriereAncienne(dir);
+  deposer(dir, { "package.json": `${JSON.stringify({ devDependencies: { drwil: TGZ("9.9.9") } }, null, 2)}\n` });
+  const sortie = await lancer(dir);
+  assert.deepEqual(modifies(dir), ["?? package.json"], sortie);
+  assert.deepEqual(await rejeuDeLaPrincipale(dir), ["ok", []]);
+});
+
+test("QUA-237 : une CI GitHub ajoutée dans la mise à jour depuis une version dont le contrôle de la carte l'exige : init recommande deux passes", async () => {
+  for (const lang of ["fr", "en"]) {
+    const dir = await projetNpm("0.0.1", lang);
+    const carte = "docs/architecture.md";
+    const controle = ".githooks/check-architecture.mjs";
+    writeFileSync(join(dir, carte), "# Carte du projet\n");
+    const actuel = read(dir, controle);
+    const propose = async () => {
+      const sortie = await lancer(dir, { ci: "github" });
+      assert.equal(courante(dir), "workstream/kit-update", sortie);
+      git(dir, "checkout", "-q", "master");
+      git(dir, "branch", "-q", "-D", "workstream/kit-update");
+      return sortie;
+    };
+    commiter(dir, "carte du projet");
+    const deux = /git checkout master && git branch -D workstream\/kit-update.*npx drwil init --ci github/;
+    assert.doesNotMatch(await propose(), deux, "contrôle actuel : une seule passe suffit");
+    const ancien = actuel.replaceAll("installed-files.json", "absent.json");
+    assert.notEqual(ancien, actuel);
+    git(dir, "config", "--unset", "core.hooksPath");
+    vieillir(dir, { [controle]: ancien });
+    assert.match(await propose(), deux);
+    git(dir, "config", "--unset", "core.hooksPath");
+    writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify({ ...config(dir), newRequirements: "warning" }, null, 2));
+    commiter(dir, "contrôle en avertissement");
+    assert.doesNotMatch(await propose(), deux, "le contrôle n'est pas bloquant");
+    git(dir, "config", "--unset", "core.hooksPath");
+    writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify({ ...config(dir), newRequirements: "blocking" }, null, 2));
+    writeFileSync(join(dir, carte), "# Carte du projet\n\n- `.github/workflows/` — CI\n");
+    commiter(dir, "carte qui cite la CI");
+    assert.doesNotMatch(await propose(), deux, "la carte cite déjà le dossier");
+  }
 });
 
 // Jobs et stages du projet hors zone (QUA-283, D-c) : cas réel de marinade-poulet (kit 0.11.1, fichier balisé, sans zone

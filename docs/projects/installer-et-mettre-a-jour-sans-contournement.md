@@ -123,20 +123,30 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-27) : lot 1 fait. Le contrôle de la carte n'exige plus un dossier du seul kit ; `init`
-  relancé avant la fusion de l'installation continue sur la branche en cours. Rejoué en réel depuis l'archive de la release
-  0.11.3 : mise à jour, puis CI GitHub, sans refus, carte intacte ; de même pour un projet qui avait déjà sa carte.
-- **À savoir pour le lot 2** :
-  - les refus avant d'écrire vivent dans `packages/drwil/src/kit-update-branch.ts` (découpe de `packages/drwil/src/kit-update.ts`) :
-    `assertCommittable` juge l'arbre sale, pour la mise à jour, l'installation et sa suite ; y brancher `package.json` ;
-  - `finishUpdate` fait `git add -A` : laisser `package.json` et son verrou hors du commit y demande une exclusion, et
-    « rien à commiter » y rétablit l'arbre depuis HEAD (`git checkout HEAD -- .`), ce qui effacerait ces deux fichiers s'ils
-    sont laissés modifiés ;
-  - une suite d'installation n'a pas de barrière dans la branche principale : lire celle de `HEAD`, comme `guardAdmits` ;
-  - sans branche principale (dépôt neuf créé par `init`), la relance laisse toujours le changement dans l'arbre (QUA-237) ;
-  - depuis la 0.11.3, la CI s'ajoute après la fusion de la mise à jour, pas dans la même passe : `init --ci github` d'un coup
-    se commite, mais la CI de la PR rejoue l'ancien contrôle de la carte, celui de la branche principale, qui refuse ;
-  - documents à revoir : `README.md` (« Merge the installation branch into your main branch first »), `INSTALL.md` et
-    `packages/drwil/README.md` (refus de l'installation, contrôle de la carte), et la ligne « Unreleased » du changelog
-    pour les deux lots.
-- **Prochaine étape** : [IA] lot 2, dans un sous-agent neuf.
+- **Dernier état** (2026-12-27) : lots 1 et 2 faits.
+  - Lot 1 : le contrôle de la carte n'exige plus un dossier du seul kit ; `init` relancé avant la fusion de l'installation
+    continue sur la branche en cours.
+  - Lot 2 : la barrière juge le contenu de `package.json` et de `package-lock.json` dans le commit du kit
+    (`.githooks/scope-gate-package.mjs`) ; `init` l'importe (`packages/drwil/src/kit-update-package.ts`) pour refuser avant
+    d'écrire, commiter ces fichiers, ou les laisser dans l'arbre en disant pourquoi.
+- **Rejoué en réel** (paquets `npm pack` aux versions d'essai 0.11.90 et 0.11.91, archive de la release 0.11.3) : première
+  installation, tout commité ; depuis la 0.11.3, kit commité, les deux fichiers laissés et expliqués, rejeu par les hooks de
+  la branche principale vert ; mise à jour suivante, tout commité, arbre propre. Marches pnpm et yarn, `node_modules/` non
+  ignoré et CI en deux passes suivies telles que les messages les donnent.
+- **Choix du lot 2** :
+  - une installation non fusionnée est jugée avec la barrière de `HEAD`, comme demandé ; la CI, elle, n'y rejoue rien
+    (« non applicable » tant que la branche principale n'a pas de hooks) : c'est plus prudent que nécessaire ;
+  - un commit du kit doit changer le manifeste ou la version enregistrée pour que ces fichiers soient admis : quand le kit ne
+    change pas, `init` les laisse dans l'arbre ;
+  - les nouveaux tests sont dans `packages/drwil/test/montee-de-version.test.mjs` : l'inventaire figé de QUA-315 refuse un test
+    ajouté dans `packages/drwil/test/kit-mise-a-jour.test.mjs` ou `packages/drwil/test/kit-installation.test.mjs`. Aucun test existant
+    adapté, retiré ni affaibli.
+- **Relecture du diff du chantier** (recette `docs/recipes/review-before-closing.md`), deux passes :
+  1. MAJOR — `package.json` créé par npm et laissé hors du commit comptait dans les chemins des contrôles que `init` réécrit, pas
+     dans ceux que la barrière recalcule : commit refusé. Corrigé, test vu en échec sans le correctif.
+  2. MINOR — l'avis « deux passes » ignorait `newRequirements` et `architectureMap.file`. Corrigé.
+  3. MINOR — un fichier non suivi restait invisible avec `status.showUntrackedFiles=no`, puis partait dans le commit. Corrigé.
+  4. MINOR — « les commiter à part » était impossible hors chantier dans un projet équipé. Message corrigé.
+  5. MINOR — `INSTALL.md` disait différés les contrôles d'un commit « du manifeste » seul. Corrigé.
+  6. OBSERVATION (seconde passe) — suite d'installation avec une barrière ancienne dans `HEAD` sans test. Test ajouté.
+- **Prochaine étape** : [Humain] sondage des limites, puis attestations retombées et VERIFY.

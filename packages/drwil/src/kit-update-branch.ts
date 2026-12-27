@@ -1,7 +1,8 @@
 // La branche où `init` commite le kit (split from kit-update.ts) : ce qui le fait refuser avant d'écrire, puis la branche
 // coupée depuis la branche principale. Partagé par la mise à jour (QUA-237) et l'installation (QUA-206).
 import { execFileSync } from "node:child_process";
-import { fill } from "./i18n.js";
+import { fill, type MessageLang } from "./i18n.js";
+import { carriedFiles } from "./kit-update-package.js";
 import type { KitTexts, UpdatePlan } from "./kit-update.js";
 
 export const run = (dir: string, args: string[]): string =>
@@ -28,22 +29,27 @@ export function mainBranch(dir: string): string | null {
   return [origin, "master", "main"].find((b): b is string => !!b && hasBranch(dir, b)) ?? null;
 }
 
-/** Refuses (an Error that says what to do) when the kit could not be committed cleanly: dirty tree, no identity, `main` behind. */
-export function assertCommittable(dir: string, main: string, T: KitTexts): void {
-  const dirty = run(dir, ["status", "--porcelain"]);
-  if (dirty) throw new Error(fill(T.dirty, `${dirty.split("\n").length} chemin(s)`));
+/**
+ * Refuses (an Error that says what to do) when the kit could not be committed cleanly on top of `base`: dirty tree, no identity,
+ * `main` behind. Returns the modified files that go with the kit: `package.json` and its lock file, where only drwil changes.
+ */
+export function assertCommittable(dir: string, main: string, base: string, T: KitTexts, lang: MessageLang): string[] {
+  const carried = carriedFiles(dir, base, main, T.refused, lang);
   if (!ok(dir, ["var", "GIT_COMMITTER_IDENT"]) || !ok(dir, ["var", "GIT_AUTHOR_IDENT"])) throw new Error(T.identity);
   // The remote is only read here; bringing the main branch up to date stays the human's gesture.
   if (ok(dir, ["remote", "get-url", "origin"])) ok(dir, ["fetch", "--quiet", "origin"]);
   const remote = ok(dir, ["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${main}`]);
   if (remote && !ok(dir, ["merge-base", "--is-ancestor", `origin/${main}`, main])) throw new Error(fill(T.behind, main));
+  return carried;
 }
+
+type Cut = Pick<UpdatePlan, "branch" | "main" | "from" | "carried">;
 
 /**
  * Before anything is written: refuses, or cuts `branch` from the main branch (update, installation). Null: no commit to
  * make (no commit yet, no main branch), the kit then stays in the working tree as it always did.
  */
-export function cutBranch(dir: string, branch: string, T: KitTexts): Pick<UpdatePlan, "branch" | "main" | "from"> | null {
+export function cutBranch(dir: string, branch: string, T: KitTexts, lang: MessageLang): Cut | null {
   if (!ok(dir, ["rev-parse", "--verify", "--quiet", "HEAD"])) return null;
   const main = mainBranch(dir);
   if (!main) {
@@ -52,12 +58,20 @@ export function cutBranch(dir: string, branch: string, T: KitTexts): Pick<Update
   }
   // First: back on a main branch without the kit, its local files are untracked, and "dirty" would hide the real cause.
   if (hasBranch(dir, branch)) throw new Error(fill(T.exists, branch));
-  assertCommittable(dir, main, T);
+  const carried = assertCommittable(dir, main, main, T, lang);
   const from = tryGit(dir, ["symbolic-ref", "--quiet", "--short", "HEAD"]) || main; // HEAD détachée : retour sur la branche principale.
   try {
     run(dir, ["checkout", "--quiet", "-b", branch, main]);
   } catch (e) {
     throw new Error(fill(T.checkout, branch, firstLines(e)));
   }
-  return { branch, main, from };
+  try {
+    // A file the current branch ignores and the main branch does not only shows now: it would be committed with the kit.
+    carriedFiles(dir, "HEAD", main, T.refused, lang);
+  } catch (e) {
+    run(dir, ["checkout", "--quiet", "-"]);
+    run(dir, ["branch", "-D", branch]);
+    throw e;
+  }
+  return { branch, main, from, carried };
 }
