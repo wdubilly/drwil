@@ -170,4 +170,18 @@ Aucun.
   2. MAJOR — la première écriture refusait un arbre sale : un projet neuf avec son premier code ne pouvait plus déclarer ses
      couches. Le comportement d'avant est rendu dans ce cas, raison dite.
   3. MINOR — un commentaire disait que lire le distant ne changeait rien. Corrigé. Seconde passe : rien de nouveau.
+- **Essais sur des copies de deux vrais projets** (2026-12-27, paquets 0.11.90 et 0.11.91 tirés de `4b61ed18`, rien de poussé ;
+  matière des champs « Manuel » de `QUA-326` et `QUA-332`, qu'aucun agent n'atteste) :
+  - mise à jour depuis la 0.11.3 et depuis la 0.11.1 : commit fait, aucune clé `format`, carte intacte, `package.json` et verrou
+    laissés et expliqués, rejeu par les hooks de la branche principale vert ; mise à jour suivante : tout commité, arbre propre ;
+  - première passe complète annoncée depuis la 0.11.1, pas depuis la 0.11.3 (même calcul d'empreinte) ; aucun `paths: ["**"]` à
+    réécrire dans ces deux projets : cette réécriture n'a pas été vue en réel ;
+  - petit document commité, passe suivante : contrôles non concernés repris, couverture comprise, dans les deux ;
+  - installation à neuf, kit retiré : commitée et CI gardée, une fois retirés aussi les documents du kit qui citent ses contrats ;
+  - non joué : l'e2e, et toute vraie CI de forge.
+- **Limites vues pendant ces essais, hors cadre, à soumettre** :
+  - dans un fichier de CI GitHub balisé, les étapes que le projet a mises hors zone dans un job du kit sont remplacées et nommées,
+    pas replacées (`drwil_walk` : installations et publication de captures perdues). Même résultat avec la vraie 0.11.3 ;
+  - `drwil uninstall` supprime le fichier de CI du kit avec les jobs et étapes du projet placés dans ses zones ;
+  - un npm plus ancien que celui qui a écrit le verrou y change d'autres entrées : `init` refuse, à raison, sans nommer cette cause.
 - **Prochaine étape** : [Humain] sondage des limites, puis attestations retombées et VERIFY.
