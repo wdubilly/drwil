@@ -86,6 +86,8 @@ clôture compte les élargissements. La décision reste celle de l'humain, sans 
 - `.githooks/close.mjs` — gardé à sa version de la branche (QUA-113) (validé le 2026-11-13)
 - `.githooks/close-journal.mjs` — gardé à sa version de la branche (QUA-113) (validé le 2026-11-13)
 - `.githooks/close-texts.mjs` — gardé à sa version de la branche (QUA-113) (validé le 2026-11-13)
+- `.githooks/state.test.mjs` — sondages types portant une catégorie, cas ajoutés sur la catégorie enregistrée et rappelée, état antérieur valide ; aucun cas retiré (validé par le demandeur le 2026-12-27)
+- `.githooks/close-limits.test.mjs` — cas ajoutés sur les limites et leur catégorie à la clôture ; aucun cas retiré (validé par le demandeur le 2026-12-27)
 
 ## 2. Hors périmètre
 
@@ -143,4 +145,4 @@ Aucun.
   `.githooks/state-limits.mjs`.
 - **Prochaine étape** : lot 2, le compte à la clôture ; il crée le contrat du troisième critère et écrit la ligne du
   changelog, qui couvre aussi le lot 1. [humain] Accepter de nouveau les critères, dont les contrats sont maintenant
-  cités ; dire oui ou non aux puces « Contrats modifiés » de `.githooks/state.test.mjs` et `.githooks/close-limits.test.mjs`.
+  cités.
