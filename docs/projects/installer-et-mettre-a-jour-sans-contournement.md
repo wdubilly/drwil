@@ -11,6 +11,19 @@ files:
   - packages/drwil/src/kit-update-package.ts
   - packages/drwil/src/kit-install.ts
   - packages/drwil/src/index.ts
+  - packages/drwil/src/ci-zone.ts
+  - packages/drwil/src/ci-zone-move.ts
+  - packages/drwil/src/ci-zone-steps.ts
+  - packages/drwil/src/manifest.ts
+  - packages/drwil/src/cli-install.ts
+  - packages/drwil/src/cli-texts.ts
+  - packages/drwil/test/uninstall-ci.test.mjs
+  - packages/drwil/test/ci-livres/v0.11.1.github.yml
+  - packages/drwil/test/ci-livres/v0.11.1.gitlab.yml
+  - packages/drwil/test/ci-livres/v0.11.2.github.yml
+  - packages/drwil/test/ci-livres/v0.11.2.gitlab.yml
+  - packages/drwil/test/ci-livres/v0.11.3.github.yml
+  - packages/drwil/test/ci-livres/v0.11.3.gitlab.yml
   - packages/drwil/templates/common/base/.githooks/scope-gate-kit.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate-package.mjs
   - packages/drwil/templates/common/base/.githooks/check-architecture.mjs
@@ -83,6 +96,7 @@ un résultat faux ; les documents en donnent le contournement. Le demandeur veut
 - `packages/drwil/test/kit-installation.test.mjs` — cas ajoutés ; ceux qui attendaient ce même refus sont adaptés (validé par le demandeur le 2026-12-27)
 - `packages/drwil/test/kit-installation.test.mjs` — une assertion adaptée : dans un dépôt neuf sans branche principale, `init` relancé avec un autre réglage fait un second commit au lieu de n'en faire aucun (validé par le demandeur le 2026-12-27, sondage `drwil-limite`)
 - `packages/drwil/test/montee-de-version.test.mjs` — cas ajoutés depuis la vraie 0.11.3 ; aucun retiré (validé par le demandeur le 2026-12-27)
+- `QUA-283` — ancien critère : « Une ligne d'un élément du kit qui diffère du gabarit est réécrite et nommée » — raison : dans un fichier balisé, une étape que le projet a ajoutée au job `checks` ou à celui des tranches est replacée dans une zone, plus perdue (validé par le demandeur le 2026-12-27, sondage `drwil-limite`)
 
 ## 2. Hors périmètre
 
@@ -120,6 +134,12 @@ un résultat faux ; les documents en donnent le contournement. Le demandeur veut
   l'avertissement d'avant restent. De même quand l'arbre porte autre chose que `package.json` et verrou de drwil seul, ou sans
   identité git : `init` ne refuse pas, il dit pourquoi il ne commite pas. Un projet neuf a du code que la barrière lui
   interdit encore de commiter, et trois tests de `packages/drwil/test/kit-mise-a-jour.test.mjs` prouvent ce comportement.
+
+- 2026-12-27 (demandeur, sondage `drwil-limite`) : D6, une mise à jour replace les étapes que le projet a ajoutées dans un job
+  de CI du kit (limite liée, `QUA-283`). D7, `drwil uninstall` garde le fichier de CI qui porte des jobs ou des étapes du projet
+  (limite périphérique, contrat à créer).
+- 2026-12-27 (agent, QUA-214) : chemins ajoutés au bloc scope pour D6 et D7 : les modules des zones de la CI (dont un à
+  créer, pour les étapes), ceux de la désinstallation et de ses messages, le test de la désinstallation (à créer) et les copies figées des fichiers de CI livrés en 0.11.1, 0.11.2 et 0.11.3 (à créer), que la CI, sans étiquettes git, ne peut lire.
 
 ## 5. Points à trancher
 
@@ -179,9 +199,9 @@ Aucun.
   - petit document commité, passe suivante : contrôles non concernés repris, couverture comprise, dans les deux ;
   - installation à neuf, kit retiré : commitée et CI gardée, une fois retirés aussi les documents du kit qui citent ses contrats ;
   - non joué : l'e2e, et toute vraie CI de forge.
-- **Limites vues pendant ces essais, hors cadre, à soumettre** :
-  - dans un fichier de CI GitHub balisé, les étapes que le projet a mises hors zone dans un job du kit sont remplacées et nommées,
-    pas replacées (`drwil_walk` : installations et publication de captures perdues). Même résultat avec la vraie 0.11.3 ;
-  - `drwil uninstall` supprime le fichier de CI du kit avec les jobs et étapes du projet placés dans ses zones ;
-  - un npm plus ancien que celui qui a écrit le verrou y change d'autres entrées : `init` refuse, à raison, sans nommer cette cause.
-- **Prochaine étape** : [Humain] sondage des limites, puis attestations retombées et VERIFY.
+- **Limites vues pendant ces essais** :
+  - étapes du projet perdues dans un job de CI du kit (`drwil_walk`), même résultat avec la vraie 0.11.3 : à traiter, D6 ;
+  - fichier de CI supprimé par `drwil uninstall` avec le travail du projet : à traiter, D7 ;
+  - un npm plus ancien que celui qui a écrit le verrou y change d'autres entrées : `init` refuse, à raison ; dans le cadre, le
+    message nomme désormais cette cause et la marche à suivre.
+- **Prochaine étape** : D6 et D7, puis [Humain] attestations retombées, puis VERIFY.
