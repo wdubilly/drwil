@@ -1,7 +1,7 @@
 # Projet : une relecture critique légère avant la clôture, sans frein au full auto
 
 **Statut** : cadré le 2026-11-12.
-**Risque** : MEDIUM
+**Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/retours-du-demandeur-0-11-2.md` (point 5)
 
@@ -10,6 +10,12 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/skills/review-before-closing/SKILL.md
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
   - packages/drwil/templates/common/base/docs/ia-first/7-starting-and-closing.md
+  - packages/drwil/templates/common/base/.githooks/state-messages-fr.mjs
+  - packages/drwil/templates/common/base/.githooks/state-messages-en.mjs
+  - .githooks/state.test.mjs
+  - packages/drwil/test/review-before-closing.test.mjs
+  - .drwil/ia-first.json
+  - README.md
   - docs/contracts.md
   - docs/projects/pending.md
   - docs/projects/journal.md
@@ -30,9 +36,13 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
 ## Critères d'acceptation
 
 - Un skill `review-before-closing` relit le diff du chantier contre les critères de la fiche et rend une liste
-  courte d'écarts (bug probable, critère non couvert, risque), sans rien modifier — `QUA-062`
-- La relecture est consultative : elle ne bloque jamais la clôture ni la fusion ; ses constats se corrigent ou se
-  notent en intention — `QUA-062`
+  courte d'écarts (bug probable, critère non couvert, risque, optimisation, performance, sécurité, documentation),
+  sans rien modifier pendant la relecture ; après des corrections, l'agent soumet de nouveau le diff corrigé à la
+  relecture, jusqu'à une passe sans nouveau constat à corriger, trois passes au plus — `QUA-062`
+- La relecture oblige l'agent sans rien bloquer : il corrige directement, sans demander, chaque constat établi qui
+  tient dans le cadrage, quelle que soit sa sévérité, et n'en écarte un que s'il est faux ou si le corriger nuirait,
+  avec une raison appuyée sur un fait ; elle ne bloque jamais la clôture ni la fusion ; un constat hors cadrage passe
+  par le sondage `drwil-limite` — `QUA-062`
 - La relecture pose aussi deux questions de preuve et de biais : un test du chantier peut-il réussir alors que le
   comportement attendu est faux ? un critère a-t-il été interprété trop largement, ou le périmètre réduit sans le
   dire ? — `QUA-062`
@@ -41,6 +51,12 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
   (corrigé, noté en intention, écarté avec sa raison) sont résumés dans l'entrée du journal du chantier — `QUA-062`
 - Un constat qui révèle une classe d'erreurs détectable de façon répétable devient une intention de contrat
   (`docs/intentions/`), jamais un contrat écrit d'office ; un défaut isolé ou une préférence ne le devient pas — `QUA-062`
+
+## Contrats modifiés
+
+- `.githooks/state-messages-fr.mjs` — une phrase de plus dans le rappel de BUILD, qui cite la relecture avant la clôture (validé par le demandeur le 2026-12-27)
+- `.githooks/state-messages-en.mjs` — la même phrase, en anglais (validé par le demandeur le 2026-12-27)
+- `.githooks/state.test.mjs` — un cas ajouté sur cette phrase ; aucun cas retiré (validé par le demandeur le 2026-12-27)
 
 ## 2. Hors périmètre
 
@@ -52,8 +68,10 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
 
 ## 3. Contraintes
 
-- Décidé le 2026-11-12, le demandeur déléguant la décision : relecteur **consultatif**, un skill, lancé par l'agent
+- Décidé le 2026-11-12, le demandeur déléguant la décision : relecteur consultatif, un skill, lancé par l'agent
   avant la clôture, borné (diff du chantier seulement, 10 constats au plus). Le test fonctionnel vient des critères.
+  « Consultatif » est remplacé le 2026-12-27 par « **contraignant pour l'agent, jamais bloquant** » (décision A) ;
+  le reste tient, avec trois passes au plus.
 - En-tête du skill en YAML strict (QUA-062).
 - Le skill ne lance pas de sous-agent (voir `docs/projects/fin-des-sous-agents-de-chantier.md`).
 
@@ -62,7 +80,15 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
 - 2026-11-12 : consultatif, un skill, pas de test généré.
 - 2026-11-13 : de la proposition « module REVIEW », gardés les questions de preuve et de biais, la sévérité des
   constats, leur trace au journal et la règle « classe d'erreurs → intention de contrat » ; le reste est en attente
-  dans `docs/intentions/fabrique-autonome.md`. La relecture reste consultative.
+  dans `docs/intentions/fabrique-autonome.md`. La relecture reste consultative (remplacé le 2026-12-27).
+- 2026-12-27, décision A, demande du demandeur, mot pour mot : « Il faudrait que cette analyse soit contraignante
+  sans bloquer pour l agent ppur qu il corrige directement et pour nouvelle soumission si optimisation performance
+  sécurité et doc sont révélé par l analyse ». Lecture retenue, à confirmer par lui en acceptant de nouveau les
+  critères : l'agent corrige sans demander tout constat établi dans le cadrage, relit le diff corrigé (trois passes
+  au plus, le reste dit au journal), cherche aussi optimisation, performance, sécurité et documentation ; rien ne
+  bloque la clôture ni la fusion ; hors cadrage, le sondage `drwil-limite` reste la règle.
+- 2026-12-27, sondage `drwil-limite`, trois réponses « Traiter maintenant » : un contrat propre à la relecture
+  et son test ; une phrase dans le rappel de BUILD ; les skills de pilotage dans le tableau de `README.md`.
 
 ## 5. Points à trancher
 
@@ -71,7 +97,7 @@ Aucun.
 ## 6. Increments
 
 - **Lot 1 — skill et branchement** [IA] : le skill, sa mention dans le skill de lancement et la section 7 de la doc,
-  contrat. Critère de sortie : `node .githooks/run-checks.mjs` sans échec, `drwil verify --agent` en `GOVERNANCE: PASS`.
+  contrat ; puis, le 2026-12-27, la décision A, le contrat propre à la relecture, le rappel de BUILD et `README.md`. Critère de sortie : `node .githooks/run-checks.mjs` sans échec, `drwil verify --agent` en `GOVERNANCE: PASS`.
 
 ## 7. Reprise
 
@@ -85,5 +111,6 @@ Aucun.
     `/drwil-start` peut l'oublier. Hors cadre (`.githooks/state-messages-fr.mjs`, `.githooks/state-messages-en.mjs`) : à soumettre, lié.
   - `OBSERVATION` — le tableau des commandes de `README.md` ne cite pas le skill (ni `/drwil-start`, déjà absent).
     Hors cadre : à soumettre, périphérique.
-- **Prochaine étape** : [session principale] sondage `drwil-limite` sur ces trois limites, puis VERIFY, entrée du
-  journal (constats et suite) et clôture.
+- **Sondage `drwil-limite`** (2026-12-27) : les trois limites sont à traiter dans ce chantier.
+- **Prochaine étape** : [agent] décision A et ces trois limites, tests d'abord ; puis la relecture du diff entier par
+  le skill réécrit.
