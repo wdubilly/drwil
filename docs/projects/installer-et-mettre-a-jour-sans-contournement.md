@@ -71,6 +71,7 @@ un résultat faux ; les documents en donnent le contournement. Le demandeur veut
 ## Contrats modifiés
 
 - `QUA-237` — ancien critère : « il refuse en disant quoi faire si l'arbre est sale » — raison : `package.json` et `package-lock.json` où seul drwil change ne sont plus un arbre sale ; `init` les commite, ou les laisse dans l'arbre si la barrière du projet ne les admet pas encore (validé par le demandeur le 2026-12-27)
+- `QUA-237` — ancien critère : « Sans branche principale trouvée, ou `--no-git` : la mise à jour reste dans l'arbre, sans commit » — raison : dans un dépôt neuf que `init` a créé, encore sans branche principale, une installation relancée se commite à la suite, sur sa branche (validé par le demandeur le 2026-12-27, sondage `drwil-limite`)
 - `QUA-238` — ancien critère : « Tout autre fichier du même commit reste jugé comme dans un commit ordinaire » — raison : exception étroite pour `package.json` et `package-lock.json`, contenu vérifié par la barrière, dans un commit du kit seulement (validé par le demandeur le 2026-12-27)
 - `QUA-206` — ancien critère : « il refuse avant d'écrire […] arbre sale, […] branche d'installation déjà là » — raison : même règle pour `package.json`, et `init` relancé sur l'installation non fusionnée continue sur la branche en cours (validé par le demandeur le 2026-12-27)
 - `QUA-040` — ancien critère : « cite chaque dossier de code (deux niveaux) » — raison : un dossier qui ne contient que des fichiers du manifeste du kit n'est pas exigé (validé par le demandeur le 2026-12-27)
@@ -80,6 +81,7 @@ un résultat faux ; les documents en donnent le contournement. Le demandeur veut
 - `.githooks/check-architecture.test.mjs` — cas ajoutés sur les dossiers du kit ; aucun retiré (validé par le demandeur le 2026-12-27)
 - `packages/drwil/test/kit-mise-a-jour.test.mjs` — cas ajoutés ; ceux qui attendaient un refus sur `package.json` modifié pour drwil seul sont adaptés (validé par le demandeur le 2026-12-27)
 - `packages/drwil/test/kit-installation.test.mjs` — cas ajoutés ; ceux qui attendaient ce même refus sont adaptés (validé par le demandeur le 2026-12-27)
+- `packages/drwil/test/kit-installation.test.mjs` — une assertion adaptée : dans un dépôt neuf sans branche principale, `init` relancé avec un autre réglage fait un second commit au lieu de n'en faire aucun (validé par le demandeur le 2026-12-27, sondage `drwil-limite`)
 - `packages/drwil/test/montee-de-version.test.mjs` — cas ajoutés depuis la vraie 0.11.3 ; aucun retiré (validé par le demandeur le 2026-12-27)
 
 ## 2. Hors périmètre
@@ -109,6 +111,13 @@ un résultat faux ; les documents en donnent le contournement. Le demandeur veut
 - 2026-12-27 (agent, QUA-214) : trois chemins ajoutés au bloc scope, documentation obligatoire du contrôle de la carte, dont
   la règle change : le contrat QUA-040 livré (`packages/drwil/templates/common/base/docs/contracts.md`) et la page
   `docs/ia-first/4-checks-in-git.md` (gabarit et copie installée) disent encore « chaque dossier de code ».
+- 2026-12-27 (demandeur, sondage `drwil-limite`) : D5, dans un dépôt neuf créé par `init` et encore sans branche principale,
+  `init` relancé commite aussi à la suite, sur la branche d'installation, `package.json` et verrou compris. Limite liée :
+  même défaut que le critère « `init` relancé » (`QUA-206`, `QUA-237`).
+- 2026-12-27 (agent) : critère de sûreté de D5. Sans branche principale trouvée, `init` ne commite que si la branche en cours
+  s'appelle `workstream/kit-installation` et qu'aucune branche hors de `workstream/`, locale ou distante, ne porte déjà le kit.
+  Sinon le projet a une branche principale d'un autre nom, où l'installation est peut-être fusionnée : le comportement et
+  l'avertissement d'avant restent.
 
 ## 5. Points à trancher
 
