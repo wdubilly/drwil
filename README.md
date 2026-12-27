@@ -674,7 +674,8 @@ npx drwil init              # install, never overwriting a project file
 
 On a first install, `init` asks which AI tools to configure; there is no
 default. Without a terminal, name them: `--tools claude,codex`. No CI yet?
-Choose it now: `--ci github` or `--ci gitlab`.
+Add `--ci github` or `--ci gitlab` now, or later, once the installation is
+merged (step 3).
 
 The same command works for an empty folder, an existing project, and an
 update. Then run `/drwil-adopt` with your agent: on an empty folder it
@@ -720,8 +721,9 @@ A project without a CI reads `GOVERNANCE: VERIFY ERROR` here, and that is
 expected: the CI-coverage contract (QUA-013) is not run, and a check that did
 not run never counts as passed. Declare a CI to get out of it:
 `npx drwil init --ci github` (or `--ci gitlab`). `verify` and `doctor` say the
-same. On a repository that already had commits, merge the installation branch
-first: `init` starts from the main branch, where your settings are not yet.
+same. Merge the installation branch into your main branch first: `init` starts
+from the main branch, where your settings are not yet; without a main branch,
+it leaves the change uncommitted.
 
 `npx drwil serve` shows a live, read-only view of the project on
 `127.0.0.1` (`--detach` runs it in the background, one server per project or

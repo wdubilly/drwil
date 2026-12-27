@@ -173,7 +173,7 @@ Aucun.
     équipé, ce que la barrière refuse. Corrigé : « first install … only ».
   - Passe 3 : aucun nouveau constat. Preuve : une recette vidée manque toutes les exigences, et le test échouait avant
     la recette. Biais : le critère 1 demande un skill, il existe toujours et mène à la recette.
-- **Limites hors cadre, à soumettre** (sondage `drwil-limite`), toutes périphériques : défauts du code livré, présents
+- **Limites hors cadre, soumises** (sondage `drwil-limite`), toutes périphériques : défauts du code livré, présents
   avant ce chantier, qu'aucun critère ne touche, contournés dans les documents :
   - `init` relancé avant la fusion de la branche d'installation repart de la branche principale et installe les cinq
     outils au lieu de ceux choisis (`packages/drwil/src/kit-update.ts`) ;
@@ -181,5 +181,31 @@ Aucun.
   - le test DRWIL-031 ne vérifie pas le verdict annoncé par l'exemple, d'où le premier constat
     (`packages/drwil/test/kit-verify.test.mjs`) ;
   - la montée de version laisse `package.json` impossible à commiter en SCOPING.
-- **Prochaine étape** : [session principale] sondage sur ces limites, attestation de QUA-041, puis VERIFY, entrée du
+- **Troisième sondage `drwil-limite`** (2026-12-27) : la CI ajoutée après coup et le test DRWIL-031 sont à traiter
+  ici ; les deux autres limites sont à noter en intention (section 4).
+- **Fait ensuite** (2026-12-27) :
+  - CI après coup : reproduite avec un paquet `npm pack`. Le contrôle de la carte exige `.github/workflows/`, que seule
+    la carte écrite avec `--ci github` citait. Le gabarit de la carte cite maintenant toujours ce fichier : le commit
+    passe, carte intacte ou complétée par le projet, sans réécrire la carte ni changer le contrôle. GitLab n'était pas
+    touché (fichier à la racine) ; le passage de GitLab à GitHub l'était, il passe aussi. Trois tests sous QUA-237 ;
+  - DRWIL-031 lit l'exemple dans le README du paquet, le joue et compare chaque verdict annoncé, avec son code de
+    sortie. Il échoue sur l'ancien texte (`GOVERNANCE: FAIL` au lieu de `GOVERNANCE: MANUAL REVIEW REQUIRED`) ;
+  - deux intentions notées : `docs/intentions/init-avant-fusion-perd-les-reglages.md` et
+    `docs/intentions/montee-de-version-package-json.md`.
+- **Relecture du diff depuis `e73114b3`** (trois passes, 5 constats) :
+  - Passe 1, `MINOR` — `README.md` disait « now or later » sans dire que, sans branche principale (dossier vide),
+    `init` laisse la CI non commitée. Corrigé : fusionner l'installation dans la branche principale d'abord.
+  - Passe 1, `MINOR` — le README du paquet annonçait « the failing output » ; `verify` n'en montre que les trois
+    dernières lignes. Corrigé.
+  - Passe 1, `MINOR` — une fonction du test marquée `async` sans raison. Corrigé.
+  - Passe 1, `OBSERVATION` — « (if present) » dispensait aussi du contrôle des chemins les autres fichiers cités sur la
+    même ligne de la carte. Corrigé en passe 2 : une ligne à part.
+  - Passe 2, `MINOR` — le correctif touchait `packages/drwil/src/render.ts`, couvert par l'attestation de QUA-064, et le
+    code pour un texte fixe. Corrigé : une ligne du gabarit, aucun code.
+  - Passe 3 : aucun nouveau constat. Preuve : les deux tests ont été vus en échec sur l'ancien état. Biais : le
+    correctif ne vaut pas pour une carte écrite par une version antérieure, ni pour une carte du projet antérieure à
+    l'installation ; le changelog le dit pour la première.
+- **Limite restante** : carte écrite par la 0.11.3 ou avant. `init --ci github` y reste refusé tant que la carte ne cite
+  pas `.github/workflows/`. Le lever demanderait de changer la règle de QUA-040 (carte ou contrôle) : choix du demandeur.
+- **Prochaine étape** : [session principale] attestation de QUA-041, puis VERIFY, entrée du
   journal (constats et suite) et clôture.

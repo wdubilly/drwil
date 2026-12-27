@@ -374,6 +374,12 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 - [ ] [décision] [P3] Aider l'adoptant à alléger ses fichiers (outil de
   découpe, fiches d'allègement à l'adoption) — demande du 2026-10-27, après
   la 0.10.0 — `docs/intentions/alleger-les-fichiers-de-l-adoptant.md`.
+- [ ] [décision] [P2] Relancer `init` avant la fusion de l'installation garde les
+  réglages choisis (limite du 2026-12-27) —
+  `docs/intentions/init-avant-fusion-perd-les-reglages.md`.
+- [ ] [décision] [P2] Une montée de version de drwil se commite en entier,
+  `package.json` compris (limite du 2026-12-27) —
+  `docs/intentions/montee-de-version-package-json.md`.
 
 ### Release
 

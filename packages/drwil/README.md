@@ -270,8 +270,8 @@ injected whenever it changes. Full rules, transitions and limits:
 ## Five-minute example: RULE → PROOF → VERIFY
 
 From an empty folder. The package's test suite (`test/kit-verify.test.mjs`,
-"DRWIL-031") replays the steps below, `npm install` and the catalog edit
-excepted.
+"DRWIL-031") replays the steps below, `npm install` excepted, and compares
+each verdict with the one announced here.
 
 1. **Install** (git repo, working branch and hooks are set up for you):
 
@@ -314,8 +314,9 @@ excepted.
    human part is never counted as a pass.
 
 6. **Break it**: change `2` into `3`; `npx drwil verify` now reports
-   `QUA-020` as `FAIL` with the failing output, and `GOVERNANCE: FAIL`
-   (exit 1). The work is not verified until the rule holds again.
+   `QUA-020` as `FAIL` with the last lines of the check's output, and
+   `GOVERNANCE: FAIL` (exit 1). The work is not verified until the rule holds
+   again.
 
 ## How this compares to Spec-Driven Development
 

@@ -810,6 +810,35 @@ test("QUA-237 : un contrôle du projet sans paths en échec refuse le commit de 
   assert.match(r.stderr, /Mise à jour appliquée sur la branche « workstream\/kit-update » mais commit non fait/);
   assert.notEqual(git(dir, "status", "--porcelain").stdout.trim(), "");
 });
+
+// La carte livrée cite toujours le fichier de CI du kit : `init` ne la réécrit jamais ensuite (QUA-040), et le
+// contrôle de la carte, bloquant sur une installation neuve, exige le dossier `.github/workflows/`.
+for (const [ci, avant] of [
+  ["github", "none"],
+  ["gitlab", "none"],
+  ["github", "gitlab"],
+])
+  test(`QUA-237 : dans un projet sans code installé avec la CI « ${avant} », init --ci ${ci} commite la CI, carte du projet intacte ou modifiée`, async () => {
+    for (const modifiee of [false, true]) {
+      const dir = tmp();
+      git(dir, "init", "-q", "-b", "main");
+      git(dir, "config", "core.autocrlf", "false");
+      git(dir, "config", "user.email", "t@t");
+      git(dir, "config", "user.name", "t");
+      await silence(() => init({ lang: "en", targetDir: dir, name: "demo", tools: "claude", ci: avant, git: false }));
+      const carte = join(dir, "docs/architecture.md");
+      if (modifiee) appendFileSync(carte, "\n- `notes/` — our own line\n");
+      const contenu = readFileSync(carte, "utf8");
+      assert.equal(git(dir, "add", "-A").status, 0);
+      assert.equal(git(dir, "commit", "-q", "-m", "kit").status, 0);
+      const r = cli(dir, "init", "--ci", ci);
+      assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", r.stdout + r.stderr);
+      assert.match(r.stdout, /^Done: kit update to .* committed on branch "workstream\/kit-update"/m);
+      assert.ok(git(dir, "ls-files", FICHIER_CI[ci]).stdout.trim(), "fichier de CI commité");
+      assert.equal(readFileSync(carte, "utf8"), contenu, "carte jamais réécrite");
+    }
+  });
+
 // Workflow réel de drwil_walk (kit 0.10.0, sans balises), branche master le 2026-11-22 : quatre étapes du projet
 // ajoutées dans le job checks du kit (D-c étendue). `\u0024` : le `$` des expressions GitHub, que le lint prendrait pour un
 // gabarit de chaîne mal écrit.

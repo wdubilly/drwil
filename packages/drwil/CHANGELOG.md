@@ -54,6 +54,12 @@ release renames this section to its version.
   green run of the workflow in `ciFiles` counts: a project whose suite is in
   another workflow, or whose run is red elsewhere, is now refused, and the
   message says which setting to fill in.
+- Adding the GitHub CI after the installation (`npx drwil init --ci github`)
+  on a project without code no longer ends in a refused commit: the
+  architecture map installed by the kit now names its CI file from the start.
+  `init` still never rewrites a map, so a project installed with an earlier
+  version must first cite `.github/workflows/` in `docs/architecture.md`, in
+  a workstream.
 
 ## 0.11.3 (2026-12-11)
 

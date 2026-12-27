@@ -5,10 +5,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, appendFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { init, verify, formatVerdict, verdictJson } from "../dist/index.js";
+import { verify, formatVerdict, verdictJson } from "../dist/index.js";
 import { criteriaTable, evaluateCriteria, redact, writeEvidence } from "../dist/verify.js";
 import { judgeDurable } from "../dist/closure.js";
-import { tmp, quiet, envTest, git, read, config, projetVerify, contrat, cli, projetReprise } from "./kit-commun.mjs";
+import { tmp, envTest, git, read, config, projetVerify, contrat, cli, projetReprise } from "./kit-commun.mjs";
 
 test("verify : PASS (exit 0) quand toutes les obligations sont prouvées par un contrôle", async () => {
   const dir = await projetVerify(contrat("QUA-001", "**Contrôle** : `ok`"));
@@ -578,24 +578,69 @@ test("DRWIL-020 : seuls les contrats bloquants décident du verdict ; avertissem
   assert.equal(v.status, "ERROR", "un registre mal formé reste une ERROR, même sur un contrat indicatif");
 });
 
+// L'exemple « Five-minute » du README du paquet, étape par étape : le test joue ce que le texte dit de faire (commande,
+// blocs à coller, ligne à retirer, changement) et compare chaque verdict au verdict annoncé. Seul `npm install` n'est
+// pas joué : le paquet testé est celui du dépôt.
+function exempleCinqMinutes() {
+  const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const section = /^## Five-minute example.*\n([\s\S]*?)^## /m.exec(readme)[1];
+  return section
+    .split(/^\d+\. /m)
+    .slice(1)
+    .map((etape) => ({
+      texte: etape.replace(/\s+/g, " "),
+      bloc: /^ {3}```\w+\n([\s\S]*?)^ {3}```$/m.exec(etape)?.[1].replace(/^ {3}/gm, ""),
+    }));
+}
+
 test("DRWIL-031 : l'exemple en 5 minutes du README est rejoué tel quel", async () => {
+  const [installer, declarer, regle, travail, verifier, casser, ...reste] = exempleCinqMinutes();
+  assert.ok(casser && !reste.length, "six étapes lues");
   const dir = tmp();
-  await quiet(() => init({ targetDir: dir, lang: "en", tools: "claude", ci: "github" }));
+  const pose = cli(dir, ...installer.bloc.match(/^npx drwil (init .*)$/m)[1].split(" "));
+  assert.equal(pose.status, 0, pose.stdout + pose.stderr);
+
   const cfg = config(dir);
-  cfg.checks = [{ id: "unit-tests", name: "unit tests", run: "node --test" }];
+  cfg.checks.push(JSON.parse(declarer.bloc));
   writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify(cfg, null, 2));
-  writeFileSync(
-    join(dir, "docs/contracts.md"),
-    read(dir, "docs/contracts.md") + "\n## QUA-020 — Unit tests pass\n**Rule**: every unit test passes.\n**Check**: `unit-tests`\n",
-  );
-  writeFileSync(
-    join(dir, "sum.test.mjs"),
-    'import { test } from "node:test";\nimport assert from "node:assert/strict";\ntest("sum", () => assert.equal(1 + 1, 2));\n',
-  );
+
+  appendFileSync(join(dir, "docs/contracts.md"), `\n${regle.bloc}`);
+  // Retrait demandé par le texte, et lui seul : sans cette phrase, le verdict annoncé plus bas n'est pas obtenu.
+  const retrait = /delete the `([^`]+)` row from `([^`]+)`/.exec(regle.texte);
+  if (retrait) {
+    const lignes = read(dir, retrait[2]).split("\n");
+    const gardees = lignes.filter((l) => !l.startsWith(`| ${retrait[1]} |`));
+    assert.equal(lignes.length - gardees.length, 1, `une ligne ${retrait[1]} à retirer`);
+    writeFileSync(join(dir, retrait[2]), gardees.join("\n"));
+  }
+
+  const fichier = /file named (\S+):/.exec(travail.texte)[1];
+  writeFileSync(join(dir, fichier), travail.bloc);
+
+  // Chaque verdict annoncé : celui du contrat, le verdict global et son code de sortie.
+  const annonce = ({ texte }) => {
+    const [, id, statut] = /`([A-Z]+-\d+)` as `([A-Z]+)`/.exec(texte);
+    const [, global, code] = /`(GOVERNANCE: [^`]+)` \(exit (\d)\)/.exec(texte);
+    return { id, statut, global, code: Number(code) };
+  };
+  const conforme = (etape, obtenu) => {
+    const attendu = annonce(etape);
+    const r = cli(dir, "verify");
+    assert.match(r.stdout, new RegExp(`^ *\\S ${attendu.statut} +${attendu.id} `, "m"), r.stdout + r.stderr);
+    assert.equal(r.stdout.trimEnd().split("\n").at(-1), attendu.global, r.stdout + r.stderr);
+    assert.equal(r.status, attendu.code, r.stdout + r.stderr);
+    assert.deepEqual([attendu.id, attendu.statut], ["QUA-020", obtenu], "le texte annonce bien ce verdict");
+    return r.stdout;
+  };
+  conforme(verifier, "PASS");
   let v = await verify({ targetDir: dir });
   assert.equal(v.contracts.find((k) => k.id === "QUA-020").status, "PASS", formatVerdict(v));
   assert.notEqual(v.status, "PASS", "un projet neuf garde des contrats de socle MANUAL : jamais PASS d'office");
-  writeFileSync(join(dir, "sum.test.mjs"), read(dir, "sum.test.mjs").replace("1 + 1, 2", "1 + 1, 3"));
+
+  const [, avant, apres] = /change `([^`]+)` into `([^`]+)`/.exec(casser.texte);
+  assert.ok(read(dir, fichier).includes(avant), `« ${avant} » à changer dans ${fichier}`);
+  writeFileSync(join(dir, fichier), read(dir, fichier).replace(avant, apres));
+  assert.match(conforme(casser, "FAIL"), /unit-tests: failed\n +│ /, "la fin de la sortie du contrôle est montrée");
   v = await verify({ targetDir: dir });
   assert.equal(v.contracts.find((k) => k.id === "QUA-020").status, "FAIL");
   assert.equal(v.status, "FAIL");
