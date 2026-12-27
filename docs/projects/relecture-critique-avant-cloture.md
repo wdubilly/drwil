@@ -8,7 +8,9 @@
 <!-- scope
 files:
   - packages/drwil/templates/common/tools/claude/.claude/skills/review-before-closing/SKILL.md
+  - packages/drwil/templates/common/base/docs/recipes/review-before-closing.md
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
+  - packages/drwil/templates/common/tools/claude/.claude/skills/drwil/SKILL.md
   - packages/drwil/templates/common/base/docs/ia-first/7-starting-and-closing.md
   - packages/drwil/templates/common/base/.githooks/state-messages-fr.mjs
   - packages/drwil/templates/common/base/.githooks/state-messages-en.mjs
@@ -16,6 +18,8 @@ files:
   - packages/drwil/test/review-before-closing.test.mjs
   - .drwil/ia-first.json
   - README.md
+  - INSTALL.md
+  - packages/drwil/README.md
   - docs/contracts.md
   - docs/projects/pending.md
   - docs/projects/journal.md
@@ -89,6 +93,14 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
   bloque la clôture ni la fusion ; hors cadrage, le sondage `drwil-limite` reste la règle.
 - 2026-12-27, sondage `drwil-limite`, trois réponses « Traiter maintenant » : un contrat propre à la relecture
   et son test ; une phrase dans le rappel de BUILD ; les skills de pilotage dans le tableau de `README.md`.
+- 2026-12-27, critères acceptés de nouveau par le demandeur, puis second sondage `drwil-limite`, trois réponses
+  « Traiter maintenant », toutes périphériques :
+  - les documents d'accueil inexacts (`README.md`, `INSTALL.md`, `packages/drwil/README.md`) : le texte est corrigé,
+    jamais le code ;
+  - la relecture et `/drwil-note` au menu `/drwil`, `/drwil-note` et `/drwil-serve` au tableau de `README.md` ;
+  - la relecture pour un projet installé avec Codex seul ou Cursor seul : son contenu devient une recette livrée à
+    tous les outils, seule source ; le skill garde son en-tête et y renvoie, comme les autres skills (section 2 de
+    `docs/ia-first.md`). Le code d'installation ne change pas.
 
 ## 5. Points à trancher
 
