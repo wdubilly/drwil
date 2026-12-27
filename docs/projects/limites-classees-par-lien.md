@@ -20,6 +20,7 @@ files:
   - packages/drwil/templates/common/base/AGENTS.md
   - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
   - packages/drwil/templates/common/base/docs/ia-first/7-starting-and-closing.md
+  - packages/drwil/templates/common/base/docs/ia-first/6-limits-and-tool-compatibility.md
   - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
   - .claude/hooks/limit-poll.mjs
   - .claude/hooks/portable-polls.mjs
@@ -39,6 +40,7 @@ files:
   - AGENTS.md
   - docs/ia-first/8-conduct-rules.md
   - docs/ia-first/7-starting-and-closing.md
+  - docs/ia-first/6-limits-and-tool-compatibility.md
   - docs/projects/kit-mechanics.md
   - docs/contracts.md
   - .drwil/ia-first.json
@@ -80,6 +82,7 @@ clôture compte les élargissements. La décision reste celle de l'humain, sans 
 ## Contrats modifiés
 
 - `QUA-253` — ancien critère : « une question par limite (4 au plus par sondage), qui nomme un chemin distinct `docs/intentions/<nom>.md` […] à exactement deux réponses » — raison : chaque question porte aussi la catégorie de la limite (bloquant, lié, périphérique) et le fait qui la fonde, lue et enregistrée par le hook ; un sondage sans catégorie est refusé (validé le 2026-11-13)
+- `QUA-266` — ancien critère : « mêmes refus avant affichage (réponse remplie dans l'entrée, valeur par défaut, recommandation, […] chemin d'intention absent ou répété) » — raison : la liste des refus cite aussi la catégorie absente ou illisible, déjà refusée sous chaque outil (validé par le demandeur le 2026-12-27, sondage `drwil-limite`)
 - `.githooks/state-limits.mjs` — gardé à sa version de la branche (QUA-113) (validé le 2026-11-13)
 - `.githooks/state-validate.mjs` — gardé à sa version de la branche (QUA-113) (validé le 2026-11-13)
 - `.githooks/state-texts.mjs` — gardé à sa version de la branche (QUA-113) (validé le 2026-11-13)
