@@ -799,6 +799,9 @@ can read directly. The names are the same whatever the project language.
 | `/drwil-adopt` | Make the kit live on an existing project after `init` |
 | `/drwil-audit` | Audit risks and technical debt |
 | `/drwil-value` | Discover the next high-value product features |
+| `/drwil-scope` | End a scoping: put its pull request in automatic merge, without a question |
+| `/drwil-start` | Start one or several framed workstreams: you choose them in a poll, your answer starts the work |
+| `/review-before-closing` | Review the workstream's diff at the end of the work: the agent fixes what it finds within the scope, then reviews again, three passes at most; it never blocks the closing |
 | `/drwil-usage` | Measure a workstream's tokens from the session logs of Claude Code and Copilot CLI (another AI tool: estimated by hand) and record its closing line |
 | `/drwil-progress` | Generate a static HTML progress dashboard |
 | `/drwil-release` | Publish a release on GitHub or GitLab from one human answer (version, changelog, PR or MR, CI, merge, tag and release); on GitHub only, a candidate pre-release with its acceptance sheet, promoted once a human approved it |

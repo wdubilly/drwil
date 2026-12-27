@@ -38,19 +38,19 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
 - Un skill `review-before-closing` relit le diff du chantier contre les critères de la fiche et rend une liste
   courte d'écarts (bug probable, critère non couvert, risque, optimisation, performance, sécurité, documentation),
   sans rien modifier pendant la relecture ; après des corrections, l'agent soumet de nouveau le diff corrigé à la
-  relecture, jusqu'à une passe sans nouveau constat à corriger, trois passes au plus — `QUA-062`
+  relecture, jusqu'à une passe sans nouveau constat à corriger, trois passes au plus — `QUA-062`, `QUA-361`
 - La relecture oblige l'agent sans rien bloquer : il corrige directement, sans demander, chaque constat établi qui
   tient dans le cadrage, quelle que soit sa sévérité, et n'en écarte un que s'il est faux ou si le corriger nuirait,
   avec une raison appuyée sur un fait ; elle ne bloque jamais la clôture ni la fusion ; un constat hors cadrage passe
-  par le sondage `drwil-limite` — `QUA-062`
+  par le sondage `drwil-limite` — `QUA-062`, `QUA-361`
 - La relecture pose aussi deux questions de preuve et de biais : un test du chantier peut-il réussir alors que le
   comportement attendu est faux ? un critère a-t-il été interprété trop largement, ou le périmètre réduit sans le
-  dire ? — `QUA-062`
+  dire ? — `QUA-062`, `QUA-361`
 - Chaque constat a une sévérité (`BLOCKER`, `MAJOR`, `MINOR`, `OBSERVATION`) et cite un fichier ou une preuve réels ;
   sans élément concret, il est rendu comme une question, jamais comme un défaut établi ; les constats et leur suite
-  (corrigé, noté en intention, écarté avec sa raison) sont résumés dans l'entrée du journal du chantier — `QUA-062`
+  (corrigé, noté en intention, écarté avec sa raison) sont résumés dans l'entrée du journal du chantier — `QUA-062`, `QUA-361`
 - Un constat qui révèle une classe d'erreurs détectable de façon répétable devient une intention de contrat
-  (`docs/intentions/`), jamais un contrat écrit d'office ; un défaut isolé ou une préférence ne le devient pas — `QUA-062`
+  (`docs/intentions/`), jamais un contrat écrit d'office ; un défaut isolé ou une préférence ne le devient pas — `QUA-062`, `QUA-361`
 
 ## Contrats modifiés
 
@@ -112,5 +112,26 @@ Aucun.
   - `OBSERVATION` — le tableau des commandes de `README.md` ne cite pas le skill (ni `/drwil-start`, déjà absent).
     Hors cadre : à soumettre, périphérique.
 - **Sondage `drwil-limite`** (2026-12-27) : les trois limites sont à traiter dans ce chantier.
-- **Prochaine étape** : [agent] décision A et ces trois limites, tests d'abord ; puis la relecture du diff entier par
-  le skill réécrit.
+- **Fait ensuite** (2026-12-27) : décision A dans le skill, le skill de lancement, la section 7 et le changelog ;
+  QUA-361 et son test ; une phrase dans le rappel de BUILD ; trois skills au tableau de `README.md`. Risque passé de
+  MEDIUM à HIGH : `.githooks/check-docs.mjs` l'exige dès que le cadrage touche un hook.
+- **Relecture du diff entier par le skill réécrit** (trois passes, 5 constats, tous corrigés) :
+  - Passe 1, `MINOR` — le rappel de BUILD disait « avant ce sondage » : sans limite à soumettre, la relecture
+    semblait facultative. Corrigé (« même sans limite à soumettre »).
+  - Passe 1, `MINOR` — le skill ne disait pas de commiter les corrections, alors que le verdict porte sur le commit
+    courant. Corrigé (un seul commit, après la dernière passe et avant VERIFY).
+  - Passe 1, `MINOR` — le test de la section 7 acceptait une relecture qui n'oblige pas l'agent. Corrigé.
+  - Passe 1, `MINOR` — la raison de QUA-361 disait à tort que la version consultative laissait les constats sans
+    suite. Corrigé.
+  - Passe 2, `MINOR` — le test ne lisait ni la suite de chaque constat au journal (critère 4), ni « un défaut isolé
+    n'est pas une classe d'erreurs » (critère 5). Trouvé en retirant une à une les lignes du skill. Corrigé.
+  - Passe 3 : aucun nouveau constat. Non testés, sans critère qui les demande : la commande de diff du skill et ses
+    conseils de lecture.
+- **Limites hors cadre, à soumettre** (sondage `drwil-limite`) :
+  - Un projet installé pour Codex seul ou Cursor seul ne reçoit pas le skill ; le rappel dit « s'il est installé ».
+    Périphérique : `init` ne leur livre aucun fichier du dossier des skills, et aucun critère ne vise un outil.
+  - Le menu `/drwil` ne cite pas la relecture (`packages/drwil/templates/common/tools/claude/.claude/skills/drwil/SKILL.md`),
+    et `README.md` ne cite toujours ni `/drwil-note` ni `/drwil-serve` dans son tableau. Périphérique : ces oublis
+    ne touchent aucun critère, et le menu omettait déjà `/drwil-note`.
+- **Prochaine étape** : [session principale] critères à faire accepter de nouveau (1 et 2 réécrits), sondage sur ces
+  deux limites, attestation de QUA-041 si elle retombe, puis VERIFY, entrée du journal (constats et suite) et clôture.
