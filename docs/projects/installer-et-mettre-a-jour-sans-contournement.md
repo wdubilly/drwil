@@ -204,4 +204,10 @@ Aucun.
   - fichier de CI supprimé par `drwil uninstall` avec le travail du projet : à traiter, D7 ;
   - un npm plus ancien que celui qui a écrit le verrou y change d'autres entrées : `init` refuse, à raison ; dans le cadre, le
     message nomme désormais cette cause et la marche à suivre.
-- **Prochaine étape** : D6 et D7, puis [Humain] attestations retombées, puis VERIFY.
+- **D6 et D7 faits** (2026-12-27) : `packages/drwil/src/ci-zone-steps.ts` reconnaît les étapes du projet une à une ;
+  `packages/drwil/src/manifest.ts` garde le fichier de CI du projet (`QUA-362`). Essai sur le vrai fichier de CI de `drwil_walk`
+  (0.11.1, étape `setup-node` du kit retouchée) : les six étapes replacées avec leurs commentaires, dans le bon job, YAML valide,
+  rejeu sans effet ; seul le réglage `cache: npm` ajouté à une étape du kit revient au gabarit, compté dans l'avertissement.
+- **Rejeu de CI depuis la 0.11.3 refait** (2026-12-27, copie de marinade-poulet, Node 24, trace gardée) : première passe et passe
+  avec les hooks de la branche principale vertes. Le journal du premier essai avait été écrasé.
+- **Prochaine étape** : [Humain] attestations retombées, puis VERIFY.

@@ -781,6 +781,8 @@ npx drwil uninstall --yes   # actually removes those files
 
 * it removes the files DRWIL installed **that are unchanged since installation**;
 * it lists the files you modified and leaves them in place;
+* it keeps and names the kit's CI file when your own jobs or steps are in its
+  project zones; remove the kit's jobs from it by hand, their scripts are gone;
 * it removes what `init` added to your own files (the `drwil` blocks, the
   kit's hooks in `.claude/settings.json`), and nothing else;
 * it lists the local governance state, `.drwil/state.json` (if present,

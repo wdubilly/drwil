@@ -976,6 +976,11 @@ test("QUA-237 : tout autre changement dans package.json, le verrou ou ailleurs e
   const v = npm("9.9.9");
   await refus(/que si seul drwil y change.*package\.json : scripts\)/, npm("9.9.9", { pkg: { scripts: { postinstall: "x" } } }));
   await refus(/package-lock\.json : node_modules\/evil\)/, npm("9.9.9", { lock: { "node_modules/evil": { version: "1.0.0" } } }));
+  // Le verrou seul en cause : souvent un npm d'une autre version. Jamais dit quand `package.json` change aussi, ou est illisible.
+  const autreNpm = /version qui a écrit ce verrou.*git stash push -u -- package\.json package-lock\.json`/;
+  await refus(autreNpm, npm("9.9.9", { lock: { "node_modules/evil": { version: "1.0.0" } } }));
+  await refus(/^(?!.*version qui a écrit ce verrou).*scripts\)/, npm("9.9.9", { pkg: { scripts: { postinstall: "x" } } }));
+  await refus(/^(?!.*version qui a écrit ce verrou).*package-lock\.json : JSON illisible/, { ...v, "package-lock.json": "{" });
   await refus(/package\.json : JSON illisible ou clé en double\)/, { ...v, "package.json": "{" });
   await refus(/arbre de travail n'est pas propre \(notes\.txt\).*git stash/, { ...v, "notes.txt": "à moi\n" });
   const six = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`n${n}.txt`, "x\n"]));
@@ -1715,4 +1720,101 @@ test("QUA-283 : sans balises, une étape ajoutée avant le pas du kit qui lance 
     );
     assert.equal(r.moved.length, 2, forge);
   }
+});
+
+// Fichier balisé (0.11.1 à 0.11.3) : les étapes que le projet a mises dans un job du kit, hors zone, reviennent dans les zones de
+// ce job (QUA-283). Une étape du kit retouchée revient au gabarit, sans emporter celles du projet. Une version livrée de plus : sa copie
+// ici, sinon une étape que le gabarit n'a plus passerait pour celle du projet.
+const BALISEES = ["v0.11.1", "v0.11.2", "v0.11.3"];
+// La 0.11.1 livrait un commentaire dans ses zones, gardé tel quel comme toute zone : ôté ici, il masquerait la comparaison au gabarit.
+const balisee = (version, forge) => livre(version, forge).replace(/^ *# [\w ]+ of the project: kept as they are.*\n/gm, "");
+const gabaritDe = (forge) => readFileSync(join(RACINE, "packages/drwil/templates", GABARITS[forge]), "utf8");
+const placer = (forge, texte) => placeProject(forge, gabaritDe(forge), texte, SHIPPED_CI[forge]);
+const inserer = (texte, motif, lignes, decalage = 0) => {
+  const l = texte.split("\n");
+  const i = l.findIndex((x) => motif.test(x));
+  assert.ok(i > 0, `${motif}`);
+  l.splice(i + decalage, 0, ...lignes);
+  return l.join("\n");
+};
+const PREPARER = [
+  "      # Dépendances de l'application.",
+  "      - name: Préparer (npm)",
+  "        # Versions verrouillées.",
+  "        run: npm ci",
+];
+const PUBLIER = ["      - name: Publier", "        uses: actions/upload-artifact@v4", "        with: { name: captures, path: captures }"];
+const SECRETE = ["      - uses: actions/setup-python@v5"];
+
+test("QUA-283 : fichier balisé de chaque version livrée : rien n'y est pris pour le projet, ses étapes sont connues", () => {
+  for (const forge of ["github", "gitlab"])
+    for (const version of BALISEES) {
+      const ancien = balisee(version, forge);
+      for (const p of shippedPrints(forge, ancien)) assert.ok(SHIPPED_CI[forge].includes(p), `${forge} ${version} : ${p}`);
+      assert.deepEqual(placer(forge, ancien), { content: gabaritDe(forge), moved: [], conflicts: [] }, `${forge} ${version}`);
+    }
+});
+
+test("QUA-283 : GitHub balisé, étapes du projet dans checks et dans le job des tranches, une étape du kit retouchée : replacées avant ou après les contrôles, dans leur job, rejeu sans effet", () => {
+  for (const version of BALISEES) {
+    let texte = balisee(version, "github");
+    texte = inserer(texte, /- name: Play the slice/, [...PREPARER, ...SECRETE]);
+    texte = inserer(texte, /^ {2}# The job the branch protection requires/, PUBLIER);
+    texte = inserer(texte, /# Without gitleaks the secrets check/, PREPARER);
+    texte = inserer(texte, /# drwil-project-begin steps/, PUBLIER);
+    // Retouche d'étapes du kit : `cache: npm`, et un envoi d'artefact réglé autrement.
+    texte = texte.replaceAll(/node-version: 24/g, "node-version: 22").replace("overwrite: true", "overwrite: false");
+    const r = placer("github", texte);
+    let attendu = avantFin(gabaritDe("github"), "shard-setup", [...PREPARER, ...SECRETE]);
+    attendu = avantFin(attendu, "shard-steps", PUBLIER);
+    attendu = avantFin(avantFin(attendu, "setup", garde(PREPARER)), "steps", garde(PUBLIER));
+    assert.equal(r.content, attendu, version);
+    assert.deepEqual(r.moved, [
+      "step Préparer (npm)",
+      "step Publier",
+      "step Préparer (npm)",
+      "step actions/setup-python@v5",
+      "step Publier",
+    ]);
+    assert.equal(placer("github", r.content).content, r.content, "rejeu sans effet");
+  }
+});
+
+test("QUA-283 : GitHub balisé, au doute l'étape n'est pas replacée : étape du kit renommée, action du kit retouchée ; une seconde action semblable est au projet", () => {
+  const ancien = balisee("v0.11.1", "github");
+  assert.deepEqual(placer("github", ancien.replace("- name: Play the slice", "- name: Jouer la tranche")).moved, []);
+  // Sans nom, `upload-artifact` est aussi une étape du kit : retouchée, elle revient au gabarit ; en plus de celle du kit, elle est au projet.
+  assert.deepEqual(placer("github", ancien.replace("path: .drwil/evidence/shards,", "path: ailleurs,")).moved, []);
+  const seconde = ["      - uses: actions/upload-artifact@v4", "        with: { name: captures, path: captures }"];
+  const r = placer("github", inserer(ancien, /^ {2}# The job the branch protection requires/, seconde));
+  assert.deepEqual(zone(r.content, "shard-steps"), seconde);
+  // Sans nom ni action : la commande seule est au projet.
+  const nue = placer("github", inserer(ancien, /- name: Play the slice/, ["      - run: npm ci"]));
+  assert.deepEqual(zone(nue.content, "shard-setup"), ["      - run: npm ci"]);
+  // Un job du kit sans zone (le plan) : comme avant, la mise à jour nomme ce qu'elle remplace.
+  assert.deepEqual(placer("github", inserer(ancien, /- name: Plan the slices/, ["      - run: npm ci"])).moved, []);
+});
+
+test("QUA-283 : GitLab balisé, une ligne du projet dans le script d'un job du kit intact est replacée ; job retouché : comme avant", () => {
+  for (const version of BALISEES) {
+    const texte = inserer(balisee(version, "gitlab"), /# drwil-project-begin steps/, ["    - npm run e2e"]);
+    const r = placer("gitlab", texte);
+    assert.equal(r.content, avantFinSteps(gabaritDe("gitlab"), ["    - npm run e2e"]), version);
+    assert.deepEqual(r.moved, ["step npm run e2e"]);
+    const retouche = texte.replace(
+      " node .githooks/run-checks.mjs --aggregate-shards",
+      " node .githooks/run-checks.mjs --verbose --aggregate-shards",
+    );
+    assert.notEqual(retouche, texte);
+    assert.deepEqual(placer("gitlab", retouche).moved, []);
+  }
+});
+
+test("QUA-283 : la mise à jour dit les étapes replacées et ne les compte plus parmi les lignes perdues", async () => {
+  const dir = await projetCi("github");
+  const chemin = join(dir, FICHIER_CI.github);
+  writeFileSync(chemin, inserer(balisee("v0.11.3", "github"), /- name: Restore the gitleaks archive/, PREPARER));
+  const sortie = await sortieDe(() => init({ lang: "fr", targetDir: dir, name: "demo", git: false, ci: "github", tools: "claude" }));
+  assert.match(sortie, /replacé\(s\) dans la zone du projet : step Préparer \(npm\)\./);
+  assert.doesNotMatch(sortie, /réécrit hors[^\n]*Préparer/);
 });

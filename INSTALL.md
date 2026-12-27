@@ -151,6 +151,12 @@ kept as it is and named. An artifact written by a sharded check
 (e.g. e2e captures) exists only in its slice's job: publish it from the `shard-steps` zone at the end of the slices job,
 under a name per slice; the `steps` zone of `checks` does not see it.
 
+In a file with markers (0.11.1 and later), the steps you added outside the zones, in the kit's `checks` or `shards` job, are moved
+the same way into the zones of that job. A kit step you edited goes back to the kit's version, and `init` says how many lines it
+replaced: put such a setting in a step of your own, in a zone. A step that calls a script of `.githooks/` is not moved (it may be a
+kit step you renamed), nor is one added to the kit's other jobs, which have no zone; on GitLab, script lines are moved only
+when the rest of the job is the kit's, untouched. What is not moved is named, or counted, in the message.
+
 ## 4. Build the tarball of a version
 
 ```bash

@@ -10,7 +10,8 @@ const lines = (text: string): string[] => text.split(/\r?\n/);
 
 /**
  * Prints (`shippedPrints`) of the keys of every shipped CI template without zones — v0.1.0, v0.4.0, v0.6.0 and v0.8.0
- * (to v0.11.0), the later ones are marked: in an old unmarked file, what is the kit's (D-c extended).
+ * (to v0.11.0): in an old unmarked file, what is the kit's (D-c extended). Then those of the marked ones, v0.11.1 to v0.11.3:
+ * in a job of the kit, which steps are the project's (ci-zone-steps.ts).
  */
 export const SHIPPED_CI: Record<Forge, string[]> = {
   github: [
@@ -21,6 +22,14 @@ export const SHIPPED_CI: Record<Forge, string[]> = {
     "checks 936a0876d146 6a4e22587a1c 9c5c10f32765 d2dde8912b70 f048ad594b2e 2c12b2efe755",
     "alerter-si-ci-cassee 6113ef86a4bf b7faceb66831",
     "alert-if-ci-broken 56db01ed5abe 7931ce399d57",
+    "plan 0d11237bf6d2 e712561d85b4 d45b7244be48 a517ec4af358 a40b98c48eac 30467ed327fc",
+    "shards 6e89101ec7a0 e9efa7d548c5 b14826a88c1d 800b0c34a3bf 367ba2baaad9",
+    "checks 87b28972db5a f77830ae931d 073d7e3fa2aa a5947dbf22f4 8fb7fe0edad0 ab23b421ca27 ed8395e4a466 883a80150ddc f4ee05ed3f62 285b99b52555 04e1508af10e eca116d48e11 77d2edec3069 d7252d62a392 d9ad334a0b5b",
+    "plan 399700292218 a14ec3224782 d45b7244be48 05aac2d54c06 ae4ccf071f45 a40b98c48eac 16d7d91788e8",
+    "shards 6e89101ec7a0 94e0569b9a5f 5cdfeed2d4a6 800b0c34a3bf 367ba2baaad9",
+    "checks 87b28972db5a f77830ae931d 073d7e3fa2aa a5947dbf22f4 8fb7fe0edad0 68e0a653d8ac 847ca0390238 ff74a53ce9c8 006a6395f4bb f4ee05ed3f62 285b99b52555 f46a3fa94e3a 7b0ea5388233 04e1508af10e eca116d48e11 77d2edec3069 c3b39962ef3e 4ef7c684115d",
+    "alert-if-ci-broken 063f0ce22017 b90a4b6e7cf3",
+    "checks d451a627bd0b f77830ae931d 073d7e3fa2aa a5947dbf22f4 8fb7fe0edad0 68e0a653d8ac 847ca0390238 ff74a53ce9c8 006a6395f4bb f4ee05ed3f62 285b99b52555 f46a3fa94e3a 7b0ea5388233 04e1508af10e eca116d48e11 77d2edec3069 c3b39962ef3e 4ef7c684115d",
   ],
   gitlab: [
     "stage test",
@@ -31,8 +40,20 @@ export const SHIPPED_CI: Record<Forge, string[]> = {
     "checks 1b5cac5de937 1f6df855c2f3 1c6160f423ef 0ee1cd49af34 b7cfbb7273e9 1867193f04f8",
     "alerter-si-ci-cassee 2a5f2af734c7 ecdf3c606e60 641835cf3c7d",
     "alert-if-ci-broken a951286d8659 ecdf3c606e60 e7b3a5356fad",
+    "workflow c7f8d507df8f",
+    "stage plan",
+    "stage slices",
+    "plan 96bdefaa05e2 6322c2049ae0 319fab6f790e ef7e0632faf3 7b4aa04a6bd8",
+    "shards 7f69824a44ec cba10938a71d",
+    "checks 757886cf7bf2 de9b8683f7fb 9d0597f3030f e8546a93f462 0265013b8e62 319fab6f790e 53d003515e99 d6597916b15d",
+    "plan 96bdefaa05e2 6322c2049ae0 319fab6f790e ef7e0632faf3 f36fb2f12b8f 7b4aa04a6bd8",
+    "checks 757886cf7bf2 de9b8683f7fb 9d0597f3030f e8546a93f462 0265013b8e62 319fab6f790e 520bfa3f23e8 92fa64c08e5d d6597916b15d 95a31d9a7825",
   ],
 };
+
+/** The project's own lines in the zones of a CI file (comments aside): `uninstall` never removes them with the kit. */
+export const hasProjectLines = (text: string): boolean =>
+  Object.values(zonesOf(text) ?? {}).some((zone) => zone.some((l) => l.trim() && !/^\s*#/.test(l)));
 
 /** Prints (`key own step step…`: 12 hex digits of SHA-256 over the meaningful lines) of every key of a shipped CI file. */
 export const shippedPrints = (forge: Forge, text: string): string[] =>
@@ -42,13 +63,17 @@ export const shippedPrints = (forge: Forge, text: string): string[] =>
       : [b.key, print(itemsOf(forge, b).rest), ...itemsOf(forge, b).items.map(print)].join(" "),
   );
 
-/** Lines of `existing` that `incoming` does not have (a multiset: a line repeated once more counts). */
+/**
+ * Lines of `existing` that `incoming` does not have (a multiset: a line repeated once more counts). The dash of a list item
+ * does not count: a step moved into `checks` receives a first line of its own.
+ */
 export function removedLines(incoming: string, existing: string): string[] {
+  const bare = (l: string) => l.trimEnd().replace(/^( *)- /, "$1  ");
   const left = new Map<string, number>();
-  for (const l of lines(incoming)) left.set(l.trimEnd(), (left.get(l.trimEnd()) ?? 0) + 1);
+  for (const l of lines(incoming)) left.set(bare(l), (left.get(bare(l)) ?? 0) + 1);
   return lines(existing).filter((l) => {
-    const n = left.get(l.trimEnd()) ?? 0;
-    if (n > 0) left.set(l.trimEnd(), n - 1);
+    const n = left.get(bare(l)) ?? 0;
+    if (n > 0) left.set(bare(l), n - 1);
     return n === 0 && l.trim() !== "";
   });
 }

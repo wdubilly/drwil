@@ -31,6 +31,7 @@ const TEXTS = {
       "`node_modules/` n'est pas ignoré par git : ajouter la ligne `node_modules/` au `.gitignore` et commiter ce fichier sur « {0} » (ou l'ajouter à `.git/info/exclude`, pour ce clone seul), puis relancer `npx drwil init`.",
     content:
       "{0} : `init` ne commite `package.json` et `package-lock.json` avec le kit que si seul drwil y change ({1}). Retirer ces autres changements ou les commiter à part (projet déjà équipé : dans un chantier), puis relancer `npx drwil init`.",
+    npm: "Si seul `npm install -D drwil` a été lancé, npm n'est sans doute pas de la version qui a écrit ce verrou, et il en réécrit d'autres entrées : remiser (`git stash push -u -- {0}`), refaire `npm install -D drwil` avec la version de Node et de npm du projet (celle de sa CI), puis relancer.",
     json: "JSON illisible ou clé en double",
     moved:
       "{0} : {1} diffère entre la branche en cours et « {2} », d'où part le commit du kit. Remiser ces changements (`git stash push -u -- {3}`), passer sur « {2} » (`git checkout {2}`), y refaire `npm install -D`, puis relancer `npx drwil init`.",
@@ -53,6 +54,7 @@ const TEXTS = {
       '`node_modules/` is not ignored by git: add the line `node_modules/` to `.gitignore` and commit that file on "{0}" (or add it to `.git/info/exclude`, for this clone only), then run `npx drwil init` again.',
     content:
       "{0}: `init` commits `package.json` and `package-lock.json` with the kit only when nothing but drwil changes in them ({1}). Drop those other changes or commit them separately (project already equipped: in a workstream), then run `npx drwil init` again.",
+    npm: "If only `npm install -D drwil` was run, npm is probably not the version that wrote this lock file, and it rewrites other entries of it: stash (`git stash push -u -- {0}`), run `npm install -D drwil` again with the project's version of Node and npm (its CI's), then start over.",
     json: "unreadable JSON or duplicate key",
     moved:
       '{0}: {1} differs between the current branch and "{2}", which the kit commit starts from. Stash those changes (`git stash push -u -- {3}`), switch to "{2}" (`git checkout {2}`), run `npm install -D` again there, then `npx drwil init`.',
@@ -107,11 +109,15 @@ export function carriedFiles(dir: string, base: string, main: string, refused: s
   if (moved.length) throw new Error(fill(T.moved, refused, moved.join(", "), main, carried.join(" ")));
   const before = Object.fromEntries(PACKAGE_FILES.map((f) => [f, packageText(dir, base, f)]));
   const after = { ...before, ...Object.fromEntries(carried.map((f) => [f, onDisk(dir, f)])) };
-  const problems = Object.entries(packageProblems(before, after))
+  const found = packageProblems(before, after);
+  const problems = Object.entries(found)
     // The lock file is not judged without a valid package.json: its own line would add nothing.
     .filter(([, found]) => found.length && !found.every((p) => PACKAGE_FILES.includes(p)))
     .map(([f, found]) => `${f}${T.colon}${listed(found.map((p) => (p === "JSON" ? T.json : p)))}`);
-  if (problems.length) throw new Error(fill(T.content, refused, problems.join(" ; ")));
+  // `package.json` holds nothing but drwil, the lock file does: most often npm itself, of another version.
+  const byNpm = problems.length && !found["package.json"].length && !found["package-lock.json"].includes("JSON");
+  const hint = byNpm ? ` ${fill(T.npm, carried.join(" "))}` : "";
+  if (problems.length) throw new Error(fill(T.content, refused, problems.join(" ; ")) + hint);
   return carried;
 }
 

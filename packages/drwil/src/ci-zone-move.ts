@@ -6,6 +6,7 @@
 // (`checks` et tranches), les autres dans `steps` ; une étape qu'on ne peut établir laisse le fichier tel quel (D-c étendue).
 import { createHash } from "node:crypto";
 import { type Block, blocksAt, isComment, keyAt, meaning, putKept, topKeys, trimBlank } from "./ci-zone-keys.js";
+import { projectSteps } from "./ci-zone-steps.js";
 
 export type Forge = "github" | "gitlab";
 
@@ -56,7 +57,7 @@ export const stagesOf = (b: Block | undefined): string[] => {
   return items.map((s) => s.trim().replace(/^["']|["']$/g, "")).filter(Boolean);
 };
 
-/** A job's own lines and the items of its `steps` (GitHub) or `script` (GitLab) list, each with the comments just above it. */
+/** A job's own lines and the items of its `steps` (GitHub) or `script` (GitLab) list, each with its comments and those just above it. */
 export function itemsOf(forge: Forge, b: Block): { rest: string[]; items: string[][] } {
   const at = forge === "github" ? 6 : 4;
   const head = new RegExp(`^ {${at - 2}}${forge === "github" ? "steps" : "script"}:\\s*$`);
@@ -66,7 +67,7 @@ export function itemsOf(forge: Forge, b: Block): { rest: string[]; items: string
     const indent = l.search(/\S/);
     if (!inList) inList = !!rest.push(l) && head.test(l);
     else if (new RegExp(`^ {${at}}- `).test(l)) items.push([...pending.splice(0), l]);
-    else if (isComment(l) && indent >= at) pending.push(l);
+    else if (isComment(l) && (indent === at || (indent > at && !items.length))) pending.push(l);
     else if ((indent < 0 || indent > at) && items.length) items[items.length - 1].push(l);
     else [inList] = [false, rest.push(...pending.splice(0), l)];
   }
@@ -130,11 +131,26 @@ export function placeProject(forge: Forge, template: string, existing: string, s
   const kitBlock = (key: string) => [...kit.movable, ...kit.fixed].find((b) => b.key === key);
   const conflicts = new Set<string>();
   const [moved, stages] = [[] as Block[], [] as string[]];
-  const [setup, steps] = [[] as string[][], [] as string[][]];
+  const [setup, steps, shardSetup, shardSteps] = [[], [], [], []] as string[][][];
+  // Marked, the steps the project added to `checks` or to the slices' job go to that job's zones; the rest is the kit's.
+  const markedSteps = (b: Block) => {
+    const into = { checks: [setup, steps], shards: [shardSetup, shardSteps] }[b.key];
+    if (!into) return;
+    const { items } = itemsOf(forge, b);
+    const proven = forge === "gitlab" ? kitSteps(forge, shipped, b, kitBlock(b.key)) : null;
+    const all = [...shipped.flatMap((e) => e.split(" ").slice(2)), ...itemsOf(forge, kitBlock(b.key) as Block).items.map(print)];
+    // GitLab: a line of `script` has no name, only a job of the kit otherwise untouched proves the lines are the project's.
+    const { before, after } = proven
+      ? { before: proven.extra?.slice(0, proven.before) ?? [], after: proven.extra?.slice(proven.before) ?? [] }
+      : projectSteps(items, itemsOf(forge, kitBlock(b.key) as Block).items, (it) => all.includes(print(it)));
+    into[0].push(...before);
+    into[1].push(...after);
+  };
   // Unmarked, a key of the template that differs from it is the kit's when a shipped version of it matches, the steps
   // the project added to `checks` aside; anything else stays the project's, named (D-f).
   const judge = (b: Block) => {
-    if (zones || meaning(kitBlock(b.key)) === meaning(b)) return;
+    if (meaning(kitBlock(b.key)) === meaning(b)) return;
+    if (zones) return markedSteps(b);
     const { extra, before, unsure } = kitSteps(forge, shipped, b, kitBlock(b.key));
     if (!extra || (extra.length && b.key !== "checks")) conflicts.add(unsure.length ? `${b.key} (${unsure.join(", ")})` : b.key);
     else [setup.push(...extra.slice(0, before)), steps.push(...extra.slice(before))];
@@ -152,7 +168,11 @@ export function placeProject(forge: Forge, template: string, existing: string, s
     // A job a shipped version had and the template no longer has (renamed) is the kit's, dropped.
     else if (kitSteps(forge, shipped, b).extra?.length !== 0) moved.push(b);
   }
-  const names = [...moved.map((b) => b.key), ...stages.map((s) => `stage ${s}`), ...[...setup, ...steps].map((s) => `step ${label(s)}`)];
+  const names = [
+    ...moved.map((b) => b.key),
+    ...stages.map((s) => `stage ${s}`),
+    ...[...setup, ...steps, ...shardSetup, ...shardSteps].map((s) => `step ${label(s)}`),
+  ];
   const some = (key: string, list: string[]) => (list.length ? { [key]: list } : {});
   if (conflicts.size || top.unplaced.length)
     return { content: null, moved: [], conflicts: [...conflicts], ...some("unplaced", top.unplaced) };
@@ -162,7 +182,8 @@ export function placeProject(forge: Forge, template: string, existing: string, s
     jobs: moved.flatMap((b) => ["", ...trimBlank(b.lines)]),
     stages: stages.map((s) => `  - ${s}`),
     setup: pre.flatMap(trimBlank),
-    "shard-setup": setup.flatMap(trimBlank),
+    "shard-setup": (zones ? shardSetup : setup).flatMap(trimBlank),
+    "shard-steps": shardSteps.flatMap(trimBlank),
     steps: post.flatMap(trimBlank),
   };
   let result = lines(template);

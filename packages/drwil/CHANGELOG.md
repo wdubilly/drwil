@@ -84,6 +84,17 @@ release renames this section to its version.
   the kit names its CI file from the start. This holds for a project
   installed with an earlier version too, once the update is merged: add the
   CI in a second pass, `init` says so if you ask for both at once.
+- Updating the kit no longer drops the steps a project added inside the
+  `checks` or `shards` job of the kit's CI file (0.11.1 and later): they are
+  moved into that job's project zones and named, before or after the checks,
+  even when a step of the kit was edited too. That one goes back to the
+  kit's version, as before. On GitLab, script lines are moved when the rest of
+  the job is untouched.
+- `drwil uninstall` no longer deletes the kit's CI file when your own jobs or
+  steps are in its project zones: it keeps the file, names it and says what
+  is left to remove by hand.
+- When `init` refuses a `package-lock.json` where other packages change, the
+  message names the usual cause, another version of npm, and what to run.
 
 ## 0.11.3 (2026-12-11)
 

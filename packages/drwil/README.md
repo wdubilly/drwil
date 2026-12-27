@@ -384,7 +384,9 @@ A single command for every case:
   already there, is kept: `init` writes the kit's
   part and moves every job (and GitLab stage) that is not the kit's into a
   project zone (`# drwil-project-begin` / `# drwil-project-end`), naming
-  what it moved; nothing of yours is lost, at installation as at update. A
+  what it moved, at installation as at update. Steps you added inside the
+  kit's `checks` or `shards` job are moved to that job's zones; a kit step you
+  edited goes back to the kit's version. A
   global key you and the kit both define differently (GitLab `workflow`,
   `default`, `variables`, `include`; GitHub `on`, `env`, `permissions`)
   leaves the file as it is, the key named with what to do.
@@ -684,7 +686,9 @@ npx drwil uninstall --yes    # actually removes the files
 Driven by the installed-files manifest, so it only removes what the kit
 itself installed. Never touches `docs/projects/`, `docs/intentions/`, or
 `docs/recipes/` — your project's decisions and history are never
-deleted automatically. The local governance state,
+deleted automatically. The kit's CI file is kept and named when your
+own jobs or steps are in its project zones: remove the kit's jobs from it
+by hand, since the scripts they call are gone. The local governance state,
 `.drwil/state.json` (if present, git-ignored), is listed too, and deleted only with `--yes`. What `init`
 added to your own files is removed the same way: the `drwil` blocks, and
 the kit's hooks in `.claude/settings.json` (their scripts are gone); the

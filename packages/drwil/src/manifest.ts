@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { isKitProse, isMechanics, readConfig } from "./config.js";
 import { fill, projectLang } from "./i18n.js";
 import { stripAdditions, withoutKitHooks } from "./complete-strip.js";
+import { hasProjectLines, isCiFile } from "./ci-zone.js";
 
 export { compareVersions, engineVersion, type InstallRecord, readInstall, writeInstall } from "./install-record.js";
 
@@ -121,6 +122,8 @@ export interface UninstallReport {
   removed: string[];
   /** Files whose fingerprint differs from the manifest (modified since installation): never removed. */
   modified: string[];
+  /** The kit's CI file when its project zones hold jobs or steps: never removed (QUA-362). */
+  project: string[];
   /** Project files drwil completed (its delimited block, its marked lines): only that is removed. */
   cleaned: string[];
 }
@@ -148,16 +151,15 @@ export async function uninstall(opts: UninstallOptions): Promise<UninstallReport
   const dryRun = opts.dryRun ?? true;
   const removed: string[] = [];
   const modified: string[] = [];
+  const project: string[] = [];
   for (const [rel, hash] of Object.entries(manifest)) {
     if (isProtected(rel)) continue;
     const abs = join(opts.targetDir, rel);
     if (!existsSync(abs)) continue;
-    const current = sha256(await readFile(abs, "utf8"));
-    if (current !== hash) {
-      modified.push(rel);
-      continue;
-    }
-    removed.push(rel);
+    const text = await readFile(abs, "utf8");
+    // `init` records the CI file with what the project put in its zones: an unchanged fingerprint does not make it the kit's.
+    if (isCiFile(rel) && hasProjectLines(text)) project.push(rel);
+    else (sha256(text) === hash ? removed : modified).push(rel);
   }
   // Local governance state (gitignored, outside the manifest): read by no other tool once the
   // mechanics are removed; listed like the rest, so never removed silently.
@@ -187,5 +189,5 @@ export async function uninstall(opts: UninstallOptions): Promise<UninstallReport
     await writeFile(join(opts.targetDir, ...MANIFEST_PATH), JSON.stringify(remaining, null, 2) + "\n");
     await pruneEmptyDirs(opts.targetDir, removed);
   }
-  return { removed, modified, cleaned: cleaned.map((c) => c.rel) };
+  return { removed, modified, project, cleaned: cleaned.map((c) => c.rel) };
 }
