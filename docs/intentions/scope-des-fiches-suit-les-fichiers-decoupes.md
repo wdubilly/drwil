@@ -40,7 +40,7 @@ décision humaine et une relance de sous-agent.
 - Ce qui manque au scope le plus souvent : les tests qui importent un module cité ou figent ses messages, et les
   fichiers du `**Périmètre**` des contrats que la fiche touche. Les deux se calculent au cadrage.
 - Briques existantes : `readBlock` et `withMirrors` (`.githooks/scope.mjs`), le réglage `scopeMirrors`.
-- Lien : `docs/intentions/limites-classees-par-lien.md` compte les élargissements à la clôture ; celle-ci les évite au
+- Lien : `.githooks/close-widening.mjs` compte les élargissements à la clôture (`QUA-360`) ; celle-ci les évite au
   cadrage.
 
 ## Livré le 2026-11-16
@@ -52,7 +52,7 @@ décision humaine et une relance de sous-agent.
 - Le modèle de fiche dit les quatre cas et rappelle toujours la carte d'architecture et `docs/projects/kit-mechanics.md`.
 - Écarté : le joker implicite sur un dossier (piste a) et l'héritage du scope sans les conditions de la découpe
   (piste c). Restent à citer au cadrage : la carte, `docs/projects/kit-mechanics.md`, la découpe d'un hook (fichier
-  de règles). À reprendre si les élargissements comptés par `docs/projects/limites-classees-par-lien.md` restent
+  de règles). À reprendre si les élargissements comptés au journal (`QUA-360`) restent
   nombreux.
 
 ## Questions à trancher

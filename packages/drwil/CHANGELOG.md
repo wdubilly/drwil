@@ -6,6 +6,20 @@ Each workstream that changes what a user sees adds its line here, in the
 last increment of its build (the closing scope gate refuses this file); the
 release renames this section to its version.
 
+### Added
+
+- Each limit put to you by the limits poll now says how it relates to the
+  workstream's problem: blocking, related or peripheral, with the fact
+  behind it. The category is mandatory: an agent whose poll leaves it out is
+  now refused before the poll is shown, with the expected line, in every
+  supported tool. It is kept in the state with your answer, and decides
+  nothing: the two answers stay the same, none recommended. At closing,
+  `node .githooks/close.mjs` writes in the journal entry how many paths were
+  added to the brief's scope since the start, which ones, and each limit
+  with its category and your answer (`--check` announces it without writing).
+  There is no threshold and no refusal; what cannot be measured is said "not
+  measured", with the reason.
+
 ### Fixed
 
 - In a Claude Code cloud session, where GitHub refuses GraphQL and so nearly

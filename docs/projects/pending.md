@@ -149,8 +149,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [IA] [P0] (0.11.4) Une limite hors cadre dit son lien avec le problème (bloquant, lié, périphérique) et
-  l'élargissement se compte au journal (cadré le 2026-11-13) — `docs/projects/limites-classees-par-lien.md`.
 - [ ] [IA] [P0] (0.11.4) Une relecture critique légère avant la clôture, sans frein au full auto (cadré le 2026-11-12) —
   `docs/projects/relecture-critique-avant-cloture.md`.
 

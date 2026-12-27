@@ -4600,7 +4600,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : D1 à D4 le 2026-11-13 (admission d'office par la barrière, quatre cas fermés, jamais un fichier de règles, admission dite au commit et comptée à la clôture). Hooks `.githooks/scope.mjs`, `.githooks/scope-gate.mjs`, `.githooks/scope-gate-texts.mjs`, `.githooks/check-docs-workstreams.mjs`, `.githooks/close.mjs`, `.githooks/close-journal.mjs` et `.githooks/close-texts.mjs` gardés à leur version de la branche (QUA-113), validés le 2026-11-13 ; `.githooks/check-docs.test.mjs` déclaré le 2026-11-16 sur le oui du demandeur. QUA-048 et QUA-067 réattestés par l'humain le 2026-11-16 (`.githooks/close.mjs` et `.claude/hooks/scope-reminder.mjs` modifiés).
 - **Critères et preuves** : `.githooks/scope-gate.test.mjs`, `.githooks/scope.test.mjs`, `.githooks/check-docs.test.mjs`, `packages/drwil/test/claude-hooks.test.mjs` (QUA-311, QUA-312, QUA-313, QUA-016, QUA-173) ; `.githooks/close.test.mjs` (compte de la clôture, QUA-313) ; contrôles du commit OK ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` (276 PASS, 21 ATTESTED, 0 FAIL, 0 MANUAL).
 - **Réouverture** (2026-11-16, PR #445) : CI rouge, couverture des branches de `.githooks/close-journal.mjs` sous 100 % (QUA-004) ; les replis impossibles de `branchAdmissions` sur un commit listé sont retirés (un échec de git refuse la clôture, QUA-013), correctif autorisé par l'humain (`node .githooks/detour.mjs allow`) ; `drwil verify --evidence` de nouveau `GOVERNANCE: PASS (CI pending)`.
-- **Limites connues** : aucune limite hors cadre relevée. Le compte de la clôture ne compte que les commits portant le trailer de la fiche ; les élargissements et les catégories de limites restent à `docs/projects/limites-classees-par-lien.md`.
+- **Limites connues** : aucune limite hors cadre relevée. Le compte de la clôture ne compte que les commits portant le trailer de la fiche ; les élargissements et les catégories de limites sont livrés le 2026-12-27 (`QUA-358` à `QUA-360`).
 
 - **Preuve de clôture** : `docs/preuves/perimetre-prevu-au-cadrage.md`.
 
@@ -4956,3 +4956,18 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## fusion-en-session-cloud
 
 - **Preuve de clôture** : `docs/preuves/fusion-en-session-cloud.md`.
+
+## 2026-12-27 — une limite hors cadre dit son lien avec le problème, et l'élargissement se compte
+
+- **Élargissement du périmètre** : 2 chemins ajoutés au bloc scope depuis le lancement — packages/drwil/templates/common/base/docs/ia-first/6-limits-and-tool-compatibility.md, docs/ia-first/6-limits-and-tool-compatibility.md ; limites soumises à l'humain : 2 — docs/intentions/section-6-categorie-copilot.md (lié, « Traiter maintenant »), docs/intentions/qua-266-refus-sans-categorie.md (lié, « Traiter maintenant »).
+- **Besoin** : un chantier découvre des défauts voisins, et le sondage des limites les présentait tous pareils ; 72 commits d'élargissement relevés du 2026-10-22 au 2026-11-12, sans aucun chiffre tenu à la clôture.
+- **Ce qui est livré** (livrable, deux lots [IA]) : chaque question du sondage `drwil-limite` porte une ligne `Catégorie : <bloquant | lié | périphérique> — <fait>`, sinon le hook la refuse avant affichage sous les cinq outils (`QUA-358`) ; la catégorie est gardée dans l'état avec la réponse (`QUA-359`) ; `.githooks/close-widening.mjs` écrit au journal les chemins ajoutés au bloc scope et chaque limite avec sa catégorie et sa réponse, ou « non mesuré » et pourquoi (`QUA-360`). La décision reste humaine, sans recommandation ni seuil.
+- **Contrats modifiés** (puces validées par le demandeur les 2026-11-13 et 2026-12-27) : `QUA-253`, `QUA-266`.
+- **Limites traitées** (sondage du 2026-12-27, premier au nouveau format, posé et lu en réel sous Claude Code) : la section 6 dit où écrire la catégorie, la liste des refus de `QUA-266` la cite.
+- **Intention d'origine** : couverte et retirée ; ses trois questions sont tranchées (champ lu par le hook, compte écrit par `.githooks/close.mjs`, pas de seuil). Un seuil d'alerte se rediscutera sur les comptes du journal.
+- **Preuve** : `GOVERNANCE: PASS (CI pending)` en local, puis CI de la PR #505 verte sur le commit `a2b0d3ba`, couvertures et paquet installé compris.
+- **Attestations** : `QUA-048` (clôture en un geste) et `QUA-063` (matrice de compatibilité), par le demandeur le 2026-12-27 depuis le chat, sans nouvel essai réel, ce que les sondages disaient. Critères acceptés de nouveau, trois contrats y étant désormais cités.
+- **Limites connues** : le hook juge que le fait est écrit, pas qu'il est vrai. Aucun essai interactif réel sous Copilot CLI, Gemini CLI, Codex et Cursor. Si une partie d'un chantier est fusionnée en cours de route, sa fiche déjà élargie devient la base et le compte est trop bas.
+- **Clôturé par** : `workstream/limites-classees-par-lien` (PR #505).
+
+- **Preuve de clôture** : `docs/preuves/limites-classees-par-lien.md`.

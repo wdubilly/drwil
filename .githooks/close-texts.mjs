@@ -1,5 +1,14 @@
 // Messages of the closing, French and English (split from close.mjs).
 import { config } from "./briefs.mjs";
+import { LIMIT_LABELS } from "./state-limits.mjs";
+import { LIMIT_CATEGORIES } from "./state-limits-texts.mjs";
+
+// QUA-360: a path of the widening is a record, not a citation: written plain, since check-docs would refuse a backticked
+// path never created or removed later. Only a pattern, whose `*` Markdown would swallow, takes backticks (never judged).
+const plain = (path) => (path.includes("*") ? `\`${path}\`` : path);
+const listed = (items) => (items.length ? ` — ${items.join(", ")}` : "");
+const answers = (limits, lang, none) =>
+  listed(limits.map((l) => `${l.intent} (${LIMIT_CATEGORIES[lang][l.category] ?? none}, « ${LIMIT_LABELS[lang][l.choice]} »)`));
 
 export const TEXTS = {
   fr: {
@@ -42,6 +51,21 @@ export const TEXTS = {
       `- **Admis d'office** : ${list.length} — ${list.map(([f, d]) => `\`${f}\` (cas ${d.kind}, de \`${d.from}\`)`).join(", ")}.`,
     admitted: (list) =>
       `Admis d'office sur la branche, écrits dans l'entrée du journal : ${list.length} — ${list.map(([f, d]) => `${f} (cas ${d.kind}, de ${d.from})`).join(", ")}`,
+    notMeasured: {
+      noBrief: "fiche absente de la copie de travail",
+      noBase: "branche principale introuvable (DRWIL_BASE, origin/HEAD, origin/master, origin/main, master ou main)",
+      noCommit: "aucun commit de la branche depuis la branche principale : version du lancement inconnue",
+      absent: (base) => `fiche introuvable à la base de fusion ${base}`,
+      blockStart: "bloc scope illisible dans la fiche au lancement",
+      blockNow: "bloc scope illisible dans la fiche à la clôture",
+    },
+    added: (n) => `${n} chemin${n > 1 ? "s" : ""} ajouté${n > 1 ? "s" : ""}`,
+    widening: ({ added, reason }, limits) =>
+      `${added ? `${TEXTS.fr.added(added.length)} au bloc scope depuis le lancement${listed(added.map(plain))}` : `non mesuré, ${reason}`} ; limites soumises à l'humain : ${limits ? `${limits.length}${answers(limits, "fr", "sans catégorie")}` : "non lues, l'état ne suit pas cette fiche ou se lit mal"}.`,
+    journalWidening: (said) => `- **Élargissement du périmètre** : ${said}`,
+    wideningNotice: (said) => `Élargissement du périmètre, à écrire dans l'entrée du journal à la clôture : ${said}`,
+    wideningWritten: ({ added }, limits) =>
+      `Élargissement du périmètre écrit dans l'entrée du journal : ${added ? TEXTS.fr.added(added.length) : "non mesuré"}, ${limits ? `${limits.length} limite${limits.length > 1 ? "s" : ""}` : "limites non lues"}.`,
   },
   en: {
     usage: "usage: node .githooks/close.mjs [--check] [--fix] [<brief path>] [--logs <folder>]",
@@ -82,6 +106,21 @@ export const TEXTS = {
       `- **Admitted as derived**: ${list.length} — ${list.map(([f, d]) => `\`${f}\` (case ${d.kind}, from \`${d.from}\`)`).join(", ")}.`,
     admitted: (list) =>
       `Admitted as derived on the branch, written in the journal entry: ${list.length} — ${list.map(([f, d]) => `${f} (case ${d.kind}, from ${d.from})`).join(", ")}`,
+    notMeasured: {
+      noBrief: "brief missing from the working copy",
+      noBase: "main branch not found (DRWIL_BASE, origin/HEAD, origin/master, origin/main, master or main)",
+      noCommit: "no commit of the branch since the main branch: version at the start unknown",
+      absent: (base) => `brief not found at the merge base ${base}`,
+      blockStart: "unreadable scope block in the brief at the start",
+      blockNow: "unreadable scope block in the brief at closing",
+    },
+    added: (n) => `${n} path${n === 1 ? "" : "s"} added`,
+    widening: ({ added, reason }, limits) =>
+      `${added ? `${TEXTS.en.added(added.length)} to the scope block since the start${listed(added.map(plain))}` : `not measured, ${reason}`}; limits put to the human: ${limits ? `${limits.length}${answers(limits, "en", "no category")}` : "not read, the state does not follow this brief or is invalid"}.`,
+    journalWidening: (said) => `- **Scope widening**: ${said}`,
+    wideningNotice: (said) => `Scope widening, to be written in the journal entry at closing: ${said}`,
+    wideningWritten: ({ added }, limits) =>
+      `Scope widening written in the journal entry: ${added ? TEXTS.en.added(added.length) : "not measured"}, ${limits ? `${limits.length} limit${limits.length === 1 ? "" : "s"}` : "limits not read"}.`,
   },
 };
 

@@ -47,7 +47,7 @@ non exécuté ici : … seuil de couverture … code modifié couvert à 100 % �
 - Attestation proposée par sondage dans le chat (QUA-267). Pratique du « test en dur plutôt qu'attestation ».
   25 contrats ont encore une preuve « Manuel ».
 - Fiches prêtes qui vont dans ce sens : `docs/projects/relecture-critique-avant-cloture.md` (P0, consultative),
-  `docs/projects/release-feu-vert-et-squash.md` (P3), `docs/projects/limites-classees-par-lien.md` (P0).
+  `docs/projects/release-feu-vert-et-squash.md` (P3). La catégorie des limites, P0, est livrée le 2026-12-27 (`QUA-358`).
 - Intentions voisines : `docs/intentions/voies-de-sortie-quand-bloque.md`, `docs/intentions/fabrique-autonome.md`,
   `docs/intentions/fluidite-sans-perte-de-rigueur.md`.
 
@@ -58,7 +58,7 @@ non exécuté ici : … seuil de couverture … code modifié couvert à 100 % �
    C'est le premier arrêt en nombre, et il ne demande aucune décision humaine.
 2. **Un contrôle « rien n'est affaibli »** : aucun test retiré, pas moins d'assertions, seuils inchangés, et un second
    agent qui relit. Il vaudrait accord pour les puces « Contrats modifiés », pour les détours et pour les
-   élargissements liés au problème (à rapprocher de `limites-classees-par-lien`).
+   élargissements liés au problème (à rapprocher de la catégorie des limites, `QUA-358`).
 3. **Trier les 25 contrats « Manuel »** : ceux dont la preuve est mécanique deviennent des tests ; ceux qui jugent la
    lisibilité ou un essai réel ne bloquent plus la clôture et se traitent en lot plus tard.
 4. **Le reste** : voies de sortie quand l'agent se croit bloqué ; relecture critique et feu vert de release placés

@@ -71,11 +71,17 @@ read at every request. The full text of each rule is here, read by section
   before VERIFY, by a `drwil-limite` poll read by the hook (one question
   per limit, naming the files it would touch, the possible « Changed
   contracts » bullet and the `docs/intentions/<name>.md` path it would
-  become; two answers, « Handle now » and « Record as intent », none
-  recommended; its form under each tool: section 6, « Limits poll
+  become, and carrying, alone on its line, its category and the fact behind
+  it, `Category: <blocking | related | peripheral> — <fact>`, else the hook
+  refuses the poll; under Copilot CLI, in the field's description: blocking,
+  the workstream cannot succeed without it (commit or check refused,
+  criterion out of reach); related, same cause or same defect as the
+  workstream's problem; peripheral, everything else; two answers,
+  « Handle now » and « Record as intent », none recommended whatever the
+  category: the decision stays the human's; its form under each tool: section 6, « Limits poll
   parity »). « Handle now » is the yes to widen the scope block, in a
   separate commit. A subagent does not ask the poll: it stops with the
-  list of the out-of-scope limits. A one-line note (`.githooks/note.mjs`) is not
+  list of the out-of-scope limits, each with its category and fact. A one-line note (`.githooks/note.mjs`) is not
   where a limit goes.
 - **Closing loops intents**: at the closing of a workstream, each limit
   answered « Record as intent » becomes an intent brief in

@@ -239,7 +239,10 @@ seen in that trial.
 The limits poll (`drwil-limite`) is read by the hook under every tool, with
 the same refusals as under Claude Code. There is no merge poll: the automatic
 merge is the default behaviour, a legacy `drwil-merge` answer is neither
-refused nor read.
+refused nor read. Each question carries the limit's category, alone on its
+line (`Category: <blocking | related | peripheral> — <fact>`): in the
+question's text, or in the field's `description` under Copilot CLI; without
+it, the poll is refused.
 Fictitious events and installed hook commands only, **no real interactive trial**.
 
 | Tool | How the poll is asked | Read by |

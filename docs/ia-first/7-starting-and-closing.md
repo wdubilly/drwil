@@ -48,10 +48,14 @@ queue.
 - **Limits outside the scope**: at the end of BUILD and
   before VERIFY, the human answers, per limit, a poll headed
   `drwil-limite` (« Handle now » or « Record as intent », read by the hook
-  and recorded in the state); a limit within the scope is handled on the
-  spot. `node .githooks/close.mjs` refuses, before writing anything, an
+  and recorded in the state); each question carries the limit's
+  category (blocking, related or peripheral) and the fact behind it,
+  recorded with the answer, never deciding in the human's place; a limit
+  within the scope is handled on the spot. `node .githooks/close.mjs` refuses, before writing anything, an
   intent brief added by the branch (a scoping commit's excepted) without the « Record as intent » answer
-  for its path, or answered « Handle now », and names the poll to ask.
+  for its path, or answered « Handle now », and names the poll to ask. It writes in the journal entry
+  (`--check` only announces it) the paths added to the scope block since the start, and each limit
+  with its category and answer: a count, never a refusal.
 - **Automatic merge by default**: no merge poll, at start or at the end
   of a scoping. In CLOSING, after verify PASS and pushing the closing
   commit, the agent runs `node .githooks/merge-auto.mjs <number>`, which

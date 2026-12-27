@@ -34,6 +34,7 @@ files:
   - .githooks/state-lots.mjs
   - .githooks/state-draft.mjs
   - .githooks/state-limits.mjs
+  - .githooks/state-limits-texts.mjs
   - .githooks/state-cli-lots.mjs
   - .githooks/briefs-lots.mjs
   - .githooks/state-lots.test.mjs
@@ -64,6 +65,7 @@ files:
   - .githooks/close-journal.mjs
   - .githooks/close-branches.mjs
   - .githooks/close-limits.mjs
+  - .githooks/close-widening.mjs
   - .githooks/closure-proof.mjs
   - .githooks/close.test.mjs
   - .githooks/close-branches.test.mjs

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// Closing of a workstream in one gesture (QUA-048): `node .githooks/close.mjs` (in CLOSING) deletes
-// the brief, removes its index line and records the consumption; `--check` (any activity) only
-// reports, before the commit, what would make the closing fail. It never stages, commits, pushes nor
-// merges anything, and it never writes the state: journal decisions and limits stay the agent's.
-// The merged local branches are handled in close-branches.mjs (QUA-048, QUA-058, QUA-059), re-exported here.
+// Closing of a workstream in one gesture (QUA-048): `node .githooks/close.mjs` (in CLOSING) deletes the brief, removes its
+// index line and records the consumption; `--check` (any activity) only reports, before the commit, what would make the
+// closing fail. It never stages, commits, pushes nor merges anything, and it never writes the state: journal decisions and
+// limits stay the agent's. The merged local branches (QUA-048, QUA-058, QUA-059) are handled in close-branches.mjs, re-exported here.
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { join, posix } from "node:path";
@@ -17,6 +16,7 @@ import { closingMechanics } from "./close-mechanics.mjs";
 import { limitProblems } from "./close-limits.mjs";
 import { journalPlan } from "./close-journal.mjs";
 import { texts } from "./close-texts.mjs";
+import { wideningReport } from "./close-widening.mjs";
 import {
   applyProposals,
   checkboxProblems,
@@ -30,7 +30,6 @@ import { ghJson, look } from "./pr-watch.mjs";
 import { lateLines } from "./worktree.mjs";
 import { readState, stateRoot, verifyEvidence } from "./state.mjs";
 
-// Compatibility: the branches' functions live in close-branches.mjs, importers keep this path.
 export {
   branchMerged,
   closingMerged,
@@ -169,14 +168,15 @@ export function close(root, { brief, check = false, fix = false, env = process.e
   // QUA-262: with checks left to CI, the closing is acquired only once the PR or MR CI is green on them; said either way.
   const ci = closingCi(root, lookCi);
   const diff = proposed.flatMap((p) => [`  ${p.file}:${p.line}`, `    - ${p.from}`, `    + ${p.to}`]);
+  const widening = wideningReport(root, path, text);
   const lines = [
-    ...done,
+    ...(mechanics ? [...done, widening.written] : done),
     ...(problems.length ? [T.signals, ...problems.map((s) => `  ⚠ ${s}`)] : [T.clean]),
     ...(diff.length ? [T.proposed, ...diff] : []),
     ...(report.warnings.length ? [T.warnings, ...report.warnings.map((w) => `  ⚠ ${w}`)] : []),
     ...(report.admitted.length ? [T.admitted(report.admitted)] : []),
     ...(ci ? [ci.line] : []),
-    ...(mechanics ? [T.rest] : [...lateLines(root), fix && state.activity === "CLOSING" ? T.thenClose : route]),
+    ...(mechanics ? [T.rest] : [...lateLines(root), fix && state.activity === "CLOSING" ? T.thenClose : route, widening.notice]),
   ];
   return { code: problems.length ? 1 : 0, message: lines.filter(Boolean).join("\n"), ciAcquired: ci ? ci.acquired : null };
 }
