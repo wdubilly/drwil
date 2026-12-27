@@ -104,3 +104,43 @@ test("QUA-040 : ligne de commande, directe ou par un lien symbolique ; hors dép
   assert.equal(r.status, 0);
   assert.match(r.stdout, /0 élément\(s\) attendu\(s\)/);
 });
+
+test("QUA-040 : un dossier dont tous les fichiers suivis sont ceux du manifeste du kit n'est pas exigé ; un seul fichier du projet, et il l'est", () => {
+  const cfg = { codePrefixes: [".github", ".githooks", "src"] };
+  const kit = new Set([".github/workflows/ia-first.yml", ".githooks/engine.mjs", ".githooks/lib/x.mjs", "src/a/kit.ts"]);
+  const duKit = [...kit];
+  assert.deepEqual(expected(duKit, cfg, kit), []);
+  assert.deepEqual(
+    expected(duKit, cfg),
+    [".githooks/", ".githooks/lib/", ".github/workflows/", "src/a/"],
+    "sans manifeste : tout est exigé",
+  );
+  assert.deepEqual(expected([...duKit, ".github/workflows/deploy.yml"], cfg, kit), [".github/workflows/"]);
+  assert.deepEqual(
+    expected([...duKit, "src/a/notes.txt"], cfg, kit),
+    ["src/a/"],
+    "un fichier du projet qui n'est pas du code compte aussi",
+  );
+  assert.deepEqual(expected([...duKit, "src/ab/mien.ts"], cfg, kit), ["src/ab/"], "un dossier voisin au nom proche ne compte pas");
+  assert.deepEqual(expected(duKit, { ...cfg, architectureMap: { files: [".githooks/"] } }, kit), [
+    ".githooks/engine.mjs",
+    ".githooks/lib/x.mjs",
+  ]);
+});
+
+test("QUA-040 : le contrôle lit le manifeste du kit ; un fichier du kit modifié à la main reste au kit ; manifeste absent ou illisible, tout dossier est exigé", () => {
+  const ci = ".github/workflows/ia-first.yml";
+  const fichiers = {
+    [ci]: "# modifié à la main\n",
+    "docs/architecture.md": "# Carte du projet\n",
+    ".drwil/ia-first.json": JSON.stringify({ codePrefixes: [".github"], newRequirements: "blocking" }),
+  };
+  const avec = (manifeste, plus = {}) => lancer(projet({ ...fichiers, ".drwil/installed-files.json": manifeste, ...plus }));
+  const kit = JSON.stringify({ [ci]: "empreinte d'installation" });
+  assert.deepEqual(avec(kit), { code: 0, lignes: ["carte d'architecture : 0 élément(s) attendu(s), 0 absent(s)"] });
+  const mixte = avec(kit, { ".github/workflows/deploy.yml": "" });
+  assert.equal(mixte.code, 1);
+  assert.match(mixte.lignes[0], /`\.github\/workflows\/` absent de la carte/);
+  assert.equal(lancer(projet(fichiers)).code, 1, "manifeste absent");
+  for (const illisible of ["{ cassé", "null", JSON.stringify([ci]), JSON.stringify(ci)]) assert.equal(avec(illisible).code, 1, illisible);
+});

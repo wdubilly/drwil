@@ -666,14 +666,18 @@
     {
       "id": "tests-qua-040",
       "name": "tests de QUA-040, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-040 .githooks/check-architecture.test.mjs .githooks/engine.test.mjs .githooks/state.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-040 .githooks/check-architecture.test.mjs .githooks/engine.test.mjs .githooks/state.test.mjs packages/drwil/test/montee-de-version.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
         ".githooks/contract-tests-reporters.mjs",
         ".githooks/**",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
         ".drwil/ia-first.json"
       ],
+      "needsBuild": true,
       "degradable": false
     },
     {

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The architecture map stays current (QUA-040): drwil maintains the project's map
 // (docs/architecture.md, a project file `init` never rewrites) by reporting what it does not cite yet.
-// - By default, every folder holding code (the project's code prefixes and layers, two levels deep).
+// - By default, every folder holding code (the project's code prefixes and layers, two levels deep),
+//   except one holding only files of the kit's manifest: `init` adds them (a CI, the hooks), never the map's line.
 // - Setting `architectureMap.files`: path prefixes under which every file (tests excluded) is cited.
 // Each gap comes with the line to complete; the role stays to be written by the agent.
 // Requirement added after projects were already equipped: blocking only if the project has it
@@ -30,13 +31,18 @@ const TEXTS = {
   },
 };
 
-/** What the map must cite, from the tracked files: code folders (two levels) and, under `files`, every non-test file. */
-export function expected(tracked, cfg) {
-  const items = new Set();
+/**
+ * What the map must cite, from the tracked files: code folders (two levels) and, under `files`, every non-test file.
+ * `kit`: paths of the kit's manifest; a folder tracking nothing else is the kit's, not the project's.
+ */
+export function expected(tracked, cfg, kit = new Set()) {
+  const folders = new Set();
   for (const f of tracked) {
     const dir = posix.dirname(f).split("/").slice(0, 2).join("/");
-    if (dir !== "." && isCode(f, cfg)) items.add(`${dir}/`);
+    if (dir !== "." && isCode(f, cfg)) folders.add(`${dir}/`);
   }
+  const own = tracked.filter((f) => !kit.has(f));
+  const items = new Set([...folders].filter((dir) => own.some((f) => f.startsWith(dir))));
   for (const prefix of cfg.architectureMap?.files ?? [])
     for (const f of tracked) if (f.startsWith(prefix) && SOURCE.test(f) && !TEST_FILE.test(f)) items.add(f);
   return [...items].sort();
@@ -47,6 +53,16 @@ export function gaps(map, items) {
   return items.filter((p) =>
     p.endsWith("/") ? !map.includes(p) && !map.includes(`\`${p.slice(0, -1)}\``) : !map.includes(p) && !map.includes(`\`${basename(p)}\``),
   );
+}
+
+/** Paths `init` installed, whatever their content now (a kit file edited by hand is still the kit's); none if unreadable. */
+function kitFiles(root) {
+  try {
+    const manifest = JSON.parse(readFileSync(join(root, ".drwil", "installed-files.json"), "utf8"));
+    return new Set(Array.isArray(manifest) ? [] : Object.keys(manifest));
+  } catch {
+    return new Set();
+  }
 }
 
 /** Runs the check on `root`; returns the exit code. */
@@ -63,7 +79,7 @@ export function main(root = process.cwd(), log = console.log) {
   }
   const git = spawnSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" });
   const tracked = git.status === 0 ? git.stdout.split("\0").filter(Boolean) : [];
-  const items = expected(tracked, cfg);
+  const items = expected(tracked, cfg, kitFiles(root));
   const missing = gaps(readFileSync(join(root, file), "utf8"), items);
   const blocking = cfg.newRequirements === "blocking";
   for (const p of missing) log(`  ${blocking ? "✗" : "⚠"} ${T.gap(p, file)}`);

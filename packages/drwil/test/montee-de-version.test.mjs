@@ -1,9 +1,9 @@
-// Montée de version sûre : `init` refuse la mauvaise version, la montée ne laisse aucun `.bak` (QUA-282), garde le CI (QUA-283), les fichiers du projet (QUA-284) et les réglages (QUA-285), traite les fichiers modifiés (QUA-286) ; `doctor` signale après coup ce qu'une montée a supprimé (QUA-287) ; l'installation dans un dépôt existant, commitée sur sa branche (QUA-206).
+// Montée de version sûre : `init` refuse la mauvaise version, la montée ne laisse aucun `.bak` (QUA-282), garde le CI (QUA-283), les fichiers du projet (QUA-284) et les réglages (QUA-285), traite les fichiers modifiés (QUA-286) ; `doctor` signale après coup ce qu'une montée a supprimé (QUA-287) ; l'installation dans un dépôt existant, commitée sur sa branche, et `init` relancé avant sa fusion (QUA-206).
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -501,6 +501,145 @@ test("QUA-206 : installation sur un dépôt existant refusée avant d'écrire : 
   await silence(() => init({ lang: "en", targetDir: dir, name: "demo" }));
   assert.match(git(dir, "log", "-1", "--format=%s").stdout, /^Install the drwil kit \d+\.\d+\.\d+/);
   assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "");
+});
+
+// `init` relancé alors que l'installation n'est pas fusionnée (D3) : il continue sur la branche en cours.
+const courante = (dir) => git(dir, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.trim();
+const branches = (dir) => git(dir, "branch", "--format=%(refname:short)").stdout.trim().split("\n").sort();
+const reglages = (dir) => {
+  const { lang, tools, ci } = JSON.parse(readFileSync(join(dir, ".drwil/ia-first.json"), "utf8"));
+  return { lang, tools, ci };
+};
+const rejouer = async (dir, base = "main") => {
+  const barriere = await import(`${pathToFileURL(join(dir, ".githooks/scope-gate.mjs")).href}?${Date.now()}`);
+  const cfg = JSON.parse(readFileSync(join(dir, ".drwil/ia-first.json"), "utf8"));
+  const { status, problems } = barriere.checkScope(dir, { cfg, env: { DRWIL_BASE: base } });
+  return [status, problems];
+};
+async function installationNonFusionnee() {
+  const dir = depotExistant();
+  await silence(() => init({ lang: "fr", targetDir: dir, name: "demo", tools: "codex" }));
+  assert.equal(courante(dir), "workstream/kit-installation");
+  return dir;
+}
+
+test("QUA-206 : init relancé sur une installation non fusionnée continue sur la branche en cours : réglages gardés, options ajoutées, commit à la suite admis par la barrière", async () => {
+  const dir = await installationNonFusionnee();
+  const installation = git(dir, "rev-parse", "HEAD").stdout;
+  const ci = cli(dir, "init", "--ci", "github");
+  assert.equal(ci.status, 0, ci.stderr);
+  assert.equal(courante(dir), "workstream/kit-installation", ci.stdout);
+  assert.deepEqual(branches(dir), ["main", "workstream/kit-installation"], "aucune seconde branche");
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
+  assert.equal(git(dir, "rev-parse", "HEAD^").stdout, installation, "commité à la suite de l'installation");
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", ci.stdout + ci.stderr);
+  assert.match(
+    git(dir, "log", "-1", "--format=%B").stdout,
+    /^Installation du kit drwil complétée[\s\S]*^Drwil-Kit-Update: \d+\.\d+\.\d+$/m,
+  );
+  assert.match(ci.stdout, /Fait : .*« workstream\/kit-installation », à la suite de l'installation pas encore fusionnée dans « main »/);
+  assert.match(ci.stdout, /gh pr create --base main/);
+  assert.deepEqual(await rejouer(dir), ["ok", []]);
+  // D'autres outils : ceux demandés remplacent les anciens, dont les fichiers intacts s'en vont.
+  const outils = cli(dir, "init", "--tools", "claude", "--lang", "en");
+  assert.deepEqual(reglages(dir), { lang: "en", tools: ["claude"], ci: "github" }, outils.stderr);
+  assert.ok(existsSync(join(dir, ".claude/settings.json")));
+  assert.equal(existsSync(join(dir, ".codex/hooks.json")), false);
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", outils.stdout + outils.stderr);
+  assert.match(git(dir, "log", "-1", "--format=%s").stdout, /^drwil kit installation completed/);
+  assert.match(outils.stdout, /^Done: .* on top of the installation not yet merged into "main"/m);
+  assert.deepEqual(await rejouer(dir), ["ok", []]);
+  assert.equal(git(dir, "rev-list", "--count", "main..HEAD").stdout.trim(), "3");
+  // Une fois fusionnée, la mise à jour ordinaire reprend : sa branche, coupée de la principale.
+  git(dir, "checkout", "-q", "main");
+  git(dir, "merge", "-q", "--ff-only", "workstream/kit-installation");
+  await silence(() => init({ targetDir: dir, tools: "codex" }));
+  assert.equal(courante(dir), "workstream/kit-update");
+});
+
+test("QUA-206 : init relancé sans rien à changer garde la branche de l'installation, sans nouveau commit", async () => {
+  const dir = await installationNonFusionnee();
+  const avant = git(dir, "rev-parse", "HEAD").stdout;
+  const sortie = await sortieDe(() => init({ targetDir: dir }));
+  assert.equal(git(dir, "rev-parse", "HEAD").stdout, avant);
+  assert.equal(courante(dir), "workstream/kit-installation");
+  assert.deepEqual(branches(dir), ["main", "workstream/kit-installation"]);
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "none" });
+  assert.match(sortie, /rien à commiter.*« workstream\/kit-installation »/i);
+  assert.doesNotMatch(sortie, /retour sur la branche/);
+});
+
+test("QUA-206 : init relancé depuis une branche tirée de l'installation continue sur elle ; depuis la principale, il dit toujours de fusionner", async () => {
+  const dir = await installationNonFusionnee();
+  const installation = git(dir, "rev-parse", "HEAD").stdout;
+  git(dir, "checkout", "-q", "-b", "workstream/ma-fiche");
+  const r = cli(dir, "init", "--ci", "github");
+  assert.equal(courante(dir), "workstream/ma-fiche", r.stdout + r.stderr);
+  assert.equal(git(dir, "rev-parse", "HEAD^").stdout, installation);
+  assert.equal(git(dir, "rev-parse", "workstream/kit-installation").stdout, installation, "la branche d'installation reste où elle est");
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "");
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
+  assert.deepEqual(await rejouer(dir), ["ok", []]);
+  git(dir, "checkout", "-q", "main");
+  const refus = cli(dir, "init", "--lang", "fr", "--tools", "codex");
+  assert.equal(refus.status, 1, refus.stdout);
+  assert.match(refus.stderr, /« workstream\/kit-installation » existe déjà.*La fusionner ou la supprimer/);
+  assert.equal(existsSync(join(dir, ".drwil/ia-first.json")), false, "rien n'a été écrit");
+});
+
+test("QUA-206 : init relancé sur une installation non fusionnée refuse avant d'écrire : arbre sale, HEAD détachée, sans identité git, principale en retard", async () => {
+  const dir = await installationNonFusionnee();
+  const etat = () => [git(dir, "rev-parse", "HEAD").stdout, git(dir, "status", "--porcelain").stdout, branches(dir)].join("|");
+  const refus = (motif, extra = {}) => {
+    const avant = etat();
+    const r = spawnSync(process.execPath, [BIN, "init", "--ci", "github"], { cwd: dir, encoding: "utf8", env: { ...env, ...extra } });
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, motif);
+    assert.equal(etat(), avant, "rien n'a été écrit");
+  };
+  writeFileSync(join(dir, "notes.txt"), "à moi\n");
+  refus(/refusée, rien n'a été modifié : l'arbre de travail n'est pas propre.*git stash/);
+  rmSync(join(dir, "notes.txt"));
+  git(dir, "checkout", "-q", "--detach");
+  refus(/refusée, rien n'a été modifié : HEAD est détachée.*git checkout <branche>.*workstream\/kit-installation/);
+  git(dir, "checkout", "-q", "workstream/kit-installation");
+  git(dir, "config", "--unset", "user.email");
+  git(dir, "config", "user.useConfigOnly", "true");
+  refus(/refusée, rien n'a été modifié : aucune identité git.*git config user\.name/, {
+    GIT_CONFIG_GLOBAL: join(dir, "absent"),
+    GIT_CONFIG_NOSYSTEM: "1",
+  });
+  git(dir, "config", "user.email", "t@t");
+  // L'installation a été fusionnée sur le distant : la commande donnée met la principale à jour sans quitter la branche.
+  const distant = tmp();
+  git(distant, "init", "-q", "--bare", "-b", "main");
+  git(dir, "remote", "add", "origin", distant);
+  assert.equal(git(distant, "fetch", "-q", dir, "workstream/kit-installation:main").status, 0);
+  refus(/« main » est en retard sur le distant.*`git fetch origin main:main`/);
+  assert.equal(git(dir, "fetch", "-q", "origin", "main:main").status, 0);
+  const r = cli(dir, "init", "--ci", "github");
+  assert.equal(courante(dir), "workstream/kit-update", `fusionnée : la mise à jour ordinaire reprend\n${r.stderr}`);
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
+});
+
+// Carte écrite par le projet, ou par la 0.11.3 : elle ne cite ni `.github/workflows/` ni `.githooks/`, et init ne la réécrit pas.
+test("QUA-040 : un projet dont la carte ne cite aucun dossier du kit installe le kit puis ajoute une CI GitHub sans refus, carte intacte", async () => {
+  const dir = depotExistant();
+  const carte = "# Notre carte\n\nRien sur le kit.\n";
+  mkdirSync(join(dir, "docs"));
+  writeFileSync(join(dir, "docs/architecture.md"), carte);
+  git(dir, "add", "-A");
+  assert.equal(git(dir, "commit", "-q", "-m", "carte").status, 0);
+  const propre = (r) => {
+    assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", r.stdout + r.stderr);
+    assert.equal(readFileSync(join(dir, "docs/architecture.md"), "utf8"), carte);
+  };
+  propre(cli(dir, "init", "--lang", "fr", "--tools", "claude"));
+  git(dir, "checkout", "-q", "main");
+  git(dir, "merge", "-q", "--ff-only", "workstream/kit-installation");
+  propre(cli(dir, "init", "--ci", "github"));
+  assert.equal(courante(dir), "workstream/kit-update");
+  assert.ok(git(dir, "ls-files", ".github/workflows/ia-first.yml").stdout.trim(), "CI commitée");
 });
 
 // Jobs et stages du projet hors zone (QUA-283, D-c) : cas réel de marinade-poulet (kit 0.11.1, fichier balisé, sans zone

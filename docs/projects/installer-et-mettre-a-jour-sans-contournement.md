@@ -123,5 +123,20 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-27) : cadré.
-- **Prochaine étape** : [humain] `/drwil-start`.
+- **Dernier état** (2026-12-27) : lot 1 fait. Le contrôle de la carte n'exige plus un dossier du seul kit ; `init`
+  relancé avant la fusion de l'installation continue sur la branche en cours. Rejoué en réel depuis l'archive de la release
+  0.11.3 : mise à jour, puis CI GitHub, sans refus, carte intacte ; de même pour un projet qui avait déjà sa carte.
+- **À savoir pour le lot 2** :
+  - les refus avant d'écrire vivent dans `packages/drwil/src/kit-update-branch.ts` (découpe de `packages/drwil/src/kit-update.ts`) :
+    `assertCommittable` juge l'arbre sale, pour la mise à jour, l'installation et sa suite ; y brancher `package.json` ;
+  - `finishUpdate` fait `git add -A` : laisser `package.json` et son verrou hors du commit y demande une exclusion, et
+    « rien à commiter » y rétablit l'arbre depuis HEAD (`git checkout HEAD -- .`), ce qui effacerait ces deux fichiers s'ils
+    sont laissés modifiés ;
+  - une suite d'installation n'a pas de barrière dans la branche principale : lire celle de `HEAD`, comme `guardAdmits` ;
+  - sans branche principale (dépôt neuf créé par `init`), la relance laisse toujours le changement dans l'arbre (QUA-237) ;
+  - depuis la 0.11.3, la CI s'ajoute après la fusion de la mise à jour, pas dans la même passe : `init --ci github` d'un coup
+    se commite, mais la CI de la PR rejoue l'ancien contrôle de la carte, celui de la branche principale, qui refuse ;
+  - documents à revoir : `README.md` (« Merge the installation branch into your main branch first »), `INSTALL.md` et
+    `packages/drwil/README.md` (refus de l'installation, contrôle de la carte), et la ligne « Unreleased » du changelog
+    pour les deux lots.
+- **Prochaine étape** : [IA] lot 2, dans un sous-agent neuf.

@@ -1,15 +1,16 @@
 // Git à l'installation du kit (QUA-206) : dépôt neuf créé et commité, hooks activés (`setupGit`) ; dans un dépôt qui a
 // déjà des commits, sans commit la barrière de périmètre refusait l'installation en SCOPING : `init` coupe sa branche
 // depuis la branche principale, comme pour la mise à jour (kit-update.ts), et y commite le kit avec le trailer que la
-// barrière reconnaît par le manifeste (QUA-238).
+// barrière reconnaît par le manifeste (QUA-238). Relancé avant la fusion, `init` continue sur la branche en cours.
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { hooksPath } from "./essentials.js";
 import { commitKit } from "./install.js";
-import { cutBranch, prepareUpdate, type KitTexts, type UpdatePlan } from "./kit-update.js";
+import { prepareUpdate, type KitTexts, type UpdatePlan } from "./kit-update.js";
+import { assertCommittable, cutBranch, mainBranch, tryGit } from "./kit-update-branch.js";
 import { readManifest } from "./manifest.js";
-import { fill, type MessageLang } from "./i18n.js";
+import { fill, projectLang, type MessageLang } from "./i18n.js";
 
 // Branche de l'installation, dépôt neuf (`setupGit`) ou existant : jamais de commit direct sur la branche principale.
 export const INSTALL_BRANCH = "workstream/kit-installation";
@@ -119,14 +120,52 @@ const TEXTS: Record<MessageLang, KitTexts> = {
 const subject = (lang: MessageLang, version: string) =>
   `${lang === "fr" ? "Installation du kit drwil" : "Install the drwil kit"} ${version}`;
 
+// `init` relancé sur une installation non fusionnée : ce qui diffère d'une installation.
+const CONTINUED = {
+  fr: {
+    detached: `Installation refusée, rien n'a été modifié : HEAD est détachée sur une installation pas encore fusionnée, aucune branche ne porterait la suite. Revenir sur sa branche (\`git checkout <branche>\`, « ${INSTALL_BRANCH} » par défaut), puis relancer \`npx drwil init\`.`,
+    behind:
+      "Installation refusée, rien n'a été modifié : la branche « {0} » est en retard sur le distant, l'installation y est peut-être déjà fusionnée. La mettre à jour d'abord, sans quitter cette branche : `git fetch origin {0}:{0}`, puis relancer `npx drwil init`.",
+    upToDate: "Kit déjà à jour : rien à commiter, la branche « {0} » porte toujours l'installation à fusionner.",
+    committed:
+      "Fait : kit {0} commité sur la branche « {1} », à la suite de l'installation pas encore fusionnée dans « {2} », {3} fichier(s).",
+  },
+  en: {
+    detached: `Installation refused, nothing was changed: HEAD is detached on an installation not merged yet, no branch would carry what follows. Go back to its branch (\`git checkout <branch>\`, "${INSTALL_BRANCH}" by default), then run \`npx drwil init\` again.`,
+    behind:
+      'Installation refused, nothing was changed: branch "{0}" is behind the remote, the installation may already be merged there. Bring it up to date first, without leaving this branch: `git fetch origin {0}:{0}`, then run `npx drwil init` again.',
+    upToDate: 'Kit already up to date: nothing to commit, branch "{0}" still carries the installation to merge.',
+    committed: 'Done: kit {0} committed on branch "{1}", on top of the installation not yet merged into "{2}", {3} file(s).',
+  },
+};
+const continuedTexts = { fr: { ...TEXTS.fr, ...CONTINUED.fr }, en: { ...TEXTS.en, ...CONTINUED.en } };
+const continuedSubject = (lang: MessageLang, version: string) =>
+  `${lang === "fr" ? "Installation du kit drwil complétée" : "drwil kit installation completed"} (${version})`;
+
 /**
- * Before anything is written: the commit `init` will make on its own branch, an update of an equipped project or the
- * first installation in a repository that already has commits (no manifest); null otherwise (no repository, a
- * repository `init` creates itself, no commit yet).
+ * The kit is in the current branch but not in the main branch yet: `init` goes on there, with the project's settings,
+ * instead of starting again from a main branch that does not have them. Null: any other case, no main branch included.
+ */
+function continueInstall(dir: string): UpdatePlan | null {
+  const hasKit = (rev: string) => tryGit(dir, ["cat-file", "-e", `${rev}:.drwil/installed-files.json`]) !== null;
+  const main = mainBranch(dir);
+  if (!main || !hasKit("HEAD") || hasKit(`refs/heads/${main}`)) return null;
+  const T = continuedTexts[projectLang(dir)];
+  const branch = tryGit(dir, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
+  if (!branch) throw new Error(T.detached);
+  assertCommittable(dir, main, T);
+  return { branch, main, from: branch, previousVersion: null, texts: continuedTexts, subject: continuedSubject };
+}
+
+/**
+ * Before anything is written: the commit `init` will make, on the branch of an installation not merged yet, or on its
+ * own branch, an update of an equipped project or the first installation in a repository that already has commits (no
+ * manifest); null otherwise (no repository, a repository `init` creates itself, no commit yet).
  */
 export function prepareKitCommit(dir: string, lang: MessageLang): UpdatePlan | null {
-  const update = prepareUpdate(dir);
-  if (update || !existsSync(join(dir, ".git")) || Object.keys(readManifest(dir)).length) return update;
+  if (!existsSync(join(dir, ".git"))) return null;
+  const plan = continueInstall(dir) ?? prepareUpdate(dir);
+  if (plan || Object.keys(readManifest(dir)).length) return plan;
   const cut = cutBranch(dir, INSTALL_BRANCH, TEXTS[lang]);
   return cut && { ...cut, previousVersion: null, texts: TEXTS, subject };
 }
