@@ -16,6 +16,10 @@ files:
   - packages/drwil/templates/common/base/.githooks/state-messages-en.mjs
   - .githooks/state.test.mjs
   - packages/drwil/test/review-before-closing.test.mjs
+  - packages/drwil/src/config-text.ts
+  - packages/drwil/src/render.ts
+  - packages/drwil/test/montee-de-version.test.mjs
+  - packages/drwil/test/kit-verify.test.mjs
   - .drwil/ia-first.json
   - README.md
   - INSTALL.md
@@ -61,6 +65,8 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
 - `.githooks/state-messages-fr.mjs` — une phrase de plus dans le rappel de BUILD, qui cite la relecture avant la clôture (validé par le demandeur le 2026-12-27)
 - `.githooks/state-messages-en.mjs` — la même phrase, en anglais (validé par le demandeur le 2026-12-27)
 - `.githooks/state.test.mjs` — un cas ajouté sur cette phrase ; aucun cas retiré (validé par le demandeur le 2026-12-27)
+- `packages/drwil/test/montee-de-version.test.mjs` — un test ajouté : la CI choisie après l'installation se commite ; aucun test retiré (validé par le demandeur le 2026-12-27, sondage `drwil-limite`)
+- `packages/drwil/test/kit-verify.test.mjs` — DRWIL-031 suit l'exemple tel qu'écrit et vérifie chaque verdict annoncé ; aucune vérification retirée (validé par le demandeur le 2026-12-27, sondage `drwil-limite`)
 
 ## 2. Hors périmètre
 
@@ -101,6 +107,14 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
   - la relecture pour un projet installé avec Codex seul ou Cursor seul : son contenu devient une recette livrée à
     tous les outils, seule source ; le skill garde son en-tête et y renvoie, comme les autres skills (section 2 de
     `docs/ia-first.md`). Le code d'installation ne change pas.
+- 2026-12-27, troisième sondage `drwil-limite`, quatre limites périphériques :
+  - « Traiter maintenant » : la CI ajoutée après coup sur un dépôt sans code. Cause : le contrôle de la carte exige
+    `.github/workflows/`, que la carte écrite sans CI ne cite pas, et `init` ne réécrit jamais une carte (QUA-040).
+    Correctif : la carte livrée sans CI GitHub cite d'avance le fichier de CI, « (if present) ». Ni le contrôle ni
+    les contrats ne changent ;
+  - « Traiter maintenant » : le test DRWIL-031 suit l'exemple « Five-minute » et vérifie chaque verdict annoncé ;
+  - « Noter en intention » : `init` relancé avant la fusion de l'installation, et la montée de version qui laisse
+    `package.json` impossible à commiter en SCOPING. Les deux fiches s'écrivent au commit suivant.
 
 ## 5. Points à trancher
 
