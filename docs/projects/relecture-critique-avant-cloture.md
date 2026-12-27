@@ -16,8 +16,7 @@ files:
   - packages/drwil/templates/common/base/.githooks/state-messages-en.mjs
   - .githooks/state.test.mjs
   - packages/drwil/test/review-before-closing.test.mjs
-  - packages/drwil/src/config-text.ts
-  - packages/drwil/src/render.ts
+  - packages/drwil/templates/common/base/docs/architecture.md
   - packages/drwil/test/montee-de-version.test.mjs
   - packages/drwil/test/kit-verify.test.mjs
   - .drwil/ia-first.json
@@ -110,8 +109,9 @@ comportement est faux ? l'agent a-t-il réduit le périmètre ou interprété un
 - 2026-12-27, troisième sondage `drwil-limite`, quatre limites périphériques :
   - « Traiter maintenant » : la CI ajoutée après coup sur un dépôt sans code. Cause : le contrôle de la carte exige
     `.github/workflows/`, que la carte écrite sans CI ne cite pas, et `init` ne réécrit jamais une carte (QUA-040).
-    Correctif : la carte livrée sans CI GitHub cite d'avance le fichier de CI, « (if present) ». Ni le contrôle ni
-    les contrats ne changent ;
+    Correctif : le gabarit de la carte cite toujours le fichier de CI du kit, « (if present) ». Ni le contrôle ni
+    les contrats ne changent. Le rendu en code (`packages/drwil/src/render.ts`), cadré d'abord, a été écarté : même
+    résultat, mais il faisait retomber l'attestation humaine de QUA-064 (Copilot CLI) ;
   - « Traiter maintenant » : le test DRWIL-031 suit l'exemple « Five-minute » et vérifie chaque verdict annoncé ;
   - « Noter en intention » : `init` relancé avant la fusion de l'installation, et la montée de version qui laisse
     `package.json` impossible à commiter en SCOPING. Les deux fiches s'écrivent au commit suivant.
