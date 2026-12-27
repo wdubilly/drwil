@@ -118,7 +118,8 @@ const SKIP = "      - if: needs.plan.outputs.skip != 'true'";
 function skipOf(forge: Forge, items: string[][], unguarded: string[]): string[][] {
   return items.map((it) => {
     const at = it.findIndex((l) => !isComment(l));
-    if (forge === "gitlab" || (it.some((l) => /^ {6}- (if:|\{)|^ {8}if:/.test(l)) && unguarded.push(`${label(it)}`))) return it;
+    if (forge === "gitlab" || it.some((l) => /^ {6}- if:.*plan\.outputs\.skip|^ {8}if:.*plan\.outputs\.skip/.test(l))) return it;
+    if (it.some((l) => /^ {6}- (if:|\{)|^ {8}if:/.test(l)) && unguarded.push(`${label(it)}`)) return it;
     return [...it.slice(0, at), SKIP, it[at].replace(/^ {6}- /, " ".repeat(8)), ...it.slice(at + 1)];
   });
 }
@@ -136,15 +137,14 @@ export function placeProject(forge: Forge, template: string, existing: string, s
   const markedSteps = (b: Block) => {
     const into = { checks: [setup, steps], shards: [shardSetup, shardSteps] }[b.key];
     if (!into) return;
-    const { items } = itemsOf(forge, b);
+    const [items, own] = [b, kitBlock(b.key) as Block].map((x) => itemsOf(forge, x).items);
+    const known = new Set([...shipped.flatMap((e) => e.split(" ").slice(2)), ...own.map(print)]);
     const proven = forge === "gitlab" ? kitSteps(forge, shipped, b, kitBlock(b.key)) : null;
-    const all = [...shipped.flatMap((e) => e.split(" ").slice(2)), ...itemsOf(forge, kitBlock(b.key) as Block).items.map(print)];
     // GitLab: a line of `script` has no name, only a job of the kit otherwise untouched proves the lines are the project's.
     const { before, after } = proven
       ? { before: proven.extra?.slice(0, proven.before) ?? [], after: proven.extra?.slice(proven.before) ?? [] }
-      : projectSteps(items, itemsOf(forge, kitBlock(b.key) as Block).items, (it) => all.includes(print(it)));
-    into[0].push(...before);
-    into[1].push(...after);
+      : projectSteps(items, own, (it) => known.has(print(it)));
+    for (const [i, list] of [before, after].entries()) into[i].push(...list);
   };
   // Unmarked, a key of the template that differs from it is the kit's when a shipped version of it matches, the steps
   // the project added to `checks` aside; anything else stays the project's, named (D-f).

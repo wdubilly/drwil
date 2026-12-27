@@ -210,4 +210,8 @@ Aucun.
   rejeu sans effet ; seul le réglage `cache: npm` ajouté à une étape du kit revient au gabarit, compté dans l'avertissement.
 - **Rejeu de CI depuis la 0.11.3 refait** (2026-12-27, copie de marinade-poulet, Node 24, trace gardée) : première passe et passe
   avec les hooks de la branche principale vertes. Le journal du premier essai avait été écrasé.
+- **Essais refaits avec D6 et D7** (2026-12-27, paquets 0.11.92 et 0.11.93, copies neuves) : mise à jour depuis la 0.11.3 et depuis
+  la 0.11.1 commitées, première passe et passe avec les hooks de la branche principale vertes dans les deux, CI de l'un
+  inchangée, les six étapes de l'autre replacées ; installation à neuf commitée. L'essai a montré un conseil faux (ajouter une condition
+  que l'étape a déjà) : corrigé, message vérifié avec la 0.11.93.
 - **Prochaine étape** : [Humain] attestations retombées, puis VERIFY.

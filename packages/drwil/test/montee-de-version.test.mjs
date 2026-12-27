@@ -1791,6 +1791,10 @@ test("QUA-283 : GitHub balisé, au doute l'étape n'est pas replacée : étape d
   // Sans nom ni action : la commande seule est au projet.
   const nue = placer("github", inserer(ancien, /- name: Play the slice/, ["      - run: npm ci"]));
   assert.deepEqual(zone(nue.content, "shard-setup"), ["      - run: npm ci"]);
+  // Une étape qui suit déjà le saut du plan est gardée telle quelle, sans conseiller de l'y ajouter.
+  const suit = ["      - name: Préparer", "        if: needs.plan.outputs.skip != 'true'", "        run: npm ci"];
+  const deja = placer("github", inserer(ancien, /# Without gitleaks the secrets check/, suit));
+  assert.deepEqual([zone(deja.content, "setup"), deja.unguarded], [suit, undefined]);
   // Un job du kit sans zone (le plan) : comme avant, la mise à jour nomme ce qu'elle remplace.
   assert.deepEqual(placer("github", inserer(ancien, /- name: Plan the slices/, ["      - run: npm ci"])).moved, []);
 });
