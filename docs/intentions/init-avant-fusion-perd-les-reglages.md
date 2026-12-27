@@ -1,6 +1,6 @@
 # Intention : relancer `init` avant la fusion de l'installation garde les réglages choisis
 
-**Statut** : à cadrer — notée le 2026-12-27, limite hors cadre du chantier `relecture-critique-avant-cloture` (sondage `drwil-limite`). Priorité proposée : P2.
+**Statut** : cadrée le 2026-12-27 — `docs/projects/installer-et-mettre-a-jour-sans-contournement.md` ; notée le 2026-12-27, limite hors cadre du chantier `relecture-critique-avant-cloture` (sondage `drwil-limite`). Priorité proposée : P2.
 
 ## Besoin
 

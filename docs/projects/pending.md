@@ -149,6 +149,8 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
+- [ ] [IA] [P0] (0.11.4) Installer, relancer et mettre à jour drwil sans contournement : `package.json`, réglages gardés, carte ;
+  prêt, D1 à D4 tranchés (cadré le 2026-12-27) — `docs/projects/installer-et-mettre-a-jour-sans-contournement.md`.
 - [ ] [IA] [P0] (0.11.4) Une relecture critique légère avant la clôture, sans frein au full auto (cadré le 2026-11-12) —
   `docs/projects/relecture-critique-avant-cloture.md`.
 
@@ -353,6 +355,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 
 ### Adoption, installation, documentation
 
+- [ ] [décision] [P2] La montée de version de drwil se commite aussi avec pnpm et yarn (notée le 2026-12-27) —
+  `docs/intentions/montee-de-version-pnpm-yarn.md`.
 - [ ] [décision] [P1] (0.13.0) Un parcours d'installation et de chantier sans demande
   d'autorisation à chaque commande : reste le réexamen du « ask » sur
   `git push`, `merge` et `rebase` (demande du 2026-10-25) —
@@ -374,12 +378,6 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 - [ ] [décision] [P3] Aider l'adoptant à alléger ses fichiers (outil de
   découpe, fiches d'allègement à l'adoption) — demande du 2026-10-27, après
   la 0.10.0 — `docs/intentions/alleger-les-fichiers-de-l-adoptant.md`.
-- [ ] [décision] [P2] Relancer `init` avant la fusion de l'installation garde les
-  réglages choisis (limite du 2026-12-27) —
-  `docs/intentions/init-avant-fusion-perd-les-reglages.md`.
-- [ ] [décision] [P2] Une montée de version de drwil se commite en entier,
-  `package.json` compris (limite du 2026-12-27) —
-  `docs/intentions/montee-de-version-package-json.md`.
 
 ### Release
 

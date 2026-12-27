@@ -1,6 +1,6 @@
 # Intention : une montée de version de drwil se commite en entier, `package.json` compris
 
-**Statut** : à cadrer — notée le 2026-12-27, limite hors cadre du chantier `relecture-critique-avant-cloture` (sondage `drwil-limite`). Priorité proposée : P2.
+**Statut** : cadrée le 2026-12-27 — `docs/projects/installer-et-mettre-a-jour-sans-contournement.md` ; notée le 2026-12-27, limite hors cadre du chantier `relecture-critique-avant-cloture` (sondage `drwil-limite`). Priorité proposée : P2.
 
 ## Besoin
 
