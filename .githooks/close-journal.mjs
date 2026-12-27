@@ -3,6 +3,7 @@ import { join, posix } from "node:path";
 import { config } from "./briefs.mjs";
 import { journalTwice } from "./close-checks.mjs";
 import { texts } from "./close-texts.mjs";
+import { wideningReport, withWidening } from "./close-widening.mjs";
 import { proofPath } from "./closure-proof.mjs";
 import { derivation, revisionContext } from "./scope-derived.mjs";
 import { OUT_OF_SCOPE, outsideBriefFiles } from "./scope-gate.mjs";
@@ -75,9 +76,10 @@ export function journalPlan(root, brief, text, { env } = {}) {
     // QUA-313 : la ligne des admissions suit la preuve, réécrite à chaque clôture (rouverte comprise), absente sans admission.
     const admitted = branchAdmissions(root, brief, { env });
     const extra = admitted?.size ? `${T.journalAdmitted([...admitted])}\n` : "";
-    if (!matches.length) return { file, text: `${before.trimEnd()}\n\n## ${name}\n\n${line}\n${extra}`, admitted };
+    const widening = wideningReport(root, brief, text, { env });
+    if (!matches.length) return { file, text: `${before.trimEnd()}\n\n## ${name}\n\n${line}\n${widening.line}\n${extra}`, admitted };
     const at = matches[0];
-    const entry = parts[at].replace(ADMITTED, "");
+    const entry = withWidening(parts[at].replace(ADMITTED, ""), widening);
     if (entry === parts[at] && !extra && entry.includes(`\`${proof}\``)) return { file, text: before, admitted };
     const body = entry.includes(`\`${proof}\``) ? entry.trimEnd() : `${entry.trimEnd()}\n\n${line}`;
     parts[at] = `${body}\n${extra}${at < parts.length - 1 ? "\n" : ""}`;

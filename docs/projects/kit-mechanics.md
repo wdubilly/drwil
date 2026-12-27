@@ -65,6 +65,7 @@ files:
   - .githooks/close-journal.mjs
   - .githooks/close-branches.mjs
   - .githooks/close-limits.mjs
+  - .githooks/close-widening.mjs
   - .githooks/closure-proof.mjs
   - .githooks/close.test.mjs
   - .githooks/close-branches.test.mjs

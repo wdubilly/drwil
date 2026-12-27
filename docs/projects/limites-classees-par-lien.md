@@ -72,7 +72,7 @@ clôture compte les élargissements. La décision reste celle de l'humain, sans 
 - À la clôture, `node .githooks/close.mjs` mesure le bloc `scope` de la fiche à son lancement (sa version à la base
   de fusion de la branche) et au moment de la clôture, et écrit dans l'entrée du journal du chantier le nombre et
   la liste des chemins ajoutés, avec, pour chaque limite enregistrée, sa catégorie et la réponse de l'humain ;
-  `--check` l'annonce sans rien écrire ; aucun seuil, jamais un refus — contrat à créer
+  `--check` l'annonce sans rien écrire ; aucun seuil, jamais un refus — `QUA-360`
 - Le sondage reste la seule décision de l'humain, une question par limite, à exactement deux réponses — `QUA-253`
 - Les consignes de conduite (`AGENTS.md`, `docs/ia-first/8-conduct-rules.md`) et le rappel de BUILD disent les trois
   catégories, leur critère et que la décision reste humaine — `QUA-253`
@@ -135,14 +135,12 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-26) : lot 1 fait. Le hook refuse une question du sondage sans catégorie ni fait (`QUA-358`) ;
-  la catégorie est gardée dans l'état et listée par le contexte (`QUA-359`) ; `QUA-253` réécrit, consignes à jour.
-- **Forme de la catégorie** : une seule ligne étiquetée par question, `Catégorie : <bloquant | lié | périphérique> — <fait>`
-  (« Category: <blocking | related | peripheral> — <fact> »), lue par `limitCategory` de `.githooks/state-limits.mjs`.
-- **Forme de l'état** : `limits: [{ intent, choice, category }]`, `choice` : `now` ou `note` ; `category` : `blocking`,
-  `related` ou `peripheral`, absente d'une réponse antérieure (le lot 2 doit le dire, pas l'inventer). Le fait n'est pas
-  dans l'état. Libellés : `LIMIT_CATEGORIES` de `.githooks/state-limits-texts.mjs`, `LIMIT_LABELS` de
-  `.githooks/state-limits.mjs`.
-- **Prochaine étape** : lot 2, le compte à la clôture ; il crée le contrat du troisième critère et écrit la ligne du
-  changelog, qui couvre aussi le lot 1. [humain] Accepter de nouveau les critères, dont les contrats sont maintenant
-  cités.
+- **Dernier état** (2026-12-27) : lots 1 et 2 faits. Lot 1 : le hook refuse une question du sondage sans catégorie ni fait
+  (`QUA-358`) ; la catégorie est gardée dans l'état et listée par le contexte (`QUA-359`) ; `QUA-253` réécrit. Lot 2 :
+  `node .githooks/close.mjs` écrit au journal les chemins ajoutés au bloc `scope` et chaque limite avec sa catégorie et la
+  réponse, `--check` l'annonce (`QUA-360`, `.githooks/close-widening.mjs`) ; ligne du changelog écrite pour le chantier.
+- **Forme de la ligne du journal** : `- **Élargissement du périmètre** : …`, sous le titre de l'entrée (après la preuve quand la
+  clôture crée l'entrée), réécrite à sa place à une nouvelle clôture ; chemins sans backticks, car un chemin jamais créé ou
+  retiré plus tard serait refusé comme citation morte.
+- **Prochaine étape** : sondage des limites hors cadre, vérification complète, [humain] critères à accepter de nouveau
+  (contrats maintenant cités), puis clôture.

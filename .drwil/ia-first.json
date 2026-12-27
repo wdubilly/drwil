@@ -5655,6 +5655,21 @@
       ],
       "degradable": false,
       "needsBuild": true
+    },
+    {
+      "id": "tests-qua-360",
+      "name": "tests de QUA-360, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-360 .githooks/close-limits.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/close-limits.test.mjs"
+      ],
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",
