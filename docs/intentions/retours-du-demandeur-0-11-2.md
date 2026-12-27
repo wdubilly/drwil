@@ -37,7 +37,7 @@ Retirer le sondage `drwil-merge` : la fusion automatique devient le comportement
 ### 5. Relecteur critique, ou test de qualité et fonctionnel
 
 Un skill ou un relecteur de code critique, sans être trop astreignant, compatible avec l'objectif « full auto ».
-- Tranché, voir la fiche : Forme : skill de relecture avant clôture (avis, non bloquant), test fonctionnel du critère, ou les deux.
+- Livré le 2026-12-27 (`QUA-361`) : relecture avant la clôture, qui oblige l'agent à corriger sans rien bloquer ; pas de test fonctionnel généré.
 - Tranché, voir la fiche : Bloquant ou consultatif ; modèle et coût acceptables.
 
 ### 6. `init` : transitions en [humain] au lieu de [IA]

@@ -75,9 +75,8 @@ fiches (DRWIL-012, niveaux de risque).
    de `verify` (une relecture ne change jamais un FAIL, un ERROR ni un
    MANUAL). Écartés : une seconde machine d'états avec rapports immuables et
    invalidation automatique (le coût des attestations qui tombent le
-   déconseille). Condition de reprise : les constats de la relecture
-   consultative (`docs/projects/relecture-critique-avant-cloture.md`), notés
-   au journal, montrent des défauts significatifs que `verify` ne détecte pas.
+   déconseille). Condition de reprise : les constats de la relecture avant
+   la clôture (livrée le 2026-12-27, `QUA-361`), notés au journal, montrent des défauts significatifs que `verify` ne détecte pas.
 4. **Références vérifiées** : chemins cités (existe), dépendances réelles
    (paquets inventés), audit de vulnérabilités (SEC-006).
 5. **Orchestration** : boucle pilotée, bac à sable éphémère (réseau
