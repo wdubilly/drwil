@@ -15,6 +15,9 @@ files:
   - packages/drwil/templates/common/base/.githooks/scope-gate-package.mjs
   - packages/drwil/templates/common/base/.githooks/check-architecture.mjs
   - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - packages/drwil/templates/common/base/docs/contracts.md
+  - packages/drwil/templates/common/base/docs/ia-first/4-checks-in-git.md
+  - docs/ia-first/4-checks-in-git.md
   - .githooks/scope-gate.test.mjs
   - .githooks/check-architecture.test.mjs
   - packages/drwil/test/kit-mise-a-jour.test.mjs
@@ -103,6 +106,9 @@ un résultat faux ; les documents en donnent le contournement. Le demandeur veut
 - 2026-12-27 (demandeur) : D1, `init` commite `package.json` et son verrou avec la mise à jour ; pas d'exception générale
   de la barrière. D2, npm d'abord, pnpm et yarn en intention. D3, `init` relancé continue sur l'installation non
   fusionnée. D4, le contrôle de la carte ignore les dossiers qui ne contiennent que des fichiers du kit.
+- 2026-12-27 (agent, QUA-214) : trois chemins ajoutés au bloc scope, documentation obligatoire du contrôle de la carte, dont
+  la règle change : le contrat QUA-040 livré (`packages/drwil/templates/common/base/docs/contracts.md`) et la page
+  `docs/ia-first/4-checks-in-git.md` (gabarit et copie installée) disent encore « chaque dossier de code ».
 
 ## 5. Points à trancher
 
