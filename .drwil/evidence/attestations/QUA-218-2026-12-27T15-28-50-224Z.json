@@ -1,0 +1,27 @@
+{
+  "version": 4,
+  "contract": "QUA-218",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-27T15:28:50.224Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Section node d'INSTALL.md inchangée. Deux autres passages corrigés : le dossier d'essai et la CI existante. Aucun nouvel essai avec fnm.",
+  "fingerprint": "e54acea5a582526b07354ab6f1bdc727c53036871b343decfda575a171fed733",
+  "proof": {},
+  "covers": [
+    "INSTALL.md"
+  ],
+  "coverage": {
+    "INSTALL.md": "6703f56d27f90bfaec7b9e322ca3ee897f536f7969eb4cdd3088941ba7caacc0"
+  },
+  "commit": "df5c17288b846e89a169bbc351ef44edf532ecd1",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01EMHntgowEu7zbZBGnXAGmb",
+    "askedAt": "2026-12-27T15:28:49.970Z"
+  }
+}

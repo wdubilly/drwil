@@ -62,13 +62,15 @@ produce it.
 
 ```bash
 npm install -D https://github.com/wdubilly/drwil/releases/download/v<version>/drwil-<version>.tgz
-npx drwil init       # new, existing or already equipped project
+# first install in a repository that already has commits only (`init` refuses a dirty tree; git-ignore node_modules/):
+git add package.json package-lock.json && git commit -m "Add drwil"
+npx drwil init       # new or existing project; asks which AI tools you use (without a terminal: --tools claude,codex…)
 npx drwil verify     # without a CI: VERIFY ERROR, expected — see Installation, step 3
 ```
 
 `<version>`: the latest validated version, shown on
 [https://github.com/wdubilly/drwil/releases/latest](https://github.com/wdubilly/drwil/releases/latest) — that page
-never shows a pre-release, and its note gives the exact install command.
+never shows a pre-release, and the tarball is attached to it.
 
 Details, prerequisites and upgrades: [Installation](#installation).
 
@@ -587,7 +589,7 @@ GitHub release, by its URL: nothing to download, no file left in your project
 (Node.js 22+). The latest validated version is always at
 [https://github.com/wdubilly/drwil/releases/latest](https://github.com/wdubilly/drwil/releases/latest): a version is
 published there only once its acceptance has approved it (candidates stay
-pre-releases), and its note gives the exact install command.
+pre-releases), with its tarball attached.
 
 ### Before you start: prerequisites, recommendations, options
 
@@ -638,12 +640,28 @@ npm install -D https://github.com/wdubilly/drwil/releases/download/v<version>/dr
 ```
 
 `<version>` is the one shown on the latest release page. `package.json`
-then points to that URL, and `npx drwil` uses this version. To avoid
-touching `package.json`, replace `npx drwil` with
+then points to that URL, and `npx drwil` uses this version.
+
+**The repository already has commits?** `init` commits the kit on its own
+branch and refuses a dirty tree, which `npm install` has just made. On a
+first install, commit the dependency before going on (`node_modules/` must be
+in your `.gitignore`):
+
+```bash
+git add package.json package-lock.json
+git commit -m "Add drwil"
+```
+
+An empty folder needs no commit: `init` creates the repository and makes the
+first one. To leave `package.json` untouched, replace `npx drwil` with
 `npx --package https://github.com/wdubilly/drwil/releases/download/v<version>/drwil-<version>.tgz drwil`
 in the commands below.
 
-To upgrade, run the same command with the new release's URL. A project
+To upgrade, run the same command with the new release's URL, then set the
+changed `package.json` and lock file aside while `init` commits the update:
+`git stash`, `npx drwil init`, `git stash pop`. Do not commit them first: the
+scope gate refuses a file outside a workstream. They go in with a workstream
+whose scope lists them. A project
 installed from a downloaded tarball (`file:drwil-*.tgz` in `package.json`)
 switches the same way; the old `drwil-*.tgz` file can then be deleted.
 
@@ -653,6 +671,11 @@ switches the same way; the old `drwil-*.tgz` file can then be deleted.
 npx drwil init --dry-run    # preview: what would be written, nothing is written
 npx drwil init              # install, never overwriting a project file
 ```
+
+On a first install, `init` asks which AI tools to configure; there is no
+default. Without a terminal, name them: `--tools claude,codex`. No CI yet?
+Add `--ci github` or `--ci gitlab` now, or later, once the installation is
+merged (step 3).
 
 The same command works for an empty folder, an existing project, and an
 update. Then run `/drwil-adopt` with your agent: on an empty folder it
@@ -698,7 +721,9 @@ A project without a CI reads `GOVERNANCE: VERIFY ERROR` here, and that is
 expected: the CI-coverage contract (QUA-013) is not run, and a check that did
 not run never counts as passed. Declare a CI to get out of it:
 `npx drwil init --ci github` (or `--ci gitlab`). `verify` and `doctor` say the
-same.
+same. Merge the installation branch into your main branch first: `init` starts
+from the main branch, where your settings are not yet; without a main branch,
+it leaves the change uncommitted.
 
 `npx drwil serve` shows a live, read-only view of the project on
 `127.0.0.1` (`--detach` runs it in the background, one server per project or
@@ -736,8 +761,11 @@ npx drwil verify
   Claude hooks…), it adds only that, in a delimited `drwil` block; your own
   `AGENTS.md` stays and points to the drwil instructions written aside
   (.drwil/AGENTS.md). `--dry-run` shows it first, `doctor` checks it later.
-* The CI already in use is detected; in an existing CI file, `init` does not
-  write: it prints the `checks` job to add.
+* The CI already in use is detected. On GitHub, `init` adds its own workflow,
+  `.github/workflows/ia-first.yml`, next to yours, which it does not touch. On
+  GitLab, where there is one file, it rewrites `.gitlab-ci.yml` (if present) with
+  the kit's part and keeps your jobs in a marked project zone; it names what it
+  moved, and leaves the file as it is when a global key conflicts.
 * Without gitleaks installed, the secrets contract (SEC-007) is `ERROR` in
   `verify` (tool unavailable).
 * Without a CI configured, the CI-coverage contract (QUA-013) is `ERROR`
@@ -785,10 +813,10 @@ listed as modified: DRWIL never deletes your governance history for you.
 
 ## Slash commands (Claude Code)
 
-When Claude Code is among the configured tools (`--tools claude`, the
-default), DRWIL installs slash commands as Claude Code skills. They are thin
-entry points to the project's recipes (in `docs/`), which any other agent
-can read directly. The names are the same whatever the project language.
+When Claude Code is among the configured tools (`--tools claude`), DRWIL
+installs slash commands as Claude Code skills. They are thin entry points to
+the project's recipes (in `docs/`), which any other agent can read directly.
+The names are the same whatever the project language.
 
 ### Governance
 
@@ -799,6 +827,11 @@ can read directly. The names are the same whatever the project language.
 | `/drwil-adopt` | Make the kit live on an existing project after `init` |
 | `/drwil-audit` | Audit risks and technical debt |
 | `/drwil-value` | Discover the next high-value product features |
+| `/drwil-scope` | End a scoping: put its pull request in automatic merge, without a question |
+| `/drwil-start` | Start one or several framed workstreams: you choose them in a poll, your answer starts the work |
+| `/review-before-closing` | Review the workstream's diff at the end of the work: the agent fixes what it finds within the scope, then reviews again, three passes at most; it never blocks the closing |
+| `/drwil-note` | Note an idea at any moment, even in the middle of a workstream, without framing or coding it |
+| `/drwil-serve` | Get the link to the project's live, read-only view, started if needed |
 | `/drwil-usage` | Measure a workstream's tokens from the session logs of Claude Code and Copilot CLI (another AI tool: estimated by hand) and record its closing line |
 | `/drwil-progress` | Generate a static HTML progress dashboard |
 | `/drwil-release` | Publish a release on GitHub or GitLab from one human answer (version, changelog, PR or MR, CI, merge, tag and release); on GitHub only, a candidate pre-release with its acceptance sheet, promoted once a human approved it |
@@ -1155,6 +1188,10 @@ during a build, `drwil init` installs and updates inside an existing
 repository, each check's verdict is reused when only unrelated files change,
 and slow checks are split into slices from the start; the first update replays
 all checks once.
+0.11.3, published on 2026-12-25, publishes a release in one gesture, on
+GitHub and GitLab: one human answer leads from the version bump to the
+published release. It also stops a GitHub pull request from being merged
+before its own checks have run.
 Next: trying it on real projects (V1).
 
 V0.2 covered:

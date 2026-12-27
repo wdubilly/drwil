@@ -3384,6 +3384,24 @@ test("QUA-253 : les consignes et le rappel de BUILD disent les trois catégories
   }
 });
 
+test("QUA-361 : le rappel de BUILD cite la relecture avant la clôture, contraignante sans bloquer ; hors de BUILD, il n'en parle pas", () => {
+  for (const [lang, phrase] of [
+    [
+      "fr",
+      /À la fin de BUILD, avant ce sondage \(même sans limite à soumettre\) et VERIFY, la relecture du diff du chantier \(recette `docs\/recipes\/review-before-closing\.md`\) oblige l'agent sans rien bloquer : il corrige directement chaque constat établi dans le cadre, puis relit le diff corrigé, trois passes au plus\./,
+    ],
+    [
+      "en",
+      /At the end of BUILD, before that poll \(even with no limit to submit\) and VERIFY, the review of the workstream's diff \(recipe `docs\/recipes\/review-before-closing\.md`\) binds the agent without blocking anything: it fixes each established finding within the scope directly, then reviews the corrected diff again, three passes at most\./,
+    ],
+  ]) {
+    const build = depot({ lang, state: actif("BUILD") });
+    assert.match(context(readState(build), build), phrase, lang);
+    const verif = depot({ lang, state: actif("VERIFY") });
+    assert.doesNotMatch(context(readState(verif), verif), /review-before-closing/, lang);
+  }
+});
+
 test("QUA-036 : le rappel de BUILD et les règles de conduite disent la règle des limites — dans le cadre, traitée ; hors cadre, sondage avant VERIFY", () => {
   const racine = depot({ state: actif("BUILD") });
   assert.match(

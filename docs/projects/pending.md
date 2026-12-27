@@ -149,8 +149,8 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [IA] [P0] (0.11.4) Une relecture critique légère avant la clôture, sans frein au full auto (cadré le 2026-11-12) —
-  `docs/projects/relecture-critique-avant-cloture.md`.
+- [ ] [IA] [P0] (0.11.4) Installer, relancer et mettre à jour drwil sans contournement : `package.json`, réglages gardés, carte ;
+  prêt, D1 à D4 tranchés (cadré le 2026-12-27) — `docs/projects/installer-et-mettre-a-jour-sans-contournement.md`.
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 
@@ -353,6 +353,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 
 ### Adoption, installation, documentation
 
+- [ ] [décision] [P2] La montée de version de drwil se commite aussi avec pnpm et yarn (notée le 2026-12-27) —
+  `docs/intentions/montee-de-version-pnpm-yarn.md`.
 - [ ] [décision] [P1] (0.13.0) Un parcours d'installation et de chantier sans demande
   d'autorisation à chaque commande : reste le réexamen du « ask » sur
   `git push`, `merge` et `rebase` (demande du 2026-10-25) —

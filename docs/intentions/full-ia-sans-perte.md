@@ -46,8 +46,8 @@ non exécuté ici : … seuil de couverture … code modifié couvert à 100 % �
   Elle ne regarde pas encore les seuils, et aucun second agent ne relit.
 - Attestation proposée par sondage dans le chat (QUA-267). Pratique du « test en dur plutôt qu'attestation ».
   25 contrats ont encore une preuve « Manuel ».
-- Fiches prêtes qui vont dans ce sens : `docs/projects/relecture-critique-avant-cloture.md` (P0, consultative),
-  `docs/projects/release-feu-vert-et-squash.md` (P3). La catégorie des limites, P0, est livrée le 2026-12-27 (`QUA-358`).
+- Fiche prête qui va dans ce sens : `docs/projects/release-feu-vert-et-squash.md` (P3). Livrées le 2026-12-27 : la
+  catégorie des limites (`QUA-358`) et la relecture avant la clôture (`QUA-361`).
 - Intentions voisines : `docs/intentions/voies-de-sortie-quand-bloque.md`, `docs/intentions/fabrique-autonome.md`,
   `docs/intentions/fluidite-sans-perte-de-rigueur.md`.
 

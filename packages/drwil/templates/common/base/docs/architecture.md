@@ -21,3 +21,4 @@ As of {{date}}. Map of the repository: what lives where. Keep it up to date in t
 - Recipes: `docs/recipes/`.
 - Checks: `.githooks/run-checks.mjs`, run on commit by `.githooks/pre-commit`{{ciLine}}. Stack-specific checks are declared in `.drwil/ia-first.json` (`checks` key).
 - Kit configuration: `.drwil/ia-first.json`.
+- CI file of the kit, once `init --ci` has chosen a forge: `.github/workflows/ia-first.yml` (if present) or `.gitlab-ci.yml` (if present).
