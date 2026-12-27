@@ -61,12 +61,15 @@ git config core.hooksPath .githooks
 ```bash
 npm test                 # the drwil package's test suite
 
-# try the CLI on an empty folder (no layer is invented: scope the project
-# first with /drwil-adopt, then declare its layers with --layers)
-node bin/drwil.js init --name "MyProject"
+# try the CLI in a new empty folder, outside the clone: `init` writes in the
+# current directory (no layer is invented: scope the project first with
+# /drwil-adopt, then declare its layers with --layers)
+cli="$PWD/bin/drwil.js"
+cd "$(mktemp -d)"
+node "$cli" init --name "MyProject" --tools claude
 ```
 
-From the repository root: `node .githooks/run-checks.mjs` replays every
+Back in the clone, from the repository root: `node .githooks/run-checks.mjs` replays every
 check, `node outils/tester-tarball.mjs` exercises the CLI installed from
 the tarball, as a user would.
 
@@ -110,7 +113,8 @@ CI replays them. A single project file or project commit, and they run as before
 
 ### The project's CI is kept
 
-On a GitHub or GitLab CI file, with or without the kit's markers, at installation as at update, `init` rewrites the kit's
+On GitHub, the kit has its own workflow file, `.github/workflows/ia-first.yml`: your other workflows are not touched. On that
+file, or on GitLab's single CI file, with or without the kit's markers, at installation as at update, `init` rewrites the kit's
 part and moves every job (and, on GitLab, every stage) that is not the kit's into a project zone between
 `# drwil-project-begin` and `# drwil-project-end` markers, naming what it moved: no project line is lost, and running
 `init` again changes nothing. A global key both the project and the kit define with a different content (GitLab

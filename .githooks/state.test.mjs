@@ -3388,11 +3388,11 @@ test("QUA-361 : le rappel de BUILD cite la relecture avant la clôture, contraig
   for (const [lang, phrase] of [
     [
       "fr",
-      /À la fin de BUILD, avant ce sondage \(même sans limite à soumettre\) et VERIFY, la relecture du diff du chantier \(skill `review-before-closing`, s'il est installé\) oblige l'agent sans rien bloquer : il corrige directement chaque constat établi dans le cadre, puis relit le diff corrigé, trois passes au plus\./,
+      /À la fin de BUILD, avant ce sondage \(même sans limite à soumettre\) et VERIFY, la relecture du diff du chantier \(recette `docs\/recipes\/review-before-closing\.md`\) oblige l'agent sans rien bloquer : il corrige directement chaque constat établi dans le cadre, puis relit le diff corrigé, trois passes au plus\./,
     ],
     [
       "en",
-      /At the end of BUILD, before that poll \(even with no limit to submit\) and VERIFY, the review of the workstream's diff \(skill `review-before-closing`, if installed\) binds the agent without blocking anything: it fixes each established finding within the scope directly, then reviews the corrected diff again, three passes at most\./,
+      /At the end of BUILD, before that poll \(even with no limit to submit\) and VERIFY, the review of the workstream's diff \(recipe `docs\/recipes\/review-before-closing\.md`\) binds the agent without blocking anything: it fixes each established finding within the scope directly, then reviews the corrected diff again, three passes at most\./,
     ],
   ]) {
     const build = depot({ lang, state: actif("BUILD") });

@@ -139,11 +139,33 @@ Aucun.
     n'est pas une classe d'erreurs » (critère 5). Trouvé en retirant une à une les lignes du skill. Corrigé.
   - Passe 3 : aucun nouveau constat. Non testés, sans critère qui les demande : la commande de diff du skill et ses
     conseils de lecture.
-- **Limites hors cadre, à soumettre** (sondage `drwil-limite`) :
-  - Un projet installé pour Codex seul ou Cursor seul ne reçoit pas le skill ; le rappel dit « s'il est installé ».
-    Périphérique : `init` ne leur livre aucun fichier du dossier des skills, et aucun critère ne vise un outil.
-  - Le menu `/drwil` ne cite pas la relecture (`packages/drwil/templates/common/tools/claude/.claude/skills/drwil/SKILL.md`),
-    et `README.md` ne cite toujours ni `/drwil-note` ni `/drwil-serve` dans son tableau. Périphérique : ces oublis
-    ne touchent aucun critère, et le menu omettait déjà `/drwil-note`.
-- **Prochaine étape** : [session principale] critères à faire accepter de nouveau (1 et 2 réécrits), sondage sur ces
-  deux limites, attestation de QUA-041 si elle retombe, puis VERIFY, entrée du journal (constats et suite) et clôture.
+- **Second sondage `drwil-limite`** (2026-12-27) : documents d'accueil, menu et relecture hors Claude Code sont à
+  traiter dans ce chantier ; critères acceptés de nouveau.
+- **Fait ensuite** (2026-12-27) : la relecture est la recette `docs/recipes/review-before-closing.md`, livrée à tous
+  les outils ; le skill y renvoie ; la section 7 et le rappel de BUILD la nomment ; QUA-361 et son test la lisent, un
+  test par outil installé seul. Menu et tableau des commandes complétés. Documents d'accueil corrigés, chaque constat
+  vérifié dans le code, puis les parcours rejoués dans des dossiers temporaires avec un paquet construit par
+  `npm pack`. Aucun chemin ajouté au scope au-delà du second sondage.
+- **Relecture du diff depuis `eb59ab77`** (trois passes, 6 constats, tous corrigés) :
+  - Passe 1, `MAJOR` — l'exemple « Five-minute » donnait `GOVERNANCE: FAIL` et non le verdict annoncé : l'ID
+    donné à son contrat est déjà une ligne du catalogue livré. Corrigé : l'exemple fait retirer cette ligne.
+  - Passe 1, `MAJOR` — la mise à jour décrite (`npm install -D` puis `init`) était refusée, arbre sale, et la barrière
+    refuse de commiter `package.json` en SCOPING. Corrigé : `git stash`, `init`, `git stash pop`.
+  - Passe 1, `MINOR` — « `npx drwil init --ci github` » juste après l'installation d'un dépôt existant repart de la
+    branche principale et perd les réglages. Corrigé : fusionner d'abord, ou choisir la CI dès la première commande.
+  - Passe 1, `MINOR` — un texte corrigé disait `--tools` exigé aussi par `--dry-run`, ce qui est faux. Corrigé.
+  - Passe 1, `MINOR` — deux assertions du test de QUA-361 supposaient des fins de ligne Unix. Corrigé.
+  - Passe 2, `MINOR` — le commentaire du démarrage rapide faisait aussi commiter `package.json` sur un projet déjà
+    équipé, ce que la barrière refuse. Corrigé : « first install … only ».
+  - Passe 3 : aucun nouveau constat. Preuve : une recette vidée manque toutes les exigences, et le test échouait avant
+    la recette. Biais : le critère 1 demande un skill, il existe toujours et mène à la recette.
+- **Limites hors cadre, à soumettre** (sondage `drwil-limite`), toutes périphériques : défauts du code livré, présents
+  avant ce chantier, qu'aucun critère ne touche, contournés dans les documents :
+  - `init` relancé avant la fusion de la branche d'installation repart de la branche principale et installe les cinq
+    outils au lieu de ceux choisis (`packages/drwil/src/kit-update.ts`) ;
+  - `init --ci github` après la fusion, sur un dépôt sans code : commit refusé, `.github/workflows/` manque à la carte ;
+  - le test DRWIL-031 ne vérifie pas le verdict annoncé par l'exemple, d'où le premier constat
+    (`packages/drwil/test/kit-verify.test.mjs`) ;
+  - la montée de version laisse `package.json` impossible à commiter en SCOPING.
+- **Prochaine étape** : [session principale] sondage sur ces limites, attestation de QUA-041, puis VERIFY, entrée du
+  journal (constats et suite) et clôture.

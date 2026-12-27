@@ -35,15 +35,18 @@ a part that only a human can judge stays `MANUAL` until they attest it.*
 
 ```bash
 npm install -D https://github.com/wdubilly/drwil/releases/download/v<version>/drwil-<version>.tgz
-npx drwil init       # new, existing or already equipped project
+# first install in a repository that already has commits only (`init` refuses a dirty tree; git-ignore node_modules/):
+git add package.json package-lock.json && git commit -m "Add drwil"
+npx drwil init       # new or existing project; asks which AI tools you use (without a terminal: --tools claude,codex…)
 npx drwil verify     # without a CI: VERIFY ERROR, expected — `npx drwil init --ci github` declares one
 ```
 
 `<version>`: the latest validated version, shown on
 [https://github.com/wdubilly/drwil/releases/latest](https://github.com/wdubilly/drwil/releases/latest) (never a
-pre-release; its note gives the exact command). The tarball is installed
+pre-release; the tarball is attached to it). The tarball is installed
 from the GitHub release URL: nothing is downloaded into the project. To upgrade, run the same command with the new release's
-URL; an old `drwil-*.tgz` left by a previous install can be deleted.
+URL, then `git stash`, `npx drwil init` and `git stash pop` (the scope gate
+refuses `package.json` outside a workstream); an old `drwil-*.tgz` left by a previous install can be deleted.
 
 After `init`, restart your agent's session: Claude Code loads its hooks when
 a session starts. Prerequisites, recommendations (session restart, branch
@@ -70,7 +73,7 @@ Nothing to take on faith: each line is a command you can run.
 ## Table of contents
 
 - [What you gain](#what-you-gain)
-- [Who it's for](#whos-its-for)
+- [Who it's for](#who-its-for)
 - [What problem it solves](#what-problem-it-solves)
 - [What gets installed](#what-gets-installed)
 - [How the governance loop works](#how-the-governance-loop-works)
@@ -266,14 +269,15 @@ injected whenever it changes. Full rules, transitions and limits:
 
 ## Five-minute example: RULE → PROOF → VERIFY
 
-From an empty folder. Every step below is replayed by the package's test
-suite (`test/kit.test.mjs`, "DRWIL-031"), so this example cannot silently
-go stale.
+From an empty folder. The package's test suite (`test/kit-verify.test.mjs`,
+"DRWIL-031") replays the steps below, `npm install` and the catalog edit
+excepted.
 
 1. **Install** (git repo, working branch and hooks are set up for you):
 
    ```bash
    mkdir demo && cd demo
+   npm install -D https://github.com/wdubilly/drwil/releases/download/v<version>/drwil-<version>.tgz
    npx drwil init --lang en --tools claude --ci github
    ```
 
@@ -292,6 +296,9 @@ go stale.
    **Rule**: every unit test passes.
    **Check**: `unit-tests`
    ```
+
+   The catalog of contracts to adopt already uses this ID, and an ID is defined
+   once: delete the `catalog:QUA-020` row from `docs/contracts-catalog.md`.
 
 4. **Write the work** — here, one example test file named sum.test.mjs:
 
@@ -334,6 +341,7 @@ never creates a new folder.
 
 ```bash
 mkdir MyProject && cd MyProject      # or cd MyExistingProject
+# install the package first (« npm install -D » at the top of this page)
 npx drwil init --name "MyProject" --lang en
 ```
 
@@ -370,7 +378,9 @@ A single command for every case:
     in, your keys and rules are kept;
   - `.gitleaks.toml`: the kit manifest is added to the allowlist.
 
-  An existing GitHub or GitLab CI file is kept: `init` writes the kit's
+  On GitHub, the kit adds its own workflow, `ia-first.yml`, next to yours,
+  which are not touched. An existing GitLab CI file, or an `ia-first.yml`
+  already there, is kept: `init` writes the kit's
   part and moves every job (and GitLab stage) that is not the kit's into a
   project zone (`# drwil-project-begin` / `# drwil-project-end`), naming
   what it moved; nothing of yours is lost, at installation as at update. A
@@ -422,7 +432,7 @@ from what `init` actually does.
 npx drwil verify
 ```
 
-Reads every contract in `docs/contracts.md` (or `docs/contracts.md`), runs
+Reads every contract in `docs/contracts.md`, runs
 the check each one names (`**Contrôle**`/`**Check**`) through the same
 engine as the git hooks (`.githooks/engine.mjs`), and prints a verdict:
 `PASS` (exit 0), `FAIL` or `MANUAL REVIEW REQUIRED` (exit 1), `VERIFY
@@ -689,8 +699,9 @@ published package:
 cd packages/drwil
 npm install && npm run build
 npm pack                 # produces drwil-<version>.tgz
-npm install /path/to/drwil-<version>.tgz
-npx drwil init --name "MyProject"
+cd /path/to/your/project # `init` writes in the current directory
+npm install -D /path/to/drwil/packages/drwil/drwil-<version>.tgz
+npx drwil init --name "MyProject"   # commit package.json first if the repository already has commits
 ```
 
 ## CLI reference
@@ -706,7 +717,7 @@ defaults below apply to a new install only.
 | `-l, --lang <lang>` | Project language: `fr` or `en` (the kit itself is in English) | `en` |
 | `--layers <layers>` | Comma-separated layers | subfolders where a stack is detected, else none (new project: decided at scoping) |
 | `-d, --description <text>` | What the application does — fills `AGENTS.md` and `docs/architecture.md` | — |
-| `--tools <tools>` | AI tools to configure, CSV: `claude,codex,cursor,gemini,copilot` | all five |
+| `--tools <tools>` | AI tools to configure, CSV: `claude,codex,cursor,gemini,copilot` | none: asked in a terminal, required without one |
 | `--ci <ci>` | CI workflow to generate: `none`, `github`, `gitlab` | the CI already in use (GitHub workflows or GitLab CI), else `none` |
 | `--contract-prefixes <csv>` | Contract ID prefixes to use | `SEC,QUA` |
 | `--mode <mode>` | `minimal` or `full` | `full` |

@@ -9,12 +9,13 @@ release renames this section to its version.
 ### Added
 
 - Before closing a workstream, the agent now rereads its own diff against the
-  brief's acceptance criteria (Claude Code skill `review-before-closing`, also
-  named by the BUILD reminder): bugs, uncovered criteria, optimisation,
-  performance, security and documentation, 10 findings at most per pass, each
-  with a severity and a real piece of evidence. The agent must fix what it
-  finds within the scope, without asking you, then review again, three passes
-  at most; the other findings are put to you by the limits poll. It never
+  brief's acceptance criteria (recipe `docs/recipes/review-before-closing.md`,
+  installed for every tool and named by the BUILD reminder; skill
+  `/review-before-closing` where the kit installs its skills): bugs, uncovered
+  criteria, optimisation, performance, security and documentation, 10 findings
+  at most per pass, each with a severity and a real piece of evidence. The
+  agent must fix what it finds within the scope, without asking you, then
+  review again, three passes at most; the other findings are put to you by the limits poll. It never
   blocks the closing or the merge, and the journal entry sums up what became
   of each finding.
 - Each limit put to you by the limits poll now says how it relates to the

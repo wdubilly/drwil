@@ -47,7 +47,7 @@ queue.
   does not ask the « Record as intent » answer for it (limits below).
 - **Review before closing**: at the end of BUILD, before the limits poll and
   VERIFY, the agent rereads the workstream's diff against the brief's
-  criteria (`.claude/skills/review-before-closing/SKILL.md` (if present)):
+  criteria (`docs/recipes/review-before-closing.md`, with any tool):
   bugs, uncovered criteria, optimisation, performance, security and
   documentation, 10 findings at most per pass. It binds the agent, who fixes
   each established finding within the scope without asking, then reviews the
