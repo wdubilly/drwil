@@ -117,7 +117,9 @@ un résultat faux ; les documents en donnent le contournement. Le demandeur veut
 - 2026-12-27 (agent) : critère de sûreté de D5. Sans branche principale trouvée, `init` ne commite que si la branche en cours
   s'appelle `workstream/kit-installation` et qu'aucune branche hors de `workstream/`, locale ou distante, ne porte déjà le kit.
   Sinon le projet a une branche principale d'un autre nom, où l'installation est peut-être fusionnée : le comportement et
-  l'avertissement d'avant restent.
+  l'avertissement d'avant restent. De même quand l'arbre porte autre chose que `package.json` et verrou de drwil seul, ou sans
+  identité git : `init` ne refuse pas, il dit pourquoi il ne commite pas. Un projet neuf a du code que la barrière lui
+  interdit encore de commiter, et trois tests de `packages/drwil/test/kit-mise-a-jour.test.mjs` prouvent ce comportement.
 
 ## 5. Points à trancher
 
@@ -132,12 +134,15 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-27) : lots 1 et 2 faits.
+- **Dernier état** (2026-12-27) : lots 1 et 2 faits, limite « dépôt neuf sans branche principale » traitée (D5).
   - Lot 1 : le contrôle de la carte n'exige plus un dossier du seul kit ; `init` relancé avant la fusion de l'installation
     continue sur la branche en cours.
   - Lot 2 : la barrière juge le contenu de `package.json` et de `package-lock.json` dans le commit du kit
     (`.githooks/scope-gate-package.mjs`) ; `init` l'importe (`packages/drwil/src/kit-update-package.ts`) pour refuser avant
     d'écrire, commiter ces fichiers, ou les laisser dans l'arbre en disant pourquoi.
+  - D5 : dans un dépôt neuf sans branche principale, `init` relancé commite à la suite (`packages/drwil/src/kit-install.ts`,
+    `packages/drwil/src/kit-update-branch.ts`, `onlyInstall`) ; message de fin propre à ce cas (`git branch main`). Aucune principale à rejouer : le rejeu de la barrière
+    y est « non exécuté », comme avant ; les tests la rejouent depuis le commit d'installation.
 - **Rejoué en réel** (paquets `npm pack` aux versions d'essai 0.11.90 et 0.11.91, archive de la release 0.11.3) : première
   installation, tout commité ; depuis la 0.11.3, kit commité, les deux fichiers laissés et expliqués, rejeu par les hooks de
   la branche principale vert ; mise à jour suivante, tout commité, arbre propre. Marches pnpm et yarn, `node_modules/` non
@@ -149,7 +154,7 @@ Aucun.
     change pas, `init` les laisse dans l'arbre ;
   - les nouveaux tests sont dans `packages/drwil/test/montee-de-version.test.mjs` : l'inventaire figé de QUA-315 refuse un test
     ajouté dans `packages/drwil/test/kit-mise-a-jour.test.mjs` ou `packages/drwil/test/kit-installation.test.mjs`. Aucun test existant
-    adapté, retiré ni affaibli.
+    adapté, retiré ni affaibli, sauf l'assertion de `packages/drwil/test/kit-installation.test.mjs` qui disait l'inverse de D5.
 - **Relecture du diff du chantier** (recette `docs/recipes/review-before-closing.md`), deux passes :
   1. MAJOR — `package.json` créé par npm et laissé hors du commit comptait dans les chemins des contrôles que `init` réécrit, pas
      dans ceux que la barrière recalcule : commit refusé. Corrigé, test vu en échec sans le correctif.
@@ -158,4 +163,11 @@ Aucun.
   4. MINOR — « les commiter à part » était impossible hors chantier dans un projet équipé. Message corrigé.
   5. MINOR — `INSTALL.md` disait différés les contrôles d'un commit « du manifeste » seul. Corrigé.
   6. OBSERVATION (seconde passe) — suite d'installation avec une barrière ancienne dans `HEAD` sans test. Test ajouté.
+- **Relecture du diff de D5**, deux passes :
+  1. MAJOR — trois mutants du critère de sûreté survivaient : le test ne supprimait pas vraiment la branche `trunk`, dont la
+     présence suffisait à expliquer chaque refus. Test corrigé ; les quatre mutants (nom de branche, lecture du distant, kit dans
+     l'autre branche, liste des branches) sont vus en échec.
+  2. MAJOR — la première écriture refusait un arbre sale : un projet neuf avec son premier code ne pouvait plus déclarer ses
+     couches. Le comportement d'avant est rendu dans ce cas, raison dite.
+  3. MINOR — un commentaire disait que lire le distant ne changeait rien. Corrigé. Seconde passe : rien de nouveau.
 - **Prochaine étape** : [Humain] sondage des limites, puis attestations retombées et VERIFY.

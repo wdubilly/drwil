@@ -665,6 +665,123 @@ test("QUA-206 : npm install -D drwil puis init sur un dépôt existant : package
   }
 });
 
+// Dépôt neuf que `init` crée : la branche d'installation, aucune branche principale (D5).
+const identite = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+const lancerSeul = (dir, ...args) =>
+  spawnSync(process.execPath, [BIN, "init", ...args], { cwd: dir, encoding: "utf8", env: { ...env, ...identite } });
+function depotNeuf(langue = "fr") {
+  const dir = tmp();
+  const r = lancerSeul(dir, "--lang", langue, "--tools", "codex", "--name", "demo");
+  assert.deepEqual(branches(dir), ["workstream/kit-installation"], r.stdout + r.stderr);
+  assert.equal(git(dir, "rev-list", "--count", "HEAD").stdout.trim(), "1");
+  return dir;
+}
+const nombre = (dir) => git(dir, "rev-list", "--count", "HEAD").stdout.trim();
+
+test("QUA-237 : init relancé dans un dépôt neuf sans branche principale commite à la suite de l'installation, package.json compris ; rien à changer : ni commit ni changement de branche", async () => {
+  const dir = depotNeuf();
+  const installation = git(dir, "rev-parse", "HEAD").stdout.trim();
+  const ci = lancerSeul(dir, "--ci", "github");
+  assert.equal(ci.status, 0, ci.stderr);
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", ci.stdout + ci.stderr);
+  assert.deepEqual(branches(dir), ["workstream/kit-installation"], "aucune seconde branche");
+  assert.equal(git(dir, "rev-parse", "HEAD^").stdout.trim(), installation, "commité à la suite de l'installation");
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
+  assert.match(git(dir, "log", "-1", "--format=%B").stdout, /^Installation du kit drwil complétée[\s\S]*^Drwil-Kit-Update: \d/m);
+  assert.match(ci.stdout, /Fait : .*« workstream\/kit-installation », à la suite de l'installation.*aucune branche principale/);
+  assert.match(ci.stdout, /`git branch main`/);
+  assert.doesNotMatch(ci.stdout + ci.stderr, /null|undefined|branche principale introuvable|deux passes/);
+  // Aucune principale à rejouer : la barrière juge ce commit comme s'il partait de l'installation.
+  assert.deepEqual(await rejouer(dir, installation), ["ok", []]);
+  const avant = git(dir, "rev-parse", "HEAD").stdout;
+  const rien = lancerSeul(dir);
+  assert.match(rien.stdout, /Kit déjà à jour : rien à commiter, la branche « workstream\/kit-installation »/);
+  assert.equal(git(dir, "rev-parse", "HEAD").stdout, avant);
+  assert.deepEqual(branches(dir), ["workstream/kit-installation"]);
+  // `npm install -D drwil` crée les deux fichiers : mêmes règles que pour une installation ordinaire non fusionnée.
+  paquets(dir, "1.0.0");
+  const npm = lancerSeul(dir, "--tools", "claude");
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", npm.stdout + npm.stderr);
+  assert.match(git(dir, "show", "HEAD:package.json").stdout, /v1\.0\.0/);
+  assert.match(git(dir, "show", "HEAD:package-lock.json").stdout, /v1\.0\.0/);
+  assert.deepEqual(await rejouer(dir, installation), ["ok", []]);
+  // La marche donnée : la principale créée depuis cette branche, la mise à jour ordinaire reprend.
+  assert.equal(git(dir, "branch", "main").status, 0);
+  lancerSeul(dir, "--tools", "codex");
+  assert.equal(courante(dir), "workstream/kit-update");
+});
+
+test("QUA-237 : dépôt neuf sans branche principale : arbre sale, autre changement de package.json ou identité absente : init ne refuse pas, ne commite rien et dit pourquoi", async () => {
+  const dir = depotNeuf("en");
+  const laisse = (extra = identite) => {
+    const r = spawnSync(process.execPath, [BIN, "init", "--ci", "github"], { cwd: dir, encoding: "utf8", env: { ...env, ...extra } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /Change not committed on top of the installation: it takes a clean tree/);
+    assert.match(r.stderr, /main branch not found.*stays in the working tree, with no commit/);
+    assert.deepEqual([nombre(dir), reglages(dir).ci], ["1", "github"], "réglage écrit, aucun commit");
+    git(dir, "checkout", "-q", "--", ".");
+    git(dir, "clean", "-q", "-fd", ".github");
+  };
+  writeFileSync(join(dir, "notes.txt"), "à moi\n");
+  laisse();
+  assert.equal(read(dir, "notes.txt"), "à moi\n", "le fichier du projet reste intact");
+  rmSync(join(dir, "notes.txt"));
+  writeFileSync(join(dir, "package.json"), '{ "scripts": { "test": "x" } }\n');
+  laisse();
+  assert.equal(read(dir, "package.json"), '{ "scripts": { "test": "x" } }\n');
+  rmSync(join(dir, "package.json"));
+  git(dir, "config", "user.useConfigOnly", "true");
+  laisse({ GIT_CONFIG_GLOBAL: join(dir, "absent"), GIT_CONFIG_NOSYSTEM: "1" });
+  assert.equal(git(dir, "status", "--porcelain").stdout, "");
+  const r = lancerSeul(dir, "--ci", "github");
+  assert.match(r.stdout, /^Done: .*on top of the installation \(no main branch found\)/m, r.stderr);
+  assert.equal(nombre(dir), "2");
+});
+
+test("QUA-237 : sans branche principale trouvée, init ne commite pas si l'installation n'est pas en cours : autre branche, HEAD détachée, kit déjà dans une branche d'un autre nom, locale ou distante", async () => {
+  const laisse = (dir, motif = /branche principale introuvable/) => {
+    const avant = nombre(dir);
+    const branche = courante(dir);
+    const r = lancerSeul(dir, "--ci", "github");
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, motif);
+    assert.deepEqual([nombre(dir), courante(dir)], [avant, branche]);
+    assert.match(git(dir, "status", "--porcelain").stdout, /ia-first\.json/, "le changement reste dans l'arbre");
+    git(dir, "reset", "-q", "--hard");
+    git(dir, "clean", "-q", "-fd");
+  };
+  // Projet équipé dont la principale s'appelle « trunk », la branche d'installation fusionnée puis gardée.
+  const dir = depotNeuf();
+  git(dir, "branch", "trunk");
+  laisse(dir);
+  git(dir, "checkout", "-q", "trunk");
+  laisse(dir);
+  git(dir, "checkout", "-q", "workstream/kit-installation");
+  assert.equal(git(dir, "branch", "-q", "-D", "trunk").status, 0);
+  // Une branche de chantier, qui peut partir d'une principale que ce clone ne voit pas ; une HEAD détachée.
+  git(dir, "checkout", "-q", "-b", "workstream/ma-fiche");
+  laisse(dir);
+  git(dir, "checkout", "-q", "--detach");
+  laisse(dir);
+  git(dir, "checkout", "-q", "workstream/kit-installation");
+  // « trunk » fusionnée sur le distant seulement, pas encore lue ici : `init` lit le distant avant de décider.
+  const distant = tmp();
+  git(distant, "init", "-q", "--bare", "-b", "trunk");
+  git(dir, "remote", "add", "origin", distant);
+  assert.equal(git(distant, "fetch", "-q", dir, "workstream/kit-installation:trunk").status, 0);
+  git(dir, "config", "remote.origin.followRemoteHEAD", "never");
+  laisse(dir);
+  assert.equal(git(dir, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/trunk").status, 0);
+  // Une principale d'un autre nom sans le kit : l'installation n'y est pas fusionnée, la suite se commite ; les autres branches de travail ne comptent pas.
+  git(dir, "remote", "remove", "origin");
+  git(dir, "checkout", "-q", "--orphan", "trunk");
+  git(dir, "rm", "-rfq", ".");
+  assert.equal(git(dir, "commit", "-q", "--no-gpg-sign", "--allow-empty", "-m", "projet").status, 0);
+  git(dir, "checkout", "-q", "workstream/kit-installation");
+  lancerSeul(dir, "--ci", "github");
+  assert.deepEqual([nombre(dir), courante(dir)], ["2", "workstream/kit-installation"]);
+});
+
 test("QUA-206 : suite d'une installation non fusionnée faite par une version sans la règle : package.json laissé modifié sur la branche en cours", async () => {
   const dir = await installationNonFusionnee();
   git(dir, "config", "--unset", "core.hooksPath");

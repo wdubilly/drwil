@@ -24,7 +24,8 @@ export type KitTexts = (typeof TEXTS)["en"];
 
 export interface UpdatePlan {
   branch: string;
-  main: string;
+  /** Null: no main branch yet, `init` goes on on the installation of a new repository (kit-install.ts). */
+  main: string | null;
   /** Branche sur laquelle l'utilisateur se trouvait, où revenir si rien ne change ; `branch` elle-même : `init` y continue. */
   from: string;
   /** `package.json` and its lock file when `npm install -D drwil` modified them: they go with the kit (kit-update-package.ts). */
@@ -123,7 +124,7 @@ export function finishUpdate(dir: string, lang: MessageLang, plan: UpdatePlan, v
     if (notice) console.log(notice);
     return;
   }
-  const twoPasses = twoPassesNotice(dir, plan.main, plan.branch, lang);
+  const twoPasses = plan.main && twoPassesNotice(dir, plan.main, plan.branch, lang);
   try {
     console.log(T.committing);
     // No time limit (QUA-237): the project's hooks may take minutes; their output is shown as they run.

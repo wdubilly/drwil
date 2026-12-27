@@ -89,6 +89,13 @@ commits the kit itself, before enabling the hooks: with `scopeGate` blocking, th
 brief) could not be committed in SCOPING, and the first workstream would start on a refused commit. If git has no
 identity, `init` says so and the commit is left to you.
 
+Run again while the repository has no main branch yet (to add a CI, layers, another tool), `init` commits the change on top,
+on that same branch, settings kept, and says how to create the main branch. With anything else modified in the working tree
+(your first code, for instance), it still applies the change, leaves it uncommitted and says why.
+When the installation may already be merged into a main branch `init` cannot find (neither `origin/HEAD`, `master` nor `main`:
+a branch outside `workstream/` holds the kit, or you are not on `workstream/kit-installation`), it warns and leaves the
+change in the working tree, uncommitted.
+
 ### First installation in an existing repository
 
 On a git repository that already has commits and no kit, `drwil init` cuts `workstream/kit-installation` from the main

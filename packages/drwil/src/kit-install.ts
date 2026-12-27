@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { hooksPath } from "./essentials.js";
 import { commitKit } from "./install.js";
 import { prepareUpdate, type KitTexts, type UpdatePlan } from "./kit-update.js";
-import { assertCommittable, cutBranch, mainBranch, tryGit } from "./kit-update-branch.js";
+import { assertCommittable, cutBranch, hasKit, mainBranch, onlyInstall, tryGit } from "./kit-update-branch.js";
 import { readManifest } from "./manifest.js";
 import { fill, projectLang, type MessageLang } from "./i18n.js";
 
@@ -137,23 +137,47 @@ const CONTINUED = {
   },
 };
 const continuedTexts = { fr: { ...TEXTS.fr, ...CONTINUED.fr }, en: { ...TEXTS.en, ...CONTINUED.en } };
+// La même suite dans un dépôt neuf, encore sans branche principale : la marche est de la créer. Jamais un refus de plus
+// (`notClean`) : un projet neuf a du code que la barrière lui interdit encore de commiter.
+const ALONE = {
+  fr: {
+    committed: "Fait : kit {0} commité sur « {1} », à la suite de l'installation (aucune branche principale trouvée), {3} fichier(s).",
+    notClean:
+      "⚠ Changement non commité à la suite de l'installation : il faut un arbre propre (hors `package.json` et `package-lock.json` où seul drwil change) et une identité git.",
+    decide: "Reste à décider : relire l'installation, puis choisir la branche principale.",
+    next: "Commande suivante : `git branch main` crée la branche principale depuis « {0} » ; si le projet en a déjà une sous un autre nom, y fusionner « {0} » par une pull request.",
+  },
+  en: {
+    notClean:
+      "⚠ Change not committed on top of the installation: it takes a clean tree (`package.json` and `package-lock.json` where only drwil changes aside) and a git identity.",
+    committed: 'Done: kit {0} committed on branch "{1}", on top of the installation (no main branch found), {3} file(s).',
+    decide: "Left to decide: review the installation, then choose the main branch.",
+    next: 'Next command: `git branch main` creates the main branch from "{0}"; if the project already has one under another name, merge "{0}" into it through a pull request.',
+  },
+};
+const aloneTexts = { fr: { ...continuedTexts.fr, ...ALONE.fr }, en: { ...continuedTexts.en, ...ALONE.en } };
 const continuedSubject = (lang: MessageLang, version: string) =>
   `${lang === "fr" ? "Installation du kit drwil complétée" : "drwil kit installation completed"} (${version})`;
 
 /**
  * The kit is in the current branch but not in the main branch yet: `init` goes on there, with the project's settings,
- * instead of starting again from a main branch that does not have them. Null: any other case, no main branch included.
+ * instead of starting again from a main branch that does not have them. Null: any other case.
  */
 function continueInstall(dir: string): UpdatePlan | null {
-  const hasKit = (rev: string) => tryGit(dir, ["cat-file", "-e", `${rev}:.drwil/installed-files.json`]) !== null;
   const main = mainBranch(dir);
-  if (!main || !hasKit("HEAD") || hasKit(`refs/heads/${main}`)) return null;
+  if (!hasKit(dir, "HEAD") || (main ? hasKit(dir, `refs/heads/${main}`) : !onlyInstall(dir, INSTALL_BRANCH))) return null;
   const lang = projectLang(dir);
-  const T = continuedTexts[lang];
+  const texts = main ? continuedTexts : aloneTexts;
   const branch = tryGit(dir, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
-  if (!branch) throw new Error(T.detached);
-  const carried = assertCommittable(dir, main, "HEAD", T, lang);
-  return { branch, main, from: branch, carried, previousVersion: null, texts: continuedTexts, subject: continuedSubject };
+  if (!branch) throw new Error(texts[lang].detached);
+  try {
+    const carried = assertCommittable(dir, main, main ? "HEAD" : branch, texts[lang], lang);
+    return { branch, main, from: branch, carried, previousVersion: null, texts, subject: continuedSubject };
+  } catch (e) {
+    if (main) throw e;
+    console.warn(ALONE[lang].notClean);
+    return null;
+  }
 }
 
 /**

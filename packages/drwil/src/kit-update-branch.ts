@@ -29,13 +29,31 @@ export function mainBranch(dir: string): string | null {
   return [origin, "master", "main"].find((b): b is string => !!b && hasBranch(dir, b)) ?? null;
 }
 
+/** The kit's manifest is in `rev`. */
+export const hasKit = (dir: string, rev: string): boolean => ok(dir, ["cat-file", "-e", `${rev}:.drwil/installed-files.json`]);
+
+/**
+ * No main branch found: is the current branch an installation not merged yet? Only when it is `branch`, the one `init` creates,
+ * and no branch outside `workstream/`, local or remote, holds the kit: otherwise the main branch may have another name.
+ */
+export function onlyInstall(dir: string, branch: string): boolean {
+  if (tryGit(dir, ["symbolic-ref", "--quiet", "--short", "HEAD"]) !== branch) return false;
+  // It may be merged on the remote only: read it first, no local branch moves (offline: judged on what is already here).
+  tryGit(dir, ["fetch", "--quiet", "origin"]);
+  const refs = tryGit(dir, ["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"])?.split("\n");
+  // An unreadable list is a doubt: no commit.
+  return refs?.every((ref) => /^refs\/(heads|remotes\/[^/]+)\/workstream\//.test(ref) || !hasKit(dir, ref)) ?? false;
+}
+
 /**
  * Refuses (an Error that says what to do) when the kit could not be committed cleanly on top of `base`: dirty tree, no identity,
- * `main` behind. Returns the modified files that go with the kit: `package.json` and its lock file, where only drwil changes.
+ * `main` behind (null: none yet). Returns the modified files that go with the kit: `package.json` and its lock file, where only
+ * drwil changes.
  */
-export function assertCommittable(dir: string, main: string, base: string, T: KitTexts, lang: MessageLang): string[] {
-  const carried = carriedFiles(dir, base, main, T.refused, lang);
+export function assertCommittable(dir: string, main: string | null, base: string, T: KitTexts, lang: MessageLang): string[] {
+  const carried = carriedFiles(dir, base, main ?? base, T.refused, lang);
   if (!ok(dir, ["var", "GIT_COMMITTER_IDENT"]) || !ok(dir, ["var", "GIT_AUTHOR_IDENT"])) throw new Error(T.identity);
+  if (!main) return carried;
   // The remote is only read here; bringing the main branch up to date stays the human's gesture.
   if (ok(dir, ["remote", "get-url", "origin"])) ok(dir, ["fetch", "--quiet", "origin"]);
   const remote = ok(dir, ["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${main}`]);
@@ -43,7 +61,7 @@ export function assertCommittable(dir: string, main: string, base: string, T: Ki
   return carried;
 }
 
-type Cut = Pick<UpdatePlan, "branch" | "main" | "from" | "carried">;
+type Cut = Pick<UpdatePlan, "branch" | "from" | "carried"> & { main: string };
 
 /**
  * Before anything is written: refuses, or cuts `branch` from the main branch (update, installation). Null: no commit to

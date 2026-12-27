@@ -74,7 +74,10 @@ release renames this section to its version.
   a tool, another language) goes on on the installation branch: your settings
   are kept and the change is committed on top. It used to start again from
   the main branch, lose the language and the tools chosen, and install the
-  five tools on a second branch.
+  five tools on a second branch. The same holds in a new repository, created
+  by `init` and still without a main branch: the change used to stay
+  uncommitted in the working tree. It still does, with the reason said,
+  when that tree already holds changes of yours.
 - A GitHub CI can be added after the installation (`npx drwil init --ci
   github`) without touching the architecture map: the map check no longer
   requires a folder holding only files of the kit, and the map installed by

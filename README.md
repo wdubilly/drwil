@@ -712,9 +712,11 @@ A project without a CI reads `GOVERNANCE: VERIFY ERROR` here, and that is
 expected: the CI-coverage contract (QUA-013) is not run, and a check that did
 not run never counts as passed. Declare a CI to get out of it:
 `npx drwil init --ci github` (or `--ci gitlab`). `verify` and `doctor` say the
-same. Before the installation is merged, `init` goes on on its branch, settings
-kept; afterwards, it commits the change on a branch of its own. Without a main
-branch, it leaves the change uncommitted.
+same. Before the installation is merged, `init` commits the change on top of it,
+on its branch, settings kept; afterwards, on a branch of its own. In a new
+repository without a main branch yet, it does so only if nothing else is
+modified in the working tree; otherwise the change stays there and `init` says
+so.
 
 `npx drwil serve` shows a live, read-only view of the project on
 `127.0.0.1` (`--detach` runs it in the background, one server per project or
