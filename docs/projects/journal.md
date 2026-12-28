@@ -5016,3 +5016,15 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Clôturé par** : `workstream/version-0-11-4` (PR #508).
 
 - **Preuve de clôture** : `docs/preuves/version-0-11-4.md`.
+
+## 2026-12-28 — le test du dépôt neuf ne dépend plus des fins de ligne de la machine
+
+- **Élargissement du périmètre** : non mesuré, fiche introuvable à la base de fusion b73c74c0b1 ; limites soumises à l'humain : 0.
+- **Besoin** : le workflow des trois OS, exigé avant la `v0.11.4`, était rouge sous Windows sur un test sur 606 (`QUA-237`, run 52280063605).
+- **Cause** : le git de Windows (`core.autocrlf=true`) réécrit les fichiers à un checkout ; `init` dit alors modifié un fichier du kit intact et note son empreinte à part. Reproduit sous Linux par un fichier de configuration utilisateur : les tests effacent les variables `GIT_*`, un réglage passé par elles n'est pas vu.
+- **Ce qui change** : `depotNeuf`, dans `packages/drwil/test/montee-de-version.test.mjs`, fixe `core.autocrlf` à `false`, comme les autres dépôts d'essai ; aucune attente modifiée.
+- **Preuve** : deux tests en échec sans le correctif avec ce réglage, trois réussis avec ; les trois OS verts sur la branche (run 52285749417) ; `GOVERNANCE: PASS (CI pending)`, puis CI de la PR #509 verte sur le commit `61a4df9d`.
+- **Limites connues** : le défaut du produit que ce test a révélé reste, déjà présent en 0.11.3 : dans un dépôt cloné sous Windows avec ce réglage, une mise à jour ne rafraîchit pas les fichiers du kit, dits modifiés à la main (`docs/intentions/notes.md`).
+- **Clôturé par** : `workstream/test-depot-neuf-fins-de-ligne` (PR #509).
+
+- **Preuve de clôture** : `docs/preuves/test-depot-neuf-fins-de-ligne.md`.
