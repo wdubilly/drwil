@@ -9,12 +9,13 @@ the requester's place (`AGENTS.md`, Conduct section).
 configure (`claude`, `codex`, `cursor`, `gemini`, `copilot`, or `all`) in an
 interactive terminal; without a terminal, on a first install, it refuses and
 asks for `--tools <list>`; an update keeps the tools already recorded. What
-each choice adds to the repository: `codex` adds nothing of its own (it reads
-`AGENTS.md`); `claude` adds CLAUDE.md and the .claude/ tree (hooks, agents,
-skills); `gemini` adds GEMINI.md and .gemini/settings.json, running the
-same hooks; `cursor` adds .cursor/rules/; `copilot` adds
-.github/copilot-instructions.md, .github/instructions/ and
-.github/hooks/. Choose only the tools the team really uses: each one adds
+each choice adds to the repository, besides `AGENTS.md`, which they all read:
+`claude`, CLAUDE.md and the .claude/ tree (hooks, agent, skills, settings);
+`gemini`, that same .claude/ tree, whose hooks it runs, plus GEMINI.md and
+.gemini/ (settings, hook launcher); `copilot`, the .claude/ tree too, plus
+.github/copilot-instructions.md, .github/instructions/ and .github/hooks/;
+`codex`, .codex/hooks.json and the .claude/hooks/ folder alone; `cursor`,
+.cursor/rules/ and the .claude/hooks/ folder alone. Choose only the tools the team really uses: each one adds
 files to review and to keep current. The choice is the requester's, never the
 agent's.
 
@@ -22,10 +23,10 @@ agent's.
    empty folder, `init` has already committed the kit itself, on the
    `workstream/kit-installation` branch it created, before enabling the
    hooks (`scopeGate` is `blocking`, so files outside any brief could not be
-   committed afterwards): the first workstream starts on a clean tree. It
-   does so only on the repository it creates (a first installation on an
-   existing repository, or without a git identity, is yours to commit; an
-   update commits itself on `workstream/kit-update`). With the
+   committed afterwards): the first workstream starts on a clean tree. In
+   an existing repository, it commits the installation on that same branch,
+   cut from the main branch, and an update on `workstream/kit-update`; only
+   without a git identity is the first commit yours. With the
    requester, one `[decision]` at a time: the need and its users, the
    scope of the first version, the stack (hence the layers), the first
    business rules (hence the first `APP` contracts, step 5) and the risk
@@ -100,8 +101,8 @@ agent's.
      `checks` with the root and the ceiling chosen by the requester — the kit
      proposes 200 lines (the script's default, without a ceiling, stays 400).
    - `catalog:QUA-014` (contrast): copy
-     `templates/common/optional/front-quality/` (see its README) if a
-     front end is detected, then declare its two checks.
+     templates/common/optional/front-quality/ from the installed package
+     (node_modules/drwil; see its README) if a front end is detected, then declare its two checks.
    - `catalog:QUA-004` (coverage) and `catalog:QUA-020` (e2e): not a choice — mandatory guarantees wired at step 3 bis.
      A new project: 100 % and e2e from the start. An existing project in debt: threshold at the measured level, diff
      coverage at 100 %, ratchet; e2e required too. What the e2e test is for each project shape is defined once, in the

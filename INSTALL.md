@@ -6,8 +6,8 @@ or from the tarball attached to a GitHub release (see `README.md`,
 
 ## 1. Prerequisites
 
-- Node.js (see the tested matrix in `.github/workflows/ia-first.yml`,
-  cross-tested on Linux/macOS/Windows);
+- Node.js 22 or later (the CI, `.github/workflows/ia-first.yml`, tests
+  Linux, macOS and Windows);
 - npm (shipped with Node.js).
 
 ### Node.js in the PATH of your assistant
@@ -168,9 +168,8 @@ The version comes from `packages/drwil/package.json`; creating it (tag,
 release note, attached tarball) follows `docs/recipes/create-a-release.md`,
 which also renames the changelog's "Unreleased" section.
 
-A project already equipped by an earlier version (before 0.10.0, which splits
-the base hooks into smaller modules) removes the kit and installs it again:
-`npx drwil uninstall --yes`, then `init`.
+A project already equipped by an earlier version, even before 0.10.0, updates like any other: install the new package, then
+`npx drwil init` (tried from 0.9.0). No need to uninstall first.
 
 ## 5. Using an AI tool other than Claude
 

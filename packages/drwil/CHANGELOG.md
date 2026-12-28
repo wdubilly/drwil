@@ -6,6 +6,8 @@ Each workstream that changes what a user sees adds its line here, in the
 last increment of its build (the closing scope gate refuses this file); the
 release renames this section to its version.
 
+## 0.11.4 (2026-12-28)
+
 ### Added
 
 - Before closing a workstream, the agent now rereads its own diff against the
@@ -29,6 +31,11 @@ release renames this section to its version.
   with its category and your answer (`--check` announces it without writing).
   There is no threshold and no refusal; what cannot be measured is said "not
   measured", with the reason.
+- A recipe for end-to-end tests, `docs/recipes/add-an-e2e-test.md`, named by
+  `AGENTS.md` and the contracts catalog: before writing one, the agent lists
+  the existing ones, completes the closest when it covers the same path, and
+  says why it completes or creates. It is guidance: no check refuses a
+  duplicate.
 
 ### Fixed
 
@@ -96,7 +103,7 @@ release renames this section to its version.
 - When `init` refuses a `package-lock.json` where other packages change, the
   message names the usual cause, another version of npm, and what to run.
 
-## 0.11.3 (2026-12-11)
+## 0.11.3 (2026-12-25)
 
 ### Added
 
@@ -966,7 +973,8 @@ release renames this section to its version.
   `check-control-coverage-jobs`, `glossary-labels`), none above 200 lines, with no
   change of behavior. No compatibility with an earlier installation is kept: a
   project already equipped runs `npx drwil uninstall --yes`, then installs the kit
-  again.
+  again. (Corrected on 2026-12-28: a plain `npx drwil init` is enough, tried
+  from 0.9.0.)
 - The optional modules are split the same way, none above 200 lines, with no
   change of behavior: release (`create-release-texts`, `create-release-version`,
   `acceptance-sheet-texts`, `acceptance-sheet-works`, `recette-note-texts`) and

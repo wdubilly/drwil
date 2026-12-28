@@ -3563,3 +3563,13 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `packages/drwil/test/uninstall-ci.test.mjs`
 **Origine** : installer-et-mettre-a-jour-sans-contournement — limite « `drwil uninstall` supprime le fichier de CI du kit même quand le projet y a mis ses propres jobs ou étapes », répondue « Traiter maintenant »
 **Raison** : Le 2026-12-27, sur une copie de marinade-poulet, la désinstallation a supprimé les jobs du projet avec le fichier de CI (décidé par le demandeur le 2026-12-27).
+
+## QUA-363 — Avant d'écrire un test de bout en bout, l'agent cherche celui qu'il pourrait compléter
+**Règle** : Livré à tout projet, quel que soit l'outil installé. La recette `docs/recipes/add-an-e2e-test.md` fait dire le parcours en une ligne, lister les tests existants et lire les plus proches avant d'écrire, choisir entre compléter, réutiliser la préparation, créer ou descendre au test unitaire, et dire ce choix et sa raison dans la fiche ou la pull request. Elle dit ce qui n'est pas un doublon (mêmes pages, mêmes lignes exécutées), et interdit le test géant, la perte d'une vérification en fusionnant deux tests et l'affaiblissement d'un test existant. `AGENTS.md` et le catalogue des contrats y mènent. Aucun contrôle ne refuse un doublon.
+**Périmètre** : `docs/recipes/add-an-e2e-test.md`, `AGENTS.md`, `docs/contracts-catalog.md` ; livrés dans le gabarit.
+**Source de vérité** : `docs/recipes/add-an-e2e-test.md`.
+**Preuve** : tests en dur sur des projets installés par `init`, un par outil installé seul : chaque exigence lue dans la recette livrée, `AGENTS.md` et le catalogue y mènent ; ils tiennent le texte livré, pas la qualité d'une vraie recherche.
+**Contrôle** : `tests-qua-363`
+**Tests** : `packages/drwil/test/e2e-sans-doublon.test.mjs`
+**Origine** : version-0-11-4 — limite « avant d'ajouter un test de bout en bout, chercher si un test existant couvre déjà le parcours », répondue « Traiter maintenant »
+**Raison** : Un test de bout en bout est lent : chaque doublon partiel ralentit toute la CI (décidé par le demandeur le 2026-12-28).

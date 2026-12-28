@@ -150,6 +150,19 @@ contrôle est repris tant que ses fichiers et sa configuration ne changent pas ;
 les contrôles lents sont découpés en tranches dès le départ. La première mise
 à jour d'un adoptant rejoue tous ses contrôles une fois.
 
+## Ce qu'apporte la 0.11.4
+
+`npm install -D drwil` puis `npx drwil init` commite tout en un geste ;
+relancé avant la fusion, `init` garde les réglages et continue sur la même
+branche ; une mise à jour replace les étapes ajoutées par le projet dans les
+jobs de CI du kit, et la désinstallation garde un fichier de CI qui porte des
+jobs du projet. La fusion automatique se programme et se suit depuis une
+session cloud de Claude Code. Avant de clore, l'agent relit son propre travail
+et corrige ce qu'il trouve dans le cadre ; avant d'écrire un test de bout en
+bout, il cherche celui à compléter ; chaque limite soumise à l'humain
+dit son lien avec le problème du chantier. Une mise à jour depuis la 0.11.3 ou
+avant laisse une dernière fois `package.json` et son verrou à commiter.
+
 ## Outils d'IA pris en charge
 
 Claude Code, Copilot CLI, Gemini CLI et Codex : consignes, hooks et

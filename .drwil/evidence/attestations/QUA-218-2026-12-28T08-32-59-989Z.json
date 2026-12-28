@@ -1,0 +1,27 @@
+{
+  "version": 4,
+  "contract": "QUA-218",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-28T08:32:59.989Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Section fnm inchangée ; seules la version de Node et la mise à jour ont changé",
+  "fingerprint": "e54acea5a582526b07354ab6f1bdc727c53036871b343decfda575a171fed733",
+  "proof": {},
+  "covers": [
+    "INSTALL.md"
+  ],
+  "coverage": {
+    "INSTALL.md": "4c7d4b3907a117ee67f00594b55f11fa3170da2c3c17b84c389f40889ead5b3a"
+  },
+  "commit": "cdfd052e3ab2829eb6c4b092c8cf752328d53c84",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01UAEbUxDY1qXzeLwE85Gt9L",
+    "askedAt": "2026-12-28T08:32:55.889Z"
+  }
+}
