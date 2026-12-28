@@ -52,7 +52,8 @@ One definition for every project: a complete path, from a public interface
 to the expected result, in a representative environment, with no stand-in
 (mock, stub) for what the test is meant to guarantee. Only the form of the
 proof follows the shape of the project; the level of requirement never
-changes, and there is no exception or waiver.
+changes, and there is no exception or waiver. Before adding one, look for
+the existing test it could complete: `docs/recipes/add-an-e2e-test.md`.
 
 | Project shape | Public interface | The e2e test |
 |---|---|---|

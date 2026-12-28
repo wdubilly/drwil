@@ -31,6 +31,11 @@ release renames this section to its version.
   with its category and your answer (`--check` announces it without writing).
   There is no threshold and no refusal; what cannot be measured is said "not
   measured", with the reason.
+- A recipe for end-to-end tests, `docs/recipes/add-an-e2e-test.md`, named by
+  `AGENTS.md` and the contracts catalog: before writing one, the agent lists
+  the existing ones, completes the closest when it covers the same path, and
+  says why it completes or creates. It is guidance: no check refuses a
+  duplicate.
 
 ### Fixed
 

@@ -139,8 +139,7 @@ d'un outil) la dit dans son statut.
   réouvertures sur CI rouge évitables (volet 1 de `docs/intentions/full-ia-sans-perte.md`, à cadrer), la fiche
   permanente gardée à la clôture, le groupement de `doctor`, puis la séance de cadrage complète et le pilote
   (`docs/intentions/du-cadrage-a-l-appli.md`, à cadrer). Si le pilote traîne, les trois premiers se publient sans lui.
-- **0.11.6** (décidée le 2026-12-27) : ce que le pilote aura révélé, la preuve GitLab, l'index par fiche, les tests de bout en
-  bout sans doublon (`docs/intentions/e2e-sans-doublon.md`), et la décision
+- **0.11.6** (décidée le 2026-12-27) : ce que le pilote aura révélé, la preuve GitLab, l'index par fiche, et la décision
   sur les sous-agents de chantier (avec la note du 2026-12-27 sur la nouvelle session).
 - **0.11.7** (décidée le 2026-12-27) : le reste de l'ancienne 0.11.5, puis les volets 2 et 3 du full IA (contrôle « rien
   n'est affaibli », tri des attestations manuelles) et la décision `transitions: agent`. Une mention de version plus
@@ -275,8 +274,6 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 
 ### Preuves, contrôles, vitesse
 
-- [ ] [décision] [P2] (0.11.6) Compléter un test de bout en bout existant plutôt qu'en écrire un presque identique (demande
-  du 2026-12-28) — `docs/intentions/e2e-sans-doublon.md`.
 - [ ] [décision] [P2] (0.12.0) Le corps d'une PR suit `.github/pull_request_template.md`, contrôlé par une machine
   (note du 2026-10-27, écart sur la PR #273) — `docs/intentions/corps-de-pr-conforme-au-modele.md`.
 - [ ] [décision] [P3] (0.13.0) `pr-watch` montre la CI en temps réel : jobs, étapes et durées, GitHub et GitLab (note du

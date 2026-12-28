@@ -158,7 +158,8 @@ branche ; une mise à jour replace les étapes ajoutées par le projet dans les
 jobs de CI du kit, et la désinstallation garde un fichier de CI qui porte des
 jobs du projet. La fusion automatique se programme et se suit depuis une
 session cloud de Claude Code. Avant de clore, l'agent relit son propre travail
-et corrige ce qu'il trouve dans le cadre ; chaque limite soumise à l'humain
+et corrige ce qu'il trouve dans le cadre ; avant d'écrire un test de bout en
+bout, il cherche celui à compléter ; chaque limite soumise à l'humain
 dit son lien avec le problème du chantier. Une mise à jour depuis la 0.11.3 ou
 avant laisse une dernière fois `package.json` et son verrou à commiter.
 
