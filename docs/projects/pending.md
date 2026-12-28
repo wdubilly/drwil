@@ -155,8 +155,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [IA] [P0] (0.11.4) Installer, relancer et mettre à jour drwil sans contournement : `package.json`, réglages gardés, carte ;
-  prêt, D1 à D4 tranchés (cadré le 2026-12-27) — `docs/projects/installer-et-mettre-a-jour-sans-contournement.md`.
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 
