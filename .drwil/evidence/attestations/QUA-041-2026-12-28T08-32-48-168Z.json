@@ -1,0 +1,36 @@
+{
+  "version": 4,
+  "contract": "QUA-041",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-28T08:32:48.168Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Relu et essayé par un agent neuf : 8 défauts, corrigés ou notés ; parcours OK",
+  "fingerprint": "668530d38f810c1fa374cfdfbf2bbf7750ef38a49a29382bbb55e58b0e0369dd",
+  "proof": {
+    "docs-references": "aa490acd2381d7a7f714e9221764e78286d8e2de2950000f3bdfc24741243efa"
+  },
+  "covers": [
+    "README.md",
+    "packages/drwil/README.md"
+  ],
+  "coverage": {
+    "README.md": "dc3d8b27a1788360513d0838bbc93678a0eac78f12c8fb800739b54216a42dda",
+    "packages/drwil/README.md": "3ff30fd2c5a17f2509f935fe743130a380c4f294e3cb75d7a278157dc255c48c"
+  },
+  "commit": "cdfd052e3ab2829eb6c4b092c8cf752328d53c84",
+  "automated": [
+    {
+      "id": "docs-references",
+      "status": "ok"
+    }
+  ],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01Np1XodGqRmu9ttUq7VPd69",
+    "askedAt": "2026-12-28T08:32:36.238Z"
+  }
+}
