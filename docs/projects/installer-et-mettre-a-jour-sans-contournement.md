@@ -79,7 +79,7 @@ un résultat faux ; les documents en donnent le contournement. Le demandeur veut
   fichier du projet s'y trouve, le dossier est exigé comme avant — `QUA-040`
 - Un projet installé avec la vraie 0.11.3 passe à cette version, puis y ajoute une CI GitHub, sans refus et sans toucher
   à sa carte — `QUA-040`
-- `README.md`, `INSTALL.md` et `packages/drwil/README.md` ne donnent plus les contournements devenus inutiles — `QUA-041`
+- `README.md`, `INSTALL.md` et `packages/drwil/README.md` ne donnent plus les contournements devenus inutiles — `QUA-041` [humain]
 
 ## Contrats modifiés
 
