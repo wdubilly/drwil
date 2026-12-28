@@ -1,7 +1,7 @@
 # Intention : simplifier drwil et ne garder que ce qui sert
 
-**Statut** : proposée le 2026-12-28 par le demandeur. Décidé le même jour : l'allègement se fait dans un nouveau dépôt privé, qui
-remplacera celui-ci s'il fait mieux sur le pilote ; ce dépôt ne reçoit d'ici là que des corrections gênantes.
+**Statut** : proposée le 2026-12-28 par le demandeur. Décidé le même jour : un nouveau produit, dans un
+dépôt privé, inspiré de drwil, sans retour ici ; ce dépôt est gelé, corrections graves exceptées. Relevé et pistes gardés pour lui.
 
 ## Besoin
 
@@ -54,7 +54,7 @@ et la fusion automatique.
 
 - [décision] Quel mécanisme est repris, abandonné ou en option ? Chaque contrat d'ici est passé en revue, avec sa raison ; au vu du pilote : combien de fois il a arrêté l'agent, combien
   de vrais défauts il a trouvés.
-- [décision] Au vu du pilote : le nouveau noyau revient-il ici (0.12.0 ou 1.0), ou ce dépôt reprend-il ?
+- [décision] Que devient ce dépôt public une fois le nouveau produit éprouvé : archivé, ou laissé avec un renvoi ?
 - [décision] Sans compatibilité, quel chemin pour `drwil_walk` et marinade-poulet : désinstaller puis réinstaller ?
 - [IA] Comment reconnaître un changement à risque sans dépendre de l'agent : par les fichiers touchés (CODEOWNERS), jamais par sa
   seule déclaration.
