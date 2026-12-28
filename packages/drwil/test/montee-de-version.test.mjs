@@ -674,6 +674,8 @@ function depotNeuf(langue = "fr") {
   const r = lancerSeul(dir, "--lang", langue, "--tools", "codex", "--name", "demo");
   assert.deepEqual(branches(dir), ["workstream/kit-installation"], r.stdout + r.stderr);
   assert.equal(git(dir, "rev-list", "--count", "HEAD").stdout.trim(), "1");
+  // Le git de Windows met core.autocrlf=true : un checkout réécrirait les fichiers du kit, que `init` dirait alors modifiés.
+  git(dir, "config", "core.autocrlf", "false");
   return dir;
 }
 const nombre = (dir) => git(dir, "rev-list", "--count", "HEAD").stdout.trim();
