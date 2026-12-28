@@ -1,7 +1,7 @@
 # Projet : version 0.11.4, documents d'accueil justes et montée de version
 
 **Statut** : cadré le 2026-12-28.
-**Risque** : LOW
+**Risque** : HIGH
 **Maturité** : prêt
 
 <!-- scope
@@ -14,6 +14,14 @@ files:
   - packages/drwil/templates/common/base/docs/recipes/adopt-the-kit.md
   - packages/drwil/test/kit-verify.test.mjs
   - docs/recipes/adopt-the-kit.md
+  - packages/drwil/templates/common/base/docs/recipes/add-an-e2e-test.md
+  - docs/recipes/add-an-e2e-test.md
+  - packages/drwil/templates/common/base/AGENTS.md
+  - AGENTS.md
+  - packages/drwil/templates/common/base/docs/contracts-catalog.md
+  - packages/drwil/test/e2e-sans-doublon.test.mjs
+  - docs/contracts.md
+  - .drwil/ia-first.json
   - docs/features.md
   - docs/architecture.md
   - README.md
@@ -49,8 +57,9 @@ Aucun.
 
 ## 2. Hors périmètre
 
-- Toute modification de code : les trois défauts du produit relevés par le lecteur sont notés dans
+- Toute modification du code livré : les trois défauts du produit relevés par le lecteur sont notés dans
   `docs/intentions/notes.md`.
+- Un signalement automatique de deux tests de bout en bout proches : noté dans `docs/intentions/notes.md`.
 - La publication (tag, release) : geste du demandeur, depuis la page GitHub ; elle sert d'essai au paquet joint
   (`docs/intentions/essais-reels-en-attente.md`).
 - La publication npm.
@@ -66,6 +75,9 @@ Aucun.
 - 2026-12-27 (demandeur) : la 0.11.4 part sans les volets non cadrés du full IA, reportés en 0.11.5 et 0.11.7.
 - 2026-12-27 (demandeur) : `QUA-041` est renouvelé avant la release, après la relecture par un agent neuf.
 
+- 2026-12-28 (demandeur, sondage `drwil-limite`) : compléter un test de bout en bout existant plutôt que le doubler se traite
+  dans ce chantier (limite périphérique). Réduit à une recette livrée, sans contrôle ; contrat à créer, chemins ajoutés au bloc scope.
+
 ## 5. Points à trancher
 
 Aucun.
@@ -77,6 +89,7 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-28) : lancé ; documents corrigés, `0.11.4` posée par les fonctions du geste de release
-  (`.githooks/release-gesture-files.mjs`) : `npm version`, lancé avec un npm d'une autre version, retirait des lignes `libc` du verrou.
-- **Prochaine étape** : [humain] renouveler `QUA-041`, puis VERIFY.
+- **Dernier état** (2026-12-28) : documents et version faits, `QUA-041`, `QUA-218` et `QUA-236` attestés, CI de la PR #508 verte ;
+  chantier rouvert avant la clôture pour la recette des tests de bout en bout. La version est posée par les fonctions du geste de
+  release : `npm version`, avec un npm d'une autre version, retirait des lignes `libc` du verrou.
+- **Prochaine étape** : la recette, puis VERIFY.
