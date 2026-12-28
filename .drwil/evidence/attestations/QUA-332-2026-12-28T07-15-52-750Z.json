@@ -1,0 +1,35 @@
+{
+  "version": 4,
+  "contract": "QUA-332",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-28T07:15:52.750Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Par l'agent, 2 copies : commits faits, contrôles repris ; paths ** non vus",
+  "fingerprint": "79c7312f8f25f3f105fa187e283c2f8f979be4c766e356a8984daddae54048b7",
+  "proof": {},
+  "covers": [
+    "packages/drwil/src/kit-update.ts",
+    "packages/drwil/src/guarantees-e2e-tools.ts",
+    "packages/drwil/templates/common/base/.githooks/fingerprints.mjs",
+    "packages/drwil/templates/common/base/.githooks/scope-gate-kit.mjs",
+    "packages/drwil/templates/common/base/.githooks/format-staged.mjs"
+  ],
+  "coverage": {
+    "packages/drwil/src/guarantees-e2e-tools.ts": "14a9e398a78822e413856594b69d75ffa56a07b882ca504b8b94b2c5472d7e4d",
+    "packages/drwil/src/kit-update.ts": "ff2f87defc7f6208dee84d15bd73a55d262a932e4007dba4c773fc0d309791b6",
+    "packages/drwil/templates/common/base/.githooks/fingerprints.mjs": "40ac98e548755494110a3a02abb999dcd83594a108571bee52bcc3f37e0c27d0",
+    "packages/drwil/templates/common/base/.githooks/format-staged.mjs": "f3138430241a866443c049e7b28460eeb4db6d21ce53e089f31ced5875de9639",
+    "packages/drwil/templates/common/base/.githooks/scope-gate-kit.mjs": "392919d498d5107e721e8768b4ba2aeb0e8ce1c366e4b9ffeeffe25ac01729c0"
+  },
+  "commit": "44c12b9532560289385c69aae5cb21da9b796e6e",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01KguzsguUnJyFA8U1PqAt3X",
+    "askedAt": "2026-12-28T07:14:27.449Z"
+  }
+}

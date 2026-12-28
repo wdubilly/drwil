@@ -666,14 +666,18 @@
     {
       "id": "tests-qua-040",
       "name": "tests de QUA-040, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-040 .githooks/check-architecture.test.mjs .githooks/engine.test.mjs .githooks/state.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-040 .githooks/check-architecture.test.mjs .githooks/engine.test.mjs .githooks/state.test.mjs packages/drwil/test/montee-de-version.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
         ".githooks/contract-tests-reporters.mjs",
         ".githooks/**",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
         ".drwil/ia-first.json"
       ],
+      "needsBuild": true,
       "degradable": false
     },
     {
@@ -5688,6 +5692,27 @@
         ".drwil/ia-first.json"
       ],
       "degradable": false
+    },
+    {
+      "id": "tests-qua-362",
+      "name": "tests de QUA-362, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-362 packages/drwil/test/uninstall-ci.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        "packages/drwil/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        "!packages/drwil/test/*.test.mjs",
+        "packages/drwil/test/uninstall-ci.test.mjs",
+        "!packages/drwil/CHANGELOG.md",
+        "!packages/drwil/README.md",
+        "!packages/drwil/serve/**"
+      ],
+      "degradable": false,
+      "needsBuild": true
     }
   ],
   "worktreeInstall": "npm ci",

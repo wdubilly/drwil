@@ -89,14 +89,25 @@ commits the kit itself, before enabling the hooks: with `scopeGate` blocking, th
 brief) could not be committed in SCOPING, and the first workstream would start on a refused commit. If git has no
 identity, `init` says so and the commit is left to you.
 
+Run again while the repository has no main branch yet (to add a CI, layers, another tool), `init` commits the change on top,
+on that same branch, settings kept, and says how to create the main branch. With anything else modified in the working tree
+(your first code, for instance), it still applies the change, leaves it uncommitted and says why.
+When the installation may already be merged into a main branch `init` cannot find (neither `origin/HEAD`, `master` nor `main`:
+a branch outside `workstream/` holds the kit, or you are not on `workstream/kit-installation`), it warns and leaves the
+change in the working tree, uncommitted.
+
 ### First installation in an existing repository
 
 On a git repository that already has commits and no kit, `drwil init` cuts `workstream/kit-installation` from the main
 branch and commits the kit there, with the `Drwil-Kit-Update` trailer: the scope gate recognises it by the kit manifest
 (the configuration it creates is accepted as long as no guard is switched off), so the commit is not refused in SCOPING
-and the tree is left clean. It refuses before writing anything, saying what to do, in the same cases as the update
-below (dirty tree, no git identity, main branch behind the remote, branch already present). Push the branch and merge it
-through a pull request.
+and the tree is left clean. `package.json` and `package-lock.json`, which `npm install -D` has just changed, go into that
+commit when nothing but drwil changes in them. It refuses before writing anything, saying what to do, in the same cases as
+the update below (any other change in the working tree, no git identity, main branch behind the remote, branch already
+present). Push the branch and merge it through a pull request.
+
+Run again before that merge (to add a CI, another tool, another language), `init` goes on on the current branch: settings
+kept, the change committed on top of the installation.
 
 ### Updating an equipped project
 
@@ -106,8 +117,18 @@ in SCOPING is not blocked by its own update. It refuses, before writing anything
 without a git identity, or when the main branch is behind the remote (`git fetch`, then fast-forward: `init` does not do it
 itself). Push the branch and open a pull request.
 
+`package.json` and `package-lock.json`, changed by `npm install -D`, do not make the tree dirty: `init` commits them with the
+kit when nothing but drwil, and the packages drwil alone brings, changes in them. The scope gate compares their content itself
+(a script, another dependency, another key or another package's lock entry is refused); it does not judge where drwil comes
+from, which the review of the pull request does. Two cases remain:
+
+- **from 0.11.3 or earlier**: the project's CI replays the scope gate of its main branch, which does not know these files yet.
+  `init` commits the kit, leaves the two files modified in the working tree and says so; the next update commits them. Add a
+  GitHub CI in a second pass too, once the update is merged: `init` says so if you ask for both at once;
+- **pnpm or yarn**: `init` refuses a modified `pnpm-lock.yaml` or `yarn.lock` and gives the commands to run.
+
 The commit `init` makes (installation or update) has no time limit and shows the hooks' output while it runs. When every
-file of that commit is explained by the kit manifest, the project's checks that declare `paths` are not replayed at
+file of that commit is explained by the kit manifest, or is one of these two package files, the project's checks that declare `paths` are not replayed at
 commit, nor at push when every pushed commit is such a kit commit: they are reported « not run » and the pull request's
 CI replays them. A single project file or project commit, and they run as before.
 
@@ -129,6 +150,12 @@ project's leaves the file as it is, named. On GitHub, a step moved into `checks`
 kept as it is and named. An artifact written by a sharded check
 (e.g. e2e captures) exists only in its slice's job: publish it from the `shard-steps` zone at the end of the slices job,
 under a name per slice; the `steps` zone of `checks` does not see it.
+
+In a file with markers (0.11.1 and later), the steps you added outside the zones, in the kit's `checks` or `shards` job, are moved
+the same way into the zones of that job. A kit step you edited goes back to the kit's version, and `init` says how many lines it
+replaced: put such a setting in a step of your own, in a zone. A step that calls a script of `.githooks/` is not moved (it may be a
+kit step you renamed), nor is one added to the kit's other jobs, which have no zone; on GitLab, script lines are moved only
+when the rest of the job is the kit's, untouched. What is not moved is named, or counted, in the message.
 
 ## 4. Build the tarball of a version
 

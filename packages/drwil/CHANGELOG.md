@@ -54,12 +54,47 @@ release renames this section to its version.
   green run of the workflow in `ciFiles` counts: a project whose suite is in
   another workflow, or whose run is red elsewhere, is now refused, and the
   message says which setting to fill in.
-- Adding the GitHub CI after the installation (`npx drwil init --ci github`)
-  on a project without code no longer ends in a refused commit: the
-  architecture map installed by the kit now names its CI file from the start.
-  `init` still never rewrites a map, so a project installed with an earlier
-  version must first cite `.github/workflows/` in `docs/architecture.md`, in
-  a workstream.
+- `npm install -D <drwil>` then `npx drwil init` works in one go, at the
+  installation as at an update: `init` commits `package.json` and
+  `package-lock.json` with the kit when nothing but drwil, and the packages
+  drwil alone brings, changes in them. No more `git stash`, nor a commit
+  before `init`. The scope gate admits the two files in that commit only,
+  after comparing their content itself: a script, another dependency, another
+  key or another package's lock entry is refused, with or without the
+  trailer. It does not judge where drwil itself comes from: the review of the
+  pull request does. Any other change is refused before anything is written,
+  and the message now names what is in the way (a `node_modules/` git does
+  not ignore included). With a modified `pnpm-lock.yaml` or `yarn.lock`,
+  `init` refuses and gives the commands to run.
+- Updating from 0.11.3 or earlier, `package.json` and its lock file stay
+  modified in the working tree one last time, and `init` says why: the CI
+  replays the scope gate of your main branch, which does not know the rule
+  yet. The next update commits them.
+- `npx drwil init` run again before the installation is merged (to add a CI,
+  a tool, another language) goes on on the installation branch: your settings
+  are kept and the change is committed on top. It used to start again from
+  the main branch, lose the language and the tools chosen, and install the
+  five tools on a second branch. The same holds in a new repository, created
+  by `init` and still without a main branch: the change used to stay
+  uncommitted in the working tree. It still does, with the reason said,
+  when that tree already holds changes of yours.
+- A GitHub CI can be added after the installation (`npx drwil init --ci
+  github`) without touching the architecture map: the map check no longer
+  requires a folder holding only files of the kit, and the map installed by
+  the kit names its CI file from the start. This holds for a project
+  installed with an earlier version too, once the update is merged: add the
+  CI in a second pass, `init` says so if you ask for both at once.
+- Updating the kit no longer drops the steps a project added inside the
+  `checks` or `shards` job of the kit's CI file (0.11.1 and later): they are
+  moved into that job's project zones and named, before or after the checks,
+  even when a step of the kit was edited too. That one goes back to the
+  kit's version, as before. On GitLab, script lines are moved when the rest of
+  the job is untouched.
+- `drwil uninstall` no longer deletes the kit's CI file when your own jobs or
+  steps are in its project zones: it keeps the file, names it and says what
+  is left to remove by hand.
+- When `init` refuses a `package-lock.json` where other packages change, the
+  message names the usual cause, another version of npm, and what to run.
 
 ## 0.11.3 (2026-12-11)
 

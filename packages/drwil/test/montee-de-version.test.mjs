@@ -1,9 +1,9 @@
-// Montée de version sûre : `init` refuse la mauvaise version, la montée ne laisse aucun `.bak` (QUA-282), garde le CI (QUA-283), les fichiers du projet (QUA-284) et les réglages (QUA-285), traite les fichiers modifiés (QUA-286) ; `doctor` signale après coup ce qu'une montée a supprimé (QUA-287) ; l'installation dans un dépôt existant, commitée sur sa branche (QUA-206).
+// Montée de version sûre : `init` refuse la mauvaise version, la montée ne laisse aucun `.bak` (QUA-282), garde le CI (QUA-283), les fichiers du projet (QUA-284) et les réglages (QUA-285), traite les fichiers modifiés (QUA-286) ; `doctor` signale après coup ce qu'une montée a supprimé (QUA-287) ; l'installation dans un dépôt existant, commitée sur sa branche, et `init` relancé avant sa fusion (QUA-206).
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -501,6 +501,662 @@ test("QUA-206 : installation sur un dépôt existant refusée avant d'écrire : 
   await silence(() => init({ lang: "en", targetDir: dir, name: "demo" }));
   assert.match(git(dir, "log", "-1", "--format=%s").stdout, /^Install the drwil kit \d+\.\d+\.\d+/);
   assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "");
+});
+
+// `init` relancé alors que l'installation n'est pas fusionnée (D3) : il continue sur la branche en cours.
+const courante = (dir) => git(dir, "symbolic-ref", "--quiet", "--short", "HEAD").stdout.trim();
+const branches = (dir) => git(dir, "branch", "--format=%(refname:short)").stdout.trim().split("\n").sort();
+const reglages = (dir) => {
+  const { lang, tools, ci } = JSON.parse(readFileSync(join(dir, ".drwil/ia-first.json"), "utf8"));
+  return { lang, tools, ci };
+};
+const rejouer = async (dir, base = "main") => {
+  const barriere = await import(`${pathToFileURL(join(dir, ".githooks/scope-gate.mjs")).href}?${Date.now()}`);
+  const cfg = JSON.parse(readFileSync(join(dir, ".drwil/ia-first.json"), "utf8"));
+  const { status, problems } = barriere.checkScope(dir, { cfg, env: { DRWIL_BASE: base } });
+  return [status, problems];
+};
+async function installationNonFusionnee() {
+  const dir = depotExistant();
+  await silence(() => init({ lang: "fr", targetDir: dir, name: "demo", tools: "codex" }));
+  assert.equal(courante(dir), "workstream/kit-installation");
+  return dir;
+}
+
+test("QUA-206 : init relancé sur une installation non fusionnée continue sur la branche en cours : réglages gardés, options ajoutées, commit à la suite admis par la barrière", async () => {
+  const dir = await installationNonFusionnee();
+  const installation = git(dir, "rev-parse", "HEAD").stdout;
+  const ci = cli(dir, "init", "--ci", "github");
+  assert.equal(ci.status, 0, ci.stderr);
+  assert.equal(courante(dir), "workstream/kit-installation", ci.stdout);
+  assert.deepEqual(branches(dir), ["main", "workstream/kit-installation"], "aucune seconde branche");
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
+  assert.equal(git(dir, "rev-parse", "HEAD^").stdout, installation, "commité à la suite de l'installation");
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", ci.stdout + ci.stderr);
+  assert.match(
+    git(dir, "log", "-1", "--format=%B").stdout,
+    /^Installation du kit drwil complétée[\s\S]*^Drwil-Kit-Update: \d+\.\d+\.\d+$/m,
+  );
+  assert.match(ci.stdout, /Fait : .*« workstream\/kit-installation », à la suite de l'installation pas encore fusionnée dans « main »/);
+  assert.match(ci.stdout, /gh pr create --base main/);
+  assert.deepEqual(await rejouer(dir), ["ok", []]);
+  // D'autres outils : ceux demandés remplacent les anciens, dont les fichiers intacts s'en vont.
+  const outils = cli(dir, "init", "--tools", "claude", "--lang", "en");
+  assert.deepEqual(reglages(dir), { lang: "en", tools: ["claude"], ci: "github" }, outils.stderr);
+  assert.ok(existsSync(join(dir, ".claude/settings.json")));
+  assert.equal(existsSync(join(dir, ".codex/hooks.json")), false);
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", outils.stdout + outils.stderr);
+  assert.match(git(dir, "log", "-1", "--format=%s").stdout, /^drwil kit installation completed/);
+  assert.match(outils.stdout, /^Done: .* on top of the installation not yet merged into "main"/m);
+  assert.deepEqual(await rejouer(dir), ["ok", []]);
+  assert.equal(git(dir, "rev-list", "--count", "main..HEAD").stdout.trim(), "3");
+  // Une fois fusionnée, la mise à jour ordinaire reprend : sa branche, coupée de la principale.
+  git(dir, "checkout", "-q", "main");
+  git(dir, "merge", "-q", "--ff-only", "workstream/kit-installation");
+  await silence(() => init({ targetDir: dir, tools: "codex" }));
+  assert.equal(courante(dir), "workstream/kit-update");
+});
+
+test("QUA-206 : init relancé sans rien à changer garde la branche de l'installation, sans nouveau commit", async () => {
+  const dir = await installationNonFusionnee();
+  const avant = git(dir, "rev-parse", "HEAD").stdout;
+  const sortie = await sortieDe(() => init({ targetDir: dir }));
+  assert.equal(git(dir, "rev-parse", "HEAD").stdout, avant);
+  assert.equal(courante(dir), "workstream/kit-installation");
+  assert.deepEqual(branches(dir), ["main", "workstream/kit-installation"]);
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "none" });
+  assert.match(sortie, /rien à commiter.*« workstream\/kit-installation »/i);
+  assert.doesNotMatch(sortie, /retour sur la branche/);
+});
+
+test("QUA-206 : init relancé depuis une branche tirée de l'installation continue sur elle ; depuis la principale, il dit toujours de fusionner", async () => {
+  const dir = await installationNonFusionnee();
+  const installation = git(dir, "rev-parse", "HEAD").stdout;
+  git(dir, "checkout", "-q", "-b", "workstream/ma-fiche");
+  const r = cli(dir, "init", "--ci", "github");
+  assert.equal(courante(dir), "workstream/ma-fiche", r.stdout + r.stderr);
+  assert.equal(git(dir, "rev-parse", "HEAD^").stdout, installation);
+  assert.equal(git(dir, "rev-parse", "workstream/kit-installation").stdout, installation, "la branche d'installation reste où elle est");
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "");
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
+  assert.deepEqual(await rejouer(dir), ["ok", []]);
+  git(dir, "checkout", "-q", "main");
+  const refus = cli(dir, "init", "--lang", "fr", "--tools", "codex");
+  assert.equal(refus.status, 1, refus.stdout);
+  assert.match(refus.stderr, /« workstream\/kit-installation » existe déjà.*La fusionner ou la supprimer/);
+  assert.equal(existsSync(join(dir, ".drwil/ia-first.json")), false, "rien n'a été écrit");
+});
+
+test("QUA-206 : init relancé sur une installation non fusionnée refuse avant d'écrire : arbre sale, HEAD détachée, sans identité git, principale en retard", async () => {
+  const dir = await installationNonFusionnee();
+  const etat = () => [git(dir, "rev-parse", "HEAD").stdout, git(dir, "status", "--porcelain").stdout, branches(dir)].join("|");
+  const refus = (motif, extra = {}) => {
+    const avant = etat();
+    const r = spawnSync(process.execPath, [BIN, "init", "--ci", "github"], { cwd: dir, encoding: "utf8", env: { ...env, ...extra } });
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, motif);
+    assert.equal(etat(), avant, "rien n'a été écrit");
+  };
+  writeFileSync(join(dir, "notes.txt"), "à moi\n");
+  refus(/refusée, rien n'a été modifié : l'arbre de travail n'est pas propre.*git stash/);
+  rmSync(join(dir, "notes.txt"));
+  git(dir, "checkout", "-q", "--detach");
+  refus(/refusée, rien n'a été modifié : HEAD est détachée.*git checkout <branche>.*workstream\/kit-installation/);
+  git(dir, "checkout", "-q", "workstream/kit-installation");
+  git(dir, "config", "--unset", "user.email");
+  git(dir, "config", "user.useConfigOnly", "true");
+  refus(/refusée, rien n'a été modifié : aucune identité git.*git config user\.name/, {
+    GIT_CONFIG_GLOBAL: join(dir, "absent"),
+    GIT_CONFIG_NOSYSTEM: "1",
+  });
+  git(dir, "config", "user.email", "t@t");
+  // L'installation a été fusionnée sur le distant : la commande donnée met la principale à jour sans quitter la branche.
+  const distant = tmp();
+  git(distant, "init", "-q", "--bare", "-b", "main");
+  git(dir, "remote", "add", "origin", distant);
+  assert.equal(git(distant, "fetch", "-q", dir, "workstream/kit-installation:main").status, 0);
+  refus(/« main » est en retard sur le distant.*`git fetch origin main:main`/);
+  assert.equal(git(dir, "fetch", "-q", "origin", "main:main").status, 0);
+  const r = cli(dir, "init", "--ci", "github");
+  assert.equal(courante(dir), "workstream/kit-update", `fusionnée : la mise à jour ordinaire reprend\n${r.stderr}`);
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
+});
+
+// `npm install -D drwil` avant `init` (D1) : `package.json` et le verrou partent avec l'installation, ou avec sa suite.
+const paquets = (dir, v, plus = {}) => {
+  const devDependencies = { drwil: `https://github.com/wdubilly/drwil/releases/download/v${v}/drwil-${v}.tgz` };
+  const pkg = JSON.parse(git(dir, "show", "HEAD:package.json").stdout || "{}");
+  const drwil = { version: v, resolved: devDependencies.drwil, dev: true };
+  const { name, dependencies } = pkg;
+  const packages = { "": { ...(name ? { name, dependencies } : {}), devDependencies }, "node_modules/drwil": drwil };
+  const verrou = { name: name ?? "dossier", lockfileVersion: 3, requires: true, packages };
+  writeFileSync(join(dir, "package.json"), `${JSON.stringify({ ...pkg, devDependencies, ...plus }, null, 2)}\n`);
+  writeFileSync(join(dir, "package-lock.json"), `${JSON.stringify(verrou, null, 2)}\n`);
+};
+
+test("QUA-206 : npm install -D drwil puis init sur un dépôt existant : package.json et le verrou commités avec l'installation, puis avec sa suite", async () => {
+  for (const nouveau of [false, true]) {
+    const dir = depotExistant();
+    // Projet npm sans dépendance, ou dossier où `npm install` vient de créer les deux fichiers.
+    if (nouveau) git(dir, "rm", "-q", "package.json");
+    else writeFileSync(join(dir, "package.json"), '{ "name": "app" }\n');
+    assert.equal(git(dir, "commit", "-q", "-am", "paquets").status, 0);
+    paquets(dir, "1.0.0");
+    const voulu = readFileSync(join(dir, "package.json"), "utf8");
+    const r = cli(dir, "init", "--lang", "en", "--tools", "codex");
+    assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", r.stdout + r.stderr);
+    assert.equal(git(dir, "show", "HEAD:package.json").stdout, voulu);
+    assert.match(r.stdout, /`package\.json`, `package-lock\.json` committed with the kit: only drwil changes in them/);
+    assert.deepEqual(await rejouer(dir), ["ok", []]);
+    // Relancé avant la fusion, une autre version installée : à la suite, avec le changement demandé.
+    paquets(dir, "2.0.0");
+    const suite = cli(dir, "init", "--ci", "github");
+    assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", suite.stdout + suite.stderr);
+    assert.equal(courante(dir), "workstream/kit-installation");
+    assert.match(git(dir, "show", "HEAD:package.json").stdout, /v2\.0\.0/);
+    assert.doesNotMatch(suite.stdout, /two passes/, "la principale n'a pas de hooks : la CI n'en rejoue aucun");
+    assert.deepEqual(await rejouer(dir), ["ok", []]);
+    // Rien à changer dans le kit : les fichiers restent dans l'arbre, sur la branche de l'installation.
+    paquets(dir, "3.0.0");
+    const rien = cli(dir, "init");
+    assert.match(rien.stdout, /Kit already up to date[\s\S]*left modified in the working tree: the kit does not change/);
+    assert.match(readFileSync(join(dir, "package.json"), "utf8"), /v3\.0\.0/);
+    assert.match(readFileSync(join(dir, "package-lock.json"), "utf8"), /v3\.0\.0/);
+  }
+});
+
+// Dépôt neuf que `init` crée : la branche d'installation, aucune branche principale (D5).
+const identite = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+const lancerSeul = (dir, ...args) =>
+  spawnSync(process.execPath, [BIN, "init", ...args], { cwd: dir, encoding: "utf8", env: { ...env, ...identite } });
+function depotNeuf(langue = "fr") {
+  const dir = tmp();
+  const r = lancerSeul(dir, "--lang", langue, "--tools", "codex", "--name", "demo");
+  assert.deepEqual(branches(dir), ["workstream/kit-installation"], r.stdout + r.stderr);
+  assert.equal(git(dir, "rev-list", "--count", "HEAD").stdout.trim(), "1");
+  return dir;
+}
+const nombre = (dir) => git(dir, "rev-list", "--count", "HEAD").stdout.trim();
+
+test("QUA-237 : init relancé dans un dépôt neuf sans branche principale commite à la suite de l'installation, package.json compris ; rien à changer : ni commit ni changement de branche", async () => {
+  const dir = depotNeuf();
+  const installation = git(dir, "rev-parse", "HEAD").stdout.trim();
+  const ci = lancerSeul(dir, "--ci", "github");
+  assert.equal(ci.status, 0, ci.stderr);
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", ci.stdout + ci.stderr);
+  assert.deepEqual(branches(dir), ["workstream/kit-installation"], "aucune seconde branche");
+  assert.equal(git(dir, "rev-parse", "HEAD^").stdout.trim(), installation, "commité à la suite de l'installation");
+  assert.deepEqual(reglages(dir), { lang: "fr", tools: ["codex"], ci: "github" });
+  assert.match(git(dir, "log", "-1", "--format=%B").stdout, /^Installation du kit drwil complétée[\s\S]*^Drwil-Kit-Update: \d/m);
+  assert.match(ci.stdout, /Fait : .*« workstream\/kit-installation », à la suite de l'installation.*aucune branche principale/);
+  assert.match(ci.stdout, /`git branch main`/);
+  assert.doesNotMatch(ci.stdout + ci.stderr, /null|undefined|branche principale introuvable|deux passes/);
+  // Aucune principale à rejouer : la barrière juge ce commit comme s'il partait de l'installation.
+  assert.deepEqual(await rejouer(dir, installation), ["ok", []]);
+  const avant = git(dir, "rev-parse", "HEAD").stdout;
+  const rien = lancerSeul(dir);
+  assert.match(rien.stdout, /Kit déjà à jour : rien à commiter, la branche « workstream\/kit-installation »/);
+  assert.equal(git(dir, "rev-parse", "HEAD").stdout, avant);
+  assert.deepEqual(branches(dir), ["workstream/kit-installation"]);
+  // `npm install -D drwil` crée les deux fichiers : mêmes règles que pour une installation ordinaire non fusionnée.
+  paquets(dir, "1.0.0");
+  const npm = lancerSeul(dir, "--tools", "claude");
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", npm.stdout + npm.stderr);
+  assert.match(git(dir, "show", "HEAD:package.json").stdout, /v1\.0\.0/);
+  assert.match(git(dir, "show", "HEAD:package-lock.json").stdout, /v1\.0\.0/);
+  assert.deepEqual(await rejouer(dir, installation), ["ok", []]);
+  // La marche donnée : la principale créée depuis cette branche, la mise à jour ordinaire reprend.
+  assert.equal(git(dir, "branch", "main").status, 0);
+  lancerSeul(dir, "--tools", "codex");
+  assert.equal(courante(dir), "workstream/kit-update");
+});
+
+test("QUA-237 : dépôt neuf sans branche principale : arbre sale, autre changement de package.json ou identité absente : init ne refuse pas, ne commite rien et dit pourquoi", async () => {
+  const dir = depotNeuf("en");
+  const laisse = (extra = identite) => {
+    const r = spawnSync(process.execPath, [BIN, "init", "--ci", "github"], { cwd: dir, encoding: "utf8", env: { ...env, ...extra } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, /Change not committed on top of the installation: it takes a clean tree/);
+    assert.match(r.stderr, /main branch not found.*stays in the working tree, with no commit/);
+    assert.deepEqual([nombre(dir), reglages(dir).ci], ["1", "github"], "réglage écrit, aucun commit");
+    git(dir, "checkout", "-q", "--", ".");
+    git(dir, "clean", "-q", "-fd", ".github");
+  };
+  writeFileSync(join(dir, "notes.txt"), "à moi\n");
+  laisse();
+  assert.equal(read(dir, "notes.txt"), "à moi\n", "le fichier du projet reste intact");
+  rmSync(join(dir, "notes.txt"));
+  writeFileSync(join(dir, "package.json"), '{ "scripts": { "test": "x" } }\n');
+  laisse();
+  assert.equal(read(dir, "package.json"), '{ "scripts": { "test": "x" } }\n');
+  rmSync(join(dir, "package.json"));
+  git(dir, "config", "user.useConfigOnly", "true");
+  laisse({ GIT_CONFIG_GLOBAL: join(dir, "absent"), GIT_CONFIG_NOSYSTEM: "1" });
+  assert.equal(git(dir, "status", "--porcelain").stdout, "");
+  const r = lancerSeul(dir, "--ci", "github");
+  assert.match(r.stdout, /^Done: .*on top of the installation \(no main branch found\)/m, r.stderr);
+  assert.equal(nombre(dir), "2");
+});
+
+test("QUA-237 : sans branche principale trouvée, init ne commite pas si l'installation n'est pas en cours : autre branche, HEAD détachée, kit déjà dans une branche d'un autre nom, locale ou distante", async () => {
+  const laisse = (dir, motif = /branche principale introuvable/) => {
+    const avant = nombre(dir);
+    const branche = courante(dir);
+    const r = lancerSeul(dir, "--ci", "github");
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stderr, motif);
+    assert.deepEqual([nombre(dir), courante(dir)], [avant, branche]);
+    assert.match(git(dir, "status", "--porcelain").stdout, /ia-first\.json/, "le changement reste dans l'arbre");
+    git(dir, "reset", "-q", "--hard");
+    git(dir, "clean", "-q", "-fd");
+  };
+  // Projet équipé dont la principale s'appelle « trunk », la branche d'installation fusionnée puis gardée.
+  const dir = depotNeuf();
+  git(dir, "branch", "trunk");
+  laisse(dir);
+  git(dir, "checkout", "-q", "trunk");
+  laisse(dir);
+  git(dir, "checkout", "-q", "workstream/kit-installation");
+  assert.equal(git(dir, "branch", "-q", "-D", "trunk").status, 0);
+  // Une branche de chantier, qui peut partir d'une principale que ce clone ne voit pas ; une HEAD détachée.
+  git(dir, "checkout", "-q", "-b", "workstream/ma-fiche");
+  laisse(dir);
+  git(dir, "checkout", "-q", "--detach");
+  laisse(dir);
+  git(dir, "checkout", "-q", "workstream/kit-installation");
+  // « trunk » fusionnée sur le distant seulement, pas encore lue ici : `init` lit le distant avant de décider.
+  const distant = tmp();
+  git(distant, "init", "-q", "--bare", "-b", "trunk");
+  git(dir, "remote", "add", "origin", distant);
+  assert.equal(git(distant, "fetch", "-q", dir, "workstream/kit-installation:trunk").status, 0);
+  git(dir, "config", "remote.origin.followRemoteHEAD", "never");
+  laisse(dir);
+  assert.equal(git(dir, "rev-parse", "--verify", "--quiet", "refs/remotes/origin/trunk").status, 0);
+  // Une principale d'un autre nom sans le kit : l'installation n'y est pas fusionnée, la suite se commite ; les autres branches de travail ne comptent pas.
+  git(dir, "remote", "remove", "origin");
+  git(dir, "checkout", "-q", "--orphan", "trunk");
+  git(dir, "rm", "-rfq", ".");
+  assert.equal(git(dir, "commit", "-q", "--no-gpg-sign", "--allow-empty", "-m", "projet").status, 0);
+  git(dir, "checkout", "-q", "workstream/kit-installation");
+  lancerSeul(dir, "--ci", "github");
+  assert.deepEqual([nombre(dir), courante(dir)], ["2", "workstream/kit-installation"]);
+});
+
+test("QUA-206 : suite d'une installation non fusionnée faite par une version sans la règle : package.json laissé modifié sur la branche en cours", async () => {
+  const dir = await installationNonFusionnee();
+  git(dir, "config", "--unset", "core.hooksPath");
+  barriereAncienne(dir);
+  paquets(dir, "2.0.0");
+  rmSync(join(dir, "package-lock.json"));
+  const voulu = read(dir, "package.json");
+  const r = cli(dir, "init");
+  assert.deepEqual(modifies(dir), [" M package.json"], r.stdout + r.stderr);
+  assert.equal(read(dir, "package.json"), voulu);
+  assert.equal(courante(dir), "workstream/kit-installation");
+  assert.match(r.stdout, /laissé\(s\) modifié\(s\).*barrière de périmètre déjà en place/);
+});
+
+test("QUA-206 : installation refusée avant d'écrire quand package.json change au-delà de drwil, ou avec un verrou pnpm ou yarn", async () => {
+  const dir = depotExistant();
+  const refus = (motif) => {
+    const avant = git(dir, "status", "--porcelain").stdout;
+    const r = cli(dir, "init", "--lang", "fr", "--tools", "codex");
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, motif);
+    assert.equal(git(dir, "status", "--porcelain").stdout, avant, "rien n'a été écrit");
+    assert.deepEqual(branches(dir), ["main"]);
+  };
+  paquets(dir, "1.0.0", { scripts: { postinstall: "x" } });
+  refus(/Installation refusée, rien n'a été modifié : .*que si seul drwil y change \(package\.json : scripts\)/);
+  paquets(dir, "1.0.0");
+  rmSync(join(dir, "package-lock.json"));
+  writeFileSync(join(dir, "pnpm-lock.yaml"), "x\n");
+  refus(
+    /pnpm-lock\.yaml modifié.*Commiter d'abord sur « main » \(`git add package\.json pnpm-lock\.yaml && git commit -m "Ajout de drwil"`\)/,
+  );
+  git(dir, "add", "-A");
+  assert.equal(git(dir, "commit", "-q", "-m", "Ajout de drwil").status, 0);
+  const r = cli(dir, "init", "--lang", "fr", "--tools", "codex");
+  assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", r.stdout + r.stderr);
+});
+
+// Carte écrite par le projet, ou par la 0.11.3 : elle ne cite ni `.github/workflows/` ni `.githooks/`, et init ne la réécrit pas.
+test("QUA-040 : un projet dont la carte ne cite aucun dossier du kit installe le kit puis ajoute une CI GitHub sans refus, carte intacte", async () => {
+  const dir = depotExistant();
+  const carte = "# Notre carte\n\nRien sur le kit.\n";
+  mkdirSync(join(dir, "docs"));
+  writeFileSync(join(dir, "docs/architecture.md"), carte);
+  git(dir, "add", "-A");
+  assert.equal(git(dir, "commit", "-q", "-m", "carte").status, 0);
+  const propre = (r) => {
+    assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", r.stdout + r.stderr);
+    assert.equal(readFileSync(join(dir, "docs/architecture.md"), "utf8"), carte);
+  };
+  propre(cli(dir, "init", "--lang", "fr", "--tools", "claude"));
+  git(dir, "checkout", "-q", "main");
+  git(dir, "merge", "-q", "--ff-only", "workstream/kit-installation");
+  propre(cli(dir, "init", "--ci", "github"));
+  assert.equal(courante(dir), "workstream/kit-update");
+  assert.ok(git(dir, "ls-files", ".github/workflows/ia-first.yml").stdout.trim(), "CI commitée");
+});
+
+// `package.json` et `package-lock.json`, que `npm install -D drwil` modifie, dans le commit de la mise à jour (D1).
+const read = (dir, f) => readFileSync(join(dir, f), "utf8");
+const config = (dir) => JSON.parse(read(dir, ".drwil/ia-first.json"));
+const TGZ = (v) => `https://github.com/wdubilly/drwil/releases/download/v${v}/drwil-${v}.tgz`;
+const DEUX = ["package.json", "package-lock.json"];
+/** Les deux fichiers d'un projet npm qui dépend de `is-odd` et de drwil (version `v`, null : pas encore). */
+function npm(v, { pkg = {}, lock = {} } = {}) {
+  const sections = { dependencies: { "is-odd": "^3.0.1" }, ...(v ? { devDependencies: { drwil: TGZ(v) } } : {}) };
+  const packages = { "": { name: "app", ...sections }, "node_modules/is-odd": { version: "3.0.1" }, ...lock };
+  if (v) {
+    packages["node_modules/commander"] = { version: "12.1.0", dev: true };
+    packages["node_modules/drwil"] = { version: v, resolved: TGZ(v), dev: true, dependencies: { commander: "^12.1.0" } };
+  }
+  const texte = (o) => `${JSON.stringify(o, null, 2)}\n`;
+  return {
+    "package.json": texte({ name: "app", scripts: { test: "node --test" }, ...sections, ...pkg }),
+    "package-lock.json": texte({ name: "app", lockfileVersion: 3, requires: true, packages }),
+  };
+}
+const deposer = (dir, fichiers) => {
+  for (const [f, texte] of Object.entries(fichiers)) writeFileSync(join(dir, f), texte);
+};
+const lus = (dir, rev) => Object.fromEntries(DEUX.map((f) => [f, rev ? git(dir, "show", `${rev}:${f}`).stdout : read(dir, f)]));
+const commiter = (dir, message) => {
+  git(dir, "add", "-A");
+  assert.equal(git(dir, "commit", "-q", "-m", message).status, 0, message);
+};
+/** Projet équipé d'une version antérieure (un hook et une recette d'une autre empreinte), commité sur `master`, hooks pas encore actifs. */
+async function projetAncien(lang = "fr") {
+  const dir = tmp();
+  git(dir, "init", "-q", "-b", "master");
+  for (const [cle, valeur] of [
+    ["core.autocrlf", "false"],
+    ["user.email", "t@t"],
+    ["user.name", "t"],
+  ])
+    git(dir, "config", cle, valeur);
+  await silence(() => init({ lang, targetDir: dir, name: "demo", git: false }));
+  enregistrer(dir, "0.0.1");
+  vieillir(dir, {
+    ".githooks/pre-push": `${read(dir, ".githooks/pre-push")}\n# ancienne version\n`,
+    "docs/recipes/adopt-the-kit.md": `${read(dir, "docs/recipes/adopt-the-kit.md")}\nancienne version\n`,
+  });
+  return dir;
+}
+const refuse = async (dir) => {
+  try {
+    await silence(() => init({ targetDir: dir }));
+  } catch (e) {
+    return e;
+  }
+  return assert.fail("refus attendu");
+};
+const etatDuDepot = (dir) =>
+  [git(dir, "rev-parse", "HEAD").stdout, git(dir, "status", "--porcelain").stdout, read(dir, ".drwil/install.json")].join("|");
+/** Projet équipé par une version antérieure, `package.json` et le verrou dans la branche principale (hooks pas encore actifs). */
+async function projetNpm(v = "0.0.1", lang = "fr") {
+  const dir = await projetAncien(lang);
+  deposer(dir, npm(v));
+  commiter(dir, "paquets");
+  return dir;
+}
+const fichiersDuCommit = (dir) => git(dir, "show", "--name-only", "--format=", "HEAD").stdout.trim().split("\n");
+const modifies = (dir) => git(dir, "status", "--porcelain").stdout.split("\n").filter(Boolean);
+const lancer = (dir, options = {}) => sortieDe(() => init({ targetDir: dir, ...options }));
+/** Rejeu de la branche en cours par la barrière de la branche principale, comme la CI (QUA-113). */
+async function rejeuDeLaPrincipale(dir) {
+  const hooks = join(tmp(), "principale");
+  assert.equal(git(dir, "worktree", "add", "-q", "--detach", hooks, "master").status, 0);
+  const { checkScope } = await import(pathToFileURL(join(hooks, ".githooks/scope-gate.mjs")).href);
+  const { status, problems } = checkScope(dir, { cfg: config(dir), env: { DRWIL_BASE: "master" } });
+  git(dir, "worktree", "remove", "--force", hooks);
+  return [status, problems];
+}
+/** Fichiers du kit tels qu'une version antérieure les aurait installés (null : absent), empreintes du manifeste comprises. */
+function vieillir(dir, fichiers) {
+  const manifeste = JSON.parse(read(dir, ".drwil/installed-files.json"));
+  for (const [f, texte] of Object.entries(fichiers)) {
+    if (texte === null) rmSync(join(dir, f));
+    else writeFileSync(join(dir, f), texte);
+    if (texte === null) delete manifeste[f];
+    else manifeste[f] = createHash("sha256").update(texte).digest("hex");
+  }
+  writeFileSync(join(dir, ".drwil/installed-files.json"), JSON.stringify(manifeste, null, 2) + "\n");
+  commiter(dir, "kit antérieur");
+}
+/** Barrière d'avant la règle : le module qui la porte absent, son appel et sa ligne dans la fiche de mécanique retirés. */
+function barriereAncienne(dir) {
+  const [kit, module, fiche] = [".githooks/scope-gate-kit.mjs", ".githooks/scope-gate-package.mjs", "docs/projects/kit-mechanics.md"];
+  const sans = (f, motif, n) => {
+    const lignes = read(dir, f).split("\n");
+    const gardees = lignes.filter((l) => !motif.test(l));
+    assert.equal(lignes.length - gardees.length, n, f);
+    return gardees.join("\n");
+  };
+  vieillir(dir, {
+    [kit]: sans(kit, /scope-gate-package\.mjs|PACKAGE_FILES|packageProblems/, 5),
+    [fiche]: sans(fiche, /scope-gate-package\.mjs/, 1),
+    [module]: null,
+  });
+}
+
+test("QUA-237 : package.json et package-lock.json où seul drwil change sont commités avec la mise à jour, arbre propre, rejeu admis", async () => {
+  const dir = await projetNpm();
+  // Depuis une autre branche, où ces fichiers sont ceux de la principale : ils suivent, sans rien d'autre de la branche.
+  git(dir, "checkout", "-q", "-b", "travail");
+  writeFileSync(join(dir, "notes.txt"), "à moi\n");
+  commiter(dir, "travail en cours");
+  const voulu = npm("9.9.9");
+  deposer(dir, voulu);
+  const sortie = await lancer(dir);
+  assert.equal(courante(dir), "workstream/kit-update", sortie);
+  assert.deepEqual(modifies(dir), [], sortie);
+  assert.deepEqual(lus(dir, "HEAD"), voulu);
+  for (const f of [...DEUX, ".githooks/pre-push"]) assert.ok(fichiersDuCommit(dir).includes(f), f);
+  assert.ok(!existsSync(join(dir, "notes.txt")), "coupée depuis la principale, pas depuis la branche en cours");
+  assert.match(sortie, /`package\.json`, `package-lock\.json` commité\(s\) avec le kit : seul drwil y change/);
+  assert.deepEqual(await rejeuDeLaPrincipale(dir), ["ok", []]);
+});
+
+test("QUA-237 : tout autre changement dans package.json, le verrou ou ailleurs est refusé avant d'écrire, et nommé", async () => {
+  const dir = await projetNpm();
+  const refus = async (motif, fichiers) => {
+    deposer(dir, fichiers);
+    const avant = etatDuDepot(dir);
+    const { message } = await refuse(dir);
+    assert.match(message, motif);
+    assert.match(message, /^Mise à jour refusée, rien n'a été modifié : /);
+    assert.equal(etatDuDepot(dir), avant, "rien n'a été écrit");
+    for (const [f, texte] of Object.entries(fichiers)) assert.equal(read(dir, f), texte, `${f} intact`);
+    git(dir, "checkout", "-q", "--", ".");
+    git(dir, "clean", "-q", "-fd");
+  };
+  const v = npm("9.9.9");
+  await refus(/que si seul drwil y change.*package\.json : scripts\)/, npm("9.9.9", { pkg: { scripts: { postinstall: "x" } } }));
+  await refus(/package-lock\.json : node_modules\/evil\)/, npm("9.9.9", { lock: { "node_modules/evil": { version: "1.0.0" } } }));
+  // Le verrou seul en cause : souvent un npm d'une autre version. Jamais dit quand `package.json` change aussi, ou est illisible.
+  const autreNpm = /version qui a écrit ce verrou.*git stash push -u -- package\.json package-lock\.json`/;
+  await refus(autreNpm, npm("9.9.9", { lock: { "node_modules/evil": { version: "1.0.0" } } }));
+  await refus(/^(?!.*version qui a écrit ce verrou).*scripts\)/, npm("9.9.9", { pkg: { scripts: { postinstall: "x" } } }));
+  await refus(/^(?!.*version qui a écrit ce verrou).*package-lock\.json : JSON illisible/, { ...v, "package-lock.json": "{" });
+  await refus(/package\.json : JSON illisible ou clé en double\)/, { ...v, "package.json": "{" });
+  await refus(/arbre de travail n'est pas propre \(notes\.txt\).*git stash/, { ...v, "notes.txt": "à moi\n" });
+  const six = Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [`n${n}.txt`, "x\n"]));
+  await refus(/\(n1\.txt, n2\.txt, n3\.txt, n4\.txt, n5\.txt… \+2\)/, six);
+  // Verrou d'un autre gestionnaire : la marche à suivre exacte.
+  for (const verrou of ["pnpm-lock.yaml", "yarn.lock"])
+    await refus(new RegExp(`git stash push -u -- package\\.json ${verrou}\`.*npx drwil init.*git stash pop.*bloc scope`), {
+      "package.json": v["package.json"],
+      [verrou]: "x\n",
+    });
+  // Un lien, ou un fichier supprimé, n'est pas une mise à jour de drwil.
+  rmSync(join(dir, "package.json"));
+  assert.match((await refuse(dir)).message, /package\.json : JSON illisible/);
+  if (process.platform !== "win32") {
+    symlinkSync("package-lock.json", join(dir, "package.json"));
+    assert.match((await refuse(dir)).message, /package\.json : JSON illisible/);
+  }
+  git(dir, "checkout", "-q", "--", ".");
+  // `node_modules/` suivi par rien : `git stash` n'y peut rien, le message dit quoi faire.
+  writeFileSync(join(dir, ".gitignore"), read(dir, ".gitignore").replace("node_modules/\n", ""));
+  commiter(dir, "node_modules visible");
+  mkdirSync(join(dir, "node_modules/drwil"), { recursive: true });
+  writeFileSync(join(dir, "node_modules/drwil/package.json"), "{}");
+  assert.match((await refuse(dir)).message, /`node_modules\/` n'est pas ignoré par git.*\.gitignore/);
+  writeFileSync(join(dir, "notes.txt"), "à moi\n");
+  assert.match((await refuse(dir)).message, /\(node_modules\/, notes\.txt\).*`node_modules\/` n'est pas ignoré par git/);
+  const en = await projetNpm("0.0.1", "en");
+  writeFileSync(join(en, "notes.txt"), "mine\n");
+  const { message } = await refuse(en);
+  assert.match(message, /^Update refused, nothing was changed: the working tree is not clean \(notes\.txt\)\./);
+});
+
+test("QUA-237 : package.json différent entre la branche en cours et la principale : refus avant d'écrire, sans rien perdre ni mélanger", async () => {
+  const dir = await projetNpm();
+  git(dir, "checkout", "-q", "-b", "travail");
+  deposer(dir, npm("0.0.1", { pkg: { scripts: { test: "autre" } } }));
+  commiter(dir, "script de la branche");
+  const voulu = npm("9.9.9", { pkg: { scripts: { test: "autre" } } });
+  deposer(dir, voulu);
+  const avant = etatDuDepot(dir);
+  const { message } = await refuse(dir);
+  assert.match(
+    message,
+    /package\.json diffère entre la branche en cours et « master ».*git stash push -u -- package\.json.*git checkout master/,
+  );
+  assert.equal(etatDuDepot(dir), avant);
+  assert.deepEqual(lus(dir), voulu);
+  assert.equal(courante(dir), "travail");
+  // Un fichier ignoré sur la branche en cours seulement : vu une fois la branche coupée, tout est remis en place.
+  git(dir, "checkout", "-q", "--", ".");
+  git(dir, "checkout", "-q", "-B", "travail", "master");
+  appendFileSync(join(dir, ".gitignore"), "brouillon/\n");
+  commiter(dir, "brouillon ignoré ici");
+  mkdirSync(join(dir, "brouillon"));
+  writeFileSync(join(dir, "brouillon/a.txt"), "à moi\n");
+  deposer(dir, npm("9.9.9"));
+  assert.match((await refuse(dir)).message, /arbre de travail n'est pas propre \(brouillon\/\)/);
+  assert.equal(courante(dir), "travail");
+  assert.equal(git(dir, "branch", "--list", "workstream/kit-update").stdout.trim(), "", "branche coupée puis retirée");
+  assert.deepEqual(lus(dir), npm("9.9.9"));
+  assert.equal(read(dir, "brouillon/a.txt"), "à moi\n");
+});
+
+test("QUA-237 : la barrière de la principale ne connaît pas encore la règle : kit commité seul, les deux fichiers laissés modifiés et expliqués ; la mise à jour suivante les commite", async () => {
+  const dir = await projetNpm();
+  barriereAncienne(dir);
+  deposer(dir, npm("9.9.8"));
+  const sortie = await lancer(dir);
+  assert.deepEqual(
+    modifies(dir),
+    DEUX.toReversed().map((f) => ` M ${f}`),
+    sortie,
+  );
+  assert.deepEqual(lus(dir), npm("9.9.8"), "contenu intact");
+  assert.ok(fichiersDuCommit(dir).includes(".githooks/scope-gate-package.mjs"));
+  for (const f of DEUX) assert.ok(!fichiersDuCommit(dir).includes(f), `${f} hors du commit`);
+  assert.match(
+    sortie,
+    /`package\.json`, `package-lock\.json` laissé\(s\) modifié\(s\).*la barrière de périmètre déjà en place.*la CI.*mise à jour suivante/s,
+  );
+  assert.deepEqual(await rejeuDeLaPrincipale(dir), ["ok", []], "l'ancienne barrière admet le commit");
+  // Fusionnée : `npm install -D` de la version suivante, et tout part ensemble.
+  git(dir, "checkout", "-q", "master");
+  git(dir, "merge", "-q", "--ff-only", "workstream/kit-update");
+  git(dir, "branch", "-q", "-d", "workstream/kit-update");
+  assert.deepEqual(lus(dir), npm("9.9.8"), "les changements suivent d'une branche à l'autre");
+  // Rien de neuf dans le kit : les fichiers restent dans l'arbre, rien n'est perdu.
+  const rien = await lancer(dir);
+  assert.match(rien, /Kit déjà à jour/);
+  assert.match(rien, /laissé\(s\) modifié\(s\) dans l'arbre : le kit ne change pas/);
+  assert.equal(courante(dir), "master");
+  assert.equal(git(dir, "branch", "--list", "workstream/kit-update").stdout.trim(), "");
+  assert.deepEqual(lus(dir), npm("9.9.8"));
+  writeFileSync(join(dir, ".drwil/install.json"), JSON.stringify({ format: 1, version: "0.0.2", firstVersion: "0.0.1" }));
+  git(dir, "add", ".drwil/install.json");
+  assert.equal(git(dir, "commit", "-q", "-m", "version antérieure").status, 1, "les hooks sont actifs");
+  git(dir, "config", "--unset", "core.hooksPath");
+  assert.equal(git(dir, "commit", "-q", "-m", "version antérieure").status, 0);
+  git(dir, "config", "core.hooksPath", ".githooks");
+  deposer(dir, npm("9.9.9"));
+  const suivante = await lancer(dir);
+  assert.deepEqual(modifies(dir), [], suivante);
+  assert.deepEqual(lus(dir, "HEAD"), npm("9.9.9"));
+  assert.deepEqual(await rejeuDeLaPrincipale(dir), ["ok", []]);
+});
+
+test("QUA-237 : commit refusé par un hook ou fichiers créés par npm sans mise à jour : package.json et le verrou restent dans l'arbre", async () => {
+  const dir = await projetNpm();
+  const cfg = config(dir);
+  cfg.checks = [...(cfg.checks ?? []), { id: "rouge", name: "rouge", run: 'node -e "process.exit(1)"' }];
+  writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify(cfg, null, 2));
+  commiter(dir, "contrôle rouge");
+  deposer(dir, npm("9.9.9"));
+  const sortie = await lancer(dir);
+  assert.match(sortie, /mais commit non fait/);
+  assert.deepEqual(lus(dir), npm("9.9.9"));
+  assert.doesNotMatch(sortie, /commité\(s\) avec le kit/);
+  // Fichiers créés par npm dans un projet déjà à jour : laissés non suivis, tels quels.
+  const neuf = await projetAncien();
+  await lancer(neuf);
+  git(neuf, "checkout", "-q", "master");
+  git(neuf, "merge", "-q", "--ff-only", "workstream/kit-update");
+  git(neuf, "branch", "-q", "-d", "workstream/kit-update");
+  const seul = { "package.json": `${JSON.stringify({ devDependencies: { drwil: TGZ("9.9.9") } }, null, 2)}\n` };
+  deposer(neuf, seul);
+  assert.match(await lancer(neuf), /Kit déjà à jour/);
+  assert.deepEqual(modifies(neuf), ["?? package.json"]);
+  assert.equal(read(neuf, "package.json"), seul["package.json"]);
+  assert.equal(courante(neuf), "master");
+});
+
+test("QUA-237 : package.json créé par npm et laissé hors du commit ne compte pas dans les chemins des contrôles, que l'ancienne barrière recalcule", async () => {
+  const dir = await projetAncien();
+  writeFileSync(join(dir, "a.py"), "a = 1\n");
+  const cfg = config(dir);
+  cfg.checks = [...(cfg.checks ?? []), { id: "coverage-root", name: "couverture", run: "true", paths: ["**"] }];
+  writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify(cfg, null, 2));
+  barriereAncienne(dir);
+  deposer(dir, { "package.json": `${JSON.stringify({ devDependencies: { drwil: TGZ("9.9.9") } }, null, 2)}\n` });
+  const sortie = await lancer(dir);
+  assert.deepEqual(modifies(dir), ["?? package.json"], sortie);
+  assert.deepEqual(await rejeuDeLaPrincipale(dir), ["ok", []]);
+});
+
+test("QUA-237 : une CI GitHub ajoutée dans la mise à jour depuis une version dont le contrôle de la carte l'exige : init recommande deux passes", async () => {
+  for (const lang of ["fr", "en"]) {
+    const dir = await projetNpm("0.0.1", lang);
+    const carte = "docs/architecture.md";
+    const controle = ".githooks/check-architecture.mjs";
+    writeFileSync(join(dir, carte), "# Carte du projet\n");
+    const actuel = read(dir, controle);
+    const propose = async () => {
+      const sortie = await lancer(dir, { ci: "github" });
+      assert.equal(courante(dir), "workstream/kit-update", sortie);
+      git(dir, "checkout", "-q", "master");
+      git(dir, "branch", "-q", "-D", "workstream/kit-update");
+      return sortie;
+    };
+    commiter(dir, "carte du projet");
+    const deux = /git checkout master && git branch -D workstream\/kit-update.*npx drwil init --ci github/;
+    assert.doesNotMatch(await propose(), deux, "contrôle actuel : une seule passe suffit");
+    const ancien = actuel.replaceAll("installed-files.json", "absent.json");
+    assert.notEqual(ancien, actuel);
+    git(dir, "config", "--unset", "core.hooksPath");
+    vieillir(dir, { [controle]: ancien });
+    assert.match(await propose(), deux);
+    git(dir, "config", "--unset", "core.hooksPath");
+    writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify({ ...config(dir), newRequirements: "warning" }, null, 2));
+    commiter(dir, "contrôle en avertissement");
+    assert.doesNotMatch(await propose(), deux, "le contrôle n'est pas bloquant");
+    git(dir, "config", "--unset", "core.hooksPath");
+    writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify({ ...config(dir), newRequirements: "blocking" }, null, 2));
+    writeFileSync(join(dir, carte), "# Carte du projet\n\n- `.github/workflows/` — CI\n");
+    commiter(dir, "carte qui cite la CI");
+    assert.doesNotMatch(await propose(), deux, "la carte cite déjà le dossier");
+  }
 });
 
 // Jobs et stages du projet hors zone (QUA-283, D-c) : cas réel de marinade-poulet (kit 0.11.1, fichier balisé, sans zone
@@ -1064,4 +1720,105 @@ test("QUA-283 : sans balises, une étape ajoutée avant le pas du kit qui lance 
     );
     assert.equal(r.moved.length, 2, forge);
   }
+});
+
+// Fichier balisé (0.11.1 à 0.11.3) : les étapes que le projet a mises dans un job du kit, hors zone, reviennent dans les zones de
+// ce job (QUA-283). Une étape du kit retouchée revient au gabarit, sans emporter celles du projet. Une version livrée de plus : sa copie
+// ici, sinon une étape que le gabarit n'a plus passerait pour celle du projet.
+const BALISEES = ["v0.11.1", "v0.11.2", "v0.11.3"];
+// La 0.11.1 livrait un commentaire dans ses zones, gardé tel quel comme toute zone : ôté ici, il masquerait la comparaison au gabarit.
+const balisee = (version, forge) => livre(version, forge).replace(/^ *# [\w ]+ of the project: kept as they are.*\n/gm, "");
+const gabaritDe = (forge) => readFileSync(join(RACINE, "packages/drwil/templates", GABARITS[forge]), "utf8");
+const placer = (forge, texte) => placeProject(forge, gabaritDe(forge), texte, SHIPPED_CI[forge]);
+const inserer = (texte, motif, lignes, decalage = 0) => {
+  const l = texte.split("\n");
+  const i = l.findIndex((x) => motif.test(x));
+  assert.ok(i > 0, `${motif}`);
+  l.splice(i + decalage, 0, ...lignes);
+  return l.join("\n");
+};
+const PREPARER = [
+  "      # Dépendances de l'application.",
+  "      - name: Préparer (npm)",
+  "        # Versions verrouillées.",
+  "        run: npm ci",
+];
+const PUBLIER = ["      - name: Publier", "        uses: actions/upload-artifact@v4", "        with: { name: captures, path: captures }"];
+const SECRETE = ["      - uses: actions/setup-python@v5"];
+
+test("QUA-283 : fichier balisé de chaque version livrée : rien n'y est pris pour le projet, ses étapes sont connues", () => {
+  for (const forge of ["github", "gitlab"])
+    for (const version of BALISEES) {
+      const ancien = balisee(version, forge);
+      for (const p of shippedPrints(forge, ancien)) assert.ok(SHIPPED_CI[forge].includes(p), `${forge} ${version} : ${p}`);
+      assert.deepEqual(placer(forge, ancien), { content: gabaritDe(forge), moved: [], conflicts: [] }, `${forge} ${version}`);
+    }
+});
+
+test("QUA-283 : GitHub balisé, étapes du projet dans checks et dans le job des tranches, une étape du kit retouchée : replacées avant ou après les contrôles, dans leur job, rejeu sans effet", () => {
+  for (const version of BALISEES) {
+    let texte = balisee(version, "github");
+    texte = inserer(texte, /- name: Play the slice/, [...PREPARER, ...SECRETE]);
+    texte = inserer(texte, /^ {2}# The job the branch protection requires/, PUBLIER);
+    texte = inserer(texte, /# Without gitleaks the secrets check/, PREPARER);
+    texte = inserer(texte, /# drwil-project-begin steps/, PUBLIER);
+    // Retouche d'étapes du kit : `cache: npm`, et un envoi d'artefact réglé autrement.
+    texte = texte.replaceAll(/node-version: 24/g, "node-version: 22").replace("overwrite: true", "overwrite: false");
+    const r = placer("github", texte);
+    let attendu = avantFin(gabaritDe("github"), "shard-setup", [...PREPARER, ...SECRETE]);
+    attendu = avantFin(attendu, "shard-steps", PUBLIER);
+    attendu = avantFin(avantFin(attendu, "setup", garde(PREPARER)), "steps", garde(PUBLIER));
+    assert.equal(r.content, attendu, version);
+    assert.deepEqual(r.moved, [
+      "step Préparer (npm)",
+      "step Publier",
+      "step Préparer (npm)",
+      "step actions/setup-python@v5",
+      "step Publier",
+    ]);
+    assert.equal(placer("github", r.content).content, r.content, "rejeu sans effet");
+  }
+});
+
+test("QUA-283 : GitHub balisé, au doute l'étape n'est pas replacée : étape du kit renommée, action du kit retouchée ; une seconde action semblable est au projet", () => {
+  const ancien = balisee("v0.11.1", "github");
+  assert.deepEqual(placer("github", ancien.replace("- name: Play the slice", "- name: Jouer la tranche")).moved, []);
+  // Sans nom, `upload-artifact` est aussi une étape du kit : retouchée, elle revient au gabarit ; en plus de celle du kit, elle est au projet.
+  assert.deepEqual(placer("github", ancien.replace("path: .drwil/evidence/shards,", "path: ailleurs,")).moved, []);
+  const seconde = ["      - uses: actions/upload-artifact@v4", "        with: { name: captures, path: captures }"];
+  const r = placer("github", inserer(ancien, /^ {2}# The job the branch protection requires/, seconde));
+  assert.deepEqual(zone(r.content, "shard-steps"), seconde);
+  // Sans nom ni action : la commande seule est au projet.
+  const nue = placer("github", inserer(ancien, /- name: Play the slice/, ["      - run: npm ci"]));
+  assert.deepEqual(zone(nue.content, "shard-setup"), ["      - run: npm ci"]);
+  // Une étape qui suit déjà le saut du plan est gardée telle quelle, sans conseiller de l'y ajouter.
+  const suit = ["      - name: Préparer", "        if: needs.plan.outputs.skip != 'true'", "        run: npm ci"];
+  const deja = placer("github", inserer(ancien, /# Without gitleaks the secrets check/, suit));
+  assert.deepEqual([zone(deja.content, "setup"), deja.unguarded], [suit, undefined]);
+  // Un job du kit sans zone (le plan) : comme avant, la mise à jour nomme ce qu'elle remplace.
+  assert.deepEqual(placer("github", inserer(ancien, /- name: Plan the slices/, ["      - run: npm ci"])).moved, []);
+});
+
+test("QUA-283 : GitLab balisé, une ligne du projet dans le script d'un job du kit intact est replacée ; job retouché : comme avant", () => {
+  for (const version of BALISEES) {
+    const texte = inserer(balisee(version, "gitlab"), /# drwil-project-begin steps/, ["    - npm run e2e"]);
+    const r = placer("gitlab", texte);
+    assert.equal(r.content, avantFinSteps(gabaritDe("gitlab"), ["    - npm run e2e"]), version);
+    assert.deepEqual(r.moved, ["step npm run e2e"]);
+    const retouche = texte.replace(
+      " node .githooks/run-checks.mjs --aggregate-shards",
+      " node .githooks/run-checks.mjs --verbose --aggregate-shards",
+    );
+    assert.notEqual(retouche, texte);
+    assert.deepEqual(placer("gitlab", retouche).moved, []);
+  }
+});
+
+test("QUA-283 : la mise à jour dit les étapes replacées et ne les compte plus parmi les lignes perdues", async () => {
+  const dir = await projetCi("github");
+  const chemin = join(dir, FICHIER_CI.github);
+  writeFileSync(chemin, inserer(balisee("v0.11.3", "github"), /- name: Restore the gitleaks archive/, PREPARER));
+  const sortie = await sortieDe(() => init({ lang: "fr", targetDir: dir, name: "demo", git: false, ci: "github", tools: "claude" }));
+  assert.match(sortie, /replacé\(s\) dans la zone du projet : step Préparer \(npm\)\./);
+  assert.doesNotMatch(sortie, /réécrit hors[^\n]*Préparer/);
 });

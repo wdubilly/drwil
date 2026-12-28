@@ -1,0 +1,27 @@
+{
+  "version": 4,
+  "contract": "QUA-218",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-28T07:16:49.706Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Section relue par l'agent : inchangée par ce chantier, le reste d'INSTALL.md change",
+  "fingerprint": "e54acea5a582526b07354ab6f1bdc727c53036871b343decfda575a171fed733",
+  "proof": {},
+  "covers": [
+    "INSTALL.md"
+  ],
+  "coverage": {
+    "INSTALL.md": "9df3c0ed188197cecdd74f481ccec20722b807b02b52b7b503d1d8eac999a763"
+  },
+  "commit": "44c12b9532560289385c69aae5cb21da9b796e6e",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01AjKPMv8psfHshfE3gt3EeH",
+    "askedAt": "2026-12-28T07:16:02.134Z"
+  }
+}

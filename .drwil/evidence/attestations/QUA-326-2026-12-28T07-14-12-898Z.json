@@ -1,0 +1,33 @@
+{
+  "version": 4,
+  "contract": "QUA-326",
+  "status": "ATTESTED",
+  "attestedAt": "2026-12-28T07:14:12.898Z",
+  "actor": {
+    "name": "Claude",
+    "source": "git config user.name, déclaratif"
+  },
+  "note": "Par l'agent, sur copies : à neuf et depuis 0.11.3, commits faits, CI gardée",
+  "fingerprint": "04f32a9630436c33e0c10218918cf2b3053638f3bf4d0eaf36846eb327d6a960",
+  "proof": {},
+  "covers": [
+    "packages/drwil/src/kit-install.ts",
+    "packages/drwil/src/kit-update.ts",
+    "packages/drwil/src/ci-zone-move.ts",
+    ".githooks/run-checks-kit.mjs"
+  ],
+  "coverage": {
+    ".githooks/run-checks-kit.mjs": "64d1c43e364ce8d9efd921aa528da9c9f36e755b65c5c68878d5246a9d40f7ae",
+    "packages/drwil/src/ci-zone-move.ts": "0ef4dcf69d0f1326285d7231b2c1990caf2ddc4756afb56d4488c647bb390d21",
+    "packages/drwil/src/kit-install.ts": "5ffe89c9f041080a935fe9138b72fc8fa6f8de5f5fac5ce6b6fdf67c9c348362",
+    "packages/drwil/src/kit-update.ts": "ff2f87defc7f6208dee84d15bd73a55d262a932e4007dba4c773fc0d309791b6"
+  },
+  "commit": "44c12b9532560289385c69aae5cb21da9b796e6e",
+  "automated": [],
+  "origin": {
+    "source": "claude-poll",
+    "sessionId": "02acf62c-716d-5d4f-a647-fba128db97b0",
+    "toolUseId": "toolu_01HLVKWwyeYjkDqsRWzhvntg",
+    "askedAt": "2026-12-28T07:14:12.645Z"
+  }
+}

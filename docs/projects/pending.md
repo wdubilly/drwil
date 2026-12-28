@@ -132,12 +132,18 @@ d'un outil) la dit dans son statut.
   blocage constaté. Dans l'ordre : le trailer avec un git ancien (fait le 2026-12-25, PR #499), les PR sans attente de
   macOS, le paquet joint à la release, la fusion en session cloud ; les réouvertures sur CI
   rouge évitables ; le contrôle « rien n'est affaibli » qui vaut accord, avec les limites classées par lien et la
-  relecture critique ; le tri des attestations manuelles ; puis `transitions: agent` à décider. Les volets sans fiche
-  sont à cadrer. Proposition de mesure : dix chantiers à risque faible ou moyen d'affilée, sans geste humain ni défaut
-  découvert après coup.
-- **0.11.5** (2026-12-25) : ce que la 0.11.4 ne garde plus, dans l'ordre de la section « Fiches cadrées » : d'abord les
-  retours d'un projet adoptant, puis les fiches reportées de la 0.11.2. Une mention plus ancienne « 0.11.3 » ou « 0.11.4 »
-  dans l'une de ces fiches désigne cette version ; l'étiquette de l'index fait foi.
+  relecture critique ; le tri des attestations manuelles ; puis `transitions: agent` à décider. Décidé le 2026-12-27 :
+  les volets sans fiche sont reportés (0.11.5 et 0.11.7, ci-dessous). Proposition de mesure : dix chantiers à risque
+  faible ou moyen d'affilée, sans geste humain ni défaut découvert après coup.
+- **0.11.5, du cadrage à une application qui marche** (décidée le 2026-12-27 par le demandeur), dans cet ordre : les
+  réouvertures sur CI rouge évitables (volet 1 de `docs/intentions/full-ia-sans-perte.md`, à cadrer), la fiche
+  permanente gardée à la clôture, le groupement de `doctor`, puis la séance de cadrage complète et le pilote
+  (`docs/intentions/du-cadrage-a-l-appli.md`, à cadrer). Si le pilote traîne, les trois premiers se publient sans lui.
+- **0.11.6** (décidée le 2026-12-27) : ce que le pilote aura révélé, la preuve GitLab, l'index par fiche, et la décision
+  sur les sous-agents de chantier (avec la note du 2026-12-27 sur la nouvelle session).
+- **0.11.7** (décidée le 2026-12-27) : le reste de l'ancienne 0.11.5, puis les volets 2 et 3 du full IA (contrôle « rien
+  n'est affaibli », tri des attestations manuelles) et la décision `transitions: agent`. Une mention de version plus
+  ancienne dans l'une de ces fiches ne fait pas foi : l'étiquette de l'index tranche.
 - **0.12.0, gouvernance crédible, et la campagne du mini-banc** (critères de décision écrits le 2026-11-09 dans `docs/intentions/campagne-mini-banc.md`, à insérer au protocole ; essai réel, budget et 12 passages : gestes humains) : attestation authentifiée, contrôle sauté dit « non exécuté », contournements
   restants, clôture sans CI verte, pre-push, contrats à aligner, premier commit du kit, garanties ; les trois fiches reportées (hook commit-msg, gitleaks, ordre du sondage) ; petites hygiènes.
 - **0.13.0, adoption, clôture et parallèle** : `init` sur projet réel, stack élargie, contrat modifiable par commande,
@@ -149,12 +155,10 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [IA] [P0] (0.11.4) Installer, relancer et mettre à jour drwil sans contournement : `package.json`, réglages gardés, carte ;
-  prêt, D1 à D4 tranchés (cadré le 2026-12-27) — `docs/projects/installer-et-mettre-a-jour-sans-contournement.md`.
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 
-- [ ] [décision] (0.11.5) Un run de CI annulé ne compte jamais comme un `checks` réussi, cas sans tranches à trancher
+- [ ] [décision] (0.11.7) Un run de CI annulé ne compte jamais comme un `checks` réussi, cas sans tranches à trancher
   (notée le 2026-12-08, reportée de la 0.11.3 le 2026-12-10) — `docs/intentions/ci-checks-annule.md`.
 
 - [ ] [IA] [P0] (0.11.5) `drwil doctor` ne propose aucune ligne de groupement qui ferait perdre une partie d'une
@@ -163,9 +167,9 @@ d'un outil) la dit dans son statut.
 
 - [ ] [IA] [P0] (0.11.5) La clôture ne supprime jamais la fiche permanente d'entretien courant ; prêt,
   P1 à P4 tranchés (cadré le 2026-11-26) — `docs/projects/cloture-fiche-permanente.md`.
-- [ ] [IA] [P0] (0.11.5) La CI GitLab dit pourquoi une preuve ou des verdicts ne sont pas repris ; prêt, cause non
+- [ ] [IA] [P0] (0.11.6) La CI GitLab dit pourquoi une preuve ou des verdicts ne sont pas repris ; prêt, cause non
   établie (cadré le 2026-11-26) — `docs/projects/preuve-gitlab-non-reprise.md`.
-- [ ] [IA] [P1] (0.11.5) La CI GitLab ne démarre pas de job de tranche inutile ; à affiner, mécanisme à essayer
+- [ ] [IA] [P1] (0.11.7) La CI GitLab ne démarre pas de job de tranche inutile ; à affiner, mécanisme à essayer
   (cadré le 2026-11-26) — `docs/projects/tranches-gitlab-a-vide.md`.
 - [ ] [décision] La CI GitLab reprend la preuve de la branche fusionnée : correctif décidé après la mesure sur un vrai
   pipeline (notée le 2026-11-26) — `docs/intentions/correctif-preuve-gitlab.md`.
@@ -185,8 +189,8 @@ d'un outil) la dit dans son statut.
 
 ### Expérience au quotidien
 
-- [ ] [IA] [P0] (0.11.5) Un fichier d'index par fiche, sans conflit sur l'index commun (cadré le 2026-11-12) — `docs/projects/index-par-fiche.md`.
-- [ ] [IA] [P1] (0.11.5) Une fusion automatique qui n'est plus programmée est dite par `pr-watch`, avec la commande
+- [ ] [IA] [P0] (0.11.6) Un fichier d'index par fiche, sans conflit sur l'index commun (cadré le 2026-11-12) — `docs/projects/index-par-fiche.md`.
+- [ ] [IA] [P1] (0.11.7) Une fusion automatique qui n'est plus programmée est dite par `pr-watch`, avec la commande
   `merge-auto` à relancer ; après l'attente de fusion (cadré le 2026-11-15) —
   `docs/projects/fusion-auto-perdue-signalee.md`.
 - [ ] [IA] [P1] (0.12.0) Retirer le hook commit-msg et son refus « Co-Authored-By » (cadré le
@@ -197,21 +201,21 @@ d'un outil) la dit dans son statut.
 
 ### Vitesse
 
-- [ ] [IA] [P1] (0.11.5) Les rejeux d'une clôture sont mesurés et le pre-push juge le commit réellement poussé ; prêt,
+- [ ] [IA] [P1] (0.11.7) Les rejeux d'une clôture sont mesurés et le pre-push juge le commit réellement poussé ; prêt,
   D1 à D3 tranchées (cadré le 2026-11-11) — `docs/projects/preuves-fiables-rejeux-mesures.md`.
-- [ ] [IA] [P1] (0.11.5) Le temps passé dans les contrôles d'un chantier est journalisé à la clôture, dans
+- [ ] [IA] [P1] (0.11.7) Le temps passé dans les contrôles d'un chantier est journalisé à la clôture, dans
   `.drwil/usage.jsonl`, et livré aux projets ; prêt, D1 à D3 tranchées (cadré le 2026-11-11) —
   `docs/projects/temps-des-controles-journalise.md`.
 
 ### Fiabilité
 
-- [ ] [IA] [P1] (0.11.5) La clôture rattache sa preuve à l'entrée du journal écrite sur la branche, refusée sans
+- [ ] [IA] [P1] (0.11.7) La clôture rattache sa preuve à l'entrée du journal écrite sur la branche, refusée sans
   entrée reconnue ; plus d'entrée réduite au renvoi (cadré le 2026-11-17) — `docs/projects/journal-sans-entree-vide.md`.
-- [ ] [IA] [P1] (0.11.5) Durcissements de l'audit du 2026-11-12 : préfixes de code, preuve de file protégée,
+- [ ] [IA] [P1] (0.11.7) Durcissements de l'audit du 2026-11-12 : préfixes de code, preuve de file protégée,
   recette d'audit, jeton GitLab (cadré le 2026-11-13) — `docs/projects/durcissements-audit-2026-11-12.md`.
-- [ ] [IA] [P1] (0.11.5) Une fiche P0 passe d'abord une analyse d'urgence (cadré le 2026-11-12) —
+- [ ] [IA] [P1] (0.11.7) Une fiche P0 passe d'abord une analyse d'urgence (cadré le 2026-11-12) —
   `docs/projects/analyse-d-urgence-des-fiches.md`.
-- [ ] [IA] [P0] (0.11.5) Un chantier se mène dans la session principale, sans sous-agent : à affiner, attend la
+- [ ] [IA] [P0] (0.11.6) Un chantier se mène dans la session principale, sans sous-agent : à affiner, attend la
   mesure de cout-par-activite (cadré le 2026-11-12, suspendu le 2026-11-13) —
   `docs/projects/fin-des-sous-agents-de-chantier.md`.
 
@@ -295,7 +299,7 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
   `docs/intentions/sondage-worktree-copilot-cli.md` (partie « ex-sondages-lus-sous-copilot-cli »).
 - [ ] [décision] Retirer le protocole d'attestation à nonce de Copilot CLI, devenu inutile (noté en intention le
   2026-11-19, limite du chantier gestes-humains-depuis-le-chat) — `docs/intentions/retrait-nonce-copilot.md`.
-- [ ] [décision] [P1] (0.11.5) Un gain fait pour le dépôt est pesé pour le livrable : critère à ajouter à QUA-018, et
+- [ ] [décision] [P1] (0.11.7) Un gain fait pour le dépôt est pesé pour le livrable : critère à ajouter à QUA-018, et
   cinq gains non reportés à trier (audit des dépendances, YAML de la CI, inventaire des attestations, analyse
   statique, matrice multi-OS) (noté le 2026-11-19) — `docs/intentions/qua-018-gain-non-reporte.md`.
 - [ ] [décision] [P1] (0.12.0) Un contrôle exigé sauté (job de la forge, branche principale déjà prouvée) se dit
@@ -318,7 +322,7 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 - [ ] [décision] (0.12.0) Comprendre l'échec intermittent de la couverture des hooks
   (QUA-004) vu deux fois sous charge parallèle, jamais reproduit seul —
   `docs/intentions/couverture-paquet-100.md` (partie « ex-couverture-hooks-intermittente »).
-- [ ] [décision] (0.11.5) Surveiller qu'un contrôle ne lit que ses `paths` (reprise
+- [ ] [décision] (0.11.7) Surveiller qu'un contrôle ne lit que ses `paths` (reprise
   par contrôle, QUA-141) —
   `docs/intentions/reprise-par-controle-limites.md`.
 - [ ] [décision] (0.12.0) Les tests qui laissent des fichiers dans leur dossier
@@ -429,7 +433,7 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 
 ### Fluidité et relecture
 
-- [ ] [décision] [P0] (0.11.4) Full IA sans perte de qualité, objectif de la 0.11.4 : retirer d'abord les arrêts mesurés au journal (16 réouvertures
+- [ ] [décision] [P0] (0.11.5) Full IA sans perte de qualité, volet 1 en 0.11.5, volets 2 et 3 en 0.11.7 : retirer d'abord les arrêts mesurés au journal (16 réouvertures
   sur CI rouge en tête), puis un contrôle « rien n'est affaibli » qui vaut accord, puis le tri des contrats « Manuel »
   (demande du 2026-12-08) — `docs/intentions/full-ia-sans-perte.md`.
 - [ ] [décision] [P1] Lancer les fiches d'un thème depuis `/drwil-start` : ne proposer que ce thème, et le mettre
@@ -509,6 +513,8 @@ drwil qui fera tourner la fabrique, et la fabrique a besoin de ses chiffres.
 
 ### Produit, quand tout est opérationnel
 
+- [ ] [décision] [P0] (0.11.5) Du cadrage complet à une application qui marche, d'un seul lancement, éprouvé par un
+  pilote réel que le demandeur garde — `docs/intentions/du-cadrage-a-l-appli.md`.
 - [ ] [décision] [P2] (0.14.0) Publication npm du kit, avec une porte avant
   `npm publish` (v1:HOOK-013, v1:REL-006, v1:PKG-010) ; tranche aussi la
   question 3 du catalogue, reportée ici le 2026-10-13 —

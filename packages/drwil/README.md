@@ -35,8 +35,6 @@ a part that only a human can judge stays `MANUAL` until they attest it.*
 
 ```bash
 npm install -D https://github.com/wdubilly/drwil/releases/download/v<version>/drwil-<version>.tgz
-# first install in a repository that already has commits only (`init` refuses a dirty tree; git-ignore node_modules/):
-git add package.json package-lock.json && git commit -m "Add drwil"
 npx drwil init       # new or existing project; asks which AI tools you use (without a terminal: --tools claude,codex…)
 npx drwil verify     # without a CI: VERIFY ERROR, expected — `npx drwil init --ci github` declares one
 ```
@@ -45,8 +43,9 @@ npx drwil verify     # without a CI: VERIFY ERROR, expected — `npx drwil init 
 [https://github.com/wdubilly/drwil/releases/latest](https://github.com/wdubilly/drwil/releases/latest) (never a
 pre-release; the tarball is attached to it). The tarball is installed
 from the GitHub release URL: nothing is downloaded into the project. To upgrade, run the same command with the new release's
-URL, then `git stash`, `npx drwil init` and `git stash pop` (the scope gate
-refuses `package.json` outside a workstream); an old `drwil-*.tgz` left by a previous install can be deleted.
+URL, then `npx drwil init`: it commits `package.json` and `package-lock.json` with the kit, as on a first install, when
+nothing but drwil changes in them (from 0.11.3 or earlier, it leaves them modified this one time and says why; with
+pnpm or yarn, it refuses a modified lock file and gives the commands to run); an old `drwil-*.tgz` left by a previous install can be deleted.
 
 After `init`, restart your agent's session: Claude Code loads its hooks when
 a session starts. Prerequisites, recommendations (session restart, branch
@@ -364,10 +363,11 @@ A single command for every case:
   `Drwil-Kit-Update`, recognised by the scope gate through the kit
   manifest), with the same refusals before writing as an update (dirty
   tree, no git identity, main branch behind the remote, branch already
-  present); merge it through a pull request.
+  present); merge it through a pull request. Run again before that merge,
+  `init` goes on on the current branch, settings kept.
   `/drwil-adopt` then builds the map `docs/architecture.md` from the real
   code; drwil keeps it current (the `architecture-map` check reports a
-  code folder it does not cite).
+  code folder it does not cite, unless it holds only files of the kit).
   When a file you already have lacks what drwil needs, `init` adds only
   that, and says so (`--dry-run` shows it first):
   - `.gitignore`, `CLAUDE.md`, `GEMINI.md`, Copilot and Cursor
@@ -384,7 +384,9 @@ A single command for every case:
   already there, is kept: `init` writes the kit's
   part and moves every job (and GitLab stage) that is not the kit's into a
   project zone (`# drwil-project-begin` / `# drwil-project-end`), naming
-  what it moved; nothing of yours is lost, at installation as at update. A
+  what it moved, at installation as at update. Steps you added inside the
+  kit's `checks` or `shards` job are moved to that job's zones; a kit step you
+  edited goes back to the kit's version. A
   global key you and the kit both define differently (GitLab `workflow`,
   `default`, `variables`, `include`; GitHub `on`, `env`, `permissions`)
   leaves the file as it is, the key named with what to do.
@@ -403,7 +405,8 @@ A single command for every case:
   update itself, on a `workstream/kit-update` branch cut from the main branch
   (trailer `Drwil-Kit-Update`, accepted by the scope gate only for the files of
   the kit manifest), so a project in SCOPING is not blocked by its own update.
-  It refuses, before writing anything and saying what to do, on a dirty tree,
+  It refuses, before writing anything and saying what to do, on a dirty tree
+  (`package.json` and `package-lock.json` where only drwil changes apart),
   without a git identity, or when the main branch is behind the remote; it ends
   by saying what it did, what is left to decide and the next command. The
   commit `init` makes (installation or update) has no time limit and shows
@@ -683,7 +686,9 @@ npx drwil uninstall --yes    # actually removes the files
 Driven by the installed-files manifest, so it only removes what the kit
 itself installed. Never touches `docs/projects/`, `docs/intentions/`, or
 `docs/recipes/` — your project's decisions and history are never
-deleted automatically. The local governance state,
+deleted automatically. The kit's CI file is kept and named when your
+own jobs or steps are in its project zones: remove the kit's jobs from it
+by hand, since the scripts they call are gone. The local governance state,
 `.drwil/state.json` (if present, git-ignored), is listed too, and deleted only with `--yes`. What `init`
 added to your own files is removed the same way: the `drwil` blocks, and
 the kit's hooks in `.claude/settings.json` (their scripts are gone); the
@@ -702,7 +707,7 @@ npm install && npm run build
 npm pack                 # produces drwil-<version>.tgz
 cd /path/to/your/project # `init` writes in the current directory
 npm install -D /path/to/drwil/packages/drwil/drwil-<version>.tgz
-npx drwil init --name "MyProject"   # commit package.json first if the repository already has commits
+npx drwil init --name "MyProject"
 ```
 
 ## CLI reference

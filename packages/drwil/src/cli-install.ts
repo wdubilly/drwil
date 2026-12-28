@@ -148,7 +148,7 @@ export function registerInstall(program: Command): void {
     .action(async (opts) => {
       try {
         const T = texts();
-        const { removed, modified, cleaned } = await uninstall({ targetDir: process.cwd(), dryRun: !opts.yes });
+        const { removed, modified, project, cleaned } = await uninstall({ targetDir: process.cwd(), dryRun: !opts.yes });
         if (!removed.length && !cleaned.length) console.log(T.nothingToRemove);
         else if (removed.length) {
           console.log(opts.yes ? T.removed : T.wouldRemove);
@@ -161,6 +161,10 @@ export function registerInstall(program: Command): void {
         if (modified.length) {
           console.log(T.modified);
           for (const r of modified) console.log(`  - ${r}`);
+        }
+        if (project.length) {
+          console.log(T.projectCi);
+          for (const r of project) console.log(`  - ${r}`);
         }
       } catch (e) {
         console.error(`✗ ${(e as Error).message}`);

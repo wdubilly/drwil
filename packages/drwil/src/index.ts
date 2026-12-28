@@ -128,7 +128,8 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   const flagged: string[] = [];
   const manifest: Record<string, string> = {};
   const expected: string[] = [];
-  await scaffold(r, { shouldOverwrite, held, drifted: flagged, manifest, expected, ci: { lang: r.lang, commit: update ?? undefined } });
+  const commit = update?.main ? { branch: update.branch, main: update.main } : undefined;
+  await scaffold(r, { shouldOverwrite, held, drifted: flagged, manifest, expected, ci: { lang: r.lang, commit } });
   const drifted = flagged.filter((f) => !isProjectFile(f));
   const completed: Record<string, string> = {};
   const { added } = await complete(r, { manifest, previous, completed, committed: update !== null });

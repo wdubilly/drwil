@@ -148,6 +148,7 @@ files:
   - .githooks/doc-coherence-texts.mjs
   - .githooks/scope-gate-kit.mjs
   - .githooks/scope-gate-merge.mjs
+  - .githooks/scope-gate-package.mjs
   - .githooks/scope-gate-texts.mjs
   - .githooks/scope-derived.mjs
   - .githooks/contracts-validate.mjs
@@ -251,7 +252,8 @@ les déclarations des autres porte `readsChecks: true` et garde le fichier entie
 l'empreinte de l'arbre entier. Son marqueur `FINGERPRINT_SCHEME`, comparé par la mise à jour, fait annoncer la
 première passe complète ; `drwil doctor` signale un kit antérieur (`staleFingerprints`, `packages/drwil/src/doctor-checks.ts`). `kitPaths` (`.githooks/scope-gate-kit.mjs`) calcule les chemins des contrôles que le kit
 génère (paire de couverture, `e2e`) au lieu de `["**"]` ; la CLI l'importe, si bien que la mise à jour, `doctor --fix`
-et la barrière de périmètre calculent les mêmes chemins. `.githooks/format-staged.mjs`, lancé par
+et la barrière de périmètre calculent les mêmes chemins. De même, `.githooks/scope-gate-package.mjs` juge `package.json`
+et `package-lock.json` dans le commit du kit, et `init` l'importe pour refuser avant d'écrire. `.githooks/format-staged.mjs`, lancé par
 `.githooks/pre-commit` avant les contrôles, juge le formatage des fichiers indexés quand la clé `format` est déclarée,
 sans rien réécrire. Propres au dépôt : `outils/recette-adoptant.mjs` rejoue une mise à jour réelle sur des copies
 d'adoptants, `outils/verifier-recette-reelle.mjs` rappelle, sans bloquer, une fiche d'installation sans recette réelle

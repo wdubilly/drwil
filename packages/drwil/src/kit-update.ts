@@ -9,7 +9,10 @@ import { readInstall, readManifest } from "./manifest.js";
 import { readConfig } from "./config.js";
 import { shardsPoints } from "./doctor-shards.js";
 import { staleFingerprints } from "./doctor-checks.js";
+import { COMPLETED_PATH } from "./manifest-completed.js";
 import { repathConfig } from "./guarantees-e2e-tools.js";
+import { cutBranch, firstLines, run, tryGit } from "./kit-update-branch.js";
+import { stageKit, twoPassesNotice } from "./kit-update-package.js";
 
 export const UPDATE_BRANCH = "workstream/kit-update";
 /** Trailer et variable que la barrière de périmètre reconnaît (scope-gate-kit.mjs, livré par le gabarit). */
@@ -21,9 +24,12 @@ export type KitTexts = (typeof TEXTS)["en"];
 
 export interface UpdatePlan {
   branch: string;
-  main: string;
-  /** Branche sur laquelle l'utilisateur se trouvait, où revenir si rien ne change. */
+  /** Null: no main branch yet, `init` goes on on the installation of a new repository (kit-install.ts). */
+  main: string | null;
+  /** Branche sur laquelle l'utilisateur se trouvait, où revenir si rien ne change ; `branch` elle-même : `init` y continue. */
   from: string;
+  /** `package.json` and its lock file when `npm install -D drwil` modified them: they go with the kit (kit-update-package.ts). */
+  carried: string[];
   previousVersion: string | null;
   /** QUA-141: the installed engine predates this kit's per-check fingerprint: the first pass after the update replays every check. */
   firstFullPass?: boolean;
@@ -33,8 +39,7 @@ export interface UpdatePlan {
 
 const TEXTS = {
   fr: {
-    dirty:
-      "Mise à jour refusée, rien n'a été modifié : l'arbre de travail n'est pas propre ({0}). Commiter ou remiser ces changements (`git stash`), puis relancer `npx drwil init`.",
+    refused: "Mise à jour refusée, rien n'a été modifié",
     identity:
       "Mise à jour refusée, rien n'a été modifié : aucune identité git pour commiter la mise à jour. Régler `git config user.name` et `git config user.email`, puis relancer `npx drwil init`.",
     behind:
@@ -57,8 +62,7 @@ const TEXTS = {
     shards: "Reste à décider : {0} — {1}. La mise à jour n'y écrit rien : lancer `npx drwil doctor --fix`.",
   },
   en: {
-    dirty:
-      "Update refused, nothing was changed: the working tree is not clean ({0}). Commit or stash those changes (`git stash`), then run `npx drwil init` again.",
+    refused: "Update refused, nothing was changed",
     identity:
       "Update refused, nothing was changed: no git identity to commit the update. Set `git config user.name` and `git config user.email`, then run `npx drwil init` again.",
     behind:
@@ -81,66 +85,6 @@ const TEXTS = {
   },
 };
 
-const run = (dir: string, args: string[]): string =>
-  execFileSync("git", args, { cwd: dir, stdio: "pipe", timeout: 60_000 }).toString().trim();
-const ok = (dir: string, args: string[]): boolean => {
-  try {
-    run(dir, args);
-    return true;
-  } catch {
-    return false;
-  }
-};
-const firstLines = (e: unknown): string =>
-  String((e as { stderr?: Buffer }).stderr?.toString() || (e as Error).message)
-    .trim()
-    .split("\n")
-    .slice(0, 4)
-    .join(" | ");
-
-function mainBranch(dir: string): string | null {
-  try {
-    const origin = run(dir, ["symbolic-ref", "--quiet", "refs/remotes/origin/HEAD"]).replace("refs/remotes/origin/", "");
-    if (origin && ok(dir, ["rev-parse", "--verify", "--quiet", `refs/heads/${origin}`])) return origin;
-  } catch {}
-  return ["master", "main"].find((b) => ok(dir, ["rev-parse", "--verify", "--quiet", `refs/heads/${b}`])) ?? null;
-}
-
-/**
- * Before anything is written: refuses (an Error that says what to do) when the kit could not be committed cleanly
- * on `branch`, otherwise cuts it from the project's main branch. Null: no commit to make (no commit yet, no main
- * branch), the kit then stays in the working tree as it always did. Shared by the update and the installation.
- */
-export function cutBranch(dir: string, branch: string, T: KitTexts): Pick<UpdatePlan, "branch" | "main" | "from"> | null {
-  if (!ok(dir, ["rev-parse", "--verify", "--quiet", "HEAD"])) return null;
-  const main = mainBranch(dir);
-  if (!main) {
-    console.warn(T.noMain);
-    return null;
-  }
-  const dirty = run(dir, ["status", "--porcelain"]);
-  if (dirty) throw new Error(fill(T.dirty, `${dirty.split("\n").length} chemin(s)`));
-  if (!ok(dir, ["var", "GIT_COMMITTER_IDENT"]) || !ok(dir, ["var", "GIT_AUTHOR_IDENT"])) throw new Error(T.identity);
-  // The remote is only read here; bringing the main branch up to date stays the human's gesture.
-  if (ok(dir, ["remote", "get-url", "origin"])) ok(dir, ["fetch", "--quiet", "origin"]);
-  if (
-    ok(dir, ["rev-parse", "--verify", "--quiet", `refs/remotes/origin/${main}`]) &&
-    !ok(dir, ["merge-base", "--is-ancestor", `origin/${main}`, main])
-  )
-    throw new Error(fill(T.behind, main));
-  if (ok(dir, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`])) throw new Error(fill(T.exists, branch));
-  let from = main;
-  try {
-    from = run(dir, ["symbolic-ref", "--quiet", "--short", "HEAD"]) || main;
-  } catch {} // HEAD détachée : retour sur la branche principale.
-  try {
-    run(dir, ["checkout", "--quiet", "-b", branch, main]);
-  } catch (e) {
-    throw new Error(fill(T.checkout, branch, firstLines(e)));
-  }
-  return { branch, main, from };
-}
-
 /** QUA-141: an update only (the installation has no verdicts recorded yet), hence not in KitTexts. */
 const FIRST_FULL_PASS: Record<MessageLang, string> = {
   fr: "Première passe complète, puis reprise des verdicts : l'empreinte de chaque contrôle a changé de calcul, la prochaine passe rejoue donc tous les contrôles une fois — ce n'est pas une régression.",
@@ -150,7 +94,7 @@ const FIRST_FULL_PASS: Record<MessageLang, string> = {
 /** An update of an equipped project (a manifest) in a git repository; a first install is prepared by kit-install.ts. */
 export function prepareUpdate(dir: string): UpdatePlan | null {
   if (!existsSync(join(dir, ".git")) || !Object.keys(readManifest(dir)).length) return null;
-  const cut = cutBranch(dir, UPDATE_BRANCH, TEXTS[projectLang(dir)]);
+  const cut = cutBranch(dir, UPDATE_BRANCH, TEXTS[projectLang(dir)], projectLang(dir));
   const previousVersion = readInstall(dir)?.version ?? null;
   const subject = (lang: MessageLang, version: string) =>
     `${lang === "fr" ? "Mise à jour du kit drwil" : "Update the drwil kit"}: ${previousVersion ?? "?"} → ${version}`;
@@ -161,17 +105,27 @@ export function prepareUpdate(dir: string): UpdatePlan | null {
 /** Commits the kit on its branch (hooks included, the scope gate recognises it by its manifest), then says what was done. */
 export function finishUpdate(dir: string, lang: MessageLang, plan: UpdatePlan, version: string, drifted: number): void {
   const T = plan.texts[lang];
-  run(dir, ["add", "-A"]);
-  repathConfig(dir, lang); // QUA-141: computed on what the commit holds, as the scope gate recomputes them (QUA-238).
-  const changed = run(dir, ["status", "--porcelain", "-uall"]);
-  if (!changed) {
-    run(dir, ["checkout", "--quiet", plan.from]);
-    run(dir, ["branch", "-D", plan.branch]);
+  const left = stageKit(dir, plan.carried, lang).held;
+  // QUA-141: computed on what the commit holds, as the scope gate recomputes them (QUA-238); a new file left out of it would
+  // be counted here and not by the gate: the next update rewrites them.
+  if (left.every((f) => tryGit(dir, ["cat-file", "-e", `HEAD:${f}`]) !== null)) repathConfig(dir, lang);
+  const { held, notice } = stageKit(dir, plan.carried, lang);
+  const changed = run(dir, ["diff", "--cached", "--name-status"]);
+  // The note of the files the last pass completed (QUA-244), dropped by this one, is not worth a commit alone.
+  if (!changed || changed === `D\t${COMPLETED_PATH}`) {
+    // Never the files left out of the commit: the user's own change would be lost.
+    run(dir, ["checkout", "--quiet", "HEAD", "--", ".", ...held.map((f) => `:(exclude)${f}`)]);
+    // An installation not merged yet, continued on its own branch (QUA-206): nothing to go back to, nothing to delete.
+    if (plan.from !== plan.branch) {
+      run(dir, ["checkout", "--quiet", plan.from]);
+      run(dir, ["branch", "-D", plan.branch]);
+    }
     console.log(fill(T.upToDate, plan.from));
+    if (notice) console.log(notice);
     return;
   }
+  const twoPasses = plan.main && twoPassesNotice(dir, plan.main, plan.branch, lang);
   try {
-    run(dir, ["add", "-A"]);
     console.log(T.committing);
     // No time limit (QUA-237): the project's hooks may take minutes; their output is shown as they run.
     execFileSync("git", ["commit", "--quiet", "-m", plan.subject(lang, version), "-m", `${TRAILER}: ${version}`], {
@@ -180,9 +134,12 @@ export function finishUpdate(dir: string, lang: MessageLang, plan: UpdatePlan, v
       env: { ...process.env, [ENV]: version },
     });
     console.log(fill(T.committed, version, plan.branch, plan.main, changed.split("\n").length));
+    if (notice && !held.length) console.log(notice);
   } catch (e) {
     console.warn(fill(T.notCommitted, plan.branch, firstLines(e)));
   }
+  if (held.length) console.log(notice);
+  if (twoPasses) console.log(twoPasses);
   // Never written here: the scope gate (QUA-238) admits a changed check's `paths` only; `doctor --fix` sets the shards.
   for (const p of shardsPoints(dir, readConfig(dir)?.checks, lang)) console.log(fill(T.shards, p.label, p.detail));
   const hooks = hooksPath(dir);

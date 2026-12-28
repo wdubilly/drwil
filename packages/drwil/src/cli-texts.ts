@@ -8,6 +8,8 @@ export const TEXTS = {
     removed: "Fichiers supprimés :",
     wouldRemove: "Fichiers qui seraient supprimés (--yes pour confirmer) :",
     modified: "Modifiés depuis l'installation, non supprimés :",
+    projectCi:
+      "Gardé, vos propres jobs ou étapes y sont (retirer à la main les jobs du kit : ils appellent des scripts qui partent avec lui, et échoueraient) :",
     cleaned: "Ajouts drwil retirés de ces fichiers du projet :",
     wouldClean: "Ajouts drwil qui seraient retirés de ces fichiers du projet :",
     toolsRequired: "choix des outils IA requis : relancer avec --tools <liste> parmi {0}, ou dans un terminal interactif",
@@ -43,6 +45,8 @@ export const TEXTS = {
     removed: "Files removed:",
     wouldRemove: "Files that would be removed (--yes to confirm):",
     modified: "Modified since installation, not removed:",
+    projectCi:
+      "Kept, your own jobs or steps are in it (remove the kit's jobs by hand: they call scripts that go away with the kit, and would fail):",
     cleaned: "drwil additions removed from these project files:",
     wouldClean: "drwil additions that would be removed from these project files:",
     toolsRequired: "AI tools choice required: rerun with --tools <list> among {0}, or in an interactive terminal",

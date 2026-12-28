@@ -99,6 +99,7 @@ files:
   - .githooks/doc-coherence-texts.mjs
   - .githooks/scope-gate-kit.mjs
   - .githooks/scope-gate-merge.mjs
+  - .githooks/scope-gate-package.mjs
   - .githooks/scope-gate-texts.mjs
   - .githooks/scope-derived.mjs
   - .githooks/contracts-validate.mjs

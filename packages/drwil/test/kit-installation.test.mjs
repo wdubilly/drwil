@@ -802,10 +802,10 @@ test("QUA-206 : init sur un dossier neuf commite le kit sur la branche d'install
     assert.equal(git(dir, "log", "-1", "--format=%s").stdout.trim(), "Installation du kit drwil");
     assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", "rien à commiter : le premier chantier se lance");
     assert.ok(git(dir, "ls-files", ".githooks/state.mjs").stdout.includes("state.mjs"));
-    // Un dépôt déjà commité n'est jamais touché : seul un dépôt créé par init reçoit le commit initial.
+    // Le commit initial ne se fait qu'une fois ; relancé sans branche principale, init commite le changement à la suite (QUA-237).
     const relance = await capture(() => init({ lang: "en", targetDir: dir, name: "demo" }));
     assert.ok(!relance.some((l) => l.includes("Kit committed")), relance.join("\n"));
-    assert.equal(git(dir, "rev-list", "--count", "HEAD").stdout.trim(), "1");
+    assert.equal(git(dir, "rev-list", "--count", "HEAD").stdout.trim(), "2");
     // Sans identité git : l'échec est dit, l'installation ne casse pas.
     for (const k of Object.keys(id)) delete process.env[k];
     const home = tmp();
