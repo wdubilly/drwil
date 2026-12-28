@@ -155,6 +155,8 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
+- [ ] [IA] [P0] (0.11.4) Le test du dépôt neuf ne dépend plus des fins de ligne de la machine : bloque la publication ; prêt
+  (cadré le 2026-12-28) — `docs/projects/test-depot-neuf-fins-de-ligne.md`.
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 
