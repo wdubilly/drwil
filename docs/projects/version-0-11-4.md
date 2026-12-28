@@ -58,7 +58,7 @@ Aucun.
 ## 3. Contraintes
 
 - Changelog, README et recettes en anglais (`docLang`) ; la recette se modifie dans le gabarit, puis `npm run installer-depot`.
-- Versions par `npm version 0.11.4 --no-git-tag-version`, pas à la main.
+- Versions par le geste de release ou `npm version`, pas à la main ; le verrou ne change que par ce numéro.
 - Avant le tag : CI verte sur les trois systèmes (`release.requiredOs`), sur le commit de fusion.
 
 ## 4. Décisions
@@ -77,5 +77,6 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-28) : cadré, rien de fait.
-- **Prochaine étape** : [humain] lancer le chantier.
+- **Dernier état** (2026-12-28) : lancé ; documents corrigés, `0.11.4` posée par les fonctions du geste de release
+  (`.githooks/release-gesture-files.mjs`) : `npm version`, lancé avec un npm d'une autre version, retirait des lignes `libc` du verrou.
+- **Prochaine étape** : [humain] renouveler `QUA-041`, puis VERIFY.

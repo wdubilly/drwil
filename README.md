@@ -404,7 +404,7 @@ The control defines how it can be checked.
 Running:
 
 ```bash
-drwil verify
+npx drwil verify
 ```
 
 produces a governance result based on the actual verification.
@@ -608,6 +608,9 @@ smoother and safer:
   `[drwil] Governance state…` (`[drwil] État de gouvernance…` in a French
   project); with any agent, ask it to run
   `node .githooks/state.mjs` and read the activity it reports.
+* **Install [gitleaks](https://github.com/gitleaks/gitleaks).** It looks for
+  secrets at every commit. Without it, the secrets contract (SEC-007) is
+  `ERROR` and `verify` ends in `GOVERNANCE: VERIFY ERROR`.
 * **Protect the main branch and require the CI checks.** Then nothing merges
   before the checks are green, auto-merge included. On GitHub: Settings →
   Rules → Rulesets (or Branches), target the default branch, require a pull
@@ -800,6 +803,10 @@ git config --unset core.hooksPath   # if set to .githooks: stop running the DRWI
 npm uninstall -D drwil              # if installed as a dev dependency
 ```
 
+Delete also the check logs left in `.drwil/evidence/`, except its
+`attestations` folder: `uninstall` removes the `.gitignore` lines that hid
+them, and `git add -A` would commit them.
+
 Then decide yourself what to do with what remains — your contracts, the
 `.drwil/` folder (configuration, versioned human attestations) and any file
 listed as modified: DRWIL never deletes your governance history for you.
@@ -857,7 +864,7 @@ The core interface is intentionally small.
 ### Verify
 
 ```bash
-drwil verify
+npx drwil verify
 ```
 
 Run the project's contracts and produce a governance verdict.
@@ -865,7 +872,7 @@ Run the project's contracts and produce a governance verdict.
 ### JSON output
 
 ```bash
-drwil verify --json
+npx drwil verify --json
 ```
 
 Useful for automation and agent integrations.
@@ -873,7 +880,7 @@ Useful for automation and agent integrations.
 ### Agent-oriented verification
 
 ```bash
-drwil verify --agent
+npx drwil verify --agent
 ```
 
 Produces guidance suitable for an agent workflow while keeping the governance decision explicit.
@@ -881,7 +888,7 @@ Produces guidance suitable for an agent workflow while keeping the governance de
 ### Human attestation
 
 ```bash
-drwil attest QUA-015
+npx drwil attest QUA-015
 ```
 
 Used by the human when a contract requires explicit human validation.
@@ -889,7 +896,7 @@ Used by the human when a contract requires explicit human validation.
 ### Doctor
 
 ```bash
-drwil doctor
+npx drwil doctor
 ```
 
 Checks whether the DRWIL installation and project setup are coherent.
@@ -897,7 +904,7 @@ Checks whether the DRWIL installation and project setup are coherent.
 ### Preview an install or update
 
 ```bash
-drwil init --dry-run
+npx drwil init --dry-run
 ```
 
 Audits what would be installed or changed, writing nothing.
@@ -905,7 +912,7 @@ Audits what would be installed or changed, writing nothing.
 ### Contracts
 
 ```bash
-drwil contracts [--json]
+npx drwil contracts [--json]
 ```
 
 Lists and validates the contract registry without running any check.
@@ -913,9 +920,9 @@ Lists and validates the contract registry without running any check.
 ### Mandatory guarantees
 
 ```bash
-drwil guarantees --dry-run   # what would be wired, writing nothing
-drwil guarantees             # wire them; a blocking brief per guarantee not held
-drwil guarantees --protect   # also protect the main branch (human's agreement only)
+npx drwil guarantees --dry-run   # what would be wired, writing nothing
+npx drwil guarantees             # wire them; a blocking brief per guarantee not held
+npx drwil guarantees --protect   # also protect the main branch (human's agreement only)
 ```
 
 Run by `/drwil-adopt` once the stack is known: 100 % coverage per layer,
@@ -927,13 +934,13 @@ classification is recorded at `init`, not inferred again after coding.
 ### Update and uninstall
 
 ```bash
-drwil uninstall       # dry run; add --yes to remove only what the kit installed
+npx drwil uninstall       # dry run; add --yes to remove only what the kit installed
 ```
 
 ### Governance state
 
 ```bash
-drwil state           # see "The workstream cycle"
+npx drwil state           # see "The workstream cycle"
 ```
 
 DRWIL avoids silent destructive operations.
@@ -1187,6 +1194,11 @@ all checks once.
 GitHub and GitLab: one human answer leads from the version bump to the
 published release. It also stops a GitHub pull request from being merged
 before its own checks have run.
+0.11.4 removes the stops met in daily use: `npm install -D` then
+`npx drwil init` commits everything in one go, run again before the merge it
+keeps your settings, and an update keeps the steps you added to the kit's CI
+jobs. The automatic merge works from a Claude Code cloud session, and before
+closing a workstream the agent rereads its own work and fixes what it finds.
 Next: trying it on real projects (V1).
 
 V0.2 covered:
