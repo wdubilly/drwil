@@ -155,8 +155,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
 
-- [ ] [IA] [P0] (0.11.4) Version 0.11.4 : documents d'accueil justes, montée de version et changelog ; publication, geste
-  humain ; prêt (cadré le 2026-12-28) — `docs/projects/version-0-11-4.md`.
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
 

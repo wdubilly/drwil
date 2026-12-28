@@ -5002,4 +5002,17 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Clôturé par** : `workstream/installer-et-mettre-a-jour-sans-contournement` (PR #507).
 
 - **Preuve de clôture** : `docs/preuves/installer-et-mettre-a-jour-sans-contournement.md`.
-- **Admis d'office** : 1 — `packages/drwil/src/kit-update-branch.ts` (cas 3, de `packages/drwil/src/kit-update.ts`).
+
+## 2026-12-28 — version 0.11.4, documents d'accueil justes et montée de version
+
+- **Élargissement du périmètre** : non mesuré, fiche introuvable à la base de fusion ad3f49e0eb ; limites soumises à l'humain : 1 — docs/intentions/e2e-sans-doublon.md (périphérique, « Traiter maintenant »).
+- **Besoin** : publier ce qui est fusionné depuis la `v0.11.3`, avec des documents d'accueil justes.
+- **Ce qui est livré** : `0.11.4` dans les manifestes, le verrou et le changelog ; `README.md` et `docs/features.md` disent ce qu'elle apporte (`QUA-098`). Un agent lecteur neuf a lu et essayé les documents : les parcours principaux fonctionnent, 8 défauts et 4 détails relevés. Corrigés : consigne de désinstaller avant la 0.10.0, inutile et impossible telle quelle ; verdict sans gitleaks ; commit de l'installation et fichiers par outil dans la recette d'adoption (livrable) ; audit des dépendances, date de la 0.11.3, `npx` dans les exemples, version de Node, restes de la désinstallation.
+- **Limite traitée** (sondage `drwil-limite`, « Traiter maintenant ») : la recette `docs/recipes/add-an-e2e-test.md` (livrable), nommée par `AGENTS.md` et le catalogue, fait chercher le test de bout en bout à compléter avant d'en écrire un. Contrat créé : `QUA-363`. Le chantier a été rouvert pour elle après une première CI verte de la PR.
+- **Constat** : `npm version`, avec un npm d'une autre version, retirait des lignes `libc` du verrou ; la version est posée par les fonctions du geste de release (`.githooks/release-gesture-files.mjs`), qui ne changent que le numéro.
+- **Attestations** : `QUA-041` renouvelée après cette relecture, `QUA-218` et `QUA-236` (recette d'adoption corrigée), par le demandeur le 2026-12-28 depuis le chat.
+- **Preuve** : `GOVERNANCE: PASS (CI pending)` en local, puis CI de la PR #508 verte sur le commit `73885799`.
+- **Limites connues** : trois défauts du produit et le signalement automatique des doublons notés dans `docs/intentions/notes.md` (0.11.6) : diff annoncé par `init` et jamais proposé, journal de contrôles laissé par la désinstallation, libellé français dans un projet anglais. La recette des tests de bout en bout est une consigne : aucun contrôle ne refuse un doublon. La publication reste à faire, depuis la page GitHub.
+- **Clôturé par** : `workstream/version-0-11-4` (PR #508).
+
+- **Preuve de clôture** : `docs/preuves/version-0-11-4.md`.
