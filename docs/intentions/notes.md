@@ -1,6 +1,6 @@
 # Intention : notes en vrac
 
-**Statut** : ouverte en permanence — dernière note le 2026-12-27 ; note du 2026-12-07 sur le full IA promue le 2026-12-08 en `docs/intentions/full-ia-sans-perte.md` ; notes rangées le 2026-11-24 (rangement du backlog).
+**Statut** : ouverte en permanence — dernière note le 2026-12-28 ; note du 2026-12-07 sur le full IA promue le 2026-12-08 en `docs/intentions/full-ia-sans-perte.md` ; notes rangées le 2026-11-24 (rangement du backlog).
 
 ## Besoin
 
@@ -50,3 +50,6 @@ Relevé le 2026-10-21 : les notes sont ci-dessous, une ligne datée chacune, hor
 - 2026-11-29 — La mention [human] manquante sur un critère adossé à une attestation n est apparemment signalée qu après la longue vérification (preuve non durable) alors que la règle est statique : la signaler au cadrage ou au lancement (recherche partielle dans les hooks ; vécu sur marinade-poulet le 2026-11-29).
 - 2026-11-29 — (0.11.4) Pour preuve-gitlab-non-reprise et correctif-preuve-gitlab, second cas (marinade-poulet, 2026-11-29, pipeline de main 3128379177, rapporté par sa session) : arbre de la fusion égal à celui de la tête de branche, proven-tree.txt présent ; sujet de fusion reconnu par le sed (branche workstream/stabilite-tests) ; URL par nom de branche lisible avec l accès utilisateur ; pourtant « Tree not proven », checks de main 681 s. Jeton du job et exécution dans le job non testés ; offre GitLab non relevée.
 - 2026-12-27 — (0.11.6) Nouvelle session (/clear) après une clôture : un conseil selon le cas, pas une règle sans exception, dépôt ET livrable. À trancher avec D1 de docs/projects/fin-des-sous-agents-de-chantier.md, car la réponse en dépend : si le chantier est mené par sous-agents, /clear seulement quand la session principale est longue ; s'il est mené dans la session principale, /clear entre deux chantiers. Constat : la ligne « Une session par chantier » d'AGENTS.md ne dit pas l'exception de la file que QUA-131 et le rappel d'état disent déjà. À reprendre ensemble : AGENTS.md, section 8 de la doc, QUA-131 et state-context-texts.mjs, tous hors du périmètre actuel de la fiche sauf les deux premiers (demande du 2026-12-27).
+- 2026-12-28 — (0.11.6) Relevé par un lecteur neuf le 2026-12-28 : init annonce « npx drwil init in a terminal offers the diff of each » pour README.md, .gitignore et docs/architecture.md, sans jamais proposer leur diff, et les appelle « Kit files modified by hand » alors qu'ils sont au projet (packages/drwil/src/kit-install.ts, packages/drwil/src/kit-update.ts, packages/drwil/src/index.ts)
+- 2026-12-28 — (0.11.6) Relevé le 2026-12-28 : drwil uninstall retire du .gitignore les lignes du kit mais laisse .drwil/evidence/run-checks.log, qu'un git add -A commite ensuite ; le retirer, attestations gardées
+- 2026-12-28 — (0.11.6) Relevé le 2026-12-28 : un projet installé en anglais reçoit dans .drwil/ia-first.json un contrôle au nom français, « taille des fichiers du kit… » (packages/drwil/src/config-write.ts)
