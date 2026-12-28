@@ -1,6 +1,7 @@
 # Intention : du cadrage complet à une application qui marche, d'un seul lancement
 
-**Statut** : proposée le 2026-12-27 par le demandeur, visée en 0.11.5, avec un pilote réel.
+**Statut** : proposée le 2026-12-27 par le demandeur, avec un pilote réel ; mené avec le noyau allégé (`docs/intentions/menage-du-kit.md`),
+pas avec la 0.11 (décidé le 2026-12-28).
 
 ## Besoin
 

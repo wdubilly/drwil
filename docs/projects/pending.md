@@ -135,15 +135,10 @@ d'un outil) la dit dans son statut.
   relecture critique ; le tri des attestations manuelles ; puis `transitions: agent` à décider. Décidé le 2026-12-27 :
   les volets sans fiche sont reportés (0.11.5 et 0.11.7, ci-dessous). Proposition de mesure : dix chantiers à risque
   faible ou moyen d'affilée, sans geste humain ni défaut découvert après coup.
-- **0.11.5, du cadrage à une application qui marche** (décidée le 2026-12-27 par le demandeur), dans cet ordre : les
-  réouvertures sur CI rouge évitables (volet 1 de `docs/intentions/full-ia-sans-perte.md`, à cadrer), la fiche
-  permanente gardée à la clôture, le groupement de `doctor`, puis la séance de cadrage complète et le pilote
-  (`docs/intentions/du-cadrage-a-l-appli.md`, à cadrer). Si le pilote traîne, les trois premiers se publient sans lui.
-- **0.11.6** (décidée le 2026-12-27) : ce que le pilote aura révélé, la preuve GitLab, l'index par fiche, et la décision
-  sur les sous-agents de chantier (avec la note du 2026-12-27 sur la nouvelle session).
-- **0.11.7** (décidée le 2026-12-27) : le reste de l'ancienne 0.11.5, puis les volets 2 et 3 du full IA (contrôle « rien
-  n'est affaibli », tri des attestations manuelles) et la décision `transitions: agent`. Une mention de version plus
-  ancienne dans l'une de ces fiches ne fait pas foi : l'étiquette de l'index tranche.
+- **Après la 0.11.4** (publiée le 2026-12-28, décidé le même jour par le demandeur) : la suite est un nouveau produit, dans un
+  dépôt privé, inspiré de drwil, sans compatibilité ni retour ici (`docs/intentions/menage-du-kit.md`). **Ce dépôt est gelé** :
+  corrections graves seulement, en 0.11.5 s'il le faut. Les lignes ci-dessous restent comme mémoire, quelle que soit leur
+  étiquette de version ; aucune n'est à lancer sans une demande explicite.
 - **0.12.0, gouvernance crédible, et la campagne du mini-banc** (critères de décision écrits le 2026-11-09 dans `docs/intentions/campagne-mini-banc.md`, à insérer au protocole ; essai réel, budget et 12 passages : gestes humains) : attestation authentifiée, contrôle sauté dit « non exécuté », contournements
   restants, clôture sans CI verte, pre-push, contrats à aligner, premier commit du kit, garanties ; les trois fiches reportées (hook commit-msg, gitleaks, ordre du sondage) ; petites hygiènes.
 - **0.13.0, adoption, clôture et parallèle** : `init` sur projet réel, stack élargie, contrat modifiable par commande,
@@ -513,8 +508,12 @@ drwil qui fera tourner la fabrique, et la fabrique a besoin de ses chiffres.
 
 ### Produit, quand tout est opérationnel
 
-- [ ] [décision] [P0] (0.11.5) Du cadrage complet à une application qui marche, d'un seul lancement, éprouvé par un
-  pilote réel que le demandeur garde — `docs/intentions/du-cadrage-a-l-appli.md`.
+- [ ] [décision] [P0] Un nouveau produit inspiré de drwil, qui ne garde que ce qui sert, du besoin à l'exploitation
+  (demande du 2026-12-28) — `docs/intentions/menage-du-kit.md`.
+- [ ] [décision] [P0] Du cadrage complet à une application qui marche, d'un seul lancement, éprouvé par un pilote réel que
+  le demandeur garde, avec le noyau allégé — `docs/intentions/du-cadrage-a-l-appli.md`.
+- [ ] [décision] [P2] Après le pilote : une machine vérifie qu'un nouveau test de bout en bout n'est pas un doublon non dit —
+  `docs/intentions/controle-des-doublons-e2e.md`.
 - [ ] [décision] [P2] (0.14.0) Publication npm du kit, avec une porte avant
   `npm publish` (v1:HOOK-013, v1:REL-006, v1:PKG-010) ; tranche aussi la
   question 3 du catalogue, reportée ici le 2026-10-13 —

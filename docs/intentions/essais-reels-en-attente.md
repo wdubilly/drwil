@@ -160,4 +160,8 @@ Existant (relevé le 2026-12-26) : script joué à la main sur la v0.11.3, avec 
 
 ### le paquet joint à une vraie release publiée depuis la page GitHub
 
-- [humain] Faire l'essai à la première release publiée après la fusion (0.11.4 prévue) et noter le résultat ici ; un défaut ouvre une fiche de correction.
+- Essai du 2026-12-28 (`v0.11.4`, publiée depuis la page GitHub sans fichier) : le workflow démarre seul, attend la CI du tag et
+  refuse de joindre le paquet, comme prévu, car le job macOS a été annulé deux fois sans démarrer (aucune machine macOS chez GitHub).
+  Linux et Windows verts ; le même commit était vert sur macOS avant la publication (run 52294109345). Limite à retenir : une
+  preuve déjà acquise sur ce commit n'est pas reprise, la release dépend donc d'une machine rare.
+- [IA] Noter ici la suite : relance de la CI du tag, puis `gh workflow run paquet-release.yml -f tag=v0.11.4`.
