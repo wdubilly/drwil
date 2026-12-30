@@ -70,7 +70,8 @@ agent.)
 (only when this project changes an existing contract on purpose: one bullet
 per contract, its ID in backticks first, then the former criterion and the
 reason, approved by the requester at scoping, never by the agent along the
-way. A contract modified in the branch without a line here is a regression:
+way; or « approved by the proof and the reviewer on YYYY-MM-DD », when nothing
+is weakened and the `drwil-reviewer` subagent agrees on the exact diff. A contract modified in the branch without a line here is a regression:
 `drwil verify` reports it and closing is refused.)
 
 - `CONTRACT-ID` — former criterion: « ... » — reason: ... (approved on YYYY-MM-DD)

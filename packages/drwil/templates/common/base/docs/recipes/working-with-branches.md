@@ -172,9 +172,9 @@ that folder only):
   workstream). Another AI tool: estimate by hand
   (`docs/recipes/track-consumption-per-increment.md`).
 - Close the intent loop, in the closing commit: a limit within the scope is
-  handled; one answered « Record as intent » to the `drwil-limite` poll (end of
-  BUILD) becomes an intent brief (`docs/intentions/`, never a workstream brief;
-  `.githooks/close.mjs` refuses one born without that answer), listed in
+  handled; a peripheral one recorded with the reviewer installed, or one answered « Record as
+  intent » to the `drwil-limite` poll (end of BUILD), becomes an intent brief (`docs/intentions/`,
+  never a workstream brief; `.githooks/close.mjs` refuses any other), listed in
   `docs/projects/pending.md` as `[decision]`, cited from the journal's « Known
   limits »; the original intent (`**Intent**` field) is updated, or summarised
   and removed when covered (deleted brief, untouched intent: a warning).
@@ -188,8 +188,9 @@ that folder only):
   brief, and moves back to BUILD on it, keeping the merge authorisation and
   the queue decided at start. Widen its scope, if needed, in a separate
   commit; commit the fix and push normally (no history rewritten). A fix
-  that changes the rules (an existing contract modified or removed, hook,
-  threshold, gate, CI) waits for the human's yes, like a detour
+  that changes the rules (existing contract modified or removed, hook, threshold,
+  gate, CI) passes like such a detour (`docs/recipes/corriger-un-defaut.md`): nothing
+  weakened and the reviewer agrees on the exact diff; otherwise the human's yes
   (`node .githooks/detour.mjs allow`, interactive terminal, or the chat's
   `drwil-detour` poll, `node .githooks/state.mjs poll detour`). Then Evidence,
   Verify and Closing as the first time: update the workstream's journal

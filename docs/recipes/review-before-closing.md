@@ -50,8 +50,13 @@ the answer. No finding: say so, never invent one.
   (blocking, related or peripheral) and the fact behind it (its form under each tool: section 6 of
   `docs/ia-first.md`, « Limits poll parity »). Only their answer « Record as intent »
   makes it an intent brief: never write one alone. In a subagent, stop with the list; the main session asks.
+  With the reviewer installed (`.claude/agents/drwil-reviewer.md` (if present)), the human is asked only
+  about what is weakened, disagreed on or in doubt: a peripheral limit is recorded without a question, a
+  blocking or related one is handled here when `node .githooks/weakening.mjs` names no weakening and the
+  reviewer agrees on the exact diff (section 8 of the rules, « Agreement without the human »). That
+  agreement falls with the next changed byte: ask for it after the last fix.
 - **A class of errors** that a check could detect repeatedly: propose a contract intent
-  (`docs/intentions/`) through that same poll, never a contract written straight away. An isolated defect
+  (`docs/intentions/`) in that same way, never a contract written straight away. An isolated defect
   or a preference is not one.
 
 After fixing, review the corrected diff again (sections 1 and 2), until a pass finds nothing new to

@@ -57,7 +57,8 @@ when nothing is weakened and the reviewer agrees on the exact diff:
 
 1. stage the whole fix, then `node .githooks/weakening-accord.mjs diff`: a
    weakening named there goes to the human, or is fixed;
-2. run the `drwil-reviewer` subagent with the short brief's path alone;
+2. run the `drwil-reviewer` subagent with the short brief's path alone (a
+   subagent that cannot start it stops, the fix staged: the main session does);
 3. `node .githooks/weakening-accord.mjs record <agree|disagree|doubt>
    --digest <digest it read> --fact <its fact>`, then commit, nothing
    changed in between;
