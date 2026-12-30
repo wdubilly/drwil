@@ -135,10 +135,12 @@ d'un outil) la dit dans son statut.
   relecture critique ; le tri des attestations manuelles ; puis `transitions: agent` à décider. Décidé le 2026-12-27 :
   les volets sans fiche sont reportés (0.11.5 et 0.11.7, ci-dessous). Proposition de mesure : dix chantiers à risque
   faible ou moyen d'affilée, sans geste humain ni défaut découvert après coup.
-- **Après la 0.11.4** (publiée le 2026-12-28, décidé le même jour par le demandeur) : la suite est un nouveau produit, dans un
-  dépôt privé, inspiré de drwil, sans compatibilité ni retour ici (`docs/intentions/menage-du-kit.md`). **Ce dépôt est gelé** :
-  corrections graves seulement, en 0.11.5 s'il le faut. Les lignes ci-dessous restent comme mémoire, quelle que soit leur
-  étiquette de version ; aucune n'est à lancer sans une demande explicite.
+- **0.12.0, le full IA, le ménage, puis le pilote** (décidé le 2026-12-30 par le demandeur ; remplace le gel décidé le 2026-12-28 :
+  l'application qui adopte drwil reçoit 11 contrats, les 346 sont ceux de drwil lui-même). Dans l'ordre de la section « D'abord »
+  ci-dessous : l'accord sans affaiblissement, les attestations avant la release, le lancement unique, le ménage des étapes, les hooks
+  regroupés ; puis la release, puis le pilote sur une vraie application. Après lui, seulement ce qui a gêné, et drwil est fini. Le
+  nouveau produit est en pause. Les lignes suivantes restent comme mémoire, quelle que soit leur étiquette ; aucune n'est à lancer
+  sans une demande explicite.
 - **0.12.0, gouvernance crédible, et la campagne du mini-banc** (critères de décision écrits le 2026-11-09 dans `docs/intentions/campagne-mini-banc.md`, à insérer au protocole ; essai réel, budget et 12 passages : gestes humains) : attestation authentifiée, contrôle sauté dit « non exécuté », contournements
   restants, clôture sans CI verte, pre-push, contrats à aligner, premier commit du kit, garanties ; les trois fiches reportées (hook commit-msg, gitleaks, ordre du sondage) ; petites hygiènes.
 - **0.13.0, adoption, clôture et parallèle** : `init` sur projet réel, stack élargie, contrat modifiable par commande,
@@ -148,7 +150,18 @@ d'un outil) la dit dans son statut.
 
 ## Fiches cadrées, dans l'ordre de réalisation
 
-### D'abord : la 0.11.4, retirer les arrêts mesurés (2026-12-25)
+### D'abord : le full IA, le ménage, puis le pilote (2026-12-30)
+
+- [ ] [IA] [P0] L'agent continue seul quand une preuve et un relecteur disent que rien n'est affaibli ; prêt —
+  `docs/projects/accord-sans-affaiblissement.md`.
+- [ ] [IA] [P0] Les attestations se donnent en lot avant la release, sans arrêter les chantiers ; prêt —
+  `docs/projects/attestations-avant-release.md`.
+- [ ] [IA] [P0] Une séance de cadrage, une suite de fiches prêtes, un seul lancement ; prêt —
+  `docs/projects/du-cadrage-au-lancement-unique.md`.
+- [ ] [décision] [P0] Retirer les étapes en double et les sujets que personne ne réclame ; à affiner, sur la mesure des chantiers
+  précédents — `docs/projects/menage-des-etapes-et-de-l-index.md`.
+- [ ] [décision] [P0] Quelques fichiers livrés dans `.githooks/`, au lieu de 132 ; à affiner, sur un essai —
+  `docs/projects/hooks-livres-regroupes.md`.
 
 
 ### Ensuite : retours d'un projet adoptant (2026-11-26)
@@ -508,10 +521,10 @@ drwil qui fera tourner la fabrique, et la fabrique a besoin de ses chiffres.
 
 ### Produit, quand tout est opérationnel
 
-- [ ] [décision] [P0] Un nouveau produit inspiré de drwil, qui ne garde que ce qui sert, du besoin à l'exploitation
+- [ ] [décision] [P3] En pause depuis le 2026-12-30 : un nouveau produit inspiré de drwil, qui ne garde que ce qui sert
   (demande du 2026-12-28) — `docs/intentions/menage-du-kit.md`.
 - [ ] [décision] [P0] Du cadrage complet à une application qui marche, d'un seul lancement, éprouvé par un pilote réel que
-  le demandeur garde, avec le noyau allégé — `docs/intentions/du-cadrage-a-l-appli.md`.
+  le demandeur garde, après la 0.12.0 — `docs/intentions/du-cadrage-a-l-appli.md`.
 - [ ] [décision] [P2] Après le pilote : une machine vérifie qu'un nouveau test de bout en bout n'est pas un doublon non dit —
   `docs/intentions/controle-des-doublons-e2e.md`.
 - [ ] [décision] [P2] (0.14.0) Publication npm du kit, avec une porte avant

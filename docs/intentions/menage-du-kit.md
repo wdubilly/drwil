@@ -1,7 +1,8 @@
 # Intention : simplifier drwil et ne garder que ce qui sert
 
-**Statut** : proposée le 2026-12-28 par le demandeur. Décidé le même jour : un nouveau produit, dans un
-dépôt privé, inspiré de drwil, sans retour ici ; ce dépôt est gelé, corrections graves exceptées. Relevé et pistes gardés pour lui.
+**Statut** : proposée le 2026-12-28 par le demandeur. Revu le 2026-12-30 : le ménage se fait
+dans drwil, avant le pilote, par deux fiches (`docs/projects/menage-des-etapes-et-de-l-index.md` et
+`docs/projects/hooks-livres-regroupes.md`) ; le nouveau produit décidé le 2026-12-28 est en pause.
 
 ## Besoin
 
@@ -19,6 +20,7 @@ Relevé le 2026-12-28 (0.11.4 en préparation) :
 - Ce dépôt : 346 contrats, 337 contrôles, 81 intentions, environ 45 000 lignes de tests pour 29 000 de code.
 - Le dernier chantier a coûté 16,3 M de tokens pondérés. La 0.11.4, surtout documentaire, a demandé des attestations, deux
   clôtures refusées et plusieurs passes complètes.
+- Corrigé le 2026-12-30 : ces 346 contrats sont ceux de drwil lui-même ; un projet neuf en reçoit 11, dont un exemple à remplacer.
 - Causes : tout est copié dans le projet, pour marcher sans rien installer et rejouer en CI les hooks de la branche principale
   (`QUA-113`) ; plafond de 200 lignes par fichier ; aucun module au choix ; chaque ajout crée un contrat et un contrôle.
 

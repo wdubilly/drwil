@@ -2,7 +2,8 @@
 
 **Statut** : proposée le 2026-12-08 par le demandeur. Promue de la note du 2026-12-07 (`docs/intentions/notes.md`),
 avec ce qu'elle laissait de côté : le comptage des arrêts réels du journal. Le demandeur veut d'abord vérifier que les
-points de friction sont levés.
+points de friction sont levés. Tranché le 2026-12-30 : volet 2 dans `docs/projects/accord-sans-affaiblissement.md`, volet 3 dans
+`docs/projects/attestations-avant-release.md`.
 
 **Projet** : DRWIL — **Niveau de risque** : HIGH (touche à ce que l'humain garde : accords, attestations, transitions).
 
@@ -66,12 +67,6 @@ non exécuté ici : … seuil de couverture … code modifié couvert à 100 % �
 
 ## Questions à trancher
 
-- [décision] Volet 1 : jouer couverture et CodeQL dans la passe de clôture (plus lente, sur le poste), ou attendre la
+- [décision] Volet 1, après le pilote (il coûte du temps, aucun geste humain) : jouer couverture et CodeQL dans la passe de clôture (plus lente, sur le poste), ou attendre la
   CI d'une PR brouillon avant la clôture (rien sur le poste, mais une attente) ?
-- [décision] Volet 2 : le contrôle « rien n'est affaibli » plus le second agent suffisent-ils à remplacer votre oui
-  pour un contrat modifié, ou seulement pour un détour et un élargissement ?
-- [décision] Volet 3 : une attestation devenue non bloquante, à quel moment est-elle due (à la release, chaque
-  semaine, avant une version) et que se passe-t-il si elle est refusée après coup ?
-- [IA] Avant de cadrer les volets 2 et 3 : compter, chantier par chantier, les arrêts qui ont vraiment attendu
-  l'humain (horodatages des transitions, QUA-305), pour départager les arrêts décidés au cadrage de ceux subis.
 - [décision] Réglage `transitions: agent` pour ce dépôt, une fois les volets 1 et 2 livrés ?
