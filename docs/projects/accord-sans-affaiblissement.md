@@ -136,4 +136,29 @@ Aucun.
 
 ## 7. Reprise
 
-Rien de commencé.
+**Lot 1 fait** (2026-12-30) : `.githooks/weakening.mjs` et ses cinq modules, contrat `QUA-364`. Aucune barrière ne le lit encore.
+
+Essai sur les PR fusionnées #499 à #509 (`node .githooks/weakening.mjs <fusion>^1..<fusion>`) :
+
+| PR | Verdict | Juste ? |
+|---|---|---|
+| #500, #503 | rien n'est affaibli | oui : cadrage seul, aucune garde touchée |
+| #499, #505, #506, #507, #508, #509 | à faire juger | oui : hooks, consignes, règles ou tests modifiés ; aucun test ni contrôle perdu |
+| #501 | 2 affaiblissements | doute fondé : la machine de `kit-tests` et une ligne de la CI changent |
+| #502 | 1 affaiblissement | faux, gardé : `release.testJobs` ajouté, réglage que le contrôle ne sait pas juger |
+| #504 | 1 affaiblissement | faux, gardé : option `skip` écrite hors d'un test, lue par un seul test nouveau |
+
+Corrigé pendant l'essai : un test nouveau qui se saute lui-même, `x.skip != …` et les fichiers de données ne sont plus pris pour des
+tests sautés ; un fichier du gabarit et sa copie identique ne comptent qu'une fois. Aucun faux « propre » trouvé, ni sur ces PR ni
+sur 19 modifications simulées de ce dépôt (18 affaiblissements ou doutes, tous nommés ou à juger ; un JSON reformaté, propre).
+
+Pour le lot 2 :
+
+- `weakenings(racine, avant, après)` rend `{ weakened, toJudge, others }` ; l'accord sans l'humain exige `weakened` vide, et le relecteur
+  lit `toJudge`. Codes de la commande : 0, 1 affaiblissement, 3 à faire juger.
+- Il ne lit que Git : pour l'index, passer l'arbre rendu par `git write-tree`. Une branche se compare depuis l'ancêtre commun (`...`).
+- « À faire juger » est le cas courant dès qu'un hook ou un test existant change : sans relecteur, presque rien ne passerait seul.
+- Seulement « à faire juger », jamais nommés : une assertion vidée de son sens, retirée d'une fonction partagée, ou un `process.exit`
+  en tête d'un fichier de tests. Le relecteur doit les chercher.
+- Non jugés, comptés seulement : le code du produit, donc ici `packages/drwil/src/` (le moteur de `verify`), et les modules qu'un script
+  de contrôle importe d'un autre dossier. Le relecteur doit les lire aussi.
