@@ -13,7 +13,14 @@ files:
   - packages/drwil/templates/common/base/.githooks/weakening-checks.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-contracts.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-ci.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-accord.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-accord-texts.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-register.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-bullets.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-branch.mjs
   - .githooks/weakening.test.mjs
+  - .githooks/weakening-accord.test.mjs
+  - .githooks/weakening-branch.test.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate-texts.mjs
   - .githooks/scope-gate.test.mjs
@@ -83,6 +90,20 @@ ce cas, et ne s'arrêter que sur un affaiblissement ou un doute.
 - `.githooks/weakening-contracts.mjs` — découpe du module neuf : contrats du registre (validé par le demandeur le 2026-12-30)
 - `.githooks/weakening-ci.mjs` — découpe du module neuf : jobs et étapes de la CI (validé par le demandeur le 2026-12-30)
 - `.githooks/weakening.test.mjs` — tests neufs du module (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-accord.mjs` (à créer) — découpe du module neuf : l'accord du relecteur, lié au diff exact (validé par le demandeur
+  le 2026-12-30)
+- `.githooks/weakening-accord-texts.mjs` (à créer) — découpe du module neuf : messages de l'accord et de la CI (validé par le demandeur
+  le 2026-12-30)
+- `.githooks/weakening-register.mjs` (à créer) — découpe du module neuf : fichier local des accords et des limites réglées seules (validé par le demandeur
+  le 2026-12-30)
+- `.githooks/weakening-bullets.mjs` (à créer) — découpe du module neuf : lecture des puces de « Contrats modifiés » (validé par le demandeur
+  le 2026-12-30)
+- `.githooks/weakening-branch.mjs` (à créer) — découpe du module neuf : le contrôle rejoué avec les règles de la branche principale (validé par le demandeur
+  le 2026-12-30)
+- `.githooks/weakening-accord.test.mjs` (à créer) — tests neufs de l'accord (validé par le demandeur
+  le 2026-12-30)
+- `.githooks/weakening-branch.test.mjs` (à créer) — tests neufs du rejeu (validé par le demandeur
+  le 2026-12-30)
 - `.githooks/scope-gate.mjs` — la preuve et l'accord du relecteur valent le oui attendu si rien n'est affaibli (validé par le
   demandeur le 2026-12-30)
 - `.githooks/scope-gate-texts.mjs` — messages de ce refus et de cet accord (validé par le demandeur le 2026-12-30)
