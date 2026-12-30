@@ -63,7 +63,15 @@ allowed scope stays the brief's `scope` block, which is versioned.
   blocking contracts. `FAIL` or `ERROR`: go back to `BUILD` to fix.
   `MANUAL`: a human attests, through the attestation poll in the chat
   (prepared by `drwil attest-poll <ID>`, `docs/recipes/attest-a-contract.md`),
-  otherwise in their terminal (`drwil attest <ID>`), then verify runs again. A
+  otherwise in their terminal (`drwil attest <ID>`), then verify runs again.
+  **Attestations due before the release**: when every check passes and only
+  attestations are missing, the verdict reads `GOVERNANCE: MANUAL REVIEW
+  REQUIRED (to attest before the release)` and the closing does not wait for
+  them. It is never a proof: the exit code stays 1, the criterion reads
+  « to-attest » and the closing proof names each contract still to attest. A
+  check that failed, did not run or does not apply here always holds the
+  closing. `drwil due` lists what is due, computed from the registry and the
+  versioned attestations, without running a check. A
   brief's acceptance criteria are not a parallel system: every workstream
   brief has some (starting and closing are refused without any, a warning
   only if the project does not enforce recent requirements:
@@ -73,7 +81,8 @@ allowed scope stays the brief's `scope` block, which is versioned.
   created by the workstream carries the **Origin** field, otherwise it is not
   a durable proof. While a brief is active, an unproven criterion is part of
   the `drwil verify` verdict, not only of the closing: `FAIL`, or `MANUAL`
-  when the only gap is a human criterion awaiting its attestation; the
+  when the only gap is a human criterion awaiting its attestation, which no
+  longer holds the closing when its contract is a blocking one; the
   unproven criteria are listed in every output (`criteria` in the JSON).
   The brief is found without the local state too: it is named by
   `.drwil/state.json` (if present), or by the `Drwil-Brief` trailer of the

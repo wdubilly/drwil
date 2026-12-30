@@ -606,6 +606,32 @@ test("clôture : FAIL et ERROR renvoient en BUILD, MANUAL à l'attestation humai
   }
 });
 
+test("QUA-369 : clôture : un MANUAL fait des seules attestations dues avant la release passe ; un critère sans preuve, un contrat non déclaré ou un autre verdict, jamais", async () => {
+  const nom = "verify-2026-10-09T10-00-00-000Z.json";
+  const critere = (status) => ({ text: "Relu", link: "QUA-002", human: true, status, proof: "manual" });
+  const juger = (contenu) => {
+    const { racine, evidence } = depotEnVerify();
+    evidence(nom, { status: "manual", toAttestBeforeRelease: ["QUA-002"], ...contenu });
+    return { racine, verdict: verifyEvidence(racine) };
+  };
+  const { racine, verdict } = juger({ criteria: [critere("to-attest"), critere("pass")], undeclared: [] });
+  assert.deepEqual(verdict, { ok: true });
+  const r = await move(racine, { to: "CLOSING" }, { tty: false, now: MAINTENANT });
+  assert.equal(r.code, 0, r.message);
+  assert.equal(readState(racine).state.activity, "CLOSING");
+
+  for (const toAttestBeforeRelease of [undefined, [], "QUA-002"])
+    assert.match(juger({ toAttestBeforeRelease }).verdict.reason, /contrôle non exécuté.*jamais reporté/, String(toAttestBeforeRelease));
+  assert.match(
+    juger({ criteria: [critere("to-attest"), critere("not-pass")] }).verdict.reason,
+    /non prouvé\(s\) : « Relu » \(not-pass\) —/,
+  );
+  assert.match(juger({ undeclared: ["QUA-001"] }).verdict.reason, /sans déclaration : QUA-001/);
+  // La liste ne vaut que sous un verdict MANUAL : jamais un contrôle rouge reporté, jamais un critère à attester sous un PASS.
+  for (const status of ["fail", "error", "partial"]) assert.equal(juger({ status }).verdict.ok, false, status);
+  assert.equal(juger({ status: "pass", criteria: [critere("to-attest")] }).verdict.ok, false);
+});
+
 test("clôture : un critère d'acceptation non prouvé est refusé, nommé ; tous prouvés, ou sans critères, acceptés", () => {
   const nom = "verify-2026-10-09T10-00-00-000Z.json";
   const critere = (text, status) => ({ text, link: "CTR-012", human: false, status, proof: null });

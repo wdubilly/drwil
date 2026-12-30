@@ -239,7 +239,9 @@ read at every request. The full text of each rule is here, read by section
   `drwil attest-poll <ID> --tried "<trial>"` and asks it unchanged, with no
   answer, default or recommendation; only the human answers it), then the
   terminal `drwil attest <ID>` as fallback, never the terminal alone
-  (`docs/recipes/attest-a-contract.md`). Likewise, the acceptance verdict
+  (`docs/recipes/attest-a-contract.md`). A missing attestation does not hold
+  the closing when every check passes: it is due before the release, and never
+  reported as proven (`drwil due` lists them). Likewise, the acceptance verdict
   on a candidate release (`.githooks/release-verdict.mjs` (if present),
   release module) is a **human** gesture: an agent never runs it. Every
   human gesture is also given from the chat, by a poll the tool prepares

@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { acceptanceCriteria, config } from "./briefs.mjs";
-import { latestEvidence } from "./state.mjs";
+import { dueBeforeRelease, latestEvidence } from "./state-evidence.mjs";
 import { acceptanceCheck } from "./state-acceptance.mjs";
 
 const TEXTS = {
@@ -26,6 +26,8 @@ const TEXTS = {
     proofTitle: (w) => `# Preuve de clôture — ${w}`,
     proofClosed: (d) => `**Clos le** : ${d}`,
     proofCommit: (c, v) => `**Commit vérifié** : \`${c}\` — verdict \`drwil verify\` : ${v.toUpperCase()}`,
+    proofDue: (ids) => ` — à attester avant la release, pas encore prouvé : ${ids}`,
+    proofDueCell: " — à attester avant la release",
     proofNone: "_aucun critère d'acceptation_",
     proofFiles: (n) => `${n} fichier(s)`,
     proofHuman: "[humain]",
@@ -46,6 +48,8 @@ const TEXTS = {
     proofTitle: (w) => `# Closing proof — ${w}`,
     proofClosed: (d) => `**Closed on**: ${d}`,
     proofCommit: (c, v) => `**Verified commit**: \`${c}\` — \`drwil verify\` verdict: ${v.toUpperCase()}`,
+    proofDue: (ids) => ` — to attest before the release, not proven yet: ${ids}`,
+    proofDueCell: " — to attest before the release",
     proofNone: "_no acceptance criteria_",
     proofFiles: (n) => `${n} file(s)`,
     proofHuman: "[human]",
@@ -78,7 +82,9 @@ export function closureProof(root, brief, text, { head, now = new Date() } = {})
   if (!last?.data) return { problem: T.proofNoEvidence };
   const ev = last.data;
   if (!head || ev.commit !== head) return { problem: T.proofOtherCommit(last.name) };
-  if (ev.status !== "pass" && ev.status !== "attested") return { problem: T.proofNotPass(String(ev.status ?? "?")) };
+  // QUA-369: attestations due before the release do not hold the closing; the proof names them, never as proven.
+  const due = dueBeforeRelease(ev) ?? [];
+  if (ev.status !== "pass" && ev.status !== "attested" && !due.length) return { problem: T.proofNotPass(String(ev.status ?? "?")) };
   const acceptance = acceptanceCheck(root, brief, text);
   if (acceptance.kind === "changed") return { problem: T.proofChanged(acceptance.record.fingerprint, acceptance.current ?? "—") };
   const cell = (v) => String(v).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\n/g, " ").trim();
@@ -92,7 +98,7 @@ export function closureProof(root, brief, text, { head, now = new Date() } = {})
     const print = files
       ? `\`sha256:${createHash("sha256").update(JSON.stringify(coverage)).digest("hex").slice(0, 16)}\` (${T.proofFiles(files)})`
       : "—";
-    return `| ${cell(c.text)}${c.human ? ` ${T.proofHuman}` : ""} | ${c.link ? `\`${cell(c.link)}\`` : "—"} | ${checks || "—"} | ${print} |`;
+    return `| ${cell(c.text)}${c.human ? ` ${T.proofHuman}` : ""} | ${c.link ? `\`${cell(c.link)}\`${due.includes(c.link) ? T.proofDueCell : ""}` : "—"} | ${checks || "—"} | ${print} |`;
   };
   const criteria = acceptanceCriteria(text);
   const table = criteria.length ? [`| ${T.proofHeads.join(" | ")} |`, "|---|---|---|---|", ...criteria.map(row)] : [T.proofNone];
@@ -103,7 +109,7 @@ export function closureProof(root, brief, text, { head, now = new Date() } = {})
       T.proofTitle(posix.basename(brief, ".md")),
       "",
       T.proofClosed(now.toISOString().slice(0, 10)),
-      T.proofCommit(head.slice(0, 10), String(ev.status)),
+      T.proofCommit(head.slice(0, 10), String(ev.status)) + (due.length ? T.proofDue(due.map((id) => `\`${id}\``).join(", ")) : ""),
       acceptance.kind === "same"
         ? T.proofAccepted(acceptance.record.fingerprint, String(acceptance.record.acceptedAt).slice(0, 10))
         : T.proofNotAccepted,

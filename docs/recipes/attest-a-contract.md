@@ -4,6 +4,13 @@ Goal: get the human's judgment on a `MANUAL` contract (verdict
 `GOVERNANCE: MANUAL REVIEW REQUIRED`) without the agent ever attesting its
 own work. First the attestation poll in the chat; the terminal as fallback.
 
+When: before the release at the latest. A verdict marked `(to attest before
+the release)` does not hold the closing of a workstream; it never means the
+contract is proven. `npx drwil due` lists every attestation due, computed from
+the registry without running a check (exit 0: none, 1: some, 2: list not
+established). An attestation is a versioned file: commit it, otherwise no
+other clone, session or CI sees it.
+
 ## 1. The attestation poll in the chat (first)
 
 1. Read the contract (`node .githooks/glossary.mjs --contract <ID>`) and do

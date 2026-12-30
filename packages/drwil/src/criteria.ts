@@ -4,17 +4,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { MessageLang } from "./i18n.js";
-import { HINT, ORIGIN, TABLE } from "./criteria-texts.js";
+import { type CriterionStatus, HINT, ORIGIN, TABLE } from "./criteria-texts.js";
 import type { ContractResult } from "./verify.js";
 
-/**
- * pass: proven by a durable, passing contract. no-proof: no link. unknown-proof: the link names
- * nothing in the registry. not-durable: a contract without a check cannot guard against regressions
- * (unless the criterion is human). no-contract: a check alone proves today but leaves nothing in the
- * registry (QUA-022). no-origin: a contract created by the workstream without its Origin field.
- * not-pass: the proof exists but does not pass.
- */
-export type CriterionStatus = "pass" | "no-proof" | "unknown-proof" | "not-durable" | "no-contract" | "no-origin" | "not-pass";
+export type { CriterionStatus };
 
 export interface Criterion {
   text: string;
@@ -51,7 +44,8 @@ export function evaluateCriteria(
       const human = contract.manual !== null || contract.checks.length === 0;
       if (human !== c.human) return result("not-durable", proof);
       if (change === "created" && origins && !origins.has(contract.id)) return result("no-origin", proof);
-      return result(passing(proof) ? "pass" : "not-pass", proof);
+      const due = contract.status === "MANUAL" && contract.attestable && contract.severity === "blocking";
+      return result(passing(proof) ? "pass" : due ? "to-attest" : "not-pass", proof);
     }
     const check = contracts.flatMap((k) => k.checks).find((r) => r.id === c.link);
     if (!check || c.human) return result("unknown-proof");
@@ -180,7 +174,7 @@ export function judgeBrief(
 export function criteriaVerdict(criteria: CriterionResult[]): "FAIL" | "MANUAL" | null {
   const open = criteria.filter((c) => c.status !== "pass");
   if (!open.length) return null;
-  return open.every((c) => c.human && c.status === "not-pass" && c.proof === "manual") ? "MANUAL" : "FAIL";
+  return open.every((c) => c.human && c.proof === "manual" && (c.status === "to-attest" || c.status === "not-pass")) ? "MANUAL" : "FAIL";
 }
 
 /** The Origin field of a contract's text (« <workstream> — « <criterion> » »), or null. */

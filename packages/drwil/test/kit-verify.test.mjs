@@ -276,7 +276,7 @@ test("verify : critères d'acceptation de la fiche active jugés contre le regis
       ["Lien inconnu", "unknown-proof"],
       ["Contrat rouge", "not-pass"],
       ["Contrat manuel pour un critère automatique", "not-durable"],
-      ["Jugement humain non attesté", "not-pass"],
+      ["Jugement humain non attesté", "to-attest"],
       ["Prouvé par un contrôle", "no-contract"],
     ],
   );

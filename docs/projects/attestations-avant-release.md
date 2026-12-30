@@ -57,9 +57,9 @@ réel : utiles avant de publier, pas avant chaque fusion.
 ## Critères d'acceptation
 
 - Un chantier dont tous les contrôles passent se clôt même s'il lui manque une attestation ; `verify` dit alors « à attester avant la
-  release », jamais « prouvé » — contrat à créer
+  release », jamais « prouvé » — `QUA-369`
 - Un contrôle en échec ou non exécuté bloque toujours la clôture : jamais reporté comme une attestation — `QUA-013`
-- La liste des attestations dues se lit d'une commande, calculée depuis le registre, sans fichier à tenir à jour — contrat à créer
+- La liste des attestations dues se lit d'une commande, calculée depuis le registre, sans fichier à tenir à jour — `QUA-370`
 - La release est refusée tant qu'une attestation est due ; la liste est proposée en sondages groupés, quatre par question au plus —
   contrat à créer
 - Une attestation refusée ouvre une intention qui bloque la release jusqu'à sa correction — contrat à créer
@@ -117,4 +117,26 @@ Aucun.
 
 ## 7. Reprise
 
-Rien de commencé.
+**Lot 1, code commité ; il reste des textes de règles à aligner, avec le relecteur.** Un chantier se clôt sans attestation (`QUA-369`),
+`drwil due` liste ce qui est dû (`QUA-370`), `QUA-034` est modifié. Essai sur une copie installée par la CLI, hooks actifs : contrôle
+rouge, clôture refusée ; contrôle vert et quatre attestations manquantes, chantier clos, preuve « à attester avant la release ».
+
+Reste du lot 1, fichiers de règles absents de cette fiche, donc non touchés : ils disent encore d'attendre l'attestation avant de clore.
+
+- `.githooks/state-context-texts.mjs` : rappel de VERIFY (« MANUAL : attestation humaine »), arrêt de la file sur une attestation,
+  fusion « après verify PASS », en français et en anglais ; `.githooks/state.test.mjs` cite une de ces phrases.
+- `docs/ia-first/5-proving-the-work.md` (« MANUAL : l'agent s'arrête »), les skills `drwil` et `start-a-workstream`.
+- Les contrats `QUA-037` et `QUA-149` (la file s'arrête sur une attestation) et `QUA-084` (« verdict non passant », à préciser).
+- Avec eux : `docs/ia-first/7-starting-and-closing.md`, `docs/ia-first/8-conduct-rules.md` (la file) et
+  `docs/recipes/working-with-branches.md`.
+
+Attestation locale ou commitée : elle doit être commitée. Elle est déjà un fichier versionné (`.drwil/evidence/attestations/`) ; essayé,
+un clone ne voit l'attestation qu'une fois commitée, et la clôture refuse un arbre modifié.
+
+Pour le lot 2 :
+
+- Lire `drwil due --json` (`due[].id`, `exitCode` 0, 1 ou 2) : aucun contrôle joué, donc rapide ; 2 refuse la release, comme 1.
+- Cette liste ne juge aucun contrôle : la release exige en plus un verdict sans FAIL ni ERROR. `toAttestBeforeRelease` (`verify --json`)
+  est vide aussi quand un contrôle échoue : vide ne veut pas dire « rien à attester », lire `status` avec.
+- La CI ne joue pas `drwil verify` : le refus sur la PR de version est à y ajouter ; elle lit les attestations commitées.
+- Seuls les contrats bloquants sont listés ; quatre par sondage, limite de `drwil attest-poll`.

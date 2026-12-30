@@ -14,6 +14,7 @@ import {
 } from "./index.js";
 import { registerContracts } from "./cli-contracts.js";
 import { texts } from "./cli-texts.js";
+import { dueJson, formatDue, listDue } from "./due.js";
 import { verifyFailed } from "./failed.js";
 import type { CiChecksOption } from "./verify-checks.js";
 import { TEXTS as VERIFY_TEXTS } from "./verify-texts.js";
@@ -88,6 +89,14 @@ export function registerVerify(program: Command): void {
         (v) => ({ ...verdictJson(v), ...(withCiChecks ? { withCiChecks } : {}) }),
       );
     });
+
+  program
+    .command("due")
+    .description(
+      "List the human attestations due before the release, computed from the registry without running any check: none (exit 0), some (exit 1), list not established (exit 2)",
+    )
+    .option("--json", "Machine-readable output (stable format, version 1), same exit codes")
+    .action((opts) => machine(listDue, opts.json, formatDue, dueJson));
 
   program
     .command("guarantees")

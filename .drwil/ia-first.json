@@ -570,7 +570,7 @@
     {
       "id": "tests-qua-034",
       "name": "tests de QUA-034, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-034 packages/drwil/test/cycle.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-034 packages/drwil/test/cycle.test.mjs packages/drwil/test/attestations-dues.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
@@ -5809,6 +5809,39 @@
         ".githooks/weakening-branch.test.mjs"
       ],
       "degradable": false
+    },
+    {
+      "id": "tests-qua-369",
+      "name": "tests de QUA-369, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-369 packages/drwil/test/attestations-dues.test.mjs .githooks/state.test.mjs .githooks/close.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false,
+      "needsBuild": true
+    },
+    {
+      "id": "tests-qua-370",
+      "name": "tests de QUA-370, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-370 packages/drwil/test/attestations-dues.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false,
+      "needsBuild": true
     }
   ],
   "worktreeInstall": "npm ci",

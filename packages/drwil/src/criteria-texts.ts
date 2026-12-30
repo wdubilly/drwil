@@ -1,5 +1,23 @@
-// Messages of the acceptance criteria, split from criteria.ts (QUA-001).
+// Statuses and messages of the acceptance criteria, split from criteria.ts (QUA-001).
 import type { MessageLang } from "./i18n.js";
+
+/**
+ * pass: proven by a durable, passing contract. no-proof: no link. unknown-proof: the link names
+ * nothing in the registry. not-durable: a contract without a check cannot guard against regressions
+ * (unless the criterion is human). no-contract: a check alone proves today but leaves nothing in the
+ * registry (QUA-022). no-origin: a contract created by the workstream without its Origin field.
+ * not-pass: the proof exists but does not pass. to-attest: only the human's attestation is missing, due before
+ * the release (QUA-369) — a blocking contract only, the others hold no release.
+ */
+export type CriterionStatus =
+  | "pass"
+  | "no-proof"
+  | "unknown-proof"
+  | "not-durable"
+  | "no-contract"
+  | "no-origin"
+  | "not-pass"
+  | "to-attest";
 
 export const HINT = {
   fr: {
@@ -23,6 +41,7 @@ export const TABLE = {
       "no-contract": "❌ contrôle sans contrat (rien au registre)",
       "no-origin": "❌ contrat créé sans champ Origine",
       "not-pass": "❌ preuve non passante",
+      "to-attest": "⏳ à attester avant la release",
     },
     none: "aucun critère d'acceptation",
     change: { created: "créé", reused: "réutilisé", modified: "modifié" },
@@ -37,6 +56,7 @@ export const TABLE = {
       "no-contract": "❌ check without a contract (nothing in the registry)",
       "no-origin": "❌ contract created without an Origin field",
       "not-pass": "❌ proof not passing",
+      "to-attest": "⏳ to attest before the release",
     },
     none: "no acceptance criteria",
     change: { created: "created", reused: "reused", modified: "modified" },

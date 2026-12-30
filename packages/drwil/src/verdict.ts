@@ -1,6 +1,7 @@
 // Presentation of the `drwil verify` verdict (split from verify.ts, which re-exports it): human
 // output and stable machine format.
 import { durabilityHint } from "./criteria.js";
+import { attestationsDue } from "./due.js";
 import { fill } from "./i18n.js";
 import { rulesLine } from "./rules.js";
 import type { Severity, Status, Verdict } from "./verify.js";
@@ -20,6 +21,8 @@ export const PARTIAL_LABEL = "GOVERNANCE: PARTIAL (--failed) — NOT A VERDICT";
 // QUA-260: a PASS with checks left to CI (`runAt: ["ci"]`, QUA-208) is never a PASS without reserve, in every output
 // of the verdict (human, --agent, --json and the evidence written by --evidence): only the PR or MR CI proves them.
 export const PENDING_LABEL = "GOVERNANCE: PASS (CI pending)";
+// QUA-369: only human attestations are missing; the closing does not wait for them, the release does. Never a PASS.
+export const DUE_LABEL = "GOVERNANCE: MANUAL REVIEW REQUIRED (to attest before the release)";
 
 /** Checks left to CI cited by the verdict's contracts: neither run nor reused here, pending the PR or MR CI (QUA-260). */
 export function ciPending(v: Verdict): string[] {
@@ -29,6 +32,7 @@ export function ciPending(v: Verdict): string[] {
 /** The governance line of the verdict: PASS becomes PASS (CI pending) as long as a check left to CI is pending. */
 export function verdictLabel(v: Verdict): string {
   if (v.partial) return PARTIAL_LABEL;
+  if (attestationsDue(v).length) return DUE_LABEL;
   return LABELS[v.status] === LABELS.PASS && ciPending(v).length ? PENDING_LABEL : LABELS[v.status];
 }
 
@@ -70,7 +74,9 @@ export function formatVerdict(v: Verdict): string {
   for (const notice of v.notices ?? []) lines.push(`- ${notice}`);
   if (v.unattached.length) lines.push(fill(T.unattached, v.unattached.join(", ")));
   if (v.undeclared?.length) lines.push(fill(T.undeclared, v.undeclared.join(", ")));
-  const unproven = (v.criteria ?? []).filter((c) => c.status !== "pass");
+  const toAttest = (v.criteria ?? []).filter((c) => c.status === "to-attest");
+  if (toAttest.length) lines.push(fill(T.criteriaDue, toAttest.map((c) => `« ${c.text} »`).join(", ")));
+  const unproven = (v.criteria ?? []).filter((c) => c.status !== "pass" && c.status !== "to-attest");
   if (unproven.length)
     lines.push(
       fill(
@@ -85,8 +91,10 @@ export function formatVerdict(v: Verdict): string {
     lines.push(fill(T.counts, v.contracts.length, count("PASS"), count("ATTESTED"), count("FAIL"), count("MANUAL"), count("ERROR")));
   const attested = v.contracts.filter((k) => k.status === "ATTESTED" && k.severity === "blocking").length;
   if (v.status === "PASS" && attested) lines.push(fill(T.attested, attested));
-  const toAttest = v.contracts.filter((k) => k.attestable).map((k) => k.id);
-  if (toAttest.length) lines.push(fill(T.attestable, toAttest.join(", ")));
+  const attestable = v.contracts.filter((k) => k.attestable).map((k) => k.id);
+  if (attestable.length) lines.push(fill(T.attestable, attestable.join(", ")));
+  const due = attestationsDue(v);
+  if (due.length) lines.push(fill(T.due, due.join(", ")));
   const blocking = v.contracts.filter((k) => k.severity === "blocking");
   const notSatisfied = (s: Severity) =>
     v.contracts.filter((k) => k.severity === s && k.status !== "PASS" && k.status !== "ATTESTED").length;
@@ -130,6 +138,8 @@ export function verdictJson(v: Verdict) {
     label: verdictLabel(v),
     /** Checks left to CI, pending the PR or MR CI (QUA-260); empty when none. */
     ciPending: ciPending(v),
+    /** Contracts to attest before the release, when nothing else is missing (QUA-369); empty otherwise. */
+    toAttestBeforeRelease: attestationsDue(v),
     contracts: {
       total: v.contracts.length,
       passed: count("PASS"),
