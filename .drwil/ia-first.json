@@ -5734,6 +5734,21 @@
       ],
       "degradable": false,
       "needsBuild": true
+    },
+    {
+      "id": "tests-qua-364",
+      "name": "tests de QUA-364, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-364 .githooks/weakening.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".drwil/ia-first.json",
+        "!.githooks/*.test.mjs",
+        ".githooks/weakening.test.mjs"
+      ],
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",

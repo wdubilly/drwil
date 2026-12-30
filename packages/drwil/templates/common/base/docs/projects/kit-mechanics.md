@@ -79,6 +79,12 @@ files:
   - .githooks/run-checks-texts.mjs
   - .githooks/run-checks-verdicts.mjs
   - .githooks/detour-rules.mjs
+  - .githooks/weakening.mjs
+  - .githooks/weakening-tests.mjs
+  - .githooks/weakening-checks.mjs
+  - .githooks/weakening-contracts.mjs
+  - .githooks/weakening-ci.mjs
+  - .githooks/weakening-texts.mjs
   - .githooks/detour-texts.mjs
   - .githooks/detour-resume.mjs
   - .githooks/briefs-criteria.mjs

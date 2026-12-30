@@ -59,7 +59,7 @@ ce cas, et ne s'arrêter que sur un affaiblissement ou un doute.
 
 - Un contrôle dit « rien n'est affaibli » ou nomme chaque affaiblissement : test de contrat retiré, sauté ou à moins d'assertions,
   seuil baissé, contrôle retiré ou à chemins réduits, contrat retiré, preuve automatique devenue manuelle, étape de CI retirée ou
-  rendue facultative ; une lecture impossible compte comme un affaiblissement — contrat à créer
+  rendue facultative ; une lecture impossible compte comme un affaiblissement — `QUA-364`
 - Sans affaiblissement et avec l'accord du relecteur, un contrat modifié, un élargissement lié au problème et un détour passent sans
   attendre l'humain ; sinon l'humain est demandé comme aujourd'hui — contrat à créer
 - L'accord du relecteur porte sur le diff exact qu'il a lu : un octet changé ensuite le fait tomber — contrat à créer
@@ -75,14 +75,14 @@ ce cas, et ne s'arrêter que sur un affaiblissement ou un doute.
   2026-12-30)
 - `QUA-253` — ancien critère : toute limite hors cadre est soumise à l'humain — raison : une limite bloquante ou liée se traite
   seule sous la même preuve ; une périphérique devient une intention sans question (validé le 2026-12-30)
-- `.githooks/weakening.mjs` (si présent) — module neuf : dit « rien n'est affaibli » ou nomme chaque affaiblissement (validé par le demandeur
+- `.githooks/weakening.mjs` — module neuf : dit « rien n'est affaibli » ou nomme chaque affaiblissement (validé par le demandeur
   le 2026-12-30)
-- `.githooks/weakening-texts.mjs` (si présent) — module neuf : ses messages, en français et en anglais (validé par le demandeur le 2026-12-30)
-- `.githooks/weakening-tests.mjs` (si présent) — découpe du module neuf : tests retirés, sautés, à moins d'assertions (validé par le demandeur le 2026-12-30)
-- `.githooks/weakening-checks.mjs` (si présent) — découpe du module neuf : contrôles, seuils et réglages (validé par le demandeur le 2026-12-30)
-- `.githooks/weakening-contracts.mjs` (si présent) — découpe du module neuf : contrats du registre (validé par le demandeur le 2026-12-30)
-- `.githooks/weakening-ci.mjs` (si présent) — découpe du module neuf : jobs et étapes de la CI (validé par le demandeur le 2026-12-30)
-- `.githooks/weakening.test.mjs` (si présent) — tests neufs du module (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-texts.mjs` — module neuf : ses messages, en français et en anglais (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-tests.mjs` — découpe du module neuf : tests retirés, sautés, à moins d'assertions (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-checks.mjs` — découpe du module neuf : contrôles, seuils et réglages (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-contracts.mjs` — découpe du module neuf : contrats du registre (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-ci.mjs` — découpe du module neuf : jobs et étapes de la CI (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening.test.mjs` — tests neufs du module (validé par le demandeur le 2026-12-30)
 - `.githooks/scope-gate.mjs` — la preuve et l'accord du relecteur valent le oui attendu si rien n'est affaibli (validé par le
   demandeur le 2026-12-30)
 - `.githooks/scope-gate-texts.mjs` — messages de ce refus et de cet accord (validé par le demandeur le 2026-12-30)
