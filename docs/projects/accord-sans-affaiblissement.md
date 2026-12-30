@@ -23,6 +23,7 @@ files:
   - .githooks/weakening-branch.test.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate-texts.mjs
+  - packages/drwil/templates/common/base/.githooks/scope-gate-trailer.mjs
   - .githooks/scope-gate.test.mjs
   - packages/drwil/templates/common/base/.githooks/detour.mjs
   - packages/drwil/templates/common/base/.githooks/detour-rules.mjs
@@ -106,6 +107,8 @@ ce cas, et ne s'arrêter que sur un affaiblissement ou un doute.
   le 2026-12-30)
 - `.githooks/scope-gate.mjs` — la preuve et l'accord du relecteur valent le oui attendu si rien n'est affaibli (validé par le
   demandeur le 2026-12-30)
+- `.githooks/scope-gate-trailer.mjs` — découpe de la barrière au plafond de 200 lignes : `addTrailer` déplacée telle quelle
+  (validé par le demandeur le 2026-12-30)
 - `.githooks/scope-gate-texts.mjs` — messages de ce refus et de cet accord (validé par le demandeur le 2026-12-30)
 - `.githooks/scope-gate.test.mjs` — cas ajoutés sur cet accord ; aucun retiré (validé par le demandeur le 2026-12-30)
 - `.githooks/detour.mjs` — un détour ou une réouverture sans affaiblissement passe sans attendre l'humain (validé par le
