@@ -1,7 +1,7 @@
 // The human's answers to the limits poll (`drwil-limite`, QUA-253): a limit outside the brief's scope goes to the
 // human, once, at the end of BUILD and before VERIFY; each answer, « Handle now » or « Record as intent », is read by
 // the poll hook (.claude/hooks/limit-poll.mjs) and recorded here in the state (`limits`), never by the agent, which
-// has no command for it. Each keeps the category its question carried (QUA-359). The answers fall when the state goes back to SCOPING (neutral state).
+// has no command for it: a limit settled without the human goes to another register (weakening-accord.mjs, QUA-365). Each keeps the category its question carried (QUA-359). The answers fall when the state goes back to SCOPING (neutral state).
 import { posix } from "node:path";
 import { config } from "./briefs.mjs";
 import { LIMIT_CATEGORIES, LIMIT_TEXTS } from "./state-limits-texts.mjs";
@@ -60,7 +60,7 @@ export function intentPath(root, text) {
 
 /** Lines of the full context: the limits rule in BUILD, and the answers already recorded. */
 export function limitLines(state, T, lang) {
-  const lines = state.activity === "BUILD" ? [T.limitsRule, LIMIT_TEXTS[lang].categoryRule] : [];
+  const lines = state.activity === "BUILD" ? [T.limitsRule, LIMIT_TEXTS[lang].categoryRule, LIMIT_TEXTS[lang].aloneRule] : [];
   if (state.limits?.length) lines.push(fill(T.limitsAnswers, describe(state.limits, lang)));
   return lines;
 }

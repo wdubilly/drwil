@@ -6,6 +6,28 @@ Each workstream that changes what a user sees adds its line here, in the
 last increment of its build (the closing scope gate refuses this file); the
 release renames this section to its version.
 
+### Changed
+
+- With Claude Code, the agent no longer waits for your yes on a change of the
+  rules that weakens nothing: a modified contract, a detour, the fix of a
+  reopened workstream, a limit that blocks the workstream or shares its cause.
+  Two conditions: `node .githooks/weakening.mjs` finds nothing weakened (test,
+  threshold, check, contract, setting, CI step), and a new subagent with a
+  fresh context, `drwil-reviewer`, agrees on the exact diff; one byte changed
+  afterwards takes a new review. A weakening, a disagreement or a doubt comes
+  back to you, as does everything in a tool without that reviewer. A
+  peripheral limit is recorded as an intent without a question. The journal
+  entry lists each agreement given without you, and its fact. An installed
+  project keeps its own `AGENTS.md`: the update leaves its lines on limits,
+  detours and reopenings as they are, to align by hand with section 8 of
+  `docs/ia-first.md`.
+- The scope gate now replays that check at push, in `npx drwil verify` and in
+  the CI, with the main branch's own rules: a branch that weakens a protection
+  fails unless its brief says you approved it, and cannot loosen the check for
+  itself. The reviewer's agreement is a local file, a help and not a proof of
+  identity: this replay is the real barrier. It starts once the update is
+  merged into your main branch.
+
 ## 0.11.4 (2026-12-28)
 
 ### Added

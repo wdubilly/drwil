@@ -679,6 +679,26 @@ test("QUA-117 : chantier rouvert, un correctif qui change les règles du jeu att
   assert.deepEqual(checkIndex({ files, state: { ...state, reopened: { pr: 42, human: true } }, patterns, cfg: {} }), []);
 });
 
+test("QUA-117 : l'accord du relecteur vaut le oui au détour et à la réouverture ; refusé, sa raison suit chaque fichier, et le reste est jugé", () => {
+  for (const exception of [{ reopened: { pr: 42 } }, { detour: { branch: "detour/x" } }]) {
+    const entree = {
+      files: [".githooks/x.mjs", ".drwil/ia-first.json", "src/hors.js"],
+      state: { ...etat("BUILD"), ...exception },
+      patterns: [".githooks/x.mjs", ".drwil/ia-first.json"],
+      cfg: {},
+    };
+    const refuse = checkIndex({ ...entree, accord: () => " — aucun accord" });
+    assert.equal(refuse.length, 3);
+    assert.equal(refuse.filter((p) => p.endsWith(" — aucun accord")).length, 2);
+    const accorde = checkIndex({ ...entree, accord: () => null });
+    assert.equal(accorde.length, 1, "l'accord n'élargit pas le cadrage");
+    assert.match(accorde[0], /^src\/hors\.js : hors du cadrage/);
+    let demande = 0;
+    checkIndex({ ...entree, files: ["src/hors.js"], accord: () => demande++ });
+    assert.equal(demande, 0, "sans règle touchée, aucun accord n'est cherché");
+  }
+});
+
 test("QUA-117 : un test ajouté ou corrigé n'est pas une règle ; un test de contrat affaibli attend le oui, au détour comme à la réouverture — en anglais aussi", () => {
   const patterns = [".githooks/x.test.mjs"];
   const files = [".githooks/x.test.mjs"];

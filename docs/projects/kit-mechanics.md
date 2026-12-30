@@ -78,6 +78,7 @@ files:
   - .githooks/detour.test.mjs
   - .githooks/detour-resume.test.mjs
   - .githooks/scope-gate.mjs
+  - .githooks/scope-gate-trailer.mjs
   - .githooks/scope-gate.test.mjs
   - .githooks/check-code-rules.test.mjs
   - .githooks/check-control-coverage.test.mjs
@@ -128,6 +129,20 @@ files:
   - .githooks/run-checks-texts.mjs
   - .githooks/run-checks-verdicts.mjs
   - .githooks/detour-rules.mjs
+  - .githooks/weakening.mjs
+  - .githooks/weakening-tests.mjs
+  - .githooks/weakening-checks.mjs
+  - .githooks/weakening-contracts.mjs
+  - .githooks/weakening-ci.mjs
+  - .githooks/weakening-texts.mjs
+  - .githooks/weakening-accord.mjs
+  - .githooks/weakening-accord-texts.mjs
+  - .githooks/weakening-register.mjs
+  - .githooks/weakening-bullets.mjs
+  - .githooks/weakening-branch.mjs
+  - .githooks/weakening.test.mjs
+  - .githooks/weakening-accord.test.mjs
+  - .githooks/weakening-branch.test.mjs
   - .githooks/detour-texts.mjs
   - .githooks/detour-resume.mjs
   - .githooks/briefs-criteria.mjs

@@ -10,17 +10,19 @@
 // release commit (`Drwil-Release`, scope-gate-release.mjs) on those a version bump does not explain.
 // A file derived from the scope (scope-derived.mjs, never a rules file) is admitted as if cited; at commit time, said.
 // Severity: `scopeGate` setting (off | warning | blocking), warning if missing; a scope block changed always warns (QUA-213).
-import { appendFileSync, readFileSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { contractsAddedOnly, isHookTest, isRegistry, rulesFiles, weakenedTests } from "./detour.mjs";
 import { fnmatch, normalize } from "./scope.mjs";
-import { governanceDisabled, readState } from "./state.mjs";
-import { LOT_TRAILER, lotStatus } from "./state-lots.mjs";
-import { git, reference, replaying, resolution, scopeChange } from "./scope-gate-merge.mjs";
+import { readState } from "./state.mjs";
+import { git, reference, resolution, scopeChange } from "./scope-gate-merge.mjs";
 import { TRAILER, texts } from "./scope-gate-texts.mjs";
 import { KIT_ENV, KIT_TRAILER, nonKitFiles } from "./scope-gate-kit.mjs";
 import { replayedOutsideRelease, stagedOutsideRelease } from "./scope-gate-release.mjs";
+import { addTrailer } from "./scope-gate-trailer.mjs";
 import { derivation, isRulesFile, revisionContext } from "./scope-derived.mjs";
+import { accordProblem, journalSilence } from "./weakening-accord.mjs";
+import { branchWeakening } from "./weakening-branch.mjs";
 
 // Attestations pass like briefs: a human proof already guarded by `drwil attest` (terminal required, contract
 // fingerprint), reviewed; subjecting them to the scope would force widening every brief in order to close. The consumption log likewise: its line is written in CLOSING,
@@ -41,7 +43,7 @@ export const OUT_OF_SCOPE = [
   "docs/audit-risks.md",
   "docs/audit-risques.md",
 ];
-export { TRAILER };
+export { addTrailer, TRAILER };
 const LEVELS = new Set(["off", "warning", "blocking"]);
 const MARKER = ".githooks/scope-gate.mjs";
 
@@ -56,9 +58,11 @@ const covered = (f, patterns) => patterns.some((p) => fnmatch(f, p));
  * Problems of a commit being prepared (pure). `addedOnly(f)`: true when the staged registry `f` only
  * adds new contracts (read by checkScope); without it, any registry change waits for the yes.
  * `weakened(f)`: names of the contract tests the staged test file `f` removes or weakens; a test file otherwise
- * is no rule.
+ * is no rule. `accord()`: null when the reviewer's agreement holds the human's yes (QUA-365), else why it does not.
  */
-export function checkIndex({ files, state, patterns, outOfScope, cfg, addedOnly = () => false, weakened = () => [], derive = () => null }) {
+export function checkIndex(input) {
+  const { files, state, patterns, outOfScope, cfg } = input;
+  const { addedOnly = () => false, weakened = () => [], derive = () => null, accord = () => "" } = input;
   const T = texts(cfg);
   // The registry is written in SCOPING, like a brief: a criterion cites a contract already in it, and a new contract
   // enters in the same commit as the brief that cites it. The guard stays the regression check of `verify` (QUA-023).
@@ -70,20 +74,17 @@ export function checkIndex({ files, state, patterns, outOfScope, cfg, addedOnly 
     .filter((f) => !covered(f, patterns) && !derive(f))
     .map((f) => T.outsideScope(f, state.active_brief, isRulesFile(f, cfg)));
   // QUA-050, QUA-117: an ordinary detour or reopening fix needs no one, nor does adding a contract; one
-  // that changes the rules (an existing contract modified or removed among them) waits for the human's yes.
+  // that changes the rules (an existing contract modified or removed among them) waits for the human's yes, or the accord.
   const exception = state.detour ?? state.reopened;
-  if (exception && exception.human !== true)
-    problems.push(
-      ...rulesFiles(subject, cfg)
-        .filter((f) => !addedOnly(f))
-        .map(state.detour ? T.rules : T.reopenRules),
-      ...subject
-        .filter((f) => isHookTest(f, cfg))
-        .map((f) => [f, weakened(f)])
-        .filter(([, names]) => names.length)
-        .map(([f, names]) => T.weakenedTest(f, names, Boolean(state.detour))),
-    );
-  return problems;
+  if (!exception || exception.human === true) return problems;
+  const rules = rulesFiles(subject, cfg).filter((f) => !addedOnly(f));
+  const tests = subject.filter((f) => isHookTest(f, cfg)).map((f) => [f, weakened(f)]);
+  const waiting = [
+    ...rules.map(state.detour ? T.rules : T.reopenRules),
+    ...tests.filter(([, names]) => names.length).map(([f, names]) => T.weakenedTest(f, names, Boolean(state.detour))),
+  ];
+  const why = waiting.length ? accord() : null;
+  return why === null ? problems : [...problems, ...waiting.map((m) => `${m}${why}`)];
 }
 
 function checkBranch(root, base, { outOfScope, cfg }) {
@@ -144,14 +145,25 @@ export function checkScope(root, { cfg = {}, staged = null, env = process.env } 
     for (const f of outsideBriefFiles(resolution(root, staged), outOfScope).filter((f) => !covered(f, ctx.patterns) && derive(f)))
       warnings.push(texts(cfg).admitted(f, derive(f), state.active_brief));
   }
-  if (level === "off") return { status: "not-applicable", problems: warnings, detail: "scopeGate: off" };
-  let problems;
+  // QUA-368: judged by the main branch's own rules and setting, whatever this branch's.
+  const base = staged ? null : reference(root, env);
+  const weak = branchWeakening(root, { base, env });
+  warnings.push(...weak.problems);
+  const failed = (n) => ({ status: "fail", problems: [...problems, ...warnings], message: texts(cfg).failed(n) });
+  let problems = [];
+  if (level === "off")
+    return weak.blocking ? failed(weak.problems.length) : { status: "not-applicable", problems: warnings, detail: "scopeGate: off" };
   if (staged) {
     // The staged registry against HEAD's: `git show` fails (null) on a registry created or removed — a doubt.
     const addedOnly = (f) => isRegistry(f, cfg) && contractsAddedOnly(git(root, ["show", `HEAD:${f}`]), git(root, ["show", `:${f}`]));
     const weakened = (f) => weakenedTests(git(root, ["show", `HEAD:${f}`]), git(root, ["show", `:${f}`]));
     // `init` sets KIT_ENV for the commit of a kit update only: the files its manifest explains are not judged.
     const files = resolution(root, staged);
+    const accord = () => {
+      const why = accordProblem(root);
+      if (why === null) warnings.push(texts(cfg).accorded(state.active_brief));
+      return why && ` — ${why}`;
+    };
     problems = checkIndex({
       files: stagedOutsideRelease(root, state, env, env[KIT_ENV] ? nonKitFiles(root, "HEAD", null, files) : files),
       state,
@@ -161,35 +173,15 @@ export function checkScope(root, { cfg = {}, staged = null, env = process.env } 
       addedOnly,
       weakened,
       derive,
+      accord,
     });
+    problems.push(...journalSilence(root, state, files));
   } else {
-    const base = reference(root, env);
     if (!base) return { status: "not-run", problems: [], detail: texts(cfg).noReference, configured: true };
     problems = checkBranch(root, base, { outOfScope, cfg });
   }
-  if (problems.length && level === "blocking")
-    return { status: "fail", problems: [...problems, ...warnings], message: texts(cfg).failed(problems.length) };
+  if (weak.blocking || (problems.length && level === "blocking")) return failed(problems.length + weak.problems.length);
   return { status: "ok", problems: [...problems, ...warnings] };
-}
-
-/**
- * Adds `Drwil-Brief: <active brief>` to the message (prepare-commit-msg hook), and `Drwil-Lot: <current lot>`
- * when the brief has lots (QUA-246: `resume` reads it back on another clone); nothing without a brief or
- * governance, nor during a rebase: a replayed commit keeps the brief it was made under (a detour's resume rebases
- * while the state names the detour's brief). `git merge` gives a message without a final newline, to which an old git
- * (2.43) glues the trailer, unreadable (QUA-349): the newline is added first, an empty message left as it is.
- */
-export function addTrailer(root, messageFile) {
-  if (governanceDisabled(root) || replaying(root)) return;
-  const read = readState(root);
-  const brief = read.state.active_brief;
-  if (!brief) return;
-  const lot = lotStatus(root, read)?.current.n;
-  const trailers = [`${TRAILER}: ${brief}`, ...(lot ? [`${LOT_TRAILER}: ${lot}`] : [])].flatMap((t) => ["--trailer", t]);
-  try {
-    if (!/(^|\n)$/.test(readFileSync(messageFile, "utf8"))) appendFileSync(messageFile, "\n");
-  } catch {} // Unreadable message: git leaves it as it is too.
-  git(root, ["interpret-trailers", "--in-place", "--if-exists", "replace", ...trailers, messageFile]);
 }
 
 // `node .githooks/scope-gate.mjs --trailer <file>` (prepare-commit-msg). Never blocks the commit:

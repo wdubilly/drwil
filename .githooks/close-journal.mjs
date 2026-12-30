@@ -10,9 +10,11 @@ import { OUT_OF_SCOPE, outsideBriefFiles } from "./scope-gate.mjs";
 import { git, reference } from "./scope-gate-merge.mjs";
 import { TRAILER } from "./scope-gate-texts.mjs";
 import { fnmatch } from "./scope.mjs";
+import { accordLine, limitProblem } from "./weakening-accord.mjs";
 
 const CLOSED_BY = /^\s*-\s*\*\*(?:Clôturé par|Closed by)\*\*/i;
 const ADMITTED = /^- \*\*(?:Admis d'office|Admitted as derived)\*\*.*\n?/m;
+const ACCORDS = /^- \*\*(?:Accords sans l'humain|Agreements without the human)\*\*.*\n?/m;
 
 /**
  * QUA-313 : fichiers de la branche admis d'office pour `brief`, `Map fichier -> { kind, from }`, rejoués comme la
@@ -50,6 +52,9 @@ export function journalPlan(root, brief, text, { env } = {}) {
   try {
     const duplicate = journalTwice(root, brief)[0];
     if (duplicate) return { problem: duplicate };
+    // QUA-365 : une limite traitée sans l'humain tient à l'accord sur le diff commité ; la fiche retirée, c'est déjà jugé.
+    const uncovered = text ? limitProblem(root, brief) : null;
+    if (uncovered) return { problem: uncovered };
     const before = existsSync(join(root, file)) ? readFileSync(join(root, file), "utf8") : "# Journal\n";
     const proof = proofPath(root, brief);
     const name = posix.basename(brief, ".md");
@@ -75,11 +80,13 @@ export function journalPlan(root, brief, text, { env } = {}) {
     const line = T.journalProof(proof);
     // QUA-313 : la ligne des admissions suit la preuve, réécrite à chaque clôture (rouverte comprise), absente sans admission.
     const admitted = branchAdmissions(root, brief, { env });
-    const extra = admitted?.size ? `${T.journalAdmitted([...admitted])}\n` : "";
+    // QUA-367 : chaque accord donné sans l'humain, et sur quel fait ; rien sans accord.
+    const accords = accordLine(root, brief);
+    const extra = `${admitted?.size ? `${T.journalAdmitted([...admitted])}\n` : ""}${accords && `${accords}\n`}`;
     const widening = wideningReport(root, brief, text, { env });
     if (!matches.length) return { file, text: `${before.trimEnd()}\n\n## ${name}\n\n${line}\n${widening.line}\n${extra}`, admitted };
     const at = matches[0];
-    const entry = withWidening(parts[at].replace(ADMITTED, ""), widening);
+    const entry = withWidening(parts[at].replace(ADMITTED, "").replace(ACCORDS, ""), widening);
     if (entry === parts[at] && !extra && entry.includes(`\`${proof}\``)) return { file, text: before, admitted };
     const body = entry.includes(`\`${proof}\``) ? entry.trimEnd() : `${entry.trimEnd()}\n\n${line}`;
     parts[at] = `${body}\n${extra}${at < parts.length - 1 ? "\n" : ""}`;

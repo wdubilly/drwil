@@ -152,8 +152,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : le full IA, le ménage, puis le pilote (2026-12-30)
 
-- [ ] [IA] [P0] L'agent continue seul quand une preuve et un relecteur disent que rien n'est affaibli ; prêt —
-  `docs/projects/accord-sans-affaiblissement.md`.
 - [ ] [IA] [P0] Les attestations se donnent en lot avant la release, sans arrêter les chantiers ; prêt —
   `docs/projects/attestations-avant-release.md`.
 - [ ] [IA] [P0] Une séance de cadrage, une suite de fiches prêtes, un seul lancement ; prêt —
@@ -330,6 +328,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 - [ ] [décision] (0.12.0) Comprendre l'échec intermittent de la couverture des hooks
   (QUA-004) vu deux fois sous charge parallèle, jamais reproduit seul —
   `docs/intentions/couverture-paquet-100.md` (partie « ex-couverture-hooks-intermittente »).
+- [ ] [décision] [P3] La couverture des hooks (QUA-004) n'atteint pas 100 % sur une machine en root, deux tests s'y
+  sautant (notée le 2026-12-30) — `docs/intentions/couverture-hooks-sous-root.md`.
 - [ ] [décision] (0.11.7) Surveiller qu'un contrôle ne lit que ses `paths` (reprise
   par contrôle, QUA-141) —
   `docs/intentions/reprise-par-controle-limites.md`.
@@ -441,7 +441,7 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 
 ### Fluidité et relecture
 
-- [ ] [décision] [P0] (0.11.5) Full IA sans perte de qualité, volet 1 en 0.11.5, volets 2 et 3 en 0.11.7 : retirer d'abord les arrêts mesurés au journal (16 réouvertures
+- [ ] [décision] [P0] (0.11.5) Full IA sans perte de qualité, volet 1 en 0.11.5, volet 2 livré le 2026-12-30, volet 3 cadré : retirer d'abord les arrêts mesurés au journal (16 réouvertures
   sur CI rouge en tête), puis un contrôle « rien n'est affaibli » qui vaut accord, puis le tri des contrats « Manuel »
   (demande du 2026-12-08) — `docs/intentions/full-ia-sans-perte.md`.
 - [ ] [décision] [P1] Lancer les fiches d'un thème depuis `/drwil-start` : ne proposer que ce thème, et le mettre

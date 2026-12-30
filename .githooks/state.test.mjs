@@ -1956,6 +1956,11 @@ test("QUA-116 : depuis CLOSING, PR ouverte, la réouverture annule d'abord la fu
   const texte = context(readState(racine), racine);
   assert.match(texte, /Chantier rouvert après sa clôture \(QUA-116\), PR #42 ouverte : corriger le défaut sur cette branche/);
   assert.match(texte, /attend le oui de l'humain \(`node \.githooks\/detour\.mjs allow`/);
+  // QUA-365 : ce oui n'est demandé qu'à défaut de la preuve et du relecteur.
+  assert.match(
+    texte,
+    /ne nomme aucun affaiblissement et si le sous-agent `drwil-reviewer` est d'accord sur le diff exact \(QUA-365\) ; sinon il attend le oui/,
+  );
 });
 
 test("QUA-116 : la réouverture restaure, dans le même commit que la fiche, les fichiers cités que la branche a supprimés, jamais un fichier absent de la branche", () => {
@@ -2177,6 +2182,10 @@ test("QUA-116 : l'état rouvert se valide de BUILD à CLOSING, suit les transiti
   r = await capturer(() => main(["reopen"], en.racine));
   assert.match(r.erreurs, /reopening refused: activity BUILD/);
   assert.match(context(readState(en.racine), en.racine), /Workstream reopened after its closing \(QUA-116\), PR #42 open/);
+  assert.match(
+    context(readState(en.racine), en.racine),
+    /names no weakening and the `drwil-reviewer` subagent agrees on the exact diff \(QUA-365\); otherwise it waits for the human's yes/,
+  );
 });
 
 test("QUA-181 : réouverture échouée après l'annulation de la fusion : le refus dit que l'humain reprogramme, l'état le garde jusqu'à une réouverture réussie ou au retour en SCOPING ; en anglais aussi", async () => {
@@ -3228,6 +3237,22 @@ test("QUA-253 : le contexte de BUILD dit la règle des limites et liste les rép
   // Retour en SCOPING : état neutre, les réponses tombent.
   const t = prepareTransition(readState(racine), "SCOPING", { now: MAINTENANT }, racine);
   assert.equal(t.state.limits, undefined);
+});
+
+test("QUA-253 : le rappel de BUILD dit ce qui se règle sans sondage, et que sans relecteur le sondage reste la règle ; en anglais aussi", () => {
+  const racine = depot({ state: actif("BUILD") });
+  const texte = context(readState(racine), racine);
+  assert.match(texte, /Sans l'humain, seulement si le relecteur .* est installé \(sinon le sondage ci-dessus reste la règle\)/);
+  assert.match(texte, /une limite périphérique se note sans question/);
+  assert.match(texte, /bloquante ou liée .* ne nomme aucun affaiblissement et si le relecteur est d'accord sur le diff exact/);
+  assert.match(texte, /Affaiblissement, désaccord ou doute : l'humain, par le sondage/);
+  const en = depot({ lang: "en", state: actif("BUILD") });
+  assert.match(
+    context(readState(en), en),
+    /Without the human, only if the reviewer .* is installed \(otherwise the poll above stays the rule\)/,
+  );
+  const verif = depot({ state: actif("VERIFY") });
+  assert.doesNotMatch(context(readState(verif), verif), /Sans l'humain, seulement/);
 });
 
 test("QUA-253 : recordLimits, appelée par le hook : de BUILD à CLOSING, la dernière réponse d'un chemin remplace la précédente", async () => {

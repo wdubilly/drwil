@@ -116,6 +116,11 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
    workstream runs the skill `review-before-closing`: a review of the workstream's diff against the brief's
    criteria, binding for the agent, who fixes what it finds within the scope without asking, then reviews
    again, three passes at most; it never blocks the closing.
+   A change of the rules, a modified contract or an out-of-scope limit first goes to the `drwil-reviewer`
+   subagent, given the brief's path alone, then `node .githooks/weakening-accord.mjs record` (section 8 of the
+   rules, « Agreement without the human »); the human is asked only on a weakening, a disagreement or a doubt.
+   A subagent that cannot start another one stops with the diff staged and says so: the main session runs the
+   reviewer, records its verdict and resumes the workstream.
 5. **Subagent from the first workstream** (Claude Code and Copilot CLI, queue or not): run each
    workstream in a subagent (fresh context), the first one right after the poll — Claude Code:
    the Agent tool; Copilot CLI: the `task` tool, `general-purpose` agent, `mode: "sync"`. The

@@ -74,7 +74,8 @@ jamais l'agent.)
 (seulement si ce chantier change exprès un contrat existant : une puce par
 contrat, son ID entre accents graves en tête, puis l'ancien critère et la
 raison, validés par le demandeur au cadrage, jamais par l'agent en cours de
-route. Un contrat modifié dans la branche sans ligne ici est une
+route ; ou « validé par la preuve et le relecteur le AAAA-MM-JJ », si rien n'est
+affaibli et si le sous-agent `drwil-reviewer` est d'accord sur le diff exact. Un contrat modifié dans la branche sans ligne ici est une
 régression : `drwil verify` le signale et la clôture est refusée.)
 
 - `ID-DU-CONTRAT` — ancien critère : « ... » — raison : ... (validé le AAAA-MM-JJ)

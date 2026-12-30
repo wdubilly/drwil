@@ -23,7 +23,8 @@ export const TEXTS = {
       "  4. Push, PR intitulée « Détour de {0} : … », mise en fusion automatique comme toute PR : `node .githooks/merge-auto.mjs <numéro>`, puis `node .githooks/pr-watch.mjs <numéro>`.",
       "  5. PR fusionnée : `node .githooks/detour.mjs resume`.",
     ].join("\n"),
-    rulesAhead: "⚠ ces fichiers changent les règles du jeu : le oui de l'humain sera demandé (`allow`) — {0}",
+    rulesAhead:
+      "⚠ ces fichiers changent les règles du jeu — {0} : sans affaiblissement et avec l'accord du sous-agent `drwil-reviewer` sur le diff exact (`node .githooks/weakening-accord.mjs diff`, puis `record`), leurs commits passent ; sinon le oui de l'humain sera demandé (`allow`)",
     noDetour: "aucun détour en cours",
     dirty: "reprise refusée : arbre modifié — commiter ou retirer d'abord (rien n'a été touché)",
     notMerged: "reprise refusée : {0} n'est pas encore fusionnée dans {1} — attendre la fusion de sa PR",
@@ -113,7 +114,8 @@ files:
       "  4. Push, PR titled « Detour of {0}: … », set to automatic merge like any PR: `node .githooks/merge-auto.mjs <number>`, then `node .githooks/pr-watch.mjs <number>`.",
       "  5. PR merged: `node .githooks/detour.mjs resume`.",
     ].join("\n"),
-    rulesAhead: "⚠ these files change the rules: the human's yes will be asked (`allow`) — {0}",
+    rulesAhead:
+      "⚠ these files change the rules — {0}: with nothing weakened and the `drwil-reviewer` subagent's agreement on the exact diff (`node .githooks/weakening-accord.mjs diff`, then `record`), their commits pass; otherwise the human's yes will be asked (`allow`)",
     noDetour: "no detour in progress",
     dirty: "resume refused: worktree modified — commit or remove first (nothing was touched)",
     notMerged: "resume refused: {0} is not merged into {1} yet — wait for its PR to be merged",
