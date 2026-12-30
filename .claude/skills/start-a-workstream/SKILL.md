@@ -86,8 +86,8 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
    the hook always says why (`[drwil]` message: refusal, « Not now », no answer read, error).
    No `[drwil]` message at all: the hooks are not active in this session (e.g. opened before
    `init`) — say so and suggest restarting the session. The automatic merge is the
-   default behaviour, with no authorisation to ask for: in CLOSING, after verify PASS and pushing the closing
-   commit, in this order — run `node .githooks/merge-auto.mjs <number>` (never chain the forge's commands by hand, `gh` or `glab`): on
+   default behaviour, with no authorisation to ask for: in CLOSING, after a verify verdict that allows closing (PASS, ATTESTED, or MANUAL
+   `(to attest before the release)`) and pushing the closing commit, in this order — run `node .githooks/merge-auto.mjs <number>` (never chain the forge's commands by hand, `gh` or `glab`): on
    GitHub or GitLab alike, it waits until the forge has computed the pull or merge request (PR or MR), updates
    it if it is behind the main branch, schedules the automatic merge and reads it back on the forge to check
    that the merge is scheduled (GitLab: `merge_when_pipeline_succeeds`; GitHub:
@@ -163,11 +163,11 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
      a proof for the tip of the up-to-date main branch, and says why. A human `start` is
      not blocked. That proof is written on GitHub only: with `origin` on GitLab or another forge, `next` is not blocked and says in
      one line that the main branch's CI is to be checked by hand.
-   - Stop at the first workstream that gets stuck (human attestation awaited, FAIL not fixed, red
+   - Stop at the first workstream that gets stuck (FAIL or ERROR not fixed, check not run, red
      CI, main branch CI red or alert issue open, merge not done within 30 minutes, decision to make): say why and what is expected; never
-     start the next one on a merge not done. An attestation awaited: the subagent stops with the
-     contract ID and the `npx drwil attest-poll <ID> --tried "<trial>"` to prepare; the main session
-     asks that poll in the chat first, the terminal `npx drwil attest <ID>` as fallback
+     start the next one on a merge not done. A missing attestation stops neither the workstream nor
+     the queue: due before the release, the report gives its contract ID and the `npx drwil attest-poll <ID>
+     --tried "<trial>"` to prepare; the main session asks that poll in the chat first, the terminal `npx drwil attest <ID>` as fallback
      (`docs/recipes/attest-a-contract.md`). The queue goes on once it is unblocked, or
      `node .githooks/state.mjs queue stop` drops it. A short report at each closing (criteria,
      checks, limits, intents created), a summary at the end of the queue.
@@ -184,10 +184,10 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
      ends with the report. The main session keeps only the reports, follows each PR with `pr-watch` until
      it is merged, 30 minutes at most each, without waiting for another workstream's merge. On a
      closing conflict on the workstreams' index or journal, the subagent rebases and resolves it
-     alone. A workstream that needs a human (attestation, FAIL not fixed, red CI, merge not done
+     alone. A workstream that needs a human (FAIL or ERROR not fixed, check not run, red CI, merge not done
      within 30 minutes, decision to make) stops its own subagent with a report saying why and
-     what is expected; the others go on and the main session starts nothing more by itself. A short
-     report at each closing, then a queue summary giving the state of each workstream (worktree,
+     what is expected; the others go on and the main session starts nothing more by itself. A missing
+     attestation stops no subagent, it is due before the release. A short report at each closing, then a queue summary giving the state of each workstream (worktree,
      branch, brief, activity, PR). Only Claude Code and Copilot CLI: another tool has no parallel
      queue.
    - Another tool (Gemini CLI…): no subagent yet, the queue runs in the same session, the rest

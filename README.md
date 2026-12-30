@@ -970,8 +970,9 @@ SCOPING ──start──▶ BUILD ──▶ EVIDENCE ──▶ VERIFY ──▶
 3. **BUILD**: the agent implements inside the scope; each commit carries a
    `Drwil-Brief` trailer.
 4. **EVIDENCE / VERIFY**: `drwil verify --evidence` writes the proof;
-   closing requires `PASS` or `ATTESTED` on the current commit, a `MANUAL`
-   contract waiting for the human's `drwil attest`; an unproven acceptance
+   closing requires `PASS` or `ATTESTED` on the current commit, or a `MANUAL`
+   verdict where only human attestations are missing: they are due before the
+   release (`drwil due`), never reported as proven; an unproven acceptance
    criterion makes the verdict fail. The work item judged is found without
    the local state too (`Drwil-Brief` trailer of the branch's commits), and
    the criteria of the closing proofs are replayed: one whose proof has

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { attest, formatForAgent, formatVerdict, verdictJson, verify } from "../dist/index.js";
 import { criteriaTable, criteriaVerdict, evaluateCriteria } from "../dist/criteria.js";
@@ -204,4 +204,35 @@ test("QUA-370 : registre invalide, vide ou projet illisible : code 2 et la cause
     cli(anglais, "due").stdout,
     /^To attest before the release: 1 contract\(s\)[\s\S]*QUA-002 — title: never attested\n {4}to judge: reading/,
   );
+});
+
+test("QUA-369 : règles, recette et skills livrés n'arrêtent plus un chantier ni la file sur une attestation ; contrôle rouge, geste humain et release y restent dits", () => {
+  const texte = (f) => readFileSync(new URL(`../templates/common/${f}`, import.meta.url), "utf8").replace(/\s+/g, " ");
+  const skill = "tools/claude/.claude/skills";
+  const depart = "base/docs/ia-first/7-starting-and-closing.md";
+  const regles = "base/docs/ia-first/8-conduct-rules.md";
+  const branches = "base/docs/recipes/working-with-branches.md";
+  const lancement = `${skill}/start-a-workstream/SKILL.md`;
+  for (const f of [depart, regles, branches, lancement]) {
+    assert.doesNotMatch(
+      texte(f),
+      /\((human )?attestation( awaited)?, |after verify PASS/,
+      `${f} : l'attestation n'est plus un motif d'arrêt`,
+    );
+    assert.match(
+      texte(f),
+      /\((unfixed FAIL or ERROR|FAIL or ERROR not fixed), check not run, /,
+      `${f} : un contrôle rouge ou non exécuté arrête toujours`,
+    );
+    assert.match(texte(f), /missing (human )?attestation stops (neither|no)/, f);
+    assert.match(texte(f), /due before the release/, f);
+  }
+  const preuves = texte("base/docs/ia-first/5-proving-the-work.md");
+  assert.match(preuves, /MANUAL → only the human attests/);
+  assert.match(preuves, /the closing does not wait for it, the release is refused while one is due/);
+  assert.match(preuves, /A check that failed, is in error or did not run always blocks the closing/);
+  assert.match(texte(lancement), /stops its own subagent .*A missing attestation stops no subagent, it is due before the release/);
+  const manuel = texte(`${skill}/drwil/SKILL.md`);
+  assert.match(manuel, /`\(to attest before the release\)`.* the closing does not wait, .* the release is refused while one is due/);
+  assert.match(manuel, /Without that mention, .* a check did not run or a proof is missing: the closing is blocked/);
 });

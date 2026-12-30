@@ -120,7 +120,7 @@ test("QUA-267 : skill drwil, règles, consigne de drwil-checks et AGENTS.md livr
     sondageDAbord(etat.slice(etat.indexOf("`MANUAL`: a human attests")), `7-governance-state (${lang})`);
     const preuves = plat(lire(dir, "docs/ia-first/5-proving-the-work.md"));
     sondageDAbord(preuves.slice(preuves.indexOf("**Human attestation**")), `5-proving-the-work (${lang})`);
-    sondageDAbord(preuves.slice(preuves.indexOf("MANUAL → the agent stops")), `flux agent/humain (${lang})`);
+    sondageDAbord(preuves.slice(preuves.indexOf("MANUAL → only the human attests")), `flux agent/humain (${lang})`);
   }
 });
 

@@ -1690,6 +1690,8 @@ test("QUA-037 : une file se mène un sous-agent par chantier ; reprise confirmé
   assert.match(enFile, /suit la PR par `gh` jusqu'à la fusion, 30 minutes au plus/);
   assert.match(enFile, /jamais de suivante sur une fusion non faite/);
   assert.match(enFile, /délai de fusion dépassé/);
+  assert.match(enFile, /S'arrêter au premier chantier qui bute \(FAIL ou ERROR non corrigé, contrôle non exécuté, CI rouge, /);
+  assert.match(enFile, /Une attestation humaine manquante n'arrête ni le chantier ni la file : .*due avant la release/);
   assert.doesNotMatch(enFile, /je lance \?/, "pas de reprise à confirmer pendant un chantier");
   const reprise = etat(racine, "SCOPING", { queue: [B] });
   assert.match(reprise, /« la file reprend avec docs\/projects\/b\.md : je lance \? »/);
@@ -1702,6 +1704,10 @@ test("QUA-037 : une file se mène un sous-agent par chantier ; reprise confirmé
   assert.match(
     etat(anglais, "BUILD", { queue: [B] }),
     /With Claude Code, each workstream of the queue runs in a subagent \(fresh context\)/,
+  );
+  assert.match(
+    etat(anglais, "BUILD", { queue: [B] }),
+    /Stop at the first workstream that gets stuck \(FAIL or ERROR not fixed, check not run, red CI, .*A missing human attestation stops neither the workstream nor the queue: .*due before the release/,
   );
   assert.match(etat(anglais, "SCOPING", { queue: [B] }), /« the queue resumes with docs\/projects\/b\.md: shall I start it\? »/);
   assert.match(etat(anglais, "CLOSING"), /Outside a queue: finish by suggesting `\/clear` to the human/);
@@ -1730,16 +1736,51 @@ test("QUA-148 : en file parallèle, un sous-agent par worktree, comptes rendus s
   assert.doesNotMatch(context(readState(depotFile()), depotFile()), /File en parallèle/);
 });
 
+test("QUA-369 : le rappel de VERIFY clôt sans attendre une attestation, jamais dite prouvée ; un contrôle rouge ou non exécuté bloque toujours ; la fusion suit un verdict qui permet de clore", () => {
+  const verify = (racine) => {
+    ecrireEtat(racine, { version: 1, activity: "VERIFY", active_brief: A, active_request: null, since: null });
+    return context(readState(racine), racine);
+  };
+  const clore = (racine) => {
+    ecrireEtat(racine, { version: 1, activity: "CLOSING", active_brief: A, active_request: null, since: null });
+    return context(readState(racine), racine);
+  };
+  const [fr, en] = [depotFile(), depotFile({ lang: "en" })];
+  const texte = verify(fr);
+  assert.match(texte, /MANUAL « \(to attest before the release\) » : .*clore sans les attendre, sans jamais les dire prouvées/);
+  assert.match(texte, /la release est refusée tant qu'il en reste/);
+  assert.match(texte, /tout autre MANUAL bloque : un contrôle non exécuté ou une preuve manquante/);
+  assert.match(texte, /Seul l'humain atteste/);
+  assert.match(texte, /FAIL ou ERROR : revenir en BUILD/);
+  assert.match(
+    clore(fr),
+    /en CLOSING, après un verdict de verify qui permet de clore \(PASS, ATTESTED ou MANUAL « \(to attest before the release\) »\)/,
+  );
+  const anglais = verify(en);
+  assert.match(anglais, /MANUAL « \(to attest before the release\) »: .*close without waiting for them, never calling them proven/);
+  assert.match(anglais, /the release is refused while any is due/);
+  assert.match(anglais, /any other MANUAL blocks: a check not run or a missing proof/);
+  assert.match(anglais, /Only the human attests/);
+  assert.match(anglais, /FAIL or ERROR: go back to BUILD/);
+  assert.match(
+    clore(en),
+    /in CLOSING, after a verify verdict that allows closing \(PASS, ATTESTED or MANUAL « \(to attest before the release\) »\)/,
+  );
+});
+
 test("QUA-149 : en file parallèle, le chantier qui demande un humain arrête son seul sous-agent, rien n'est relancé, le bilan dit l'état de chacun", () => {
   const texte = enParallele(depotFile());
   assert.match(
     texte,
-    /Un chantier qui demande un humain \(attestation, FAIL non corrigé, CI rouge, délai de fusion dépassé, décision à prendre\)/,
+    /Un chantier qui demande un humain \(FAIL ou ERROR non corrigé, contrôle non exécuté, CI rouge, délai de fusion dépassé, décision à prendre\)/,
   );
+  assert.match(texte, /Une attestation humaine manquante n'arrête aucun sous-agent : .*due avant la release/);
   assert.match(texte, /arrête son sous-agent en disant pourquoi et ce qui est attendu/);
   assert.match(texte, /les autres continuent et la session principale ne lance rien de plus d'elle-même/);
   assert.match(texte, /un bilan de file en fin : l'état de chaque chantier \(worktree, branche, fiche, activité, PR\)/);
   const anglais = enParallele(depotFile({ lang: "en" }));
+  assert.match(anglais, /A workstream that needs a human \(FAIL or ERROR not fixed, check not run, red CI, /);
+  assert.match(anglais, /A missing human attestation stops no subagent: .*due before the release/);
   assert.match(anglais, /stops its own subagent, saying why and what is expected/);
   assert.match(anglais, /the others go on and the main session starts nothing more by itself/);
   assert.match(anglais, /the state of each workstream \(worktree, branch, brief, activity, PR\)/);

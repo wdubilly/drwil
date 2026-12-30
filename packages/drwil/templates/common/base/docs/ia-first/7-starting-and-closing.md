@@ -11,7 +11,8 @@ added per answer, then « Finish the queue »), each answer read by the hook, ne
 agent. The agent then runs them one after
 the other — the next brief started by `node .githooks/state.mjs next`, allowed to the agent for
 the head of the queue only, once the previous PR is merged — and stops at the first workstream
-that needs a human (attestation, unfixed FAIL, red CI, decision to make); only ready briefs
+that needs a human (unfixed FAIL or ERROR, check not run, red CI, decision to make); a missing
+attestation stops neither the workstream nor the queue, it is due before the release; only ready briefs
 (maturity « ready », no open decision, acceptance criteria) can be queued; any return to
 `SCOPING` other than after a closing, or `node .githooks/state.mjs queue stop`, drops the
 queue.
@@ -70,8 +71,8 @@ queue.
   (`--check` only announces it) the paths added to the scope block since the start, and each limit
   with its category and answer: a count, never a refusal.
 - **Automatic merge by default**: no merge poll, at start or at the end
-  of a scoping. In CLOSING, after verify PASS and pushing the closing
-  commit, the agent runs `node .githooks/merge-auto.mjs <number>`, which
+  of a scoping. In CLOSING, after a verify verdict that allows closing (section
+  7, governance state) and pushing the closing commit, the agent runs `node .githooks/merge-auto.mjs <number>`, which
   schedules the automatic merge of the PR of the current git branch only
   (never another branch's), after the forge has computed it, updated it if
   it is behind, and reads the scheduling back on the forge: the host only
