@@ -193,5 +193,5 @@ Pour le lot 3 :
 - Le sous-agent `drwil-reviewer` n'a jamais été lancé pour de vrai : les essais ont donné son verdict à la main. À essayer.
 - Le changelog attend sa ligne sous « Unreleased ».
 - Limites : un affaiblissement que le demandeur a accepté dans la fiche empêche tout accord sur la même branche (le contrôle le
-  nomme toujours) ; une version d'action de CI changée peut être nommée, donc demander sa puce ; une branche qui déclare
+  nomme toujours) ; une étape de CI ou un réglage inconnu changés sont nommés dans le doute, donc demandent sa puce ; une branche qui déclare
   `.githooks/scope-gate.mjs` et n'y appelle plus le rejeu garde sa version en CI (`QUA-113`) : seule la relecture de la PR le voit.
