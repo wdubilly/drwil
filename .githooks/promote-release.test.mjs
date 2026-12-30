@@ -340,6 +340,55 @@ test("QUA-268 : promotion refusée sans rien publier tant qu'un OS exigé n'a pa
   assert.equal(git(racine, "rev-parse", "v1.1.0^{commit}"), git(racine, "rev-parse", `${TAG}^{commit}`));
 });
 
+test("QUA-371 : promotion refusée sans rien publier tant qu'une attestation est due ou refusée, ou que verify échoue ; --dry-run le dit ; mode team laissé à la recette", () => {
+  const racine = depot();
+  const ecrire = (chemin, contenu) => {
+    mkdirSync(join(racine, chemin, ".."), { recursive: true });
+    writeFileSync(join(racine, chemin), contenu);
+  };
+  const config = (release) => ecrire(".drwil/ia-first.json", JSON.stringify({ lang: "fr", release }));
+  const repond = (due, verify = { status: "pass", results: [] }) =>
+    ecrire(
+      "node_modules/drwil/bin/drwil.js",
+      `const r = ${JSON.stringify({ due: { exitCode: due.length ? 1 : 0, due }, verify })}[process.argv[2]];
+console.log(JSON.stringify(r));
+process.exitCode = r.exitCode ?? 1;`,
+    );
+  const rienPublie = (appels) => {
+    assert.ok(!appels.some((a) => a[1] === "create" || a[0] === "pr"));
+    assert.equal(git(racine, "tag", "-l", "v1.1.0"), "");
+    assert.equal(git(racine, "ls-remote", "--tags", "origin", "v1.1.0"), "");
+  };
+  const DU = [{ id: "QUA-001", title: "lisible", manual: "relire" }];
+  config({ mode: "solo" });
+  repond(DU);
+  let { run, appels } = PUBLIEE(racine);
+  let r = promote(racine, { tag: TAG }, { run });
+  assert.equal(r.code, 1);
+  assert.match(r.message, /v1\.1\.0-rc\.1 : promotion refusée : 1 attestation\(s\) due\(s\)[\s\S]*QUA-001 — lisible : relire/);
+  rienPublie(appels);
+  ({ run, appels } = PUBLIEE(racine));
+  r = promote(racine, { tag: TAG, dryRun: true }, { run });
+  assert.equal(r.code, 0, r.message);
+  assert.match(r.message, /⚠ --dry-run : la promotion serait refusée : 1 attestation/);
+  rienPublie(appels);
+  // Rien n'est dû : une attestation refusée, puis un contrôle en échec, retiennent encore.
+  repond([]);
+  ecrire("docs/intentions/x.md", "**Attestation refusée** : `QUA-001`\n");
+  assert.match(promote(racine, { tag: TAG }, PUBLIEE(racine)).message, /promotion refusée : 1 attestation\(s\) refusée\(s\)/);
+  rmSync(join(racine, "docs"), { recursive: true });
+  repond([], { status: "fail", results: [{ id: "QUA-002", status: "fail", checks: [] }] });
+  ({ run, appels } = PUBLIEE(racine));
+  assert.match(promote(racine, { tag: TAG }, { run }).message, /promotion refusée : .*FAIL \(QUA-002\)/);
+  rienPublie(appels);
+  // La fiche de recette d'une équipe liste les attestations à refaire : même exception que la release.
+  config({ mode: "team" });
+  repond(DU);
+  r = promote(racine, { tag: TAG }, PUBLIEE(racine));
+  assert.equal(r.code, 0, r.message);
+  assert.match(r.message, /release v1\.1\.0 publiée/);
+});
+
 test("QUA-054 : sur GitLab, la promotion se dit propre à GitHub avant tout appel gh, --dry-run compris", () => {
   const racine = tmp();
   writeFileSync(join(racine, ".gitlab-ci.yml"), "stages: []\n");

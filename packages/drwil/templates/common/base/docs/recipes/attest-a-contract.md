@@ -26,7 +26,9 @@ other clone, session or CI sees it.
    answer filled in, no default, no recommended choice, no extra field or
    question. The hook refuses an altered poll before it is shown.
 4. Only the human answers **Attest** or **Decline** (several contracts: the
-   human ticks each contract they attest; an unticked one is not attested).
+   human ticks each contract they attest; an unticked one is declined; to
+   decide later, they close the poll without answering).
+   Declining opens an intent that holds the release (section 3).
    The hook reads the answer in the tool's own result, reruns the contract's
    checks and writes one attestation per attested contract, each bound to its
    own proof; a contract whose proof changed during the question is refused
@@ -76,10 +78,10 @@ project (`node_modules/drwil`).
 1. Try what each contract asks, ask the polls (section 1), then commit the
    attestations; those given just before the release gesture travel in its
    version commit.
-2. The human refuses one: ask why, then run
-   `node .githooks/release-attestations.mjs refused <ID> --fact "<their reason>"`.
-   It opens an intent (field **Refused attestation**) that holds the release;
-   commit it alone. Once corrected, remove the intent and propose the
+2. The human refuses one at the poll: the hook opens an intent (field
+   **Refused attestation**) that holds the release. Ask why, write the reason in
+   it, then commit it alone. Refused in a terminal: run
+   `node .githooks/release-attestations.mjs refused <ID> --fact "<their reason>"`. Once corrected, remove the intent and propose the
    attestation again. Never ask again without a correction.
 
 **In CI** (GitHub and GitLab), set `release.attestationsInCi` to `true` in

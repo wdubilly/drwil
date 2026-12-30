@@ -368,6 +368,60 @@ test("QUA-235 : attestation par lot — un sondage à choix multiple, une attest
   }
 });
 
+test("QUA-372 : le refus de l'humain au sondage ouvre l'intention par le hook, seul ou par lot ; une réponse illisible ou une attestation n'en ouvre aucune", async () => {
+  const { dir, hook, prepare, post, contract, output } = await projetAttestation();
+  const { prepareAttestationPoll } = await import("../dist/index.js");
+  const intention = (id) => join(dir, `docs/intentions/attestation-refusee-${id.toLowerCase()}.md`);
+  const said = () => output.splice(0).join("\n");
+  try {
+    const seul = await prepare();
+    assert.match(seul.tool_input.questions[0].options[1].description, /une intention retient la release/);
+    assert.equal(await hook(seul), 0);
+    await hook(post(seul, "Autre chose"));
+    assert.equal(existsSync(intention("APP-009")), false, "réponse illisible : ni attesté ni refusé");
+    said();
+    assert.equal(await hook(seul), 0);
+    await hook(post(seul, "Refuser"));
+    assert.equal(output.length, 1, "un hook ne rend qu'un message");
+    assert.match(said(), /refus choisi par l'humain[\s\S]*intention ouverte : docs\/intentions\/attestation-refusee-app-009\.md/);
+    assert.match(readFileSync(intention("APP-009"), "utf8"), /^\*\*Attestation refusée\*\* : `APP-009`[\s\S]*la demander à l'humain/m);
+    assert.equal((await contract()).status, "MANUAL");
+    rmSync(intention("APP-009"));
+
+    const registry = join(dir, "docs/contracts.md");
+    mkdirSync(join(dir, "lib"), { recursive: true });
+    writeFileSync(join(dir, "lib/objet.js"), "export const valeur = 1;\n");
+    writeFileSync(
+      registry,
+      `${readFileSync(registry, "utf8")}\n## APP-010 — Lib\n**Règle** : lib.\n**Manuel** : lib.\n**Couvre** : \`lib/**\`\n`,
+    );
+    const lot = async (answer) => {
+      const r = await prepareAttestationPoll({ targetDir: dir, ids: ["APP-009", "APP-010"], tried: "Essai fictif." });
+      assert.equal(r.code, 0, r.message);
+      assert.match(r.poll.questions[0].question, /une intention retient la release[\s\S]*fermer le sondage/);
+      const input = { ...seul, tool_input: r.poll };
+      assert.equal(await hook(input), 0);
+      await hook(post(input, answer));
+    };
+    await lot("");
+    assert.match(said(), /aucun contrat coché[\s\S]*refusee-app-009\.md[\s\S]*refusee-app-010\.md/);
+    for (const id of ["APP-009", "APP-010"]) rmSync(intention(id));
+
+    // Module absent : le refus tient, l'échec se dit.
+    const { openRefusals } = await load("attest-batch.mjs");
+    const nu = join(dir, "sans-module");
+    assert.match(await openRefusals(nu, ["APP-009"], false), /^✗ intention non ouverte pour APP-009 \(.+\) : l'écrire à la main/);
+    assert.match(await openRefusals(nu, ["APP-009"], true), /^✗ intent not opened for APP-009/);
+
+    await lot("APP-009");
+    assert.match(said(), /✓ APP-009 attesté[\s\S]*APP-010 non coché : non attesté[\s\S]*refusee-app-010\.md/);
+    assert.equal(existsSync(intention("APP-009")), false, "un contrat coché n'est pas refusé");
+    assert.equal(existsSync(intention("APP-010")), true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("QUA-235 : `drwil attest` à plusieurs ID pose la question contrat par contrat, un refus n'empêche pas les suivants", async () => {
   const { attestEach } = await import("../dist/cli-attest.js");
   const asked = [];

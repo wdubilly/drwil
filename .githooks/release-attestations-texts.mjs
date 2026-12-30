@@ -6,7 +6,7 @@ export const TEXTS = {
     how: "Suite : seul l'humain atteste. Essayer ce que chaque contrat demande, puis lui poser tel quel chaque sondage préparé (Claude Code, quatre contrats au plus) :",
     poll: '  npx drwil attest-poll {0} --tried "<essai>"',
     after:
-      "Autre outil : un contrat par sondage, avec `--tool <copilot|gemini|codex|cursor>` ; sans sondage, l'humain lance `npx drwil attest <ID>` dans un terminal. Commiter ensuite `.drwil/evidence/attestations/` (le geste de release l'emporte dans son commit de version). L'humain refuse : `node .githooks/release-attestations.mjs refused <ID> --fact \"<sa raison>\"`.",
+      "Autre outil : un contrat par sondage, avec `--tool <copilot|gemini|codex|cursor>` ; sans sondage, l'humain lance `npx drwil attest <ID>` dans un terminal. Commiter ensuite `.drwil/evidence/attestations/` (le geste de release l'emporte dans son commit de version). Un refus au sondage ouvre l'intention qui retient la release ; au terminal : `node .githooks/release-attestations.mjs refused <ID> --fact \"<sa raison>\"`.",
     refused: "{0} attestation(s) refusée(s) par l'humain : corriger, puis retirer l'intention, avant toute release :",
     unknown: "liste des attestations dues non établie : {0}",
     noDrwil: "drwil n'est pas installé dans ce projet (`node_modules/drwil`)",
@@ -16,6 +16,7 @@ export const TEXTS = {
     notHuman: "{0} : aucun contrat à preuve humaine de ce nom au registre, rien n'est écrit",
     open: "intention déjà ouverte : {0}",
     opened: "intention ouverte : {0} ; elle refuse la release jusqu'à son retrait, une fois la correction faite. La commiter seule.",
+    atPoll: "refus donné au sondage, qui n'en demande pas la raison : la demander à l'humain et l'écrire ici.",
     usage: 'utilisation : node .githooks/release-attestations.mjs ci | refused <ID> --fact "<raison>"',
     off: "[release] attestations non jugées par cette CI (`release.attestationsInCi` absent) : la commande de release les exige.",
     team: "[release] mode « team » : les attestations relèvent de la fiche de recette, non jugées ici.",
@@ -49,7 +50,7 @@ Relevé le ${day} : la release est refusée tant que ce fichier existe. Le retir
     how: "Next: only the human attests. Try what each contract asks, then ask each prepared poll unchanged (Claude Code, four contracts at most):",
     poll: '  npx drwil attest-poll {0} --tried "<trial>"',
     after:
-      'Other tool: one contract per poll, with `--tool <copilot|gemini|codex|cursor>`; without a poll, the human runs `npx drwil attest <ID>` in a terminal. Then commit `.drwil/evidence/attestations/` (the release gesture takes it into its version commit). The human refuses: `node .githooks/release-attestations.mjs refused <ID> --fact "<their reason>"`.',
+      'Other tool: one contract per poll, with `--tool <copilot|gemini|codex|cursor>`; without a poll, the human runs `npx drwil attest <ID>` in a terminal. Then commit `.drwil/evidence/attestations/` (the release gesture takes it into its version commit). A refusal at the poll opens the intent that holds the release; in a terminal: `node .githooks/release-attestations.mjs refused <ID> --fact "<their reason>"`.',
     refused: "{0} refused attestation(s): correct, then remove the intent, before any release:",
     unknown: "list of due attestations not established: {0}",
     noDrwil: "drwil is not installed in this project (`node_modules/drwil`)",
@@ -59,6 +60,7 @@ Relevé le ${day} : la release est refusée tant que ce fichier existe. Le retir
     notHuman: "{0}: no contract with a human proof by that name in the registry, nothing written",
     open: "intent already open: {0}",
     opened: "intent opened: {0}; it refuses the release until it is removed, once the correction is made. Commit it alone.",
+    atPoll: "refused at the poll, which does not ask why: ask the human and write it here.",
     usage: 'usage: node .githooks/release-attestations.mjs ci | refused <ID> --fact "<reason>"',
     off: "[release] attestations not judged by this CI (no `release.attestationsInCi`): the release command requires them.",
     team: '[release] mode "team": attestations belong to the acceptance sheet, not judged here.',

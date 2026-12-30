@@ -145,7 +145,7 @@ export async function preparedPollHook(input, { root, tell, deny = console.error
   const fill = (text, d) => text.replace("{d}", d).replace("{id}", poll.match?.[1] ?? "<ID>");
   const refuse = (refusal, raw) => {
     keep(root, spec.name, input, refusal, redact);
-    if (refusal.cause === "humain") return say(fill(T.humain, refusal.detail));
+    if (refusal.cause === "humain") return say(`${fill(T.humain, refusal.detail)}${refusal.suite ? `\n${refusal.suite}` : ""}`);
     // Message du moteur (déjà fait, inconnu, impossible…) : il dit lui-même quoi faire.
     if (raw) return say(`${T.refused} — ${raw} ; ${T.none}.`);
     return say(`${T.refused} — ${fill(T[refusal.cause], refusal.detail)} ; ${T.none}. ${fill(T.redo)}.`);

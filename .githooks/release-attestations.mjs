@@ -3,6 +3,7 @@
 // refused one is awaited. Read by create-release.mjs and release-gesture-plan.mjs, and by the CI on a version pull request or tag, which
 // a release published by hand cannot avoid. It attests nothing: the human answers the polls it proposes.
 //   refused <ID> --fact "<reason>"   the human refused: opens the intent that holds the release until it is removed, once corrected
+//                                    (the poll's hook opens it itself, `refusedAtPoll`)
 //   ci                               refuses a version pull request (its branch on GitLab) or tag; needs `release.attestationsInCi`
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
@@ -87,6 +88,9 @@ export function openRefusal(root, id, fact, { now = new Date() } = {}) {
   writeFileSync(join(root, path), T.intent(contract, fact.replace(/\s+/g, " ").trim(), now.toISOString().slice(0, 10)));
   return { code: 0, message: fill(T.opened, path) };
 }
+
+/** The human's refusal, read by the poll's hook: one intent per contract; the messages. */
+export const refusedAtPoll = (root, ids) => ids.map((id) => openRefusal(root, id, texts(root).atPoll).message);
 
 /** What this CI run judges: `{ tag }`, `{ branch, target }` for a pull request (its branch on GitLab), or `{}`. */
 function subject(env) {

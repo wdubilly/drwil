@@ -3,17 +3,21 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { nativeAttestationEvent, nativePositive, portableIdentity, serialise } from "./attest-adapters.mjs";
+import { openRefusals } from "./attest-batch.mjs";
+import { nativeAttestationEvent, nativeChoice, portableIdentity, serialise } from "./attest-adapters.mjs";
 
 const hash = (value) => createHash("sha256").update(serialise(value)).digest("hex");
 const fresh = (date) => Number.isFinite(Date.parse(date)) && Date.now() >= Date.parse(date) && Date.now() - Date.parse(date) <= 3_600_000;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-function refusal(root) {
-  let en = false;
+function english(root) {
   try {
-    en = JSON.parse(readFileSync(join(root, ".drwil/ia-first.json"), "utf8")).lang === "en";
-  } catch {}
-  return en
+    return JSON.parse(readFileSync(join(root, ".drwil/ia-first.json"), "utf8")).lang === "en";
+  } catch {
+    return false;
+  }
+}
+function refusal(root) {
+  return english(root)
     ? "[drwil] Attestation poll refused: check the session, preparation and native result; no attestation recorded."
     : "[drwil] Sondage d'attestation refusé : vérifier session, préparation et résultat natif ; aucune attestation enregistrée.";
 }
@@ -96,10 +100,16 @@ export async function portableAttestationHook(input, { root, tool, phase, tell, 
       ((tool === "codex" || tool === "cursor") && pending.call !== e.call) ||
       pending.nonce !== poll.nonce ||
       serialise(pending.args) !== serialise(e.args) ||
-      (tool === "cursor" && (typeof isActive !== "function" || !isActive())) ||
-      !nativePositive(e, tool)
+      (tool === "cursor" && (typeof isActive !== "function" || !isActive()))
     )
       return refuse();
+    if (nativeChoice(e, tool, 1)) {
+      const en = english(root);
+      const said = en ? `${poll.id} declined by the human: not attested.` : `${poll.id} refusé par l'humain : non attesté.`;
+      tell(`[drwil] ✗ ${said}\n${await openRefusals(root, [poll.id], en)}`);
+      return 0;
+    }
+    if (!nativeChoice(e, tool, 0)) return refuse();
     const { attest } = await import("drwil");
     const result = await attest({
       targetDir: root,

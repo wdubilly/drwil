@@ -5847,7 +5847,7 @@
     {
       "id": "tests-qua-371",
       "name": "tests de QUA-371, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-371 .githooks/release-attestations.test.mjs .githooks/create-release.test.mjs .githooks/release-gesture-plan.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-371 .githooks/release-attestations.test.mjs .githooks/create-release.test.mjs .githooks/release-gesture-plan.test.mjs .githooks/promote-release.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/**",
@@ -5860,15 +5860,17 @@
     {
       "id": "tests-qua-372",
       "name": "tests de QUA-372, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-372 .githooks/release-attestations.test.mjs .githooks/create-release.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-372 .githooks/release-attestations.test.mjs .githooks/create-release.test.mjs packages/drwil/test/claude-hooks.test.mjs packages/drwil/test/portable-attest.test.mjs packages/drwil/test/cursor-acp.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/**",
+        "packages/drwil/**",
         "package.json",
         "package-lock.json",
         ".drwil/ia-first.json"
       ],
-      "degradable": false
+      "degradable": false,
+      "needsBuild": true
     },
     {
       "id": "tests-qua-373",

@@ -172,6 +172,20 @@ test("QUA-235 : Cursor, refus, abandon, choix inventé et preuve changée n'atte
   }
 });
 
+test("QUA-372 : Cursor, le refus de l'humain ouvre l'intention ; un abandon ou un choix inventé, non", async () => {
+  const p = await projet();
+  try {
+    const intention = join(p.root, "docs/intentions/attestation-refusee-app-009.md");
+    for (const choix of [null, "Attester", "decline"]) {
+      await runtime(p, await p.prepare(), async () => choix);
+      assert.equal(existsSync(intention), choix === "decline", String(choix));
+      assert.equal((await p.contrat()).status, "MANUAL");
+    }
+  } finally {
+    p.dispose();
+  }
+});
+
 test("QUA-235 : Cursor, contrôles vraiment relancés et preuve automatisée changée refusée", async () => {
   const p = await projet();
   try {

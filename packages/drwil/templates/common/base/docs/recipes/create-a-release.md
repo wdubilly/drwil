@@ -158,11 +158,11 @@ before the final release.
    poll goes through `node .claude/hooks/copilot-polls.mjs` (pipe) and its
    output is given to `ask_user` as is.
 3. Promotion: `node .githooks/promote-release.mjs vX.Y.Z-rc.N --dry-run`,
-   then without `--dry-run` (same green light as a release). Refused
-   without a verdict or when refused; otherwise the final release `vX.Y.Z`
-   is created on the same commit with the same tarball (fingerprint
-   checked), the reserves listed in its note. It becomes `releases/latest`,
-   which never shows a pre-release: link a README there once, no commit.
+   then without `--dry-run` (same green light as a release). Refused without a
+   verdict, when refused, or, except in `team` mode, while an attestation is due;
+   otherwise the final release `vX.Y.Z` is created on the same commit with the
+   same tarball (fingerprint checked), the reserves listed in its note. It becomes
+   `releases/latest`, which never shows a pre-release: a README links there once.
 4. Acceptance note: right after the release, the promotion opens a pull
    request carrying the version note, one file per version, named after it, in the `recettes` folder under `docs` (sheet, verdict, reserves,
    who and when, tarball fingerprint) on a dedicated branch

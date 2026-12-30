@@ -1,6 +1,6 @@
 // QUA-235 : le sondage d'attestation, lu par le socle des sondages préparés (prepared-poll.mjs) ; seul le retour de
 // l'outil humain confirme, le moteur relance les contrôles et compare l'empreinte vue à la préparation.
-import { attestBatch, attestSnapshot } from "./attest-batch.mjs";
+import { attestBatch, attestSnapshot, openRefusals } from "./attest-batch.mjs";
 import { preparedPollHook, readPoll, yesOrRefusal } from "./prepared-poll.mjs";
 
 export { pollDifference } from "./prepared-poll.mjs";
@@ -53,8 +53,9 @@ export function attestationHook(input, ctx) {
       const o = options(root, match);
       const attestOne = (id, confirm) => drwil.attest({ ...o, id, note: o.tried, origin, confirm });
       const pending = { snapshots: data };
-      if (o.ids.length > 1) return attestBatch({ answer: label, ids: o.ids, pending, attestOne, refuse, tell, en, preuve: T.preuve });
+      if (o.ids.length > 1) return attestBatch({ root, answer: label, ids: o.ids, pending, attestOne, refuse, tell, en, preuve: T.preuve });
       const no = yesOrRefusal(question, label);
+      if (no?.cause === "humain") return refuse({ ...no, suite: await openRefusals(root, o.ids, en) });
       if (no) return refuse(no);
       const done = await attestSnapshot(o.id, data?.[o.id], attestOne);
       if (done.changed) return refuse({ cause: "preuve" });
