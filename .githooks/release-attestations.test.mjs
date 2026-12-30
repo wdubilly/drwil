@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { dueBarrier, openRefusal, refusedAttestations } from "./release-attestations.mjs";
+import { dueBarrier, openRefusal, refusedAtPoll, refusedAttestations } from "./release-attestations.mjs";
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
 for (const nom of Object.keys(process.env)) if (/^(GIT_|GITHUB_|CI)/.test(nom)) delete process.env[nom];
@@ -155,6 +155,19 @@ test("QUA-372 : une attestation refusée ouvre une intention qui barre la releas
   rmSync(join(racine, fichier));
   assert.equal(dueBarrier(racine), null);
   assert.match(dueBarrier(projet({ drwil: false, registre: false }).racine) ?? "rien", /rien/);
+});
+
+test("QUA-372 : le refus lu par le hook du sondage ouvre une intention par contrat, sans raison inventée ; un contrat sans part humaine, aucune", () => {
+  const { racine } = projet();
+  const dits = refusedAtPoll(racine, ["QUA-001", "QUA-002", "SEC-006"]);
+  assert.match(dits[0], /intention ouverte : docs\/intentions\/attestation-refusee-qua-001\.md/);
+  assert.match(dits[1], /QUA-002 : aucun contrat à preuve humaine/);
+  assert.deepEqual(
+    refusedAttestations(racine).map((r) => r.id),
+    ["QUA-001", "SEC-006"],
+  );
+  const texte = readFileSync(join(racine, "docs/intentions/attestation-refusee-qua-001.md"), "utf8");
+  assert.match(texte, /Sa raison : refus donné au sondage, qui n'en demande pas la raison : la demander à l'humain/);
 });
 
 test("QUA-372 : contrat inconnu, automatique ou retiré, raison absente ou commande mal formée : rien n'est écrit ; en anglais aussi", () => {

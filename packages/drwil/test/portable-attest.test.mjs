@@ -535,6 +535,23 @@ test("QUA-235 : copilot, `attest-poll --tool copilot` rend le sondage du socle e
   }
 });
 
+test("QUA-235 : codex, l'appel direct de l'entrée de confirmation est refusé, en français quand la configuration est illisible", async () => {
+  const p = await projet("codex", "en");
+  const dits = [];
+  const erreur = mock.method(console, "error", (m) => dits.push(m));
+  try {
+    const appel = { ...p.before({}), tool_name: "Bash", tool_input: { command: "node .claude/hooks/prompt-hook.mjs codex" } };
+    assert.equal(await p.hook(appel), 2);
+    writeFileSync(join(p.root, ".drwil/ia-first.json"), "{");
+    assert.equal(await p.hook(appel), 2);
+    assert.match(dits[0], /Attestation poll refused/);
+    assert.match(dits[1], /Sondage d'attestation refusé/);
+  } finally {
+    erreur.mock.restore();
+    p.dispose();
+  }
+});
+
 test("QUA-235 : un nonce réservé par Copilot ne peut pas être réarmé sous Gemini, même dans une autre session", async () => {
   const p = await projet("copilot");
   try {
