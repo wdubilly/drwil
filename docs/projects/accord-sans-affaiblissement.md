@@ -53,6 +53,12 @@ files:
   - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
   - packages/drwil/templates/common/base/docs/recipes/corriger-un-defaut.md
   - packages/drwil/CHANGELOG.md
+  - AGENTS.md
+  - packages/drwil/templates/common/base/AGENTS.md
+  - packages/drwil/templates/common/base/.githooks/state-context-texts.mjs
+  - packages/drwil/templates/common/base/docs/projects/model-brief.md
+  - packages/drwil/templates/common/base/docs/recipes/review-before-closing.md
+  - packages/drwil/templates/common/base/docs/recipes/working-with-branches.md
 -->
 
 (Un fichier du gabarit couvre sa copie installée. Les découpes au plafond de 200 lignes se listent au lot qui les crée.)
@@ -127,6 +133,10 @@ ce cas, et ne s'arrêter que sur un affaiblissement ou un doute.
 - `.githooks/state-messages-fr.mjs` — rappels de BUILD et du sondage des limites (validé par le demandeur le 2026-12-30)
 - `.githooks/state-messages-en.mjs` — les mêmes rappels, en anglais (validé par le demandeur le 2026-12-30)
 - `.githooks/state.test.mjs` — cas ajoutés sur ces rappels ; aucun retiré (validé par le demandeur le 2026-12-30)
+- `AGENTS.md` — phrases sur les limites, les détours et les réouvertures, alignées sur `QUA-364` à `QUA-368` ; ancien critère : l'humain
+  est toujours demandé (validé par le demandeur le 2026-12-30, réponse transmise par la session principale)
+- `packages/drwil/templates/common/base/AGENTS.md` — les mêmes phrases, en anglais (validé par le demandeur le 2026-12-30, même réponse)
+- `.githooks/state-context-texts.mjs` — rappel d'un chantier rouvert : même règle (validé par le demandeur le 2026-12-30, même réponse)
 
 ## 2. Hors périmètre
 
