@@ -19,7 +19,7 @@ export const TEXTS = {
     usage: 'utilisation : node .githooks/release-attestations.mjs ci | refused <ID> --fact "<raison>"',
     off: "[release] attestations non jugées par cette CI (`release.attestationsInCi` absent) : la commande de release les exige.",
     team: "[release] mode « team » : les attestations relèvent de la fiche de recette, non jugées ici.",
-    ordinary: "[release] ni une PR ni un tag de version : les attestations dues ne sont pas jugées.",
+    ordinary: "[release] ni PR de version ni tag de version : les attestations dues ne sont pas jugées.",
     ok: "[release] {0} : aucune attestation due.",
     barred: "[release] ✗ {0} refusé(e) : {1}",
     tagged: "Cette version est déjà étiquetée : attester, commiter, puis publier une nouvelle version.",

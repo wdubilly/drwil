@@ -253,7 +253,7 @@ test("QUA-373 : PR ordinaire, branche principale, tag d'une candidate ou d'autre
   ]) {
     const r = p.ci(env);
     assert.equal(r.status, 0, `${JSON.stringify(env)} : ${r.sortie}`);
-    assert.match(r.sortie, /ni une PR ni un tag de version/);
+    assert.match(r.sortie, /ni PR de version ni tag de version/);
   }
   // Retard sur la branche principale : sa version y a monté, pas dans la branche.
   p.monter("2.0.0");
