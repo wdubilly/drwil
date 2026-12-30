@@ -68,6 +68,30 @@ ce cas, et ne s'arrêter que sur un affaiblissement ou un doute.
   2026-12-30)
 - `QUA-253` — ancien critère : toute limite hors cadre est soumise à l'humain — raison : une limite bloquante ou liée se traite
   seule sous la même preuve ; une périphérique devient une intention sans question (validé le 2026-12-30)
+- `.githooks/weakening.mjs` (si présent) — module neuf : dit « rien n'est affaibli » ou nomme chaque affaiblissement (validé par le demandeur
+  le 2026-12-30)
+- `.githooks/weakening-texts.mjs` (si présent) — module neuf : ses messages, en français et en anglais (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening.test.mjs` (si présent) — tests neufs du module (validé par le demandeur le 2026-12-30)
+- `.githooks/scope-gate.mjs` — la preuve et l'accord du relecteur valent le oui attendu si rien n'est affaibli (validé par le
+  demandeur le 2026-12-30)
+- `.githooks/scope-gate-texts.mjs` — messages de ce refus et de cet accord (validé par le demandeur le 2026-12-30)
+- `.githooks/scope-gate.test.mjs` — cas ajoutés sur cet accord ; aucun retiré (validé par le demandeur le 2026-12-30)
+- `.githooks/detour.mjs` — un détour ou une réouverture sans affaiblissement passe sans attendre l'humain (validé par le
+  demandeur le 2026-12-30)
+- `.githooks/detour-rules.mjs` — fonctions lues par le module neuf (validé par le demandeur le 2026-12-30)
+- `.githooks/detour-texts.mjs` — messages de cet accord (validé par le demandeur le 2026-12-30)
+- `.githooks/detour.test.mjs` — cas ajoutés sur cet accord ; aucun retiré (validé par le demandeur le 2026-12-30)
+- `.githooks/state-limits.mjs` — une limite bloquante ou liée se traite seule sous la même preuve (validé par le demandeur le
+  2026-12-30)
+- `.githooks/state-limits-texts.mjs` — la consigne correspondante (validé par le demandeur le 2026-12-30)
+- `.githooks/close-limits.test.mjs` — cas ajoutés sur les limites traitées seules et les périphériques ; aucun retiré (validé par
+  le demandeur le 2026-12-30)
+- `.githooks/close-journal.mjs` — l'entrée du journal dit chaque accord donné sans l'humain et sur quel fait (validé par le
+  demandeur le 2026-12-30)
+- `.githooks/close-texts.mjs` — messages de cette entrée (validé par le demandeur le 2026-12-30)
+- `.githooks/state-messages-fr.mjs` — rappels de BUILD et du sondage des limites (validé par le demandeur le 2026-12-30)
+- `.githooks/state-messages-en.mjs` — les mêmes rappels, en anglais (validé par le demandeur le 2026-12-30)
+- `.githooks/state.test.mjs` — cas ajoutés sur ces rappels ; aucun retiré (validé par le demandeur le 2026-12-30)
 
 ## 2. Hors périmètre
 

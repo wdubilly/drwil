@@ -49,6 +49,13 @@ une application en demande davantage.
 
 - `QUA-037` — ancien critère : la file se compose en cochant les fiches une à une — raison : une réponse de l'humain peut désigner
   toutes les fiches prêtes (validé le 2026-12-30)
+- `.githooks/briefs-order.mjs` — l'ordre de toutes les fiches prêtes, au-delà de quatre (validé par le demandeur le 2026-12-30)
+- `.githooks/state-texts.mjs` — textes du lancement de toute la suite (validé par le demandeur le 2026-12-30)
+- `.githooks/state-context-texts.mjs` — rappel de la file : arrêt après trois échecs sur le même problème (validé par le
+  demandeur le 2026-12-30)
+- `.githooks/state-messages-fr.mjs` — messages du lancement de toutes les fiches prêtes (validé par le demandeur le 2026-12-30)
+- `.githooks/state-messages-en.mjs` — les mêmes messages, en anglais (validé par le demandeur le 2026-12-30)
+- `.githooks/state.test.mjs` — cas ajoutés sur ce lancement et cet arrêt ; aucun retiré (validé par le demandeur le 2026-12-30)
 
 ## 2. Hors périmètre
 
