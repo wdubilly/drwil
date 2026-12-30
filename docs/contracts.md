@@ -108,9 +108,11 @@ régression sauf si la fiche active déclare le changement (section
 **Règle** : Un contrôle bloquant (test, hook, CI) n'est jamais désactivé, sauté (`--no-verify`, skip, flag d'exception) ni contourné pour faire avancer une tâche. S'il semble mal calibré pour un cas légitime, le signaler et proposer une correction du contrôle lui-même (ou ouvrir une fiche de décision), jamais le désactiver en silence.
 **Périmètre** : Tout contrôle de `.githooks/`, toute CI, tout test.
 **Source de vérité** : Ce contrat (rappelé dans `AGENTS.md`).
-**Preuve** : Humaine — un contournement laisse rarement une trace automatisable (voir `catalogue:QUA-009` pour le cas outillable d'un test désactivé).
+**Preuve** : Mixte. Tests : les vrais hooks de commit et de push jouent les contrôles sous chaque forme et arrêtent sur un échec, et sont exécutables ; en CI, les contrôles, leur rejeu avec les règles de la branche principale et les tests ne peuvent échouer en silence ; l'agent ne peut sauter les hooks par une option de git. Un contrôle retiré ou affaibli est nommé et refusé par QUA-364 et QUA-368. Humaine pour le reste : un contournement sous une autre forme laisse rarement une trace automatisable.
+**Contrôle** : `tests-qua-019`
 **Manuel** : un contournement laisse rarement une trace automatisable.
 **Couvre** : `.githooks/pre-commit`, `.githooks/pre-push`, `.github/workflows/ia-first.yml`
+**Tests** : `outils/pas-de-contournement.test.mjs`
 **Raison** : Contourner un contrôle masque silencieusement une régression ou un vrai problème ; c'est l'opposé de QUA-013 (un contrôle qui ne tourne pas ne prouve rien).
 
 ## QUA-021 — Fiche prête avec critères d'acceptation
@@ -3681,3 +3683,15 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.githooks/release-attestations.test.mjs`
 **Origine** : attestations-avant-release — étape de CI validée par le demandeur le 2026-12-30.
 **Raison** : Une release publiée à la main depuis la page de la forge contourne la commande : le refus doit se voir avant, sur la PR de version. Sur un tag déjà posé, la CI rouge arrive après coup.
+
+## QUA-374 — Chaque contrat à preuve humaine de ce dépôt porte sa décision de tri, avec sa raison
+**Règle** : Propre au dépôt drwil (QUA-018). `outils/tri-des-preuves-humaines.md` porte une ligne, et une seule, pour chaque contrat non retiré du registre dont la preuve est au moins en partie humaine (champ Manuel, ou aucun contrôle) : ce qu'il désigne, sa décision (gardé, devenu test, part humaine à retirer, à retirer), sa raison et la suite. Un contrat à preuve humaine ajouté sans décision, ou une ligne dont le contrat n'a plus de part humaine, fait échouer le contrôle. Le tri propose : retirer un contrat, sa part humaine ou un fichier couvert attend l'accord du demandeur (QUA-364).
+**Périmètre** : `docs/contracts.md`, `outils/tri-des-preuves-humaines.md`.
+**Source de vérité** : `outils/tri-des-preuves-humaines.md`.
+**Preuve** : test qui compare le registre au tableau, et tests en dur de chaque écart ; la justesse des décisions est jugée par le demandeur.
+**Contrôle** : `tests-qua-374`
+**Manuel** : lire le tableau de `outils/tri-des-preuves-humaines.md` et juger chaque décision ; celles acceptées s'appliquent ensuite au registre.
+**Couvre** : `outils/tri-des-preuves-humaines.md`
+**Tests** : `outils/tri-preuves-humaines.test.mjs`
+**Origine** : attestations-avant-release — « Chaque contrat à preuve humaine de ce dépôt est trié : devenu test, gardé pour la release, ou retiré avec sa raison [humain] »
+**Raison** : Une attestation redonnée sans essai réel ne prouve rien : chaque demande faite à l'humain doit garder une raison d'être.

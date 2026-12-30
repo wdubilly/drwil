@@ -95,7 +95,7 @@ réel : utiles avant de publier, pas avant chaque fusion.
   `QUA-371`
 - Une attestation refusée ouvre une intention qui bloque la release jusqu'à sa correction — `QUA-372`
 - Chaque contrat à preuve humaine de ce dépôt est trié : devenu test, gardé pour la release, ou retiré avec sa raison [humain] —
-  contrat à créer
+  `QUA-374`
 
 ## Contrats modifiés
 
@@ -150,6 +150,8 @@ réel : utiles avant de publier, pas avant chaque fusion.
 - `.githooks/promote-release.mjs` — une candidate n'est plus promue tant qu'une attestation est due, mode `team` excepté comme pour la
   release (validé par la preuve et le relecteur)
 - `.githooks/promote-release.test.mjs` — cas ajoutés sur ce refus ; aucun retiré (validé par la preuve et le relecteur)
+- `QUA-019` — ancien critère : « Preuve : humaine » — raison : un test s'y ajoute, la part humaine et les fichiers couverts restent
+  (validé par la preuve et le relecteur)
 
 ## 2. Hors périmètre
 
