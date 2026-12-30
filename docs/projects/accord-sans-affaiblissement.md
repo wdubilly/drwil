@@ -9,6 +9,10 @@
 files:
   - packages/drwil/templates/common/base/.githooks/weakening.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-texts.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-tests.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-checks.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-contracts.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-ci.mjs
   - .githooks/weakening.test.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate-texts.mjs
@@ -33,6 +37,9 @@ files:
   - packages/drwil/test/kit-verify.test.mjs
   - packages/drwil/test/kit-consignes.test.mjs
   - .drwil/ia-first.json
+  - docs/contracts.md
+  - docs/architecture.md
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
   - packages/drwil/templates/common/base/docs/ia-first/7-governance-state.md
   - packages/drwil/templates/common/base/docs/ia-first/7-starting-and-closing.md
   - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
@@ -71,6 +78,10 @@ ce cas, et ne s'arrêter que sur un affaiblissement ou un doute.
 - `.githooks/weakening.mjs` (si présent) — module neuf : dit « rien n'est affaibli » ou nomme chaque affaiblissement (validé par le demandeur
   le 2026-12-30)
 - `.githooks/weakening-texts.mjs` (si présent) — module neuf : ses messages, en français et en anglais (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-tests.mjs` (si présent) — découpe du module neuf : tests retirés, sautés, à moins d'assertions (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-checks.mjs` (si présent) — découpe du module neuf : contrôles, seuils et réglages (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-contracts.mjs` (si présent) — découpe du module neuf : contrats du registre (validé par le demandeur le 2026-12-30)
+- `.githooks/weakening-ci.mjs` (si présent) — découpe du module neuf : jobs et étapes de la CI (validé par le demandeur le 2026-12-30)
 - `.githooks/weakening.test.mjs` (si présent) — tests neufs du module (validé par le demandeur le 2026-12-30)
 - `.githooks/scope-gate.mjs` — la preuve et l'accord du relecteur valent le oui attendu si rien n'est affaibli (validé par le
   demandeur le 2026-12-30)
