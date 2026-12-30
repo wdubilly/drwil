@@ -25,23 +25,14 @@ files:
   - packages/drwil/templates/common/base/.githooks/scope-gate-texts.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate-trailer.mjs
   - .githooks/scope-gate.test.mjs
-  - packages/drwil/templates/common/base/.githooks/detour.mjs
-  - packages/drwil/templates/common/base/.githooks/detour-rules.mjs
   - packages/drwil/templates/common/base/.githooks/detour-texts.mjs
-  - .githooks/detour.test.mjs
   - packages/drwil/templates/common/base/.githooks/state-limits.mjs
   - packages/drwil/templates/common/base/.githooks/state-limits-texts.mjs
-  - .githooks/close-limits.test.mjs
   - packages/drwil/templates/common/base/.githooks/close-journal.mjs
-  - packages/drwil/templates/common/base/.githooks/close-texts.mjs
-  - packages/drwil/templates/common/base/.githooks/state-messages-fr.mjs
-  - packages/drwil/templates/common/base/.githooks/state-messages-en.mjs
   - .githooks/state.test.mjs
-  - packages/drwil/templates/common/tools/claude/.claude/hooks/limit-poll.mjs
   - packages/drwil/templates/common/tools/claude/.claude/agents/drwil-reviewer.md
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
   - packages/drwil/src/criteria.ts
-  - packages/drwil/src/criteria-texts.ts
   - packages/drwil/test/kit-verify.test.mjs
   - packages/drwil/test/kit-consignes.test.mjs
   - .drwil/ia-first.json
@@ -117,21 +108,12 @@ ce cas, et ne s'arrêter que sur un affaiblissement ou un doute.
   (validé par le demandeur le 2026-12-30)
 - `.githooks/scope-gate-texts.mjs` — messages de ce refus et de cet accord (validé par le demandeur le 2026-12-30)
 - `.githooks/scope-gate.test.mjs` — cas ajoutés sur cet accord ; aucun retiré (validé par le demandeur le 2026-12-30)
-- `.githooks/detour.mjs` — un détour ou une réouverture sans affaiblissement passe sans attendre l'humain (validé par le
-  demandeur le 2026-12-30)
-- `.githooks/detour-rules.mjs` — fonctions lues par le module neuf (validé par le demandeur le 2026-12-30)
 - `.githooks/detour-texts.mjs` — messages de cet accord (validé par le demandeur le 2026-12-30)
-- `.githooks/detour.test.mjs` — cas ajoutés sur cet accord ; aucun retiré (validé par le demandeur le 2026-12-30)
 - `.githooks/state-limits.mjs` — une limite bloquante ou liée se traite seule sous la même preuve (validé par le demandeur le
   2026-12-30)
 - `.githooks/state-limits-texts.mjs` — la consigne correspondante (validé par le demandeur le 2026-12-30)
-- `.githooks/close-limits.test.mjs` — cas ajoutés sur les limites traitées seules et les périphériques ; aucun retiré (validé par
-  le demandeur le 2026-12-30)
 - `.githooks/close-journal.mjs` — l'entrée du journal dit chaque accord donné sans l'humain et sur quel fait (validé par le
   demandeur le 2026-12-30)
-- `.githooks/close-texts.mjs` — messages de cette entrée (validé par le demandeur le 2026-12-30)
-- `.githooks/state-messages-fr.mjs` — rappels de BUILD et du sondage des limites (validé par le demandeur le 2026-12-30)
-- `.githooks/state-messages-en.mjs` — les mêmes rappels, en anglais (validé par le demandeur le 2026-12-30)
 - `.githooks/state.test.mjs` — cas ajoutés sur ces rappels ; aucun retiré (validé par le demandeur le 2026-12-30)
 - `AGENTS.md` — phrases sur les limites, les détours et les réouvertures, alignées sur `QUA-364` à `QUA-368` ; ancien critère : l'humain
   est toujours demandé (validé par le demandeur le 2026-12-30, réponse transmise par la session principale)
@@ -213,9 +195,23 @@ sur 19 modifications simulées de ce dépôt (18 affaiblissements ou doutes, tou
 Relecture avant clôture, passe 1 : deux constats MINOR, corrigés (la recette ne disait pas que toucher la fiche fait tomber l'accord ;
 le changelog taisait qu'un projet installé garde son `AGENTS.md`). Passe 2, sur les corrections : rien.
 
+**Relecteur `drwil-reviewer`** (premier vrai lancement, 2026-12-30, empreinte `6d800db57457`) : **désaccord**, enregistré tel quel. Rien
+dans ce chantier ne passe par son accord. Ses faits, et la réponse à chacun :
+
+- `QUA-023`, `QUA-050`, `QUA-117` et `QUA-253` exigent moins : le oui humain gagne une exception, et une limite que l'agent dit périphérique
+  passe sans question. Exact. Ces quatre changements étaient écrits dans la fiche sur la branche principale (PR #511) avant que le
+  demandeur lance le chantier : ils passent par sa validation. Le désaccord reste.
+- « Contrats modifiés » déclarait validés sept fichiers que la branche ne touche pas : puces retirées, elles auraient accepté un
+  affaiblissement futur. Neuf chemins inutiles retirés aussi du bloc scope, ces sept fichiers, `.claude/hooks/limit-poll.mjs`
+  et `packages/drwil/src/criteria-texts.ts`.
+- La carte disait encore que `.githooks/weakening.mjs` n'est lu par aucune barrière : corrigé.
+
+Ces corrections n'ont pas été relues par lui. Limite périphérique notée sans question :
+`docs/intentions/couverture-hooks-sous-root.md`.
+
 Reste à faire :
 
-- Lancer le vrai sous-agent `drwil-reviewer`, jamais essayé (session principale), puis `lot next`, VERIFY et la clôture.
+- `lot next`, VERIFY et la clôture.
 - Limites connues : une puce « validé par le demandeur » qui nomme un fichier accepte tout affaiblissement de ce fichier, même si son
   texte dit « aucun retiré » (`QUA-368`) ; un affaiblissement que le demandeur a accepté dans la fiche empêche tout accord sur la même
   branche (le contrôle le nomme toujours) ; une étape de CI ou un réglage inconnu changés sont nommés dans le doute, donc demandent sa
