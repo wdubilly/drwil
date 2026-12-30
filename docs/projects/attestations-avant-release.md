@@ -45,6 +45,13 @@ files:
   - docs/architecture.md
   - packages/drwil/src/cli-verify.ts
   - packages/drwil/README.md
+  - packages/drwil/templates/common/base/.githooks/state-context-texts.mjs
+  - packages/drwil/templates/common/base/docs/ia-first/5-proving-the-work.md
+  - packages/drwil/templates/common/base/docs/recipes/working-with-branches.md
+  - docs/recipes/working-with-branches.md
+  - packages/drwil/templates/common/tools/claude/.claude/skills/drwil/SKILL.md
+  - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
+  - README.md
 -->
 
 (Un fichier du gabarit couvre sa copie installée. Les découpes au plafond de 200 lignes se listent au lot qui les crée.)
@@ -86,6 +93,17 @@ réel : utiles avant de publier, pas avant chaque fusion.
   demandeur le 2026-12-30)
 - `.githooks/release-gesture-texts.mjs` — textes de ces sondages (validé par le demandeur le 2026-12-30)
 - `.githooks/release-gesture-plan.test.mjs` — cas ajoutés sur ces sondages ; aucun retiré (validé par le demandeur le 2026-12-30)
+- `QUA-037` — ancien critère : une attestation manquante arrête la file — raison : elle est due avant la release, un contrôle rouge ou
+  non exécuté arrête toujours (validé par le demandeur le 2026-12-30, sondage du chat)
+- `QUA-149` — ancien critère : une attestation manquante arrête le sous-agent en file parallèle — raison : la même (validé par le
+  demandeur le 2026-12-30, sondage du chat)
+- `QUA-084` — ancien critère : « avec un verdict non passant » — raison : préciser qu'un `MANUAL` fait des seules attestations dues
+  permet d'écrire la preuve (validé par le demandeur le 2026-12-30, sondage du chat)
+- `.githooks/state-context-texts.mjs` — rappel de VERIFY, arrêt de la file et fusion : une attestation manquante n'arrête plus rien
+  avant la release (validé par le demandeur le 2026-12-30, sondage du chat)
+- `docs/ia-first/5-proving-the-work.md`, `docs/ia-first/7-starting-and-closing.md`, `docs/ia-first/8-conduct-rules.md`,
+  `docs/recipes/working-with-branches.md`, `.claude/skills/drwil/SKILL.md`, `.claude/skills/start-a-workstream/SKILL.md` — les
+  mêmes phrases alignées (validé par le demandeur le 2026-12-30, sondage du chat)
 
 ## 2. Hors périmètre
 
