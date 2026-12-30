@@ -145,6 +145,9 @@ export function weakenings(root, from, to) {
   return { weakened: pick(true), toJudge: pick(false), others };
 }
 
+/** One finding as said to a human: its file, then what it is, in `lang`. */
+export const finding = ({ kind, file, detail }, lang) => `${file} : ${fill(TEXTS[lang].kinds[kind], detail)}`;
+
 /** The two revisions of the command line, or null. `a...b` starts from their common ancestor. */
 function range(root, args) {
   if (args.length === 2) return args;
@@ -161,14 +164,15 @@ function range(root, args) {
 
 /** Command line; returns the exit code (0 clean, 1 weakened, 2 usage, 3 to be judged). */
 export function main(args, root) {
-  const T = TEXTS[config(root).lang === "en" ? "en" : "fr"];
+  const lang = config(root).lang === "en" ? "en" : "fr";
+  const T = TEXTS[lang];
   const revisions = range(root, args);
   if (!revisions) {
     console.error(T.usage);
     return 2;
   }
   const { weakened, toJudge, others } = weakenings(root, ...revisions);
-  const line = ({ kind, file, detail }) => `  - ${file} : ${fill(T.kinds[kind], detail)}`;
+  const line = (f) => `  - ${finding(f, lang)}`;
   if (weakened.length) console.log([`✗ ${fill(T.weakened, weakened.length)}`, ...weakened.map(line)].join("\n"));
   if (toJudge.length) console.log([`? ${fill(T.toJudge, toJudge.length)}`, ...toJudge.map(line)].join("\n"));
   if (!weakened.length && !toJudge.length) console.log(`✓ ${T.clean}`);

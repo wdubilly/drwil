@@ -383,7 +383,45 @@ test("QUA-023 : régression ou évolution : contrat modifié sans déclaration r
   assert.deepEqual(v.undeclared, []);
   assert.doesNotMatch(formatVerdict(v), /sans déclaration/);
   assert.equal((await verify({ targetDir: dir, only: ["QUA-001"] })).undeclared, undefined, "attest ne juge pas la fiche");
+  await puceDuRelecteur();
 });
+
+// Suite de QUA-023 : une puce validée par la preuve et le relecteur ne vaut qu'avec l'accord sur ce diff exact ; sinon verify la liste et dit pourquoi.
+async function puceDuRelecteur() {
+  const dir = await projetVerify(contrat("QUA-001", "**Contrôle** : `ok`"));
+  const git = (...args) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: dir, encoding: "utf8" });
+  const accord = (...args) =>
+    spawnSync(process.execPath, [join(dir, ".githooks/weakening-accord.mjs"), ...args], { cwd: dir, encoding: "utf8", env: envTest });
+  const fiche = "docs/projects/essai.md";
+  const etat = { version: 1, activity: "BUILD", active_brief: fiche, active_request: null, since: null };
+  mkdirSync(join(dir, ".claude/agents"), { recursive: true });
+  writeFileSync(join(dir, ".claude/agents/drwil-reviewer.md"), "relecteur\n");
+  writeFileSync(join(dir, ".gitignore"), ".drwil/state.json\n.drwil/evidence/\n");
+  writeFileSync(join(dir, ".drwil/state.json"), JSON.stringify(etat));
+  writeFileSync(join(dir, fiche), "# Essai\n\n## Critères d'acceptation\n\n- Réutilisé — `QUA-001`\n");
+  git("init", "-q", "-b", "master");
+  git("add", "-A");
+  git("commit", "-qm", "base");
+  git("checkout", "-qb", "chantier");
+  appendFileSync(join(dir, "docs/contracts.md"), "\nPrécisé.\n");
+  appendFileSync(
+    join(dir, fiche),
+    "\n## Contrats modifiés\n\n- `QUA-001` — ancien critère : « x » — raison : précisé (validé par la preuve et le relecteur le 2026-12-30)\n",
+  );
+  git("add", "-A");
+  let v = await verify({ targetDir: dir });
+  assert.match(v.undeclared.join(), /^QUA-001 \(aucun accord du relecteur/);
+  assert.match(formatVerdict(v), /clôture refusée : QUA-001 \(aucun accord/);
+  const digest = /\b[0-9a-f]{64}\b/.exec(accord("diff").stdout)[0];
+  const r = accord("record", "accord", "--digest", digest, "--fact", "le texte précise sans rien retirer");
+  assert.equal(r.status, 0, r.stderr);
+  v = await verify({ targetDir: dir });
+  assert.deepEqual(v.undeclared, []);
+  appendFileSync(join(dir, "docs/contracts.md"), " ");
+  git("add", "-A");
+  v = await verify({ targetDir: dir });
+  assert.match(v.undeclared.join(), /le diff a changé depuis l'accord/);
+}
 
 test("critères d'acceptation : un contrat sans contrôle ni Manuel n'est pas une preuve durable ; un critère humain exige un contrat manuel", () => {
   const contrats = [

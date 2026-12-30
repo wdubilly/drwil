@@ -60,7 +60,11 @@ queue.
   and recorded in the state); each question carries the limit's
   category (blocking, related or peripheral) and the fact behind it,
   recorded with the answer, never deciding in the human's place; a limit
-  within the scope is handled on the spot. `node .githooks/close.mjs` refuses, before writing anything, an
+  within the scope is handled on the spot. With the reviewer installed, the
+  poll only gets what the agent cannot settle alone (section 8, « Agreement
+  without the human »); the closing then checks the agreement again on the
+  committed diff, and writes in the journal entry each agreement and each
+  limit settled without the human, with its fact. `node .githooks/close.mjs` refuses, before writing anything, an
   intent brief added by the branch (a scoping commit's excepted) without the « Record as intent » answer
   for its path, or answered « Handle now », and names the poll to ask. It writes in the journal entry
   (`--check` only announces it) the paths added to the scope block since the start, and each limit

@@ -3230,6 +3230,22 @@ test("QUA-253 : le contexte de BUILD dit la règle des limites et liste les rép
   assert.equal(t.state.limits, undefined);
 });
 
+test("QUA-253 : le rappel de BUILD dit ce qui se règle sans sondage, et que sans relecteur le sondage reste la règle ; en anglais aussi", () => {
+  const racine = depot({ state: actif("BUILD") });
+  const texte = context(readState(racine), racine);
+  assert.match(texte, /Sans l'humain, seulement si le relecteur .* est installé \(sinon le sondage ci-dessus reste la règle\)/);
+  assert.match(texte, /une limite périphérique se note sans question/);
+  assert.match(texte, /bloquante ou liée .* ne nomme aucun affaiblissement et si le relecteur est d'accord sur le diff exact/);
+  assert.match(texte, /Affaiblissement, désaccord ou doute : l'humain, par le sondage/);
+  const en = depot({ lang: "en", state: actif("BUILD") });
+  assert.match(
+    context(readState(en), en),
+    /Without the human, only if the reviewer .* is installed \(otherwise the poll above stays the rule\)/,
+  );
+  const verif = depot({ state: actif("VERIFY") });
+  assert.doesNotMatch(context(readState(verif), verif), /Sans l'humain, seulement/);
+});
+
 test("QUA-253 : recordLimits, appelée par le hook : de BUILD à CLOSING, la dernière réponse d'un chemin remplace la précédente", async () => {
   const racine = depot({ state: actif("BUILD") });
   assert.deepEqual(["Traiter maintenant", "noter en intention", " Handle now ", "Record as intent", "Autre", undefined].map(limitChoice), [

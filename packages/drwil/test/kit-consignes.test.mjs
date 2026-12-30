@@ -280,6 +280,7 @@ test("QUA-050 : un projet installé reçoit la commande de détour, cadrée par 
     agents,
     /\| a defect to fix \| `node \.githooks\/glossary\.mjs --contract <ID>` \| `docs\/recipes\/corriger-un-defaut\.md` \|/,
   );
+  await relecteurLivre();
 });
 
 test("lot 6 : catalogue de contrats et recette d'adoption livrés, skill Claude présent", async () => {
@@ -477,6 +478,33 @@ test("QUA-072 : le skill /drwil-note a la forme des autres skills /drwil-*, et l
       "[drwil] ✗ lancement refusé : « docs/projects/absente.md » n'est pas une fiche cadrée (bloc scope commité, fiche non terminée)",
   });
 });
+
+// Suite de QUA-050 : relecteur livré avec Claude Code, en lecture seule, au verdict fermé ; ailleurs les sondages restent.
+async function relecteurLivre() {
+  const dir = tmp();
+  await quiet(() => init({ lang: "en", targetDir: dir, tools: "claude", git: false }));
+  const agent = read(dir, ".claude/agents/drwil-reviewer.md").replace(/\s+/g, " ");
+  assert.match(agent, /^--- name: drwil-reviewer .* tools: Bash, Read, Grep, Glob ---/);
+  assert.match(agent, /You change nothing: no file written or edited, no commit, no push/);
+  assert.match(agent, /verdict: <agree \| disagree \| doubt> digest: .* fact: /);
+  assert.match(agent, /a doubt is not an agreement: the human decides then/);
+  assert.match(agent, /If the request explains why the change is right, .* ignore that part/);
+  for (const cherche of [
+    /no longer proves anything/,
+    /leaves early/,
+    /demands less/,
+    /made inoperative/,
+    /product code that empties a check/,
+  ])
+    assert.match(agent, cherche);
+  const regles = read(dir, "docs/ia-first/8-conduct-rules.md").replace(/\s+/g, " ");
+  assert.match(regles, /Agreement without the human.* or no reviewer \(a tool without subagents\): the human decides, by the polls/);
+  assert.match(regles, /a help, not a proof of identity/);
+  assert.match(regles, /Starting a workstream, attesting, releasing and deploying stay human/);
+  const codex = tmp();
+  await quiet(() => init({ lang: "en", targetDir: codex, tools: "codex", git: false }));
+  assert.equal(existsSync(join(codex, ".claude/agents/drwil-reviewer.md")), false);
+}
 
 test("QUA-129 : sous-agent drwil-checks livré avec Claude Code pour les contrôles longs ; consigne « si l'outil le permet » pour les autres", async () => {
   const dir = tmp();

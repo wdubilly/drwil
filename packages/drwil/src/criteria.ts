@@ -1,7 +1,6 @@
-// Acceptance criteria of the active brief, judged against the verify verdict: the tool evaluates, the
-// agent never grades itself. Split from verify.ts (QUA-001: files under 200 lines).
+// Acceptance criteria of the active brief, judged against the verify verdict: the tool evaluates, the agent never grades itself.
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { MessageLang } from "./i18n.js";
@@ -123,10 +122,14 @@ export function criteriaTable(criteria: CriterionResult[], lang: MessageLang): s
   return [`| ${T.head.join(" | ")} |`, "|---|---|---|", ...rows].join("\n") + "\n";
 }
 
+const ACCORD = "weakening-accord.mjs";
+
 /** The active brief as verify judges it: its criteria and the contracts it declares as changed on purpose. */
 export interface ActiveBrief {
   criteria: Criterion[];
   declared: string[];
+  /** Bullets claiming the proof and the reviewer's yes that no agreement covers (QUA-365), each with its reason. */
+  unproven: string[];
 }
 
 /** Brief named by the local state (.drwil/state.json); null without a state or a named brief. */
@@ -143,14 +146,13 @@ export function stateBrief(root: string): string | null {
 export async function readBrief(root: string, path: string | null): Promise<ActiveBrief | null> {
   if (!path) return null;
   try {
-    const mod = await import(pathToFileURL(join(root, ".githooks", "briefs.mjs")).href);
+    const hook = (name: string) => import(pathToFileURL(join(root, ".githooks", name)).href);
+    const mod = await hook("briefs.mjs");
     if (typeof mod.acceptanceCriteria !== "function") return null;
     const text = readFileSync(join(root, path), "utf8");
-    // A briefs.mjs older than the declarations declares nothing.
-    return {
-      criteria: mod.acceptanceCriteria(text),
-      declared: typeof mod.declaredContracts === "function" ? mod.declaredContracts(text) : [],
-    };
+    // Older hooks: a briefs.mjs without declarations declares nothing, no weakening-accord.mjs has no such claim to prove.
+    const unproven = existsSync(join(root, ".githooks", ACCORD)) ? (await hook(ACCORD)).unprovenClaims(root, text) : [];
+    return { criteria: mod.acceptanceCriteria(text), declared: mod.declaredContracts?.(text) ?? [], unproven };
   } catch {
     return null;
   }
@@ -169,14 +171,12 @@ export function judgeBrief(
   registry: { id: string; text?: string }[] = [],
 ): { criteria: CriterionResult[]; undeclared: string[] } {
   const undeclared = [...(changes ?? [])].filter(([id, c]) => c === "modified" && !brief.declared.includes(id)).map(([id]) => id);
+  undeclared.push(...(brief.unproven ?? []));
   const origins = new Set(registry.filter((k) => originOf(k.text)).map((k) => k.id));
   return { criteria: evaluateCriteria(brief.criteria, contracts, changes, origins), undeclared };
 }
 
-/**
- * What the active brief's criteria do to the verdict (QUA-034): FAIL if one is not proven, MANUAL if
- * the only gap is a human criterion whose contract awaits its attestation, null if all are proven.
- */
+/** The criteria's verdict (QUA-034): FAIL if one is not proven, MANUAL if only a human criterion awaits its attestation, null if all are. */
 export function criteriaVerdict(criteria: CriterionResult[]): "FAIL" | "MANUAL" | null {
   const open = criteria.filter((c) => c.status !== "pass");
   if (!open.length) return null;
@@ -188,10 +188,7 @@ export function originOf(text?: string): string | null {
   return /^\*\*(?:Origine|Origin)\s*:?\*\*\s*:?\s*(.+)$/m.exec(text ?? "")?.[1].trim() ?? null;
 }
 
-/**
- * A failing contract born from an acceptance criterion says which one (« **Origine** : <workstream> —
- * « <criterion> » »): the reader sees what the failure breaks, not only which check failed.
- */
+/** A failing contract born from an acceptance criterion says which one: the reader sees what the failure breaks, not only the check. */
 export function showOrigins(results: ContractResult[], contracts: { id: string; text?: string }[], lang: MessageLang): void {
   for (const r of results) {
     const origin = originOf(contracts.find((k) => k.id === r.id)?.text);

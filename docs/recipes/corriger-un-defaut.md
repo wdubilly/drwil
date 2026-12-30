@@ -52,8 +52,20 @@ The agent opens it alone: the check is at the merge of its PR.
    refused without losing anything: say what blocks, a human decides.
 
 A detour that changes the rules of the game (an existing contract of the
-registry modified or removed, hook, threshold, scope gate, CI) needs the
-human's yes: the scope gate refuses those commits until
+registry modified or removed, hook, threshold, scope gate, CI) passes alone
+when nothing is weakened and the reviewer agrees on the exact diff:
+
+1. stage the whole fix, then `node .githooks/weakening-accord.mjs diff`: a
+   weakening named there goes to the human, or is fixed;
+2. run the `drwil-reviewer` subagent with the short brief's path alone;
+3. `node .githooks/weakening-accord.mjs record <agree|disagree|doubt>
+   --digest <digest it read> --fact <its fact>`, then commit, nothing
+   changed in between;
+4. copy the line the command gives into the detour's journal entry: the
+   commit that deletes the short brief is refused without it.
+
+Otherwise (weakening, disagreement, doubt, no reviewer) it needs the
+human's yes: the scope gate refuses those commits, says why, until
 `node .githooks/detour.mjs allow`, run by the human in an interactive
 terminal, or the human's answer to the chat's `drwil-detour` poll
 (`node .githooks/state.mjs poll detour` prepares it, asked unchanged; only

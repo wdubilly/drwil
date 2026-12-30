@@ -132,5 +132,6 @@ allowed scope stays the brief's `scope` block, which is versioned.
   `.claude/settings.json`, if present): `git … --no-verify`, `git commit -n` and writing `.drwil/state.json`
   (if present) directly are refused by the tool, not by the model.
 - **Limits**: an agent with a shell can still cheat locally (rewrite the
-  state, fake a terminal, combined short option). The aim is cheating that
+  state, write the reviewer's agreement itself, fake a terminal, combined
+  short option). The aim is cheating that
   shows in the diff and is refused in CI, not impossible cheating.

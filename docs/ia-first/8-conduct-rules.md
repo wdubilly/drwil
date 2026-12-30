@@ -81,8 +81,34 @@ read at every request. The full text of each rule is here, read by section
   category: the decision stays the human's; its form under each tool: section 6, « Limits poll
   parity »). « Handle now » is the yes to widen the scope block, in a
   separate commit. A subagent does not ask the poll: it stops with the
-  list of the out-of-scope limits, each with its category and fact. A one-line note (`.githooks/note.mjs`) is not
+  list of the out-of-scope limits, each with its category and fact.
+  With the reviewer installed (next rule), only what it cannot settle goes
+  to the poll: a peripheral limit is recorded without a question
+  (`node .githooks/weakening-accord.mjs limit <intent path> --category
+  peripheral --fact <fact>`) and its intent brief committed alone; a
+  blocking or related one is handled in the workstream, then recorded the
+  same way, accepted only under the proof and the agreement below. A one-line note (`.githooks/note.mjs`) is not
   where a limit goes.
+- **Agreement without the human**: a detour or a reopening that changes the
+  rules, a contract modified on purpose, a blocking or related limit do not
+  wait for the human when `node .githooks/weakening.mjs` names no weakening
+  since the main branch and the reviewer agrees on this exact diff. Stage
+  the work; run the `drwil-reviewer` subagent (Claude Code:
+  `.claude/agents/drwil-reviewer.md` (if present)) with the brief's path
+  alone, never your reasoning; record what it answers, word for word:
+  `node .githooks/weakening-accord.mjs record <agree|disagree|doubt>
+  --digest <digest it read> --fact <its fact>`. One byte changed afterwards
+  takes a new review. A weakening, a disagreement, a doubt, or no reviewer
+  (a tool without subagents): the human decides, by the polls. A modified
+  contract keeps its « Modified contracts » bullet, with the former
+  criterion and the reason, and says who validated it: « approved by the
+  requester on <date> » or « approved by the proof and the reviewer on
+  <date> ». The agreement is a local file the main agent could write: a
+  help, not a proof of identity. The real barrier is the mechanical check,
+  replayed on the branch and in CI by the main branch's own rules: a
+  weakening passes there only when the brief says the requester approved it,
+  and that text does not prove who wrote it. Starting a workstream,
+  attesting, releasing and deploying stay human.
 - **Closing loops intents**: at the closing of a workstream, each limit
   answered « Record as intent » becomes an intent brief in
   `docs/intentions/`, never a workstream brief (re-scoping it is the
@@ -111,7 +137,8 @@ read at every request. The full text of each rule is here, read by section
   which the gate flags with a warning listing the added paths, whatever
   the setting. A detour that changes the rules
   (an existing contract modified or removed, hooks, thresholds, the gate)
-  waits for the human's yes; adding a new contract does not, nor does adding
+  waits for the human's yes, or for the agreement without the human above;
+  adding a new contract does not, nor does adding
   or fixing a hook test unless it removes or weakens a contract's test
   (`docs/recipes/corriger-un-defaut.md`).
 - **Defect revealed after the closing**: in CLOSING, when the workstream's
@@ -120,7 +147,8 @@ read at every request. The full text of each rule is here, read by section
   reopen`: the automatic merge is cancelled first, the brief comes back as
   it was before the closing commit (a commit of its own), BUILD again on the
   same branch — no history rewritten, no force push. The fix follows the
-  detour's rule: one that changes the rules waits for the human's yes. The
+  detour's rule: one that changes the rules waits for the human's yes, or for the
+  agreement without the human above. The
   new closing updates the workstream's journal entry (never a second one)
   and rewrites the proof; a defect found after the merge is a new
   workstream.

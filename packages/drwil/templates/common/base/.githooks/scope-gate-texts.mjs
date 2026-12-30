@@ -21,6 +21,8 @@ export const TEXTS = {
       `ADMIS D'OFFICE — ${f} : ${CASES.fr[d.kind]} ${d.from} (cas ${d.kind}), dérivé du cadrage de ${brief} sans l'élargir — à citer dans le compte rendu`,
     widened: (brief, added, removed) =>
       `ATTENTION — le cadrage de ${brief} change${added.length ? ` ; chemins ajoutés : ${added.join(", ")}` : ""}${removed.length ? ` ; chemins retirés : ${removed.join(", ")}` : ""} — à citer, avec la raison, dans le compte rendu de fin de tâche (QUA-214)`,
+    accorded: (brief) =>
+      `ACCORD SANS L'HUMAIN — ${brief} : rien n'est affaibli et le relecteur est d'accord sur ce diff exact ; à dire dans l'entrée du journal`,
     noReference: "aucune branche de référence (origin/HEAD, master, main, ou DRWIL_BASE)",
     failed: (n) => `périmètre de l'attente : ${n} problème(s) (barrière bloquante)`,
     rules: (f) =>
@@ -41,6 +43,8 @@ export const TEXTS = {
       `ADMITTED AS DERIVED — ${f}: ${CASES.en[d.kind]} ${d.from} (case ${d.kind}), derived from the scope of ${brief} without widening it — to be quoted in the report`,
     widened: (brief, added, removed) =>
       `WARNING — the scope of ${brief} changes${added.length ? `; paths added: ${added.join(", ")}` : ""}${removed.length ? `; paths removed: ${removed.join(", ")}` : ""} — to be quoted, with the reason, in the end-of-task report (QUA-214)`,
+    accorded: (brief) =>
+      `AGREEMENT WITHOUT THE HUMAN — ${brief}: nothing is weakened and the reviewer agrees on this exact diff; to be said in the journal entry`,
     noReference: "no reference branch (origin/HEAD, master, main, or DRWIL_BASE)",
     failed: (n) => `brief scope: ${n} problem(s) (blocking gate)`,
     rules: (f) =>
