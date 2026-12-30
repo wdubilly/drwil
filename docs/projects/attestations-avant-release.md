@@ -78,8 +78,8 @@ réel : utiles avant de publier, pas avant chaque fusion.
 - Un contrôle en échec ou non exécuté bloque toujours la clôture : jamais reporté comme une attestation — `QUA-013`
 - La liste des attestations dues se lit d'une commande, calculée depuis le registre, sans fichier à tenir à jour — `QUA-370`
 - La release est refusée tant qu'une attestation est due ; la liste est proposée en sondages groupés, quatre par question au plus —
-  contrat à créer
-- Une attestation refusée ouvre une intention qui bloque la release jusqu'à sa correction — contrat à créer
+  `QUA-371`
+- Une attestation refusée ouvre une intention qui bloque la release jusqu'à sa correction — `QUA-372`
 - Chaque contrat à preuve humaine de ce dépôt est trié : devenu test, gardé pour la release, ou retiré avec sa raison [humain] —
   contrat à créer
 

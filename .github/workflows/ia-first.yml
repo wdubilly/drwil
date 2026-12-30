@@ -254,6 +254,13 @@ jobs:
       - run: node .github/scripts/verifier-ruleset.mjs
         env:
           GH_TOKEN: ${{ github.token }}
+      # QUA-373 : sur une PR ou un tag de version, refus tant qu'une attestation humaine est due ; une PR ordinaire n'est jamais refusée.
+      # Lue par le drwil de ce commit, donc construit d'abord. Une release publiée à la main depuis la page GitHub ne l'évite pas.
+      - name: Refuser une version tant qu'une attestation est due
+        if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/')
+        run: |
+          npx tsc --build packages/drwil
+          node .githooks/release-attestations.mjs ci
       # Preuve lue par le push sur la branche principale (étape « Arbre déjà prouvé… ») : posée en dernier, donc
       # seulement si chaque étape du job a réussi, avec l'arbre exact que cette CI a joué (et ses verdicts, QUA-296).
       - name: Consigner l'arbre prouvé par cette CI

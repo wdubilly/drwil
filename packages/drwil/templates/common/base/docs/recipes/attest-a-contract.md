@@ -63,3 +63,31 @@ human `npx drwil attest <ID>`, to run in **their own** interactive terminal
 shows each contract in turn and asks them to type its ID; a declined contract
 does not stop the next ones. Never run it yourself, never accept an answer
 typed in the chat instead.
+
+## 3. Before the release: every attestation due
+
+`.githooks/create-release.mjs` (if present) and the release gesture refuse, and
+publish nothing, while an attestation is due, while the list cannot be
+established, or when `drwil verify` is FAIL or ERROR. The refusal names the
+contracts and prints the polls to prepare: four contracts at most each with
+Claude Code, one per poll elsewhere (`--tool`). drwil must be installed in the
+project (`node_modules/drwil`).
+
+1. Try what each contract asks, ask the polls (section 1), then commit the
+   attestations; those given just before the release gesture travel in its
+   version commit.
+2. The human refuses one: ask why, then run
+   `node .githooks/release-attestations.mjs refused <ID> --fact "<their reason>"`.
+   It opens an intent (field **Refused attestation**) that holds the release;
+   commit it alone. Once corrected, remove the intent and propose the
+   attestation again. Never ask again without a correction.
+
+**In CI** (GitHub and GitLab), set `release.attestationsInCi` to `true` in
+`.drwil/ia-first.json`: the `checks` job then also refuses a version pull request
+(a published package changes version, or a `release/vX.Y.Z` branch) and a version
+tag `vX.Y.Z`; never an ordinary pull request, a candidate or `team` mode. A
+release published by hand from the forge's page meets it on its pull request.
+Absent by default, an update never adds it. The CI needs drwil in
+`node_modules`: install the dependencies in the `setup` zone of the CI file,
+otherwise a version is refused with that cause. It only sees committed
+attestations.

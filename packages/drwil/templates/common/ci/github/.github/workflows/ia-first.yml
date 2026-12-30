@@ -173,6 +173,7 @@ jobs:
       - if: github.event_name == 'pull_request' && always() && hashFiles('.drwil/evidence/pr-verdicts/pr-verdicts.json') != ''
         uses: actions/upload-artifact@v4
         with: { name: pr-verdicts, path: .drwil/evidence/pr-verdicts, retention-days: 14, overwrite: true }
+      - { if: needs.plan.outputs.skip != 'true' && hashFiles('.githooks/release-attestations.mjs') != '', run: node .githooks/release-attestations.mjs ci } # QUA-373: a version PR or tag, attestations due
       - name: Record the tree proven by this CI (read by the main branch's push, "Is the tree already proven…"; last, so only if every step succeeded, QUA-296)
         if: github.event_name == 'pull_request'
         run: git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/proven-tree.txt"

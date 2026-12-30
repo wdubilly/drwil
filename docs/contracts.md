@@ -3651,3 +3651,33 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `packages/drwil/test/attestations-dues.test.mjs`
 **Origine** : attestations-avant-release — « La liste des attestations dues se lit d'une commande, calculée depuis le registre, sans fichier à tenir à jour »
 **Raison** : Une liste tenue à la main se périme ; une attestation tombe dès que le code qu'elle couvre change.
+
+## QUA-371 — La release est refusée tant qu'une attestation est due, et le refus propose les sondages groupés
+**Règle** : Livré à tout projet. `node .githooks/create-release.mjs` et le geste de release (`.githooks/release-gesture.mjs`, avant son propre sondage) refusent, sans tag ni release, tant que `drwil due --json` du drwil installé dans le projet ne répond pas « rien n'est dû » : attestation due (code 1), liste impossible à établir (code 2), drwil absent, réponse illisible ou incohérente. Rien n'étant dû, `.githooks/create-release.mjs` exige encore, avant le tag, un verdict de `drwil verify` lisible, sans FAIL ni ERROR (la seule règle de la branche principale ne compte pas) . L'aperçu (`--dry-run`) dit ce refus sans refuser, comme pour les OS exigés (QUA-268), et ne joue pas `verify`. Le refus nomme chaque contrat et ce que l'humain juge, puis donne la suite : les commandes `drwil attest-poll` par groupes de quatre contrats au plus (Claude Code), un contrat par sondage ailleurs, le terminal sans sondage, et la commande qui note un refus. Rien n'atteste : seul l'humain répond au sondage (QUA-235). Une attestation donnée et non commitée n'arrête pas le geste : elle part dans son commit de version. Exceptions : une candidate (`--candidate`) et le mode `team`, dont la fiche de recette liste les attestations à refaire ; un projet sans registre ni drwil installé, qui n'a aucun contrat à attester.
+**Périmètre** : `.githooks/release-attestations.mjs`, `.githooks/create-release.mjs`, `.githooks/release-gesture-plan.mjs` ; livrés dans le gabarit. La promotion d'une candidate n'est pas concernée.
+**Source de vérité** : `.githooks/release-attestations.mjs` (`dueBarrier`).
+**Preuve** : tests sur des dépôts temporaires avec un drwil factice : refus nommé, groupes de quatre, liste non établie sous chaque forme, verdict FAIL, ERROR ou illisible, aucun tag local ni poussé, release acceptée ensuite, candidate non concernée, attestation emportée par le commit de version.
+**Contrôle** : `tests-qua-371`
+**Tests** : `.githooks/release-attestations.test.mjs`, `.githooks/create-release.test.mjs`, `.githooks/release-gesture-plan.test.mjs`
+**Origine** : attestations-avant-release — « La release est refusée tant qu'une attestation est due ; la liste est proposée en sondages groupés, quatre par question au plus »
+**Raison** : Une attestation manquante ne retient plus la clôture (QUA-369) : sans ce refus, plus rien ne l'exigerait.
+
+## QUA-372 — Une attestation refusée ouvre une intention qui refuse la release jusqu'à sa correction
+**Règle** : Livré à tout projet. `node .githooks/release-attestations.mjs refused <ID> --fact "<raison>"`, que l'agent lance quand l'humain a refusé d'attester, écrit dans le dossier des intentions une fiche qui porte le champ `**Attestation refusée** : <ID>` et la raison de l'humain. Tant qu'une fiche porte ce champ, la release est refusée (QUA-371, QUA-373), même si le contrat est attesté entre-temps, et le contrat n'est plus reproposé au sondage ; elle se retire une fois la correction faite. Un second refus ne réécrit pas la fiche ouverte. Un ID inconnu, retiré ou sans part humaine, ou une raison absente : rien n'est écrit. Sans cette commande, le contrat refusé reste dû et la release refusée (QUA-371).
+**Périmètre** : `.githooks/release-attestations.mjs`, `.githooks/release-attestations-texts.mjs` ; livrés dans le gabarit. Le hook du sondage n'ouvre pas la fiche lui-même.
+**Source de vérité** : `.githooks/release-attestations.mjs` (`openRefusal`, `refusedAttestations`).
+**Preuve** : tests sur des projets temporaires : fiche écrite avec ses sections, release refusée même sans rien de dû, contrat retiré des sondages, second refus sans effet, retrait qui lève le refus, chaque entrée refusée sans écriture, anglais.
+**Contrôle** : `tests-qua-372`
+**Tests** : `.githooks/release-attestations.test.mjs`, `.githooks/create-release.test.mjs`
+**Origine** : attestations-avant-release — « Une attestation refusée ouvre une intention qui bloque la release jusqu'à sa correction »
+**Raison** : Sans trace du refus, il suffirait de reposer la question jusqu'au oui.
+
+## QUA-373 — Sur une PR ou un tag de version, la CI refuse tant qu'une attestation est due ; jamais sur une PR ordinaire
+**Règle** : Livré à tout projet, GitHub et GitLab. Dans le job `checks`, après les contrôles, `node .githooks/release-attestations.mjs ci` refuse, aux mêmes conditions que QUA-371 (verdict excepté : les contrôles du même job le portent), une PR qui change la version d'un paquet publiable depuis sa base de fusion, une branche `release/vX…`, ou un tag `vX.Y.Z`. Sur GitLab, sans pipeline de MR (QUA-263), la branche tient lieu de PR. Une PR ordinaire, la branche principale, un tag de candidate et le mode `team` ne sont jamais refusés. Sans le réglage `release.attestationsInCi` dans `.drwil/ia-first.json`, l'étape ne juge rien et le dit : une mise à jour du kit ne l'ajoute pas. Réglage présent d'un seul côté de la PR : jugée quand même. Base illisible ou drwil absent de la CI, réglage présent : échec avec la cause, jamais un succès (QUA-013). La CI ne voit que les attestations commitées.
+**Périmètre** : `.githooks/release-attestations.mjs`, `.github/workflows/ia-first.yml`, `packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml`, `packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml`.
+**Source de vérité** : `.githooks/release-attestations.mjs` (`ciStep`).
+**Preuve** : tests qui jouent l'étape sur un dépôt temporaire avec les variables de chaque forge : PR, branche et tag de version refusés puis acceptés, cas ordinaires jamais refusés, réglage absent, éteint par la PR, mode `team`, base illisible ; place de l'étape lue dans les trois fichiers de CI.
+**Contrôle** : `tests-qua-373`
+**Tests** : `.githooks/release-attestations.test.mjs`
+**Origine** : attestations-avant-release — étape de CI validée par le demandeur le 2026-12-30.
+**Raison** : Une release publiée à la main depuis la page de la forge contourne la commande : le refus doit se voir avant, sur la PR de version. Sur un tag déjà posé, la CI rouge arrive après coup.

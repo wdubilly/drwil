@@ -19,7 +19,8 @@
 // release and keeps the candidate, verdict and promotion path; any other value is refused.
 // Before any tag, preview included, the review of README.md, docs/features.md and
 // docs/architecture.md must be done (release-review.mjs, QUA-098): otherwise the release is refused.
-// With `release.requiredOs` set, every OS listed must have tested the commit green in CI (QUA-268).
+// Refused too while an attestation is due or refused, or `drwil verify` is FAIL or ERROR (QUA-371, QUA-372); with
+// `release.requiredOs` set, every OS listed must have tested the commit green in CI (QUA-268).
 // A tag without its release is never a success: exit 1 and the catch-up command; a tag not pushed is removed (QUA-342).
 // `--expect vX.Y.Z` (release-gesture.mjs): refused before any tag if the version differs or a tarball fails (QUA-341).
 // Usage: node create-release.mjs [--candidate] [--dry-run] [--expect vX.Y.Z]
@@ -145,6 +146,13 @@ async function main() {
   console.log(review.lines.join("\n"));
   if (!review.ok) {
     console.error(fill(T.refused, review.refused));
+    process.exitCode = 1;
+    return;
+  }
+  const { dueBarrier } = await import("./release-attestations.mjs"); // a candidate's sheet lists the attestations to redo
+  const due = candidate ? null : dueBarrier(process.cwd(), { verdict: !dryRun });
+  if (due) (dryRun ? console.log : console.error)(fill(dryRun ? T.wouldRefuse : T.refused, due));
+  if (due && !dryRun) {
     process.exitCode = 1;
     return;
   }

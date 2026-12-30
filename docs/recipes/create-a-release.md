@@ -35,15 +35,15 @@ verdict; `.githooks/promote-release.mjs` (if present) promotes; and
 `.githooks/recette-note.mjs` (if present) writes the acceptance note (with
 `.githooks/recette-note-texts.mjs` (if present)).
 
-**A version of the project is never overwritten.** A file of the module
-that `drwil init` never installed and that differs from every version the
-kit published (a project's own script of the same name, or a manual copy
-changed since) is left as it is; `init` then writes **no** file of the
-module, so that two versions are never mixed, and says which files hold it
-back. To move to the kit's version: on a branch, move or delete those
-files, commit, then run `npx drwil init` again. An untouched manual copy
-of an earlier version is refreshed; a file installed by the kit then
-changed by the project is kept and reported, like any kit file.
+**A version of the project is never overwritten.** A file of the module that
+`drwil init` never installed and that differs from every published version (the
+project's own script, a manual copy changed since) is left as it is; `init` then
+writes **no** file of the module and says which files hold it back. To move to
+the kit's version: on a branch, move or delete those files, commit, then run
+`npx drwil init` again. An untouched manual copy is refreshed; a file installed
+by the kit then changed by the project is kept and reported.
+
+Human attestations first: none due nor refused (recipe « attest a contract », 3).
 
 ## Publication green light
 
