@@ -41,6 +41,10 @@ files:
   - packages/drwil/templates/common/base/docs/recipes/attest-a-contract.md
   - packages/drwil/templates/common/base/docs/recipes/create-a-release.md
   - packages/drwil/CHANGELOG.md
+  - docs/contracts.md
+  - docs/architecture.md
+  - packages/drwil/src/cli-verify.ts
+  - packages/drwil/README.md
 -->
 
 (Un fichier du gabarit couvre sa copie installée. Les découpes au plafond de 200 lignes se listent au lot qui les crée.)
