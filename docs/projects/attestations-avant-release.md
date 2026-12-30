@@ -53,6 +53,7 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
   - README.md
   - packages/drwil/templates/common/base/.githooks/release-attestations.mjs
+  - packages/drwil/templates/common/base/.githooks/release-attestations-texts.mjs
   - .githooks/release-attestations.test.mjs
   - .github/workflows/ia-first.yml
   - packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml
@@ -120,6 +121,7 @@ réel : utiles avant de publier, pas avant chaque fusion.
 - `packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml` — la même, sur GitLab (même accord, même réserve)
 - `.githooks/release-attestations.mjs` (si présent) — fichier neuf, découpe de `.githooks/create-release.mjs` (plafond de 200 lignes)
   que lit aussi l'étape de CI : liste due, sondages groupés, intention ouverte sur un refus
+- `.githooks/release-attestations-texts.mjs` (si présent) — fichier neuf, ses textes (même plafond)
 - `.githooks/release-attestations.test.mjs` (si présent) — fichier neuf, ses tests
 
 ## 2. Hors périmètre
