@@ -330,6 +330,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 - [ ] [décision] (0.12.0) Comprendre l'échec intermittent de la couverture des hooks
   (QUA-004) vu deux fois sous charge parallèle, jamais reproduit seul —
   `docs/intentions/couverture-paquet-100.md` (partie « ex-couverture-hooks-intermittente »).
+- [ ] [décision] [P3] La couverture des hooks (QUA-004) n'atteint pas 100 % sur une machine en root, deux tests s'y
+  sautant (notée le 2026-12-30) — `docs/intentions/couverture-hooks-sous-root.md`.
 - [ ] [décision] (0.11.7) Surveiller qu'un contrôle ne lit que ses `paths` (reprise
   par contrôle, QUA-141) —
   `docs/intentions/reprise-par-controle-limites.md`.
