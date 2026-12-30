@@ -135,18 +135,10 @@ Aucun.
 
 ## 7. Reprise
 
-**Lot 1, code commité ; il reste des textes de règles à aligner, avec le relecteur.** Un chantier se clôt sans attestation (`QUA-369`),
-`drwil due` liste ce qui est dû (`QUA-370`), `QUA-034` est modifié. Essai sur une copie installée par la CLI, hooks actifs : contrôle
-rouge, clôture refusée ; contrôle vert et quatre attestations manquantes, chantier clos, preuve « à attester avant la release ».
-
-Reste du lot 1, fichiers de règles absents de cette fiche, donc non touchés : ils disent encore d'attendre l'attestation avant de clore.
-
-- `.githooks/state-context-texts.mjs` : rappel de VERIFY (« MANUAL : attestation humaine »), arrêt de la file sur une attestation,
-  fusion « après verify PASS », en français et en anglais ; `.githooks/state.test.mjs` cite une de ces phrases.
-- `docs/ia-first/5-proving-the-work.md` (« MANUAL : l'agent s'arrête »), les skills `drwil` et `start-a-workstream`.
-- Les contrats `QUA-037` et `QUA-149` (la file s'arrête sur une attestation) et `QUA-084` (« verdict non passant », à préciser).
-- Avec eux : `docs/ia-first/7-starting-and-closing.md`, `docs/ia-first/8-conduct-rules.md` (la file) et
-  `docs/recipes/working-with-branches.md`.
+**Lot 1 terminé.** Un chantier se clôt sans attestation (`QUA-369`), `drwil due` liste ce qui est dû (`QUA-370`), `QUA-034` est modifié.
+Essai sur une copie installée par la CLI, hooks actifs : contrôle rouge, clôture refusée ; contrôle vert et quatre attestations
+manquantes, chantier clos, preuve « à attester avant la release ». Rappel d'état, méthode, recette, skills et contrats `QUA-037`,
+`QUA-149` et `QUA-084` disent la même chose. Ils annoncent déjà le refus de la release : ne pas fusionner la branche sans le lot 2.
 
 Attestation locale ou commitée : elle doit être commitée. Elle est déjà un fichier versionné (`.drwil/evidence/attestations/`) ; essayé,
 un clone ne voit l'attestation qu'une fois commitée, et la clôture refuse un arbre modifié.
@@ -157,4 +149,6 @@ Pour le lot 2 :
 - Cette liste ne juge aucun contrôle : la release exige en plus un verdict sans FAIL ni ERROR. `toAttestBeforeRelease` (`verify --json`)
   est vide aussi quand un contrôle échoue : vide ne veut pas dire « rien à attester », lire `status` avec.
 - La CI ne joue pas `drwil verify` : le refus sur la PR de version est à y ajouter ; elle lit les attestations commitées.
+- L'étape de CI qui refuse la release s'il reste une attestation due est acceptée par le demandeur (2026-12-30, sondage du chat) ; son
+  fichier n'est pas encore au bloc scope : l'y ajouter, avec sa puce « Contrats modifiés », dans un commit séparé.
 - Seuls les contrats bloquants sont listés ; quatre par sondage, limite de `drwil attest-poll`.
