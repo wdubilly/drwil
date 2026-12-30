@@ -73,7 +73,7 @@ files:
   - packages/drwil/test/cursor-acp.test.mjs
   - packages/drwil/templates/common/base/.githooks/promote-release.mjs
   - .githooks/promote-release.test.mjs
-  - docs/tri-des-preuves-humaines.md
+  - outils/tri-des-preuves-humaines.md
   - outils/tri-preuves-humaines.test.mjs
   - outils/pas-de-contournement.test.mjs
 -->
