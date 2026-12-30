@@ -195,13 +195,29 @@ sur 19 modifications simulées de ce dépôt (18 affaiblissements ou doutes, tou
 - La CI n'a pas changé : `.githooks/scope-gate.mjs`, déjà rejoué par le job `checks`, appelle `.githooks/weakening-branch.mjs`, qui lit
   les modules de la branche principale. Sur la PR de ce chantier il dit « non exécuté » : la branche principale n'a pas encore le module.
 
-Pour le lot 3 :
+**Lot 3, première étape faite** (2026-12-30) ; ni VERIFY, ni clôture, ni push. `lot next` n'est pas lancé.
 
-- Fichiers de règles hors du périmètre, qui disent encore que l'humain est toujours demandé : `AGENTS.md`, celui du gabarit
-  (`packages/drwil/templates/common/base/AGENTS.md`) et `.githooks/state-context-texts.mjs` (réouverture). Il faut le oui du demandeur.
-  Les recettes `docs/recipes/review-before-closing.md` et `docs/recipes/working-with-branches.md` aussi, sans être des règles.
-- Le sous-agent `drwil-reviewer` n'a jamais été lancé pour de vrai : les essais ont donné son verdict à la main. À essayer.
-- Le changelog attend sa ligne sous « Unreleased ».
-- Limites : un affaiblissement que le demandeur a accepté dans la fiche empêche tout accord sur la même branche (le contrôle le
-  nomme toujours) ; une étape de CI ou un réglage inconnu changés sont nommés dans le doute, donc demandent sa puce ; une branche qui déclare
-  `.githooks/scope-gate.mjs` et n'y appelle plus le rejeu garde sa version en CI (`QUA-113`) : seule la relecture de la PR le voit.
+- Consignes, recettes, modèle de fiche et rappel de réouverture disent la nouvelle règle. `AGENTS.md`, celui du gabarit et
+  `.githooks/state-context-texts.mjs` : sur le oui du demandeur, transmis par la session principale, pour les seules phrases des
+  limites, des détours et des réouvertures.
+- Chemins ajoutés au bloc scope : ces trois fichiers, `docs/projects/model-brief.md` (il interdisait toute validation en cours de
+  route), `docs/recipes/review-before-closing.md` et `docs/recipes/working-with-branches.md`, dans le gabarit.
+- Essai de livraison sur une copie de drwil_walk, passée de 0.11.4 à ce paquet (numéroté 0.11.5 pour l'essai) : 13 fichiers ajoutés,
+  18 modifiés, aucun supprimé, aucun fichier du projet touché. Hooks actifs : règle changée refusée sans accord, acceptée avec ;
+  refusée après un octet, sur un désaccord et sur un affaiblissement ; fin de détour refusée tant que le journal tait l'accord. Le
+  rejeu par les règles de la branche principale refuse le même affaiblissement. Les verdicts du relecteur y sont écrits à la main.
+- Couverture des hooks : les deux tests sautés le sont parce que cette machine tourne en root (`process.getuid() === 0`), où un dossier
+  protégé reste modifiable. Joués sous un compte ordinaire : 97 tests sur 97, aucun sauté, `.githooks/engine-pass.mjs` à 100 %, la ligne 154
+  de `.githooks/run-checks.mjs` couverte. Rien ne vient de ce chantier, rien n'a été changé.
+
+Relecture avant clôture, passe 1 : deux constats MINOR, corrigés (la recette ne disait pas que toucher la fiche fait tomber l'accord ;
+le changelog taisait qu'un projet installé garde son `AGENTS.md`). Passe 2, sur les corrections : rien.
+
+Reste à faire :
+
+- Lancer le vrai sous-agent `drwil-reviewer`, jamais essayé (session principale), puis `lot next`, VERIFY et la clôture.
+- Limites connues : une puce « validé par le demandeur » qui nomme un fichier accepte tout affaiblissement de ce fichier, même si son
+  texte dit « aucun retiré » (`QUA-368`) ; un affaiblissement que le demandeur a accepté dans la fiche empêche tout accord sur la même
+  branche (le contrôle le nomme toujours) ; une étape de CI ou un réglage inconnu changés sont nommés dans le doute, donc demandent sa
+  puce ; une branche qui déclare `.githooks/scope-gate.mjs` et n'y appelle plus le rejeu garde sa version en CI (`QUA-113`) : seule la
+  relecture de la PR le voit.

@@ -54,7 +54,7 @@ the answer. No finding: say so, never invent one.
   about what is weakened, disagreed on or in doubt: a peripheral limit is recorded without a question, a
   blocking or related one is handled here when `node .githooks/weakening.mjs` names no weakening and the
   reviewer agrees on the exact diff (section 8 of the rules, « Agreement without the human »). That
-  agreement falls with the next changed byte: ask for it after the last fix.
+  agreement falls with the next changed byte, the brief's included: ask for it after the last fix.
 - **A class of errors** that a check could detect repeatedly: propose a contract intent
   (`docs/intentions/`) in that same way, never a contract written straight away. An isolated defect
   or a preference is not one.

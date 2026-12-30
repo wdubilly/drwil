@@ -17,7 +17,10 @@ release renames this section to its version.
   afterwards takes a new review. A weakening, a disagreement or a doubt comes
   back to you, as does everything in a tool without that reviewer. A
   peripheral limit is recorded as an intent without a question. The journal
-  entry lists each agreement given without you, and its fact.
+  entry lists each agreement given without you, and its fact. An installed
+  project keeps its own `AGENTS.md`: the update leaves its lines on limits,
+  detours and reopenings as they are, to align by hand with section 8 of
+  `docs/ia-first.md`.
 - The scope gate now replays that check at push, in `npx drwil verify` and in
   the CI, with the main branch's own rules: a branch that weakens a protection
   fails unless its brief says you approved it, and cannot loosen the check for
