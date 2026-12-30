@@ -52,6 +52,15 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/skills/drwil/SKILL.md
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
   - README.md
+  - packages/drwil/templates/common/base/.githooks/release-attestations.mjs
+  - .githooks/release-attestations.test.mjs
+  - .github/workflows/ia-first.yml
+  - packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml
+  - packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml
+  - packages/drwil/src/release-module.ts
+  - docs/recipes/create-a-release.md
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - docs/projects/kit-mechanics.md
 -->
 
 (Un fichier du gabarit couvre sa copie installée. Les découpes au plafond de 200 lignes se listent au lot qui les crée.)
@@ -104,6 +113,14 @@ réel : utiles avant de publier, pas avant chaque fusion.
 - `docs/ia-first/5-proving-the-work.md`, `docs/ia-first/7-starting-and-closing.md`, `docs/ia-first/8-conduct-rules.md`,
   `docs/recipes/working-with-branches.md`, `.claude/skills/drwil/SKILL.md`, `.claude/skills/start-a-workstream/SKILL.md` — les
   mêmes phrases alignées (validé par le demandeur le 2026-12-30, sondage du chat)
+- `.github/workflows/ia-first.yml` — étape qui refuse une PR ou un tag de version tant qu'une attestation est due ; aucune étape retirée
+  (validé par le demandeur le 2026-12-30, sondage du chat)
+- `packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml` — la même étape livrée, sans effet sans le réglage
+  `release.attestationsInCi` (étape validée par le demandeur le 2026-12-30, sondage du chat ; le réglage est un choix de l'agent)
+- `packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml` — la même, sur GitLab (même accord, même réserve)
+- `.githooks/release-attestations.mjs` (si présent) — fichier neuf, découpe de `.githooks/create-release.mjs` (plafond de 200 lignes)
+  que lit aussi l'étape de CI : liste due, sondages groupés, intention ouverte sur un refus
+- `.githooks/release-attestations.test.mjs` (si présent) — fichier neuf, ses tests
 
 ## 2. Hors périmètre
 
