@@ -70,6 +70,7 @@ files:
   - packages/drwil/src/attest-texts.ts
   - packages/drwil/test/claude-hooks.test.mjs
   - packages/drwil/test/portable-attest.test.mjs
+  - packages/drwil/test/cursor-acp.test.mjs
   - packages/drwil/templates/common/base/.githooks/promote-release.mjs
   - .githooks/promote-release.test.mjs
   - docs/tri-des-preuves-humaines.md
