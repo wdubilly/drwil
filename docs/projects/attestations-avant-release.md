@@ -123,8 +123,8 @@ réel : utiles avant de publier, pas avant chaque fusion.
   que lit aussi l'étape de CI : liste due, sondages groupés, intention ouverte sur un refus
 - `.githooks/release-attestations-texts.mjs` (si présent) — fichier neuf, ses textes (même plafond)
 - `.githooks/release-attestations.test.mjs` (si présent) — fichier neuf, ses tests
-- `.drwil/ia-first.json` — réglage `release.attestationsInCi` mis à vrai : il active dans ce dépôt l'étape de CI ci-dessus. Accord du
-  demandeur à recueillir : le rejeu de la branche (`QUA-368`) nomme tout changement de `release` et refuse sans lui
+- `.drwil/ia-first.json` — réglage `release.attestationsInCi` mis à vrai : validé par le demandeur le 2026-12-30 (étape de CI qui refuse
+  la release), par le sondage du chat ; il a validé l'ajout de cette étape, et ce réglage est ce qui l'active dans ce dépôt
 
 ## 2. Hors périmètre
 
@@ -160,9 +160,6 @@ Aucun.
 la release est refusée tant qu'une attestation est due et le refus prépare les sondages (`QUA-371`), un refus de l'humain ouvre une
 intention qui la refuse aussi (`QUA-372`), la CI refuse une PR ou un tag de version (`QUA-373`). Essai sur un projet jetable, vrai drwil,
 forge factice : release refusée avec cinq attestations dues, puis avec une seule, puis avec une intention ouverte ; acceptée ensuite.
-
-**Avant de pousser** : obtenir l'accord du demandeur sur le réglage `release.attestationsInCi` et l'écrire dans la puce
-`.drwil/ia-first.json` ci-dessus ; sans lui, la CI de la PR refuse.
 
 Choix du lot 2, à connaître :
 
