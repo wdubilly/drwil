@@ -88,6 +88,7 @@ test("QUA-368 : un affaiblissement que l'humain n'a pas accepté fait échouer l
   assert.match(accepte.dit, /accepté d'après la fiche.*ne prouve pas qui l'a écrit/);
   commiter(racine, { [FICHE]: null });
   assert.equal(rejouer(racine).status, "ok", "fiche supprimée à la clôture : lue à sa dernière version");
+  assert.equal(judge(racine, "master", "HEAD").accepted.length, 1);
 });
 
 test("QUA-368 : une fiche cadrée avant la branche, citée par le trailer de ses commits, vaut aussi", () => {

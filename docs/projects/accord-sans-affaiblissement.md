@@ -176,13 +176,22 @@ Corrigé pendant l'essai : un test nouveau qui se saute lui-même, `x.skip != �
 tests sautés ; un fichier du gabarit et sa copie identique ne comptent qu'une fois. Aucun faux « propre » trouvé, ni sur ces PR ni
 sur 19 modifications simulées de ce dépôt (18 affaiblissements ou doutes, tous nommés ou à juger ; un JSON reformaté, propre).
 
-Pour le lot 2 :
+**Lot 2 fait** (2026-12-30) : `QUA-365` (accord), `QUA-366` (diff exact), `QUA-367` (journal), `QUA-368` (rejeu sur la branche) ;
+`QUA-023`, `QUA-050`, `QUA-117` et `QUA-253` modifiés, avec leur ancien critère.
 
-- `weakenings(racine, avant, après)` rend `{ weakened, toJudge, others }` ; l'accord sans l'humain exige `weakened` vide, et le relecteur
-  lit `toJudge`. Codes de la commande : 0, 1 affaiblissement, 3 à faire juger.
-- Il ne lit que Git : pour l'index, passer l'arbre rendu par `git write-tree`. Une branche se compare depuis l'ancêtre commun (`...`).
-- « À faire juger » est le cas courant dès qu'un hook ou un test existant change : sans relecteur, presque rien ne passerait seul.
-- Seulement « à faire juger », jamais nommés : une assertion vidée de son sens, retirée d'une fonction partagée, ou un `process.exit`
-  en tête d'un fichier de tests. Le relecteur doit les chercher.
-- Non jugés, comptés seulement : le code du produit, donc ici `packages/drwil/src/` (le moteur de `verify`), et les modules qu'un script
-  de contrôle importe d'un autre dossier. Le relecteur doit les lire aussi.
+- Commande : `node .githooks/weakening-accord.mjs diff | record | limit`. Registre local : `.drwil/evidence/accords.json` (si présent).
+- Essai dans un projet neuf, hooks actifs : un détour qui change un hook est refusé sans accord, passe avec, retombe pour un octet ;
+  un détour qui baisse `newRequirements` est arrêté, comme le même changement sur une branche ordinaire.
+- La CI n'a pas changé : `.githooks/scope-gate.mjs`, déjà rejoué par le job `checks`, appelle `.githooks/weakening-branch.mjs`, qui lit
+  les modules de la branche principale. Sur la PR de ce chantier il dit « non exécuté » : la branche principale n'a pas encore le module.
+
+Pour le lot 3 :
+
+- Fichiers de règles hors du périmètre, qui disent encore que l'humain est toujours demandé : `AGENTS.md`, celui du gabarit
+  (`packages/drwil/templates/common/base/AGENTS.md`) et `.githooks/state-context-texts.mjs` (réouverture). Il faut le oui du demandeur.
+  Les recettes `docs/recipes/review-before-closing.md` et `docs/recipes/working-with-branches.md` aussi, sans être des règles.
+- Le sous-agent `drwil-reviewer` n'a jamais été lancé pour de vrai : les essais ont donné son verdict à la main. À essayer.
+- Le changelog attend sa ligne sous « Unreleased ».
+- Limites : un affaiblissement que le demandeur a accepté dans la fiche empêche tout accord sur la même branche (le contrôle le
+  nomme toujours) ; une version d'action de CI changée peut être nommée, donc demander sa puce ; une branche qui déclare
+  `.githooks/scope-gate.mjs` et n'y appelle plus le rejeu garde sa version en CI (`QUA-113`) : seule la relecture de la PR le voit.
