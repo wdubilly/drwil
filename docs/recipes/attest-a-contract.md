@@ -81,8 +81,8 @@ project (`node_modules/drwil`).
 2. The human refuses one at the poll: the hook opens an intent (field
    **Refused attestation**) that holds the release. Ask why, write the reason in
    it, then commit it alone. Refused in a terminal: run
-   `node .githooks/release-attestations.mjs refused <ID> --fact "<their reason>"`. Once corrected, remove the intent and propose the
-   attestation again. Never ask again without a correction.
+   `node .githooks/release-attestations.mjs refused <ID> --fact "<their reason>"`.
+   Once corrected, remove the intent and propose the attestation again. Never ask again without a correction.
 
 **In CI** (GitHub and GitLab), set `release.attestationsInCi` to `true` in
 `.drwil/ia-first.json`: the `checks` job then also refuses a version pull request

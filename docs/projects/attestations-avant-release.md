@@ -183,29 +183,34 @@ Aucun.
 
 ## 7. Reprise
 
-**Lots 1 et 2 terminés.** Lot 1 : un chantier se clôt sans attestation (`QUA-369`), `drwil due` liste ce qui est dû (`QUA-370`). Lot 2 :
-la release est refusée tant qu'une attestation est due et le refus prépare les sondages (`QUA-371`), un refus de l'humain ouvre une
-intention qui la refuse aussi (`QUA-372`), la CI refuse une PR ou un tag de version (`QUA-373`). Essai sur un projet jetable, vrai drwil,
-forge factice : release refusée avec cinq attestations dues, puis avec une seule, puis avec une intention ouverte ; acceptée ensuite.
+**Lots 1, 2 et 3 réalisés et commités.** Lot 1 : un chantier se clôt sans attestation (`QUA-369`), `drwil due` liste ce qui est dû
+(`QUA-370`). Lot 2 : la release est refusée tant qu'une attestation est due et le refus prépare les sondages (`QUA-371`), un refus de
+l'humain ouvre une intention qui la refuse aussi (`QUA-372`), la CI refuse une PR ou un tag de version (`QUA-373`). Lot 3 : le hook du
+sondage ouvre l'intention lui-même, la promotion d'une candidate refuse aussi, les 26 contrats à preuve humaine sont triés (`QUA-374`),
+le non-contournement des contrôles a son test (`QUA-019`), le changelog est écrit.
 
-Choix du lot 2, à connaître :
+**Reste à faire, dans cet ordre, par la session principale** :
 
-- Projets adoptants : l'étape de CI est livrée mais ne juge rien sans `release.attestationsInCi`, car leur CI n'a pas forcément drwil dans
-  `node_modules`. En local, le refus vaut toujours, et drwil doit être installé dans le projet.
-- Une candidate, sa promotion et le mode `team` ne sont pas refusés : le module de recette est hors périmètre.
+1. Débloquer les huit puces « validé par la preuve et le relecteur » (sept fichiers et `QUA-019`). Lancer le relecteur ne suffit pas :
+   `node .githooks/weakening-accord.mjs record` refuse tout diff où un affaiblissement est nommé, même accepté par le demandeur, et
+   `release.attestationsInCi` en est un pour lui. Constaté le 2026-12-30 ; sans suite, la clôture est refusée. La voie prévue est le oui
+   du demandeur sur ces huit puces, par sondage, l'avis du relecteur à l'appui ; changer l'outil serait un autre chantier.
+2. Faire juger au demandeur le tri, `outils/tri-des-preuves-humaines.md` : dix retraits proposés (six contrats, quatre parts humaines), un
+   contrat devenu test, des fichiers couverts à changer. Rien n'en est appliqué ; chaque accord s'applique au registre avec sa puce.
+3. `node .githooks/state.mjs lot next`, puis VERIFY et clôture. Les attestations dues ne la retiennent pas, elles retiennent la release.
+
+Choix à connaître :
+
+- Sondage par lot : un contrat non coché vaut refus et ouvre une intention ; le sondage le dit, et fermer sans répondre laisse le contrat
+  dû. Un refus donné au sondage n'a pas de raison : la fiche ouverte dit de la demander.
+- Promotion d'une candidate : mêmes conditions que la release, même exception du mode `team`, dont le module de recette reste inchangé.
+  Les attestations sont lues dans le dossier courant, pas au commit de la candidate.
+- Projets adoptants : l'étape de CI est livrée mais ne juge rien sans `release.attestationsInCi`. En local, le refus vaut toujours, et
+  drwil doit être installé dans le projet.
 - L'aperçu (`--dry-run`) dit le refus sans refuser, comme pour les OS exigés.
+- Aucun essai interactif réel du refus au sondage : événements fictifs des cinq outils seulement.
 
-Limites à soumettre à la fin de BUILD :
-
-- Le hook du sondage n'ouvre pas l'intention lui-même : l'agent lance la commande avec la raison de l'humain. S'il l'oublie, le contrat
-  reste dû, mais rien n'empêche de le reproposer sans correction. Fichiers : `.claude/hooks/attest-poll.mjs`, `.claude/hooks/attest-batch.mjs`.
-- `.githooks/promote-release.mjs` publie une version définitive sans lire les attestations dues.
-
-Pour le lot 3 (tri des contrats à preuve humaine) :
-
-- Commencer par `node packages/drwil/bin/drwil.js due` : le lot 2 a fait tomber `QUA-019`, `QUA-339` et `QUA-348`, dont il modifie des
-  fichiers couverts. C'est attendu ; seul le demandeur les réatteste.
-- `QUA-348` (une release en un geste a réussi en réel) est à trier en premier : elle couvre six scripts de release, donc toute retouche
-  demande un vrai passage sur un projet d'essai GitHub et un GitLab avant la release suivante. Juger si elle doit couvrir moins.
-- `QUA-019` et `QUA-339` tombent à chaque retouche du workflow de CI : juger si leur part humaine peut devenir un test.
-- Le tri est jugé par le demandeur avant la release ; un contrat retiré garde sa raison. Le changelog s'écrit dans ce lot.
+Relecture du diff de la branche (deux passes) : MINOR, une ligne trop longue et mal coupée dans la recette d'attestation, corrigée ;
+OBSERVATION, les textes du sondage ne sont couverts par aucune attestation, porté au tri (`QUA-236`). Seconde passe :
+BLOCKER, l'accord du relecteur ne peut pas s'enregistrer sur cette branche, hors cadre, point 1 ci-dessus. Tests du lot 1 et du lot 2 non
+relus ligne à ligne.
