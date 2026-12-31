@@ -10,6 +10,7 @@ files:
   - packages/drwil/src/doctor-checks.ts
   - packages/drwil/src/doctor-fix.ts
   - packages/drwil/src/doctor-attestations.ts
+  - packages/drwil/src/doctor-test-names.ts
   - packages/drwil/test/doctor-checks.test.mjs
   - packages/drwil/test/doctor-fix.test.mjs
   - packages/drwil/test/doctor-attestations.test.mjs
@@ -19,6 +20,7 @@ files:
   - docs/projects/pending.md
   - docs/projects/journal.md
   - packages/drwil/CHANGELOG.md
+  - packages/drwil/README.md
   - .drwil/ia-first.json
   - packages/drwil/templates/common/base/docs/recipes/adopt-the-kit.md
   - docs/recipes/adopt-the-kit.md
@@ -45,6 +47,12 @@ et `packages/drwil/src/doctor-fix.ts` inchangés depuis le cadrage), et les pert
 tests. Trois pertes de plus, même cause : un contrôle lancé dans un sous-dossier (`cwd`) recevait une ligne qui n'y
 trouve pas `.githooks/` ; un kit sans `.githooks/contract-tests.mjs`, une ligne qui lance un module absent ; `npm test`, une ligne qui saute les options du script
 `test`, ses `pretest` et `posttest` (ces deux derniers, `--fix` les perdait aussi).
+
+Au lot 2, une perte de plus, reproduite avec un vrai Jest : `-t "APP-001"` joue aussi le test « cas de APP-001 » (en échec,
+code 1), la forme groupée ne juge que les noms qui commencent par l'ID (code 0). `--fix` le faisait déjà. Deux chemins
+ajoutés au cadrage : `packages/drwil/src/doctor-test-names.ts` (la lecture des noms de tests ferait passer
+`packages/drwil/src/doctor-fix.ts` au-dessus de 200 lignes) et `packages/drwil/README.md` (il dit que le reste est signalé « avec la ligne
+à poser », faux depuis le lot 1).
 
 ## Critères d'acceptation
 
