@@ -52,6 +52,8 @@ files:
   - packages/drwil/test/cycle.test.mjs
   - packages/drwil/test/existing-code.test.mjs
   - packages/drwil/test/protection.test.mjs
+  - packages/drwil/src/doctor.ts
+  - packages/drwil/src/kit-update-branch.ts
 -->
 
 (Un fichier du gabarit couvre sa copie installée. `packages/drwil/src/kit-install.ts` a 194 lignes et `.githooks/run-checks.mjs` 197, pour
