@@ -1,4 +1,4 @@
-# Projet : installer drwil dans un dépôt vide sans commit refusé, et dire quand rien ne teste le code du projet
+# Projet : installer drwil dans un dépôt vide, dire quand rien ne teste le code, et auditer les dépendances d'un projet
 
 **Statut** : cadré le 2026-12-31 — les deux défauts sont reproduits ; rien de réalisé.
 **Risque** : HIGH
@@ -20,6 +20,20 @@ files:
   - packages/drwil/templates/common/base/.githooks/run-checks.mjs
   - packages/drwil/templates/common/base/.githooks/run-checks-texts.mjs
   - .githooks/run-checks.test.mjs
+  - packages/drwil/templates/common/base/.githooks/check-dependencies.mjs
+  - .githooks/check-dependencies.test.mjs
+  - outils/audit-dependances.mjs
+  - outils/audit-dependances.test.mjs
+  - packages/drwil/src/guarantees.ts
+  - packages/drwil/src/guarantees-tools.ts
+  - packages/drwil/src/guarantees-dependencies.ts
+  - packages/drwil/src/essentials-hooks.ts
+  - packages/drwil/test/audit-dependances-livre.test.mjs
+  - packages/drwil/test/cadrage-complet.test.mjs
+  - packages/drwil/templates/common/base/docs/contracts.md
+  - packages/drwil/templates/common/base/docs/recipes/scope-a-new-project.md
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - docs/projects/kit-mechanics.md
   - packages/drwil/test/kit-installation.test.mjs
   - packages/drwil/test/depot-vide.test.mjs
   - packages/drwil/test/own-checks.test.mjs
@@ -38,7 +52,8 @@ un plafond de 200 : la première installation passe dans un module neuf, et le s
 
 ## 1. Besoin
 
-Deux défauts touchent un projet neuf dès son premier quart d'heure. Le demandeur veut les corriger avant la 0.12.0 et le projet pilote.
+Deux défauts touchent un projet neuf dès son premier quart d'heure, et une règle livrée y reste sans contrôle. Le demandeur veut les corriger
+avant la 0.12.0 et le projet pilote.
 
 ### Défaut 1 : le premier commit est refusé
 
@@ -95,6 +110,12 @@ En retirant `taille-kit` des contrôles déclarés, l'alerte revient : « non ex
 commande, `verify` ne juge ni couverture ni test de bout en bout. Après elle, il dit « pas encore applicable » sans code, et échoue avec
 du code sans couverture ni test. Le trou est donc entre l'installation et `drwil guarantees` : l'avertissement ne vit que là.
 
+### Manque : la règle des dépendances vulnérables n'a pas de contrôle chez un projet
+
+Relevé le 2026-12-31 : `SEC-006` (pas de dépendance vulnérable connue) est livré à tout projet avec un champ « Manuel » qui lui dit de déclarer
+un audit lui-même ; ni `init`, ni `drwil guarantees`, ni la recette de cadrage n'en posent. Ce dépôt, lui, joue
+`outils/audit-dependances.mjs`, qui n'est pas livré.
+
 ## Critères d'acceptation
 
 - Dans un dépôt git sans aucun commit (branche `master` ou `main`, dossier vide, avec un README, ou clone d'un dépôt distant vide),
@@ -109,6 +130,14 @@ du code sans couverture ni test. Le trou est donc entre l'installation et `drwil
   disent que rien ne teste son code et quoi faire, sans changer leur code de sortie ni leur verdict — contrat à créer
 - Une passe de contrôles compte cet avertissement dans son résumé et l'écrit dans son détail, sans échouer, en CI non plus ; une liste
   de contrôles vide garde sa règle actuelle, échec en CI compris — contrat à créer
+- Un projet Node ou Python reçoit un audit de ses dépendances quand `drwil guarantees` pose ses contrôles : une faille grave ou critique
+  bloque, une faille moyenne ou faible est affichée ; `SEC-006` y cite alors ce contrôle au lieu de son champ « Manuel » — contrat à créer
+- Un audit qui ne peut pas tourner (outil absent, verrou absent, registre injoignable, sortie illisible) est dit « non exécuté », jamais
+  réussi : il refuse en CI, et n'empêche pas un commit hors ligne — `QUA-013`
+- Un projet déjà installé, ou d'une autre pile, reçoit une proposition de `drwil doctor`, jamais un contrôle ajouté en silence ; un audit déjà
+  déclaré par le projet n'est ni doublé ni remplacé — contrat à créer
+- La recette de cadrage d'un projet neuf prévoit cet audit dans la première fiche et conseille les alertes Dependabot, qui voient une faille
+  découverte après coup — `QUA-377`
 
 ## Contrats modifiés
 
@@ -121,6 +150,11 @@ du code sans couverture ni test. Le trou est donc entre l'installation et `drwil
   (validé par le demandeur le 2026-12-31)
 - `.githooks/run-checks-texts.mjs` — le texte de cet avertissement, en français et en anglais (validé par le demandeur le 2026-12-31)
 - `.drwil/ia-first.json` — un contrôle par contrat créé ; aucun retiré ni réduit (validé par le demandeur le 2026-12-31)
+- `.githooks/check-dependencies.mjs` (à créer) — l'audit livré, repris de `outils/audit-dependances.mjs` et étendu à Python (validé par le
+  demandeur le 2026-12-31)
+- `.githooks/check-dependencies.test.mjs` (à créer) — ses tests (validé par le demandeur le 2026-12-31)
+- `QUA-377` — ancien critère : les questions du cadrage ne citent pas l'audit des dépendances — raison : la première fiche le prévoit ; aucune
+  question retirée (validé par le demandeur le 2026-12-31)
 
 ## 2. Hors périmètre
 
@@ -134,6 +168,9 @@ du code sans couverture ni test. Le trou est donc entre l'installation et `drwil
 
 ## 3. Contraintes
 
+- L'audit ajoute une commande dans `.githooks/` : le chantier `docs/projects/hooks-livres-regroupes.md`, qui suit, en tient compte (moins de 30
+  fichiers) ; elle peut passer par le fichier commun.
+- L'audit a besoin du réseau et, en Python, de `pip-audit` dans la CI du projet : la recette le dit.
 - Aucun hook désactivé ni sauté. Dans un dépôt sans commit et jamais équipé, l'ordre est celui d'un dossier neuf aujourd'hui : branche
   d'installation, commit, puis activation des hooks. Si les hooks drwil sont déjà actifs, le commit passe par eux, avec le trailer
   `Drwil-Kit-Update` que la barrière vérifie par le manifeste (`QUA-238`). Essayé à la main dans un dépôt jetable : kit seul accepté,
@@ -151,6 +188,9 @@ du code sans couverture ni test. Le trou est donc entre l'installation et `drwil
 ## 4. Décisions
 
 - 2026-12-31, demandeur : une petite fiche sur les deux défauts d'installation, à corriger avant la 0.12.0 et le projet pilote.
+- 2026-12-31, demandeur : « oui, ajoute l'audit des dépendances » avant la 0.12.0. Choix de cadrage : `npm audit` et `pip-audit` d'abord, les
+  autres piles par une proposition ; même seuil que ce dépôt (grave et critique) ; joué au commit quand le manifeste ou le verrou change,
+  toujours à l'envoi et en CI. Ce dépôt passe à l'outil livré, pour ne pas garder deux versions.
 - Choix de cadrage, acceptés par le demandeur le 2026-12-31 (« Oui, les deux ») :
   - l'avertissement ne bloque nulle part, même en CI : le bloquer ferait échouer tout projet neuf dès sa première pull request ;
   - il s'affiche à la fin d'`init`, dans `doctor` (point `⚠`) et dans `verify` (ligne d'information), et se tait dès que
@@ -174,6 +214,11 @@ Aucun point ouvert pour réaliser.
   imposées ; liste vide ; CI ; français et anglais), puis le code. Critère de sortie : dans le projet jetable de la section 1, `init`,
   `doctor` et `verify` affichent l'avertissement, les codes de sortie sont ceux d'avant, et il disparaît une fois un test déclaré ; mise à
   jour rejouée sur une copie d'adoptant (`outils/recette-adoptant.mjs`).
+- **Lot 3 — l'audit des dépendances** [IA] : tests en échec d'abord, sorties enregistrées de `npm audit` et de `pip-audit` (faille critique,
+  moyenne, aucune ; registre injoignable, outil absent, verrou absent ; français et anglais), pose par `drwil guarantees`, projet déjà
+  installé, audit déjà déclaré ; puis le code. Critère de sortie : dans un projet Node jetable avec une dépendance réellement vulnérable, le
+  commit qui l'ajoute est refusé avec son nom, et accepté une fois la version corrigée ; un projet Python l'est si `pip-audit` s'installe
+  ici, sinon c'est dit « non essayé en réel ».
 
 ## 7. Reprise
 

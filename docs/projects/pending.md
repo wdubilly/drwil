@@ -154,7 +154,7 @@ d'un outil) la dit dans son statut.
 
 - [ ] [IA] [P0] Attestations gardées, relecteur utile après un accord humain, fusion retenue expliquée, tests de bout en bout revus ;
   prêt — `docs/projects/attestations-et-relecteur.md`.
-- [ ] [IA] [P0] Installer drwil dans un dépôt vide sans commit refusé, et dire quand rien ne teste le code du projet ; prêt —
+- [ ] [IA] [P0] Installer drwil dans un dépôt vide, dire quand rien ne teste le code, et auditer les dépendances d'un projet ; prêt —
   `docs/projects/installation-depot-vide.md`.
 - [ ] [IA] [P0] Ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert ; prêt —
   `docs/projects/menage-des-etapes-et-de-l-index.md`.
