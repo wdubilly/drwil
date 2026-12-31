@@ -1,6 +1,6 @@
 # Projet : attestations gardées, relecteur utile après un accord humain, tests de bout en bout revus, fusion retenue expliquée
 
-**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; lots 1 et 2 réalisés.
+**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; lots 1 à 3 réalisés.
 **Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/accord-apres-affaiblissement-accepte.md`
@@ -288,7 +288,7 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : lots 1 et 2 faits et commités. Lot 1 : la garde contre l'écriture d'une attestation (`QUA-379`, `QUA-380`, `QUA-381`) :
+- **Dernier état** (2026-12-31) : lots 1 à 3 faits et commités. Lot 1 : la garde contre l'écriture d'une attestation (`QUA-379`, `QUA-380`, `QUA-381`) :
   `.claude/hooks/attestation-guard.mjs` et `.claude/hooks/attestation-shell.mjs`, appelés par la garde shell et par le hook d'écriture.
   La liste des attestations d'une version en CI (`QUA-382`) : `.githooks/release-attestations-list.mjs`. `QUA-348` ne demande plus
   d'essai réel sur GitLab. La garde shell ne prend plus la décomposition JavaScript pour un fichier de secrets (oui du demandeur).
@@ -296,6 +296,13 @@ Aucun.
   `.githooks/state-acceptance-bullets.mjs` donne l'empreinte des puces. Critère de sortie tenu sur un vrai dépôt temporaire, par les tests
   (lancement réel, réponse au sondage simulée) ; ni le sondage avec puces, ni le relecteur devant un affaiblissement mis de côté n'ont été
   essayés en réel.
+- **Lot 3, la fusion retenue** (`QUA-100`) : `.githooks/pr-watch-held.mjs` lit ce qui retient une fusion programmée, les messages sont dans
+  `.githooks/pr-watch-texts.mjs`. Critère de sortie tenu en simulé : la PR #514 rejouée est dite au premier tour. Fil, approbation, retard
+  et conflit sont dits tout de suite ; contrôle absent et « cause non lue » après deux minutes (fusion en 3 à 4 s sur les PR #512 à #517).
+- **Lot 3, non essayé en réel** : aucune PR vraiment retenue n'a été vue ; les routes de la session cloud (état, règles de la branche, fils,
+  contrôles) ont été lues sur trois PR fusionnées. Jamais essayés : la lecture par GraphQL hors session cloud, GitLab, une file de fusion.
+- **Lot 3, ce qu'il ne voit pas** : en session cloud, l'ancienne protection de branche et la relecture exigée d'un propriétaire de code
+  (exigée sur ce dépôt) ne se lisent pas : « cause non lue ». Le premier refus de GraphQL y affiche une longue ligne, une fois par suivi.
 - **À trancher par le demandeur** : « la barrière au commit ne change pas » (section 4, point 6) est lu au plus strict : dans un détour ou
   un chantier rouvert, un affaiblissement déjà accepté y demande encore son oui, comme avant. L'assouplir serait une autre règle.
 - **Puces de cette fiche** : ce chantier a été lancé avant la règle, aucune n'est enregistrée comme acceptée. Le sondage
@@ -312,5 +319,5 @@ Aucun.
 - **Attestations retombées par ce lot** : `QUA-063` (matrice de compatibilité) et `QUA-066` (réglage de Gemini), dues avant la release.
 - **Critères** : un critère ajouté après le lancement (`QUA-348`) ; la clôture demandera de les accepter de nouveau.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [IA] lot 3, la fusion retenue, dans un sous-agent neuf. Un test retiré ou renommé dans `.githooks/pr-watch.test.mjs`
-  serait nommé comme affaiblissement : en ajouter, ne pas en renommer.
+- **Prochaine étape** : [IA] lot 4, les tests de bout en bout et la livraison, dans un sous-agent neuf. Le changelog y dit aussi le sondage
+  d'acceptation raccourci et la fusion retenue (nouveau code de sortie 1 de `pr-watch` pour une PR verte retenue).
