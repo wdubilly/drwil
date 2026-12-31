@@ -2,11 +2,11 @@
 
 **Statut** : proposée le 2026-12-08 par le demandeur. Promue de la note du 2026-12-07 (`docs/intentions/notes.md`),
 avec ce qu'elle laissait de côté : le comptage des arrêts réels du journal. Le demandeur veut d'abord vérifier que les
-points de friction sont levés. Tranché le 2026-12-30 : volet 2 livré le même jour (`docs/projects/journal.md`, entrée « l'agent
-continue seul quand rien n'est affaibli »), volet 3 dans `docs/projects/attestations-avant-release.md`.
+points de friction sont levés. Tranché le 2026-12-30 ; volets 2 et 3 livrés (`docs/projects/journal.md`, entrées « l'agent continue
+seul quand rien n'est affaibli » et « les attestations se donnent en lot avant la release »).
 
-**Revu le 2026-12-30** : le volet 2 est livré (`QUA-364` à `QUA-368`) ; restent vivants le volet 1, le volet 3 et le volet 4. Le besoin et
-l'existant ci-dessous décrivent l'état d'avant.
+**Revu le 2026-12-31** : le volet 2 (`QUA-364` à `QUA-368`) et le volet 3 (`QUA-369` à `QUA-374`) sont livrés ; restent vivants le volet 1
+et le volet 4. Le besoin et l'existant ci-dessous décrivent l'état d'avant.
 
 **Projet** : DRWIL — **Niveau de risque** : HIGH (touche à ce que l'humain garde : accords, attestations, transitions).
 

@@ -152,8 +152,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : le full IA, le ménage, puis le pilote (2026-12-30)
 
-- [ ] [IA] [P0] Les attestations se donnent en lot avant la release, sans arrêter les chantiers ; prêt —
-  `docs/projects/attestations-avant-release.md`.
 - [ ] [IA] [P0] Une séance de cadrage, une suite de fiches prêtes, un seul lancement ; prêt —
   `docs/projects/du-cadrage-au-lancement-unique.md`.
 - [ ] [décision] [P0] Retirer les étapes en double et les sujets que personne ne réclame ; à affiner, sur la mesure des chantiers
