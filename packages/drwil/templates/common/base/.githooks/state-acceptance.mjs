@@ -3,20 +3,18 @@
 // section; the closing reads it back, says it in the closing proof and refuses a section modified since, until
 // the human accepts again (`node .githooks/state.mjs accept` in an interactive terminal, or the `drwil-accept` poll of
 // the chat, prepared by `node .githooks/state.mjs poll accept` and read by the hook, QUA-175). The record is local, in
-// the evidence folder outside git, like the state: it holds a fingerprint, never the criteria.
-import { createHash } from "node:crypto";
+// the evidence folder outside git, like the state: it holds a fingerprint, never the criteria. The start and the poll also
+// record the « Modified contracts » bullets that say the human's yes (QUA-384); the terminal's `accept`, which does not show
+// them, leaves those already accepted as they are.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { acceptanceCriteria, config } from "./briefs.mjs";
+import { committedPrints, criteriaFingerprint, humanBullets } from "./state-acceptance-bullets.mjs";
 import { readState } from "./state-validate.mjs";
 
+export { criteriaFingerprint };
+
 const FILE = [".drwil", "evidence", "acceptance.json"];
-const HEADING = /^##\s*(\d+\.\s*)?(Critères d'acceptation|Acceptance criteria)\b/i;
-// What follows a criterion's text: its proof (a contract ID, or the contract to create), written as the work
-// goes on without the criterion changing.
-const PROOF_TAIL = /\s+[—–]\s+(?:contrat à créer|contract to create|`[A-Za-z][\w.:-]*`).*$/;
-// QUA-174 : la classification ne change pas le sens ; une marque citée en code reste du texte.
-const HUMAN_MARK = /(`+).*?\1|\[(?:humain|human)\]/gi;
 
 const TEXTS = {
   fr: {
@@ -27,11 +25,13 @@ const TEXTS = {
     show: (b) => `Critères de ${b} :`,
     confirm: "Taper ACCEPT pour accepter ces critères tels quels : ",
     notConfirmed: "acceptation non confirmée : rien n'est enregistré",
-    done: (b, f) => `critères de ${b} acceptés (empreinte ${f})`,
+    done: (b, f, n) => `critères de ${b} acceptés (empreinte ${f})${n ? `, et ${n} puce(s) « Contrats modifiés »` : ""}`,
     ask: "Accepter ces critères tels quels ?",
+    bullets: "Puces « Contrats modifiés » qui disent ton oui, acceptées aussi, au mot près :",
+    askBoth: "Accepter ces critères et ces puces tels quels ?",
     options: [
-      { label: "Accepter", description: "Les critères ci-dessus sont acceptés tels quels ; la clôture les comparera." },
-      { label: "Ne pas accepter", description: "Rien n'est enregistré ; les critères sont à revoir." },
+      { label: "Accepter", description: "Ce qui est ci-dessus est accepté tel quel ; la clôture comparera les critères." },
+      { label: "Ne pas accepter", description: "Rien n'est enregistré ; le texte est à revoir." },
     ],
   },
   en: {
@@ -42,45 +42,17 @@ const TEXTS = {
     show: (b) => `Criteria of ${b}:`,
     confirm: "Type ACCEPT to accept these criteria as they are: ",
     notConfirmed: "acceptance not confirmed: nothing is recorded",
-    done: (b, f) => `criteria of ${b} accepted (fingerprint ${f})`,
+    done: (b, f, n) => `criteria of ${b} accepted (fingerprint ${f})${n ? `, and ${n} "Modified contracts" bullet(s)` : ""}`,
     ask: "Accept these criteria as they are?",
+    bullets: '"Modified contracts" bullets that say your yes, accepted too, word for word:',
+    askBoth: "Accept these criteria and these bullets as they are?",
     options: [
-      { label: "Accept", description: "The criteria above are accepted as they are; the closing will compare them." },
-      { label: "Do not accept", description: "Nothing is recorded; the criteria are to be reviewed." },
+      { label: "Accept", description: "What is above is accepted as it is; the closing will compare the criteria." },
+      { label: "Do not accept", description: "Nothing is recorded; the text is to be reviewed." },
     ],
   },
 };
 const texts = (root) => TEXTS[config(root).lang === "en" ? "en" : "fr"];
-
-/** `sha256:<16 hex>` of the criteria of `text` (their proofs left out), or null without any. */
-export function criteriaFingerprint(text) {
-  return fingerprint(text, false);
-}
-
-// QUA-174 : avant la 0.11.2, la preuve était retirée avant la marque ; une marque entre le tiret et la preuve
-// laissait la preuve dans le texte. Ce calcul reste relu en repli pour un chantier accepté avant la mise à jour.
-function fingerprint(text, legacy) {
-  const items = [];
-  let inside = false;
-  let open = false;
-  for (const line of text.split(/\r?\n/)) {
-    if (/^##\s/.test(line)) {
-      inside = HEADING.test(line);
-      open = false;
-      continue;
-    }
-    const item = inside ? /^\s*-\s+(.+)$/.exec(line) : null;
-    if (item) items.push(item[1]);
-    else if (open && /^\s+\S/.test(line)) items[items.length - 1] += ` ${line.trim()}`;
-    open = Boolean(item) || (open && /^\s+\S/.test(line));
-  }
-  if (!items.length) return null;
-  const unmark = (i) => i.replace(HUMAN_MARK, (m) => (m.startsWith("`") ? m : ""));
-  const normal = items.map((i) =>
-    (legacy ? unmark(i.replace(PROOF_TAIL, "")) : unmark(i).replace(PROOF_TAIL, "")).replace(/\s+/g, " ").trim(),
-  );
-  return `sha256:${createHash("sha256").update(JSON.stringify(normal)).digest("hex").slice(0, 16)}`;
-}
 
 function readAll(root) {
   try {
@@ -96,8 +68,11 @@ function writeAll(root, all) {
   writeFileSync(join(root, ...FILE), JSON.stringify(all, null, 2) + "\n");
 }
 
-/** Records the acceptance of the criteria of `brief` as they are now; null (nothing recorded) without a readable brief or criteria. */
-export function recordAcceptance(root, brief, now = new Date()) {
+/**
+ * Records the acceptance of the criteria of `brief` as they are now, with the prints of its human bullets (a start: those of the
+ * committed brief); null (nothing recorded) without a readable brief or criteria.
+ */
+export function recordAcceptance(root, brief, now = new Date(), bullets = committedPrints(root, brief)) {
   let print;
   try {
     print = criteriaFingerprint(readFileSync(join(root, brief), "utf8"));
@@ -105,9 +80,15 @@ export function recordAcceptance(root, brief, now = new Date()) {
     return null;
   }
   if (!print) return null;
-  const record = { fingerprint: print, acceptedAt: now.toISOString() };
+  const record = { fingerprint: print, acceptedAt: now.toISOString(), ...(bullets.length ? { bullets } : {}) };
   writeAll(root, { ...readAll(root), [brief]: record });
   return record;
+}
+
+/** Prints of the bullets of `brief` the human accepted; none without a readable record. */
+export function acceptedPrints(root, brief) {
+  const prints = readAll(root)[brief]?.bullets;
+  return Array.isArray(prints) ? prints : [];
 }
 
 /** Forgets the acceptance of `brief` (back in SCOPING, a start that is not the human's). */
@@ -124,7 +105,7 @@ export function acceptanceCheck(root, brief, text) {
   const record = readAll(root)[brief];
   if (typeof record?.fingerprint !== "string") return { kind: "none" };
   const current = criteriaFingerprint(text);
-  const same = current === record.fingerprint || fingerprint(text, true) === record.fingerprint;
+  const same = current === record.fingerprint || criteriaFingerprint(text, true) === record.fingerprint;
   return { kind: same ? "same" : "changed", record, current };
 }
 
@@ -140,7 +121,12 @@ function activeCriteria(root, T) {
   }
   const labels = acceptanceCriteria(text);
   if (!labels.length) return { message: T.noCriteria(brief) };
-  return { brief, labels, print: criteriaFingerprint(text), shown: [T.show(brief), ...labels.map((c) => `- ${c.text}`)] };
+  return {
+    brief,
+    bullets: humanBullets(text),
+    print: criteriaFingerprint(text),
+    shown: [T.show(brief), ...labels.map((c) => `- ${c.text}`)],
+  };
 }
 
 /**
@@ -151,21 +137,24 @@ export function acceptancePoll(root) {
   const T = texts(root);
   const c = activeCriteria(root, T);
   if (c.message) return { code: 1, message: c.message };
-  const question = [`drwil-accept ${c.brief}`, ...c.shown, "", T.ask].join("\n");
+  const bullets = c.bullets.length ? ["", T.bullets, ...c.bullets.map((b) => b.text)] : [];
+  const question = [`drwil-accept ${c.brief}`, ...c.shown, ...bullets, "", bullets.length ? T.askBoth : T.ask].join("\n");
   const options = T.options.map((o) => ({ ...o }));
   const poll = { questions: [{ header: "drwil-accept", question, options }] };
-  return { code: 0, message: "", poll, data: { brief: c.brief, fingerprint: c.print } };
+  return { code: 0, message: "", poll, data: { brief: c.brief, fingerprint: c.print, bullets: c.bullets.map((b) => b.print) } };
 }
 
 /**
  * Records the acceptance the human gave by answering the poll, called by the hook only (QUA-175): the brief must
- * still be the active one and its criteria those of the poll. Done message, or null (nothing recorded).
+ * still be the active one, its criteria and its human bullets those of the poll. Done message, or null (nothing recorded).
  */
 export function acceptFromPoll(root, data) {
   const T = texts(root);
   const c = activeCriteria(root, T);
   if (c.message || c.brief !== data?.brief || c.print !== data.fingerprint) return null;
-  return T.done(c.brief, recordAcceptance(root, c.brief).fingerprint);
+  const prints = c.bullets.map((b) => b.print);
+  if (JSON.stringify(prints) !== JSON.stringify(data.bullets)) return null;
+  return T.done(c.brief, recordAcceptance(root, c.brief, new Date(), prints).fingerprint, prints.length);
 }
 
 /** `accept` command: records the acceptance of the active brief's criteria, from an interactive terminal only. Exit code. */
@@ -193,6 +182,6 @@ export async function accept(root) {
     console.error(`✗ ${T.notConfirmed}`);
     return 1;
   }
-  console.log(`✓ ${T.done(c.brief, recordAcceptance(root, c.brief).fingerprint)}`);
+  console.log(`✓ ${T.done(c.brief, recordAcceptance(root, c.brief, new Date(), acceptedPrints(root, c.brief)).fingerprint)}`);
   return 0;
 }

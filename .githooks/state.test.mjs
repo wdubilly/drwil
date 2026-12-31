@@ -2567,6 +2567,60 @@ test("QUA-175 : le sondage drwil-accept se prépare sans rien écrire ; il ne s'
   assert.match(r.erreurs, /^✗ usage : node \.githooks\/state\.mjs poll <accept\|move\|detour>/);
 });
 
+const PUCE_HUMAINE = "- `x` — raison\n  sur deux lignes (validé par le demandeur le 2026-12-31)";
+const avecPuces = (...puces) => CRITERES().replace("## 6. Increments", `## Contrats modifiés\n\n${puces.join("\n")}\n\n## 6. Increments`);
+const PUCE_AGENT = "- `y` — autre (validé par la preuve et le relecteur)";
+
+test("QUA-174 : le lancement humain enregistre aussi l'empreinte des puces de l'humain, celles de la fiche commitée, pour la fiche et la file", () => {
+  const { racine, git } = depotCriteres({ texte: avecPuces(PUCE_HUMAINE, PUCE_AGENT) });
+  const suivante = "docs/projects/suivante.md";
+  writeFileSync(join(racine, suivante), avecPuces(PUCE_HUMAINE).replace("src/auth/login.ts", "src/s.ts"));
+  git("add", "-A");
+  git("commit", "-qm", "suivante");
+  git("switch", "-qc", "workstream/exemple");
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE, PUCE_HUMAINE.replace("`x`", "`z`")));
+  assert.equal(start(racine, FICHE, { human: true, queue: [suivante] }).code, 0);
+  const tout = accepte(racine);
+  assert.equal(tout[FICHE].bullets.length, 1, "ni la puce du relecteur, ni celle qui n'est pas commitée");
+  assert.match(tout[FICHE].bullets[0], /^sha256:[0-9a-f]{64}$/);
+  assert.deepEqual(tout[suivante].bullets, tout[FICHE].bullets);
+  assert.equal(acceptanceCheck(racine, FICHE, CRITERES()).kind, "same", "les puces ne changent rien à la règle des critères");
+});
+
+test("QUA-175 : le sondage drwil-accept montre les puces de l'humain au mot près et n'enregistre que celles qu'il a montrées ; le terminal n'en ajoute aucune", async () => {
+  const { racine } = depotCriteres();
+  start(racine, FICHE, { human: true });
+  assert.equal(accepte(racine)[FICHE].bullets, undefined);
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE, PUCE_AGENT));
+  const terminal = await avecTerminal(["ACCEPT"], () => capturer(() => main(["accept"], racine)));
+  assert.equal(terminal.code, 0);
+  assert.doesNotMatch(terminal.sortie, /raison|puce/);
+  assert.equal(accepte(racine)[FICHE].bullets, undefined, "une puce que le terminal ne montre pas n'est pas acceptée");
+  const { poll, data } = acceptancePoll(racine);
+  const { question } = poll.questions[0];
+  assert.ok(question.includes(PUCE_HUMAINE));
+  assert.doesNotMatch(question, /`y`/);
+  assert.match(question, /\n\nAccepter ces critères et ces puces tels quels \?$/);
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE.replace("raison", "Raison")));
+  assert.equal(acceptFromPoll(racine, data), null, "puce changée pendant la question : rien n'est enregistré");
+  assert.equal(accepte(racine)[FICHE].bullets, undefined);
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE));
+  assert.equal(acceptFromPoll(racine, { ...data, bullets: undefined }), null, "sondage préparé sans puces : rien n'est enregistré");
+  assert.match(acceptFromPoll(racine, data), /, et 1 puce\(s\) « Contrats modifiés »$/);
+  const donnees = accepte(racine)[FICHE].bullets;
+  assert.equal(donnees.length, 1);
+  await avecTerminal(["ACCEPT"], () => capturer(() => main(["accept"], racine)));
+  assert.deepEqual(accepte(racine)[FICHE].bullets, donnees, "accepter les critères au terminal garde les puces déjà acceptées");
+  const en = depotCriteres({ lang: "en", texte: avecPuces(PUCE_HUMAINE) }).racine;
+  start(en, FICHE, { human: true });
+  const anglais = acceptancePoll(en);
+  assert.match(
+    anglais.poll.questions[0].question,
+    /word for word:\n- `x` — raison[\s\S]*Accept these criteria and these bullets as they are\?$/,
+  );
+  assert.match(acceptFromPoll(en, anglais.data), /, and 1 "Modified contracts" bullet\(s\)$/);
+});
+
 test("QUA-175 : parmi les hooks et commandes du kit, seul state-acceptance.mjs écrit le fichier d'acceptation", () => {
   // Ce que l'humain vérifiait à chaque attestation, recensé ici : tout le code livré (gabarit, CLI, vue) est lu.
   const PAQUET = join(RACINE_DEPOT, "packages/drwil");

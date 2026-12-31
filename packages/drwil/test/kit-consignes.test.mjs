@@ -500,6 +500,8 @@ async function relecteurLivre() {
   const regles = read(dir, "docs/ia-first/8-conduct-rules.md").replace(/\s+/g, " ");
   assert.match(regles, /Agreement without the human.* or no reviewer \(a tool without subagents\): the human decides, by the polls/);
   assert.match(regles, /a help, not a proof of identity/);
+  assert.match(agent, /set aside, accepted by the human .* goes further than that text, answer `disagree`/);
+  assert.match(regles, /A bullet added or changed by one byte afterwards counts for nothing until the human answers again/);
   assert.match(regles, /Starting a workstream, attesting, releasing and deploying stay human/);
   const codex = tmp();
   await quiet(() => init({ lang: "en", targetDir: codex, tools: "codex", git: false }));

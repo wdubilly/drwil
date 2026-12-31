@@ -725,11 +725,27 @@ test("QUA-235 : sondage drwil-accept (QUA-175) — refusé, cause dite, comme ce
     writeFileSync(pendingFile, JSON.stringify({ ...JSON.parse(readFileSync(pendingFile, "utf8")), askedAt: "2000-01-01T00:00:00Z" }));
     await hook(post(base));
     assert.match(last(), /préparation expirée/);
+    // Une puce que dit accepter l'humain, changée pendant la question, vaut des critères changés ; telle que montrée, elle s'enregistre.
+    const puce = "\n## Contrats modifiés\n\n- `x` — raison (validé par le demandeur le 2026-12-31)\n";
+    writeFileSync(join(dir, FICHE_ACCEPT), CRITERES_ACCEPT + puce);
+    const montree = prepare();
+    assert.equal(await hook(montree), 0);
+    writeFileSync(join(dir, FICHE_ACCEPT), CRITERES_ACCEPT + puce.replace("raison", "autre"));
+    await hook(post(montree));
+    assert.match(last(), /critères, puces acceptées ou chantier actif changés pendant la question/);
+    assert.equal(accepted(), null);
+    writeFileSync(join(dir, FICHE_ACCEPT), CRITERES_ACCEPT + puce);
+    assert.equal(await hook(montree), 0);
+    await hook(post(montree));
+    assert.match(last(), /et 1 puce/);
+    assert.equal(accepted().bullets.length, 1);
+    rmSync(join(dir, ".drwil/evidence/acceptance.json"));
+    writeFileSync(join(dir, FICHE_ACCEPT), CRITERES_ACCEPT);
     // Critères changés pendant la question : le sondage posé n'est plus celui de la fiche.
     assert.equal(await hook(base), 0);
     writeFileSync(join(dir, FICHE_ACCEPT), CRITERES_ACCEPT.replace("vide", "plein"));
     await hook(post(base));
-    assert.match(last(), /critères ou chantier actif changés pendant la question/);
+    assert.match(last(), /critères, puces acceptées ou chantier actif changés pendant la question/);
     assert.equal(accepted(), null);
     // Sans chantier actif, la préparation refaite échoue : son message est dit tel quel.
     rmSync(join(dir, ".drwil/state.json"));

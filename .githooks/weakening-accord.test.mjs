@@ -1,4 +1,5 @@
-// QUA-365, QUA-366, QUA-367 : l'accord du relecteur, lié au diff exact, sur de vrais dépôts git temporaires.
+// QUA-365, QUA-366, QUA-367 : l'accord du relecteur, lié au diff exact, sur de vrais dépôts git temporaires ; QUA-383, QUA-384 : ce
+// même accord sur le reste d'une branche dont l'humain a accepté un affaiblissement.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -9,6 +10,8 @@ import { fileURLToPath } from "node:url";
 import { journalPlan } from "./close-journal.mjs";
 import { open } from "./detour.mjs";
 import { checkScope } from "./scope-gate.mjs";
+import { acceptancePoll, acceptFromPoll } from "./state-acceptance.mjs";
+import { move, start } from "./state.mjs";
 import { accordProblem, main, unprovenClaims } from "./weakening-accord.mjs";
 import { ACCORD_TEXTS } from "./weakening-accord-texts.mjs";
 import { declaredBullets } from "./weakening-bullets.mjs";
@@ -358,5 +361,195 @@ test("QUA-367 : le commit qui clôt un détour est refusé si son entrée de jou
     assert.equal(barriere(racine).status, "ok");
     ecrire(racine, { [REGISTER]: "{" });
     assert.match(barriere(racine).problems[0], /lecture impossible/);
+  }
+});
+
+const REGLAGE = "release";
+const CFG_VERSION = { ...CFG, transitions: "agent", release: { attestationsInCi: "blocking" } };
+const HUMAIN = "(validé par le demandeur le 2026-12-31)";
+const PREUVE = "(validé par la preuve et le relecteur)";
+const ACCEPTEE = `- \`${REGLAGE}\` — l'étape de CI prévient\n  sans bloquer ${HUMAIN}\n`;
+const SUIVANTE = "docs/projects/suivante.md";
+const chantier = (puces) =>
+  `# Projet : Chantier\n\n**Statut** : cadré le 2026-12-30.\n**Maturité** : prêt\n\n${fiche()}\n## Critères d'acceptation\n\n- Le hook refuse — contrat à créer\n\n## Contrats modifiés\n\n${puces}\n## 6. Increments\n\n- **Lot 1** [IA] : tout.\n`;
+/** L'affaiblissement accepté : le réglage de l'étape de CI, comme dans le chantier « attestations-avant-release ». */
+const MOINS = { ".drwil/ia-first.json": JSON.stringify({ ...CFG_VERSION, release: { attestationsInCi: "warning" } }) };
+const RESTE = { [HOOK]: "export const x = 1;\n", "docs/contracts.md": CONTRATS.replace("strict.", "strict, mieux dit.") };
+const PUCES_RESTE = `- \`${HOOK}\` — refuse davantage ${PREUVE}\n- \`QUA-1\` — mieux dit ${PREUVE}\n`;
+const TEST_MOINS = TESTS.replace("  assert.ok(y);\n", "");
+const etatDe = (racine) => JSON.parse(readFileSync(join(racine, ".drwil/state.json"), "utf8"));
+
+/** Dépôt dont la fiche commitée porte `puces`, lancé par le vrai lancement, décidé par l'humain ou non. */
+function lance(puces, { human = true, cfg = CFG_VERSION, avant = () => {}, queue = [] } = {}) {
+  const racine = depot({ cfg, etat: { activity: "SCOPING", active_brief: null } });
+  git(racine, "switch", "-q", "master");
+  commiter(racine, { [CHANTIER]: chantier(puces), [SUIVANTE]: chantier(ACCEPTEE) }, "cadrage");
+  git(racine, "switch", "-q", "-C", "workstream/chantier");
+  avant(racine);
+  const r = start(racine, CHANTIER, { human, queue });
+  assert.equal(r.code, 0, r.message);
+  return racine;
+}
+/** La réponse de l'humain au sondage `drwil-accept`, comme le hook la transmet. */
+const accepter = (racine) => {
+  const { data, message } = acceptancePoll(racine);
+  assert.ok(data, message);
+  return acceptFromPoll(racine, data);
+};
+
+test("QUA-383 : attestations-avant-release rejoué en réduit : un réglage accepté au lancement, un accord sur le reste, qui nomme ce qu'il ne couvre pas", () => {
+  const racine = lance(ACCEPTEE);
+  const texte = chantier(ACCEPTEE + PUCES_RESTE);
+  commiter(racine, { ...MOINS, ...RESTE, [CHANTIER]: texte });
+  assert.match(unprovenClaims(racine, texte).join("\n"), /x\.mjs \(aucun accord du relecteur/);
+  const d = lancer(racine, "diff");
+  assert.equal(d.code, 0, d.sortie);
+  assert.match(d.sortie, /mis de côté, accepté par l'humain/);
+  assert.match(d.sortie, /réglage affaibli.*attestationsInCi/);
+  assert.match(
+    d.sortie,
+    /l'étape de CI prévient\n\s+sans bloquer \(validé par le demandeur/,
+    "le texte exact de la puce, pour le relecteur",
+  );
+  const r = enregistrer(racine);
+  assert.equal(r.code, 0, r.sortie);
+  assert.match(r.sortie, /ne couvre pas.*attestationsInCi/);
+  assert.deepEqual(unprovenClaims(racine, texte), []);
+  assert.match(registre(racine)[0].except.join(), /attestationsInCi/);
+  const ligne = /^- \*\*Accords sans l'humain.*$/m.exec(journalPlan(racine, CHANTIER, texte).text)[0];
+  assert.match(ligne, /« aucune assertion perdue.*» \(ne couvre pas, accepté par l'humain : .*attestationsInCi/);
+  assert.equal(limiter(racine, "lié").code, 0, "une limite liée suit le même accord");
+  assert.equal(journalPlan(racine, CHANTIER, texte).problem, undefined);
+});
+
+test("QUA-383 : en anglais aussi, par le sondage drwil-accept ; un test affaibli s'accepte par son fichier", () => {
+  const puce = `- \`${ESSAI}\` — doubled case (approved by the requester on 2026-12-31)\n`;
+  const racine = lance("", { cfg: { ...CFG_VERSION, lang: "en" } });
+  commiter(racine, { [ESSAI]: TEST_MOINS, [CHANTIER]: chantier(puce) });
+  const refus = enregistrer(racine, "agree");
+  assert.equal(refus.code, 1);
+  assert.match(refus.sortie, /only the human can accept it.*test with fewer assertions.*poll accept/);
+  assert.ok(accepter(racine));
+  assert.match(lancer(racine, "diff").sortie, /set aside, accepted by the human/);
+  assert.match(enregistrer(racine, "agree").sortie, /does not cover.*fewer assertions/);
+  assert.match(journalPlan(racine, CHANTIER, chantier(puce)).text, /\(does not cover, accepted by the human: .*fewer assertions/);
+});
+
+test("QUA-383 : un affaiblissement non désigné à côté d'un accepté refuse tout accord, et lui seul est nommé", () => {
+  const racine = lance(ACCEPTEE);
+  indexer(racine, { ...MOINS, [ESSAI]: TEST_MOINS });
+  const r = enregistrer(racine);
+  assert.equal(r.code, 1);
+  assert.match(r.sortie, /test à moins d'assertions/);
+  assert.doesNotMatch(r.sortie, /attestationsInCi/);
+  assert.equal(lancer(racine, "diff").code, 1);
+  assert.equal(existsSync(join(racine, REGISTER)), false);
+});
+
+test("QUA-383 : lecture impossible, registre ou configuration retirés ne sont jamais mis de côté, même acceptés", () => {
+  const puces = `- \`docs/contracts.md\` — x ${HUMAIN}\n- \`.drwil/ia-first.json\` — x ${HUMAIN}\n`;
+  for (const [fichiers, dit] of [
+    [{ "docs/contracts.md": null }, /registre des contrats retiré/],
+    [{ ".drwil/ia-first.json": null }, /(configuration des contrôles retirée|configuration of the checks removed)/],
+    [{ ".drwil/ia-first.json": "{" }, /lecture impossible, comptée/],
+  ]) {
+    const racine = lance(puces);
+    indexer(racine, fichiers);
+    const r = enregistrer(racine);
+    assert.equal(r.code, 1);
+    assert.match(r.sortie, dit);
+  }
+});
+
+test("QUA-383 : une puce « validée par la preuve et le relecteur » sur un élément mis de côté est refusée, malgré l'accord", () => {
+  const racine = lance(ACCEPTEE);
+  const puces = `${ACCEPTEE}- \`.drwil/ia-first.json\` — réglage ${PREUVE}\n- \`${HOOK}\` — refuse davantage ${PREUVE}\n`;
+  commiter(racine, { ...MOINS, [HOOK]: "export const x = 1;\n", [CHANTIER]: chantier(puces) });
+  assert.equal(enregistrer(racine).code, 0);
+  const refus = unprovenClaims(racine, chantier(puces));
+  assert.equal(refus.length, 1);
+  assert.match(refus[0], /^\.drwil\/ia-first\.json \(.*mis de côté/);
+});
+
+test("QUA-384 : une puce écrite, ajoutée, retouchée d'un octet ou renommée par l'agent n'ouvre aucun accord", () => {
+  const autre = `- \`${HOOK}\` — autre ${HUMAIN}\n`;
+  const nonCommitee = { avant: (r) => indexer(r, { [CHANTIER]: chantier(ACCEPTEE) }) };
+  for (const [cas, racine, puces] of [
+    ["ajoutée après le lancement", lance(autre), autre + ACCEPTEE],
+    ["lancement sans l'humain", lance(ACCEPTEE, { human: false }), ACCEPTEE],
+    ["écrite sans être commitée juste avant le lancement", lance("", nonCommitee), ACCEPTEE],
+    ["un espace de plus en fin de puce", lance(ACCEPTEE), ACCEPTEE.replace(/\n$/, " \n")],
+    ["un espace de moins dans la suite", lance(ACCEPTEE), ACCEPTEE.replace("\n  sans", "\n sans")],
+    ["ligne ajoutée à la puce", lance(ACCEPTEE), `${ACCEPTEE}  et le reste aussi\n`],
+    ["renommée", lance(ACCEPTEE.replace(REGLAGE, "releases")), ACCEPTEE],
+    ["mention changée", lance(ACCEPTEE.replace(HUMAIN, PREUVE)), ACCEPTEE],
+    ["acceptée pour une autre fiche seulement", lance("", { queue: [SUIVANTE] }), ACCEPTEE],
+  ]) {
+    commiter(racine, { ...MOINS, [CHANTIER]: chantier(puces) });
+    const r = enregistrer(racine);
+    assert.equal(r.code, 1, cas);
+    assert.match(r.sortie, /seul l'humain peut l'accepter.*attestationsInCi.*poll accept/, cas);
+    assert.equal(existsSync(join(racine, REGISTER)), false, cas);
+    assert.equal(lancer(racine, "diff").code, 1, cas);
+    const verdict = { kind: "verdict", digest: empreinte(racine), verdict: "agree", fact: "x", at: "2026-01-01", brief: CHANTIER };
+    ecrire(racine, { [REGISTER]: JSON.stringify([verdict]) });
+    assert.match(accordProblem(racine, { aside: true }), /attestationsInCi/, `${cas} : un accord écrit à la main n'y change rien`);
+  }
+});
+
+test("QUA-384 : deux puces pour un même élément : la puce acceptée seule est donnée au relecteur, jamais celle de l'agent", () => {
+  const racine = lance(ACCEPTEE);
+  const deux = `${ACCEPTEE}- \`${REGLAGE}\` — l'étape de CI est retirée ${HUMAIN}\n`;
+  commiter(racine, { ...MOINS, [CHANTIER]: chantier(deux) });
+  const d = lancer(racine, "diff");
+  assert.equal(d.code, 0, d.sortie);
+  assert.match(d.sortie, /l'étape de CI prévient/);
+  assert.doesNotMatch(d.sortie, /est retirée/);
+});
+
+test("QUA-384 : le sondage accepté couvre la puce qu'il a montrée, pas sa retouche ; le retour en SCOPING l'oublie", async () => {
+  const racine = lance("");
+  commiter(racine, { ...MOINS, [CHANTIER]: chantier(ACCEPTEE) });
+  assert.match(accepter(racine), /1 puce/);
+  assert.equal(enregistrer(racine).code, 0);
+  commiter(racine, { [CHANTIER]: chantier(ACCEPTEE.replace("prévient", "se tait")) });
+  assert.equal(enregistrer(racine).code, 1);
+  commiter(racine, { [CHANTIER]: chantier(ACCEPTEE) });
+  assert.equal(lancer(racine, "diff").code, 0, "remise au texte accepté, elle compte de nouveau");
+  assert.equal((await move(racine, { to: "SCOPING" })).code, 0);
+  assert.equal(lancer(racine, "diff").code, 1, "plus de fiche active, plus rien de mis de côté");
+  const relance = start(racine, CHANTIER, { human: false });
+  assert.equal(relance.code, 0, relance.message);
+  assert.equal(lancer(racine, "diff").code, 1, "relancée sans l'humain, sa puce n'est plus acceptée");
+});
+
+test("QUA-384 : chantier rouvert : seule la puce restaurée telle qu'acceptée compte ; la barrière demande l'humain comme avant", () => {
+  const racine = lance(ACCEPTEE);
+  commiter(racine, MOINS);
+  commiter(racine, { [CHANTIER]: null }, "clôture");
+  assert.equal(lancer(racine, "diff").code, 1, "fiche supprimée : rien n'est mis de côté");
+  ecrire(racine, { ".drwil/state.json": JSON.stringify({ ...etatDe(racine), reopened: { pr: 4 } }) });
+  commiter(racine, { [CHANTIER]: chantier(ACCEPTEE) }, "réouverture");
+  indexer(racine, { [HOOK]: "export const x = 1;\n" });
+  assert.equal(enregistrer(racine).code, 0);
+  assert.equal(limiter(racine, "lié").code, 0);
+  const b = barriere(racine);
+  assert.equal(b.status, "fail", "la barrière au commit ne change pas");
+  assert.match(b.problems[0], /affaiblit.*attestationsInCi/);
+  indexer(racine, { [CHANTIER]: chantier(ACCEPTEE.replace("prévient", "se tait")) });
+  assert.equal(enregistrer(racine).code, 1);
+});
+
+test("QUA-384 : la file garde pour chaque fiche ses puces acceptées au lancement ; un fichier d'acceptation d'une autre forme n'en donne aucune", () => {
+  const racine = lance("", { queue: [SUIVANTE] });
+  const { queue: _file, ...etat } = etatDe(racine);
+  ecrire(racine, { ".drwil/state.json": JSON.stringify({ ...etat, active_brief: SUIVANTE }) });
+  indexer(racine, MOINS);
+  assert.equal(lancer(racine, "diff").code, 0);
+  const fichier = ".drwil/evidence/acceptance.json";
+  const lu = JSON.parse(readFileSync(join(racine, fichier), "utf8"));
+  for (const bullets of [undefined, "sha256:x", {}, [null]]) {
+    ecrire(racine, { [fichier]: JSON.stringify({ ...lu, [SUIVANTE]: { ...lu[SUIVANTE], bullets } }) });
+    assert.equal(lancer(racine, "diff").code, 1);
   }
 });

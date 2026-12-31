@@ -65,6 +65,7 @@ files:
   - .githooks/state-resume.mjs
   - .githooks/state-cli-commands.mjs
   - .githooks/state-acceptance.mjs
+  - .githooks/state-acceptance-bullets.mjs
   - .githooks/state-polls.mjs
   - .githooks/state-hooks.mjs
   - .githooks/engine-branch.mjs
@@ -87,6 +88,7 @@ files:
   - .githooks/weakening-ci.mjs
   - .githooks/weakening-texts.mjs
   - .githooks/weakening-accord.mjs
+  - .githooks/weakening-accord-except.mjs
   - .githooks/weakening-accord-texts.mjs
   - .githooks/weakening-register.mjs
   - .githooks/weakening-bullets.mjs

@@ -99,8 +99,23 @@ read at every request. The full text of each rule is here, read by section
   `node .githooks/weakening-accord.mjs record <agree|disagree|doubt>
   --digest <digest it read> --fact <its fact>`. One byte changed afterwards
   takes a new review. A weakening, a disagreement, a doubt, or no reviewer
-  (a tool without subagents): the human decides, by the polls. A modified
-  contract keeps its « Modified contracts » bullet, with the former
+  (a tool without subagents): the human decides, by the polls. A weakening
+  the human accepted does not stop the review of the rest: it is set aside
+  when a « Modified contracts » bullet of the active brief, « approved by
+  the requester on <date> », designates it (its ID for a contract or a
+  check, its name or its file for the rest) and the human accepted the
+  exact text of that bullet, by starting the workstream on the committed
+  brief or by the `drwil-accept` poll (`node .githooks/state.mjs poll
+  accept`), which shows these bullets.
+  A bullet added or changed by one byte afterwards counts for nothing until
+  the human answers again; a failed reading, a registry or a configuration
+  removed is never set aside. The reviewer gets each weakening set aside
+  with its accepted text and disagrees if the diff goes further; the
+  agreement and the journal's line name what they do not cover, and a
+  bullet « approved by the proof and the reviewer » on something set aside
+  is refused. The commit gate of a detour or of a reopening does not
+  change: any weakening on the branch still asks for the human's yes.
+  A modified contract keeps its « Modified contracts » bullet, with the former
   criterion and the reason, and says who validated it: « approved by the
   requester on <date> » or « approved by the proof and the reviewer on
   <date> ». The agreement is a local file the main agent could write: a

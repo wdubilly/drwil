@@ -12,14 +12,14 @@ const TEXTS = {
     refused: "sondage d'acceptation refusé",
     none: "aucune acceptation enregistrée",
     redo: "relancer `node .githooks/state.mjs poll accept` et poser son sondage tel quel, sans rien ajouter ni modifier",
-    criteres: "critères ou chantier actif changés pendant la question",
+    criteres: "critères, puces acceptées ou chantier actif changés pendant la question",
     humain: "refus choisi par l'humain (« {d} ») : aucune acceptation enregistrée ; les critères sont à revoir avec lui.",
   },
   en: {
     refused: "acceptance poll refused",
     none: "no acceptance recorded",
     redo: "run `node .githooks/state.mjs poll accept` again and ask its poll as is, adding or changing nothing",
-    criteres: "criteria or active workstream changed during the question",
+    criteres: "criteria, accepted bullets or active workstream changed during the question",
     humain: "refusal chosen by the human (« {d} »): no acceptance recorded; the criteria are to be reviewed with them.",
   },
 };

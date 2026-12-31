@@ -1,3 +1,5 @@
+import { LIMIT_CATEGORIES } from "./state-limits-texts.mjs";
+
 // Messages of the reviewer's agreement (QUA-365 to QUA-367) and of the replay on the branch (QUA-368), in French and in English.
 export const ACCORD_TEXTS = {
   fr: {
@@ -10,6 +12,11 @@ export const ACCORD_TEXTS = {
     unreadable: "lecture impossible, jamais un accord : {0}",
     noMain: "aucune branche principale (origin/HEAD, master, main, ou DRWIL_BASE)",
     weakened: "le diff affaiblit ce qui protège le projet, seul l'humain peut l'accepter : {0}",
+    leaveAside:
+      " ; le reste ne peut être relu que si une puce « validé par le demandeur » de la fiche le désigne et que l'humain en a accepté le texte exact, au lancement ou par le sondage `drwil-accept` (`node .githooks/state.mjs poll accept`) ; une lecture impossible, un registre ou une configuration retirés, jamais",
+    aside: "mis de côté, accepté par l'humain, hors de l'accord : {0}\n  texte accepté (il va plus loin que ce texte : désaccord) :\n{1}",
+    notCovered: "cet accord ne couvre pas, accepté par l'humain : {0}",
+    claimAside: "élément mis de côté parce que l'humain en a accepté l'affaiblissement : l'accord du relecteur ne le couvre pas",
     against: "{0} du relecteur sur ce diff : « {1} » ; l'humain tranche",
     stale: "le diff a changé depuis l'accord du relecteur, qui ne vaut plus : le faire relire, ou demander l'humain",
     none: "aucun accord du relecteur sur ce diff (`node .githooks/weakening-accord.mjs diff`, puis le sous-agent `drwil-reviewer`), sinon l'humain",
@@ -44,6 +51,11 @@ export const ACCORD_TEXTS = {
     unreadable: "cannot be read, never an agreement: {0}",
     noMain: "no main branch (origin/HEAD, master, main, or DRWIL_BASE)",
     weakened: "the diff weakens what protects the project, only the human can accept it: {0}",
+    leaveAside:
+      '; the rest can be reviewed only if an "approved by the requester" bullet of the brief designates it and the human accepted its exact text, at the start or by the `drwil-accept` poll (`node .githooks/state.mjs poll accept`); a failed reading, a registry or a configuration removed, never',
+    aside: "set aside, accepted by the human, outside the agreement: {0}\n  accepted text (going further than this text: disagree):\n{1}",
+    notCovered: "this agreement does not cover, accepted by the human: {0}",
+    claimAside: "left aside because the human accepted its weakening: the reviewer's agreement does not cover it",
     against: '{0} of the reviewer on this diff: "{1}"; the human decides',
     stale: "the diff changed since the reviewer's agreement, which no longer holds: have it reviewed, or ask the human",
     none: "no agreement of the reviewer on this diff (`node .githooks/weakening-accord.mjs diff`, then the `drwil-reviewer` subagent), else the human",
@@ -71,3 +83,35 @@ export const ACCORD_TEXTS = {
 };
 
 export const accordTexts = (cfg) => ACCORD_TEXTS[cfg.lang === "en" ? "en" : "fr"];
+
+const JOURNAL = {
+  fr: {
+    head: "- **Accords sans l'humain** : ",
+    limits: "limites réglées sans question : ",
+    open: "« ",
+    close: " »",
+    colon: " : ",
+    except: " (ne couvre pas, accepté par l'humain : {0})",
+  },
+  en: {
+    head: "- **Agreements without the human**: ",
+    limits: "limits settled without a question: ",
+    open: '"',
+    close: '"',
+    colon: ": ",
+    except: " (does not cover, accepted by the human: {0})",
+  },
+};
+/** The journal's line: each agreement with its date, diff, fact and what it does not cover, then each limit settled alone. */
+export function journalText(lang, accords, limits) {
+  const J = JOURNAL[lang];
+  const quote = (s) => `${J.open}${s}${J.close}`;
+  const except = (a) => (a.except ? J.except.replace("{0}", () => a.except.join(", ")) : "");
+  const said = accords.map((a) => `${a.date}, diff ${a.diff}${J.colon}${quote(a.fact)}${except(a)}`);
+  const parts = [`${accords.length}${accords.length ? " — " : ""}${said.join(" ; ")}`];
+  if (limits.length)
+    parts.push(
+      `${J.limits}${limits.length} — ${limits.map((l) => `${l.intent} (${LIMIT_CATEGORIES[lang][l.category]}, ${quote(l.fact)})`).join(" ; ")}`,
+    );
+  return `${J.head}${parts.join(" ; ")}.`;
+}

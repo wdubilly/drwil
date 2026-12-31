@@ -101,8 +101,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - La CI d'une PR de version liste les attestations données, renouvelées ou retirées depuis la dernière version : contrat en clair, date,
   ce qui était à juger et ce qui a été essayé, sans droit d'écriture de plus — `QUA-382`
 - Le relecteur peut donner son accord sur une branche dont un affaiblissement a été accepté par une réponse de l'humain ; l'accord
-  nomme ce qu'il ne couvre pas — contrat à créer
-- Une puce d'acceptation écrite ou modifiée par l'agent, sans réponse de l'humain lue par l'outil, n'ouvre aucun accord — contrat à créer
+  nomme ce qu'il ne couvre pas — `QUA-383`
+- Une puce d'acceptation écrite ou modifiée par l'agent, sans réponse de l'humain lue par l'outil, n'ouvre aucun accord — `QUA-384`
 - Quand un chantier change un parcours, la recette fait lister les tests de bout en bout touchés et décider pour chacun garder, adapter,
   compléter ou retirer, avec la raison ; un retrait est soumis à l'humain — `QUA-363`
 - Cette consigne est lue au cadrage, par le modèle de fiche, et avant la clôture, par la relecture — contrat à créer
