@@ -90,7 +90,10 @@ l'humain sans rien faire entrer dans le contexte du modèle.
 Un contrat `MANUAL` se valide par l'humain, d'abord par le sondage
 d'attestation dans le chat, sinon dans son propre terminal (`drwil attest`) ;
 l'attestation est versionnée et tombe quand un fichier qu'elle couvre
-change. Un agent ne l'atteste jamais. `drwil attest-poll` prépare le
+change. Un agent ne l'atteste jamais : là où l'outil a un hook, son écriture
+du fichier est refusée, ce qui arrête l'erreur et le raccourci, pas un
+contournement (QUA-379). La CI d'une version liste les attestations qu'elle
+apporte (QUA-382). `drwil attest-poll` prépare le
 sondage dans l'outil de l'agent (recette `docs/recipes/attest-a-contract.md`) :
 seule la réponse de l'humain, lue par le hook, l'enregistre ; hors Claude Code (Copilot, Gemini,
 Codex, Cursor par `drwil cursor-acp`), ce n'est prouvé que par des tests.

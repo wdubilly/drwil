@@ -3,6 +3,13 @@
 **Statut** : proposée le 2026-12-31 — limite périphérique du chantier « attestations avant release », notée sans question. À traiter avant
 la 0.12.0 si possible : elle fait revenir l'humain inutilement.
 
+**Revu le 2026-12-31** : besoin couvert par le chantier « attestations et relecteur » (`QUA-383`, `QUA-384`) ; à la clôture, cette fiche et sa
+ligne d'index se retirent, résumées au journal. Les deux questions sont tranchées : il faut une réponse de l'humain lue par l'outil, sur le
+texte exact de la puce ; l'accord ne vaut que pour le reste et nomme ce qu'il ne couvre pas. Ce qui reste, voulu ou connu, sans rien à
+trancher : dans un détour ou un chantier rouvert, tout affaiblissement demande encore le oui de l'humain au commit ; l'acceptation est un
+fichier local que l'agent pourrait écrire (`docs/projects/durcissements-audit-2026-11-12.md`) ; ni le sondage avec une puce, ni le relecteur
+devant un affaiblissement mis de côté n'ont été essayés en réel.
+
 ## Besoin
 
 Dès qu'un affaiblissement est nommé sur une branche, le relecteur ne peut plus donner d'accord, même si le demandeur a accepté cet

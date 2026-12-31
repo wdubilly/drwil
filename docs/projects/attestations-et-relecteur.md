@@ -1,6 +1,6 @@
 # Projet : attestations gardées, relecteur utile après un accord humain, tests de bout en bout revus, fusion retenue expliquée
 
-**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; lots 1 à 3 réalisés.
+**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; lots 1 à 4 réalisés, reste à vérifier et clore.
 **Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/accord-apres-affaiblissement-accepte.md`
@@ -244,7 +244,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   2. Cette acceptation est l'empreinte de la puce, enregistrée avec celle des critères par les deux seules réponses déjà lues par
      l'outil : le lancement du chantier sur la fiche commitée, ou le sondage `drwil-accept`. Ce sondage n'affiche et n'accepte que les
      puces qui désignent un affaiblissement nommé aujourd'hui sur la branche et dont le texte exact n'est pas déjà accepté ; une puce non
-     affichée garde son état d'avant (tri des puces affichées ajouté au lot 2, validé par la preuve et le relecteur). Une puce ajoutée ou retouchée ensuite ne compte plus tant que l'humain n'a pas répondu.
+     affichée garde son état d'avant (ce tri des puces affichées, ajouté au lot 2, relève de la preuve et du relecteur, pas du
+     demandeur). Une puce ajoutée ou retouchée ensuite ne compte plus tant que l'humain n'a pas répondu.
   3. Une lecture impossible, un registre ou une configuration retirés ne sont jamais mis de côté.
   4. Le relecteur reçoit chaque affaiblissement mis de côté avec le texte de sa puce ; s'il va plus loin que la puce, il rend un
      désaccord.
@@ -291,7 +292,7 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : lots 1 à 3 faits et commités. Lot 1 : la garde contre l'écriture d'une attestation (`QUA-379`, `QUA-380`, `QUA-381`) :
+- **Dernier état** (2026-12-31) : lots 1 à 4 faits et commités. Lot 1 : la garde contre l'écriture d'une attestation (`QUA-379`, `QUA-380`, `QUA-381`) :
   `.claude/hooks/attestation-guard.mjs` et `.claude/hooks/attestation-shell.mjs`, appelés par la garde shell et par le hook d'écriture.
   La liste des attestations d'une version en CI (`QUA-382`) : `.githooks/release-attestations-list.mjs`. `QUA-348` ne demande plus
   d'essai réel sur GitLab. La garde shell ne prend plus la décomposition JavaScript pour un fichier de secrets (oui du demandeur).
@@ -316,7 +317,24 @@ Aucun.
   la première attestation due donnée dans ce dépôt suffit. Copilot CLI, Gemini CLI et Codex : jamais essayés. La liste de la CI : jamais
   vue sur une vraie PR de version ; la PR de la 0.12.0 la montrera.
 - **Attestations retombées par ce lot** : `QUA-063` (matrice de compatibilité) et `QUA-066` (réglage de Gemini), dues avant la release.
-- **Critères** : un critère ajouté après le lancement (`QUA-348`) ; la clôture demandera de les accepter de nouveau.
+- **Lot 4, les tests de bout en bout** (`QUA-363`, `QUA-385`) : la recette traite le parcours qui change ; le modèle de fiche le demande au
+  cadrage, la relecture le vérifie. Changelog, présentation du paquet et liste des fonctionnalités à jour. Ce chantier ne change aucun
+  parcours couvert par un test de bout en bout : aucun à décider.
+- **Recette réelle** (2026-12-31) : copie de drwil_walk, installée en 0.11.1, passée en 0.11.4 puis au paquet de la branche par
+  `outils/recette-adoptant.mjs` : mise à jour commitée, arbre propre. Dans la copie : trois écritures shell et une édition refusées, lecture
+  et `git add` permis, décomposition JavaScript permise, vrai fichier de secrets toujours soumis à l'accord (événements donnés aux hooks
+  installés, pas une session) ; liste réelle entre deux tags d'essai : 1 donnée, 3 renouvelées ; clone superficiel : « liste non établie » ;
+  fusion retenue par un fil, forge simulée : code 1 et fichier nommé. Le modèle de fiche, retouché dans ce projet, n'y est pas réécrit :
+  la ligne sur les tests touchés s'y reprend à la main, comme pour tout fichier retouché ; la recette et la relecture, elles, y sont.
+- **Relecture avant clôture** (deux passes) : corrigés, la création d'un dossier parent refusée à tort (MINOR) ; `curl -o`, `wget -O`,
+  `unzip -d` et `dd of=` vers le dossier non vus (MAJOR) ; les affaiblissements lus deux fois par `diff` (MINOR) ; le critère et les
+  textes de `QUA-379` sur la raison (MAJOR) ; dans la fiche, une puce et sept chemins sans objet retirés, quatre puces ajoutées, le tri des
+  puces du sondage dit « validé par la preuve et le relecteur » (MAJOR). Écartés sur un fait : `find .drwil -name '*.log' -delete` reste
+  refusé, la garde ne lit pas le filtre de `find` et le réglage de Claude Code refuse déjà `find -delete` ; `tar -x` n'est pas vu, la page de
+  compatibilité le dit. Deuxième passe : rien de neuf à corriger.
+- **Couverture remesurée** : 100 % des lignes et des branches sur les modules de l'affaiblissement, de l'acceptation, du suivi de PR et des
+  attestations de release, ainsi que sur `.claude/hooks/attestation-guard.mjs` et `.claude/hooks/attestation-shell.mjs`.
+- **Critères** : un critère ajouté (`QUA-348`) et un corrigé (`QUA-379`) après le lancement ; la clôture demandera de les accepter de nouveau.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [IA] lot 4, les tests de bout en bout et la livraison, dans un sous-agent neuf. Le changelog y dit aussi le sondage
-  d'acceptation raccourci et la fusion retenue (nouveau code de sortie 1 de `pr-watch` pour une PR verte retenue).
+- **Prochaine étape** : [humain] accepter les critères par le sondage `drwil-accept` ; puis [IA] le relecteur sur le diff exact, le lot marqué
+  fait, VERIFY et la clôture, qui retire aussi l'intention et sa ligne d'index.
