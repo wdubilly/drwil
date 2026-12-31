@@ -1,40 +1,199 @@
-# Projet : retirer les étapes en double et les sujets que personne ne réclame
+# Projet : ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert
 
-**Statut** : à affiner, noté le 2026-12-30.
+**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; rien de réalisé.
 **Risque** : HIGH
-**Maturité** : à affiner
+**Maturité** : prêt
 **Intention** : `docs/intentions/menage-du-kit.md` (pistes 4 à 6)
+
+<!-- scope
+files:
+  - packages/drwil/templates/common/base/.githooks/engine.mjs
+  - packages/drwil/templates/common/base/.githooks/engine-selftest.mjs
+  - packages/drwil/templates/common/base/.githooks/run-checks.mjs
+  - packages/drwil/templates/common/base/.githooks/engine-order.mjs
+  - packages/drwil/templates/common/base/.githooks/run-checks-texts.mjs
+  - .githooks/engine.test.mjs
+  - .githooks/run-checks.test.mjs
+  - packages/drwil/templates/common/base/.githooks/state-context-texts.mjs
+  - .githooks/state.test.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/agents/drwil-checks.md
+  - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
+  - packages/drwil/templates/common/tools/claude/.claude/settings.json
+  - packages/drwil/test/kit-consignes.test.mjs
+  - packages/drwil/templates/common/base/docs/ia-first/7-starting-and-closing.md
+  - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
+  - packages/drwil/templates/common/base/docs/recipes/working-with-branches.md
+  - docs/recipes/working-with-branches.md
+  - AGENTS.md
+  - packages/drwil/templates/common/base/AGENTS.md
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - docs/projects/kit-mechanics.md
+  - docs/architecture.md
+  - docs/contracts.md
+  - .drwil/ia-first.json
+  - packages/drwil/CHANGELOG.md
+-->
+
+(Un fichier du gabarit couvre sa copie installée. L'index, le journal, les fiches et les intentions retirées sont de la documentation :
+hors du bloc. `.githooks/engine.mjs` et `.githooks/run-checks.mjs` sont à moins de dix lignes du plafond de 200 : le changement va dans
+`.githooks/engine-selftest.mjs` et dans un module neuf, `.githooks/engine-order.mjs` (si présent).)
 
 ## 1. Besoin
 
-Un chantier de ce dépôt coûte trop cher : environ la moitié des tokens de la 0.11.4 est allée à la gouvernance. Les mêmes contrôles
-sont rejoués au commit, avant l'envoi, par `verify`, à la clôture et en CI ; l'index garde environ 70 sujets ouverts.
+Un chantier de ce dépôt attend trop : les mêmes tests y sont rejoués sur un code inchangé, surtout à la fin. Et l'index garde
+115 sujets ouverts, que l'agent relit et que le sondage « Toutes les fiches prêtes » proposerait en bloc.
+
+### Mesure (2026-12-30 et 31)
+
+Sources : heures des appels et des réponses dans les transcriptions des sous-agents, dates des commits, fichiers de preuve de `verify`,
+journaux de la CI des PR #512, #513 et #514. Une passe longue joue les tests des hooks ou ceux des contrats en entier : plus de 4 min.
+
+| Chantier | Passes longues en local | Leur durée | Requêtes passées à attendre | CI de la PR |
+|---|---|---|---|---|
+| `accord-sans-affaiblissement` | 7 (5 commits, 1 preuve, 1 envoi) | 56 min | 30 sur 234, 12 % des tokens | 17 min 32 |
+| `attestations-avant-release` | 17 (13 commits dont 2 refusés, 3 passes dont 1 refusée, 1 preuve) | 2 h 02, sans la passe refusée | 16 sur 246, 10 % des tokens | 12 min 36 |
+| `du-cadrage-au-lancement-unique` | 9 (8 commits dont 1 refusé, 1 passe) | 57 min | 7 sur 172, 4 % des tokens | 13 min 40 |
+
+Total : 33 passes longues, 3 h 55 (la passe refusée, 11 min au plus, n'est pas comptée faute d'heure de départ sûre). Les tests des hooks
+durent à eux seuls de 4 à 7 min par passe.
+
+Quatre de ces passes ont été refusées. Une seule pour des tests en échec. Les trois autres pour un contrôle qui dure moins de deux
+secondes : une recette trop longue d'une ligne (deux fois), un test sans le nom de son contrat, un fichier non déclaré. L'agent ne l'a
+appris qu'après 6 à 11 min, à la fin des tests longs.
+
+Fin de chantier, dans l'ordre joué (durées en min:s) :
+
+| Chantier | Dernier commit de code | Passe complète | Preuve (`verify --evidence`) | Commit de clôture | Contrôles de l'envoi |
+|---|---|---|---|---|---|
+| `accord-sans-affaiblissement` | 9:18 | — | 8:38, 342 contrôles rejoués | 6:46 | 7:22, 312 rejoués |
+| `attestations-avant-release` | 8:00 | 7:47 | 9:07, 351 rejoués | 7:28 | quelques secondes, 15 rejoués |
+| `du-cadrage-au-lancement-unique` | 7:15 | 7:19 | 0:11, 353 repris | 6:21 | quelques secondes, 13 rejoués |
 
 ## Critères d'acceptation
 
-- Pour un même commit, un contrôle déjà vert n'est pas rejoué sans raison dite, et la CI reste complète — contrat à créer
-- Le temps et les tokens d'un chantier type sont mesurés avant et après — contrat à créer
-- L'index ne garde que ce que le demandeur veut encore ; le reste est supprimé, l'historique git le garde [humain] — contrat à créer
+- Un commit qui ne touche aucun fichier lu par les tests des hooks ne les joue pas, et les dit « non exécutés » ; le commit de clôture en
+  fait partie — contrat à créer
+- Quand un contrôle court déclaré « d'abord » échoue, les contrôles longs ne démarrent pas : la passe est refusée tout de suite, et ce qui
+  n'a pas tourné est dit « non exécuté » ; s'il réussit, tout est joué comme avant — contrat à créer
+- Avant la clôture, une seule passe complète, puis la preuve qui la reprend sur l'arbre identique : la consigne donne cet ordre, avant
+  tout changement d'activité — contrat à créer
+- La CI d'une PR joue les mêmes contrôles qu'avant, y compris ceux qui ne tournent qu'en CI — `QUA-013`
+- L'agent envoie une branche de chantier ou de cadrage sans attendre une autorisation ; un envoi forcé, vers la branche principale, d'un
+  tag ou d'une suppression la demande toujours — `QUA-204`
+- L'index ne garde que les sujets que le demandeur a gardés ; chaque sujet retiré a sa raison au journal [humain] — contrat à créer
+
+## Contrats modifiés
+
+- `QUA-035` — ancien critère : « Un commit qui n'indexe que de la documentation (`docs/`, Markdown) ne rejoue ni les tests des contrôles
+  ni les contrôles du projet » — raison : cette règle reste ; les tests des contrôles sont aussi laissés de côté quand aucun fichier
+  indexé n'est dans la liste de ceux qu'ils lisent (validé par le demandeur le 2026-12-31)
+- `QUA-204` — ancien critère : « `git push`, `git merge` et `git rebase` restent en `ask`, jamais en `allow` » — raison : l'envoi d'une
+  branche `workstream/` ou `cadrage/` passe ; tout autre envoi, `merge` et `rebase` restent en `ask` (validé par le demandeur le 2026-12-31)
+- `.githooks/engine.mjs` — les tests des hooks reçoivent au commit les fichiers indexés, comme les contrôles du projet ; l'ordre des
+  lancements passe dans son module (validé par le demandeur le 2026-12-31)
+- `.githooks/engine-selftest.mjs` — « non exécuté » quand aucun fichier indexé n'est lu par ces tests ; la liste n'est pas réduite
+  (validé par le demandeur le 2026-12-31)
+- `.githooks/engine-order.mjs` (si présent) — fichier neuf : les contrôles déclarés « d'abord », puis les autres s'ils ont réussi
+  (validé par le demandeur le 2026-12-31)
+- `.githooks/run-checks.mjs` — suit cet ordre ; une passe arrêtée reste refusée, jamais verte (validé par le demandeur le 2026-12-31)
+- `.githooks/run-checks-texts.mjs` — la sortie dit ce qui n'a pas démarré, et pourquoi (validé par le demandeur le 2026-12-31)
+- `.githooks/state-context-texts.mjs` — l'ordre de la fin de chantier : passe complète, preuve, puis changement d'activité
+  (validé par le demandeur le 2026-12-31)
+- `.claude/agents/drwil-checks.md` — le même ordre (validé par le demandeur le 2026-12-31)
+- `.claude/skills/start-a-workstream/SKILL.md` — le même ordre (validé par le demandeur le 2026-12-31)
+- `.claude/settings.json` — l'envoi d'une branche de chantier ou de cadrage autorisé ; les autres envois en demande, cités un par un
+  (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/7-starting-and-closing.md` — le même ordre (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/8-conduct-rules.md` — le même ordre ; « la CI reste complète » inchangé (validé par le demandeur le 2026-12-31)
+- `AGENTS.md` — la ligne des contrôles longs suit cet ordre (validé par le demandeur le 2026-12-31)
+- `packages/drwil/templates/common/base/AGENTS.md` — la même ligne, dans le gabarit (validé par le demandeur le 2026-12-31)
+- `.drwil/ia-first.json` — un contrôle par contrat créé ; aucun retiré ni réduit (validé par le demandeur le 2026-12-31)
+- `taille-kit` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
+- `miroirs-gabarit` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
+- `tests-contrats` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
+- `lint` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
 
 ## 2. Hors périmètre
 
 - Les fichiers livrés dans un projet : `docs/projects/hooks-livres-regroupes.md`.
+- Toucher à la CI, au nombre de tests, ou à la liste des fichiers que lit chaque contrôle.
+- Mesurer en continu les durées dans l'outil : la mesure avant et après se fait à la main, avec la méthode ci-dessus.
 
 ## 3. Contraintes
 
-- Un contrôle retiré ou regroupé reste prouvé ailleurs : un contrôle non exécuté n'a pas réussi (`QUA-013`), et rien n'est sauté
-  (`QUA-019`).
+- Un contrôle non exécuté n'a pas réussi (`QUA-013`) et rien n'est sauté (`QUA-019`) : ce qui n'est pas joué au commit est dit, et a été
+  ou sera joué par la passe complète, l'envoi et la CI.
+- La preuve de clôture garde sa règle : elle ne reprend un verdict que sur un arbre identique (`QUA-140`).
+- Laisser les tests des hooks de côté au commit s'appuie sur la liste des fichiers qu'ils lisent (`SELF_TEST_PATHS`). Un test qui lirait
+  un fichier absent de cette liste ne serait joué qu'à la passe complète suivante ou en CI. Le sujet
+  `docs/intentions/reprise-par-controle-limites.md` reste donc ouvert.
+- Arrêter la passe au premier échec court montre moins d'échecs à la fois : un second échec peut n'apparaître qu'au passage suivant.
 
 ## 4. Décisions
 
 - 2026-12-30, demandeur : nettoyer ce qui ralentit et vider l'index avant le pilote.
+- 2026-12-31, demandeur, sondage du chat : « Oui, les trois » (tests rejoués), « Oui, ses branches seules » (envoi), « Oui, garder 27
+  sujets » (index) ; puis trois sujets gardés (13, 59 et 60) sont repris par les
+  fiches `docs/projects/attestations-et-relecteur.md` et `docs/projects/installation-depot-vide.md`.
+
+### Étapes retirées (acceptées le 2026-12-31)
+
+| Étape | Fait mesuré | Ce que perd l'utilisateur | Toujours couvert par | Gain attendu | Risque |
+|---|---|---|---|---|---|
+| Tests des hooks au commit de clôture | 6:46, 7:28 et 6:21 ; ces trois commits ne changent que des documents et la ligne de consommation, qu'aucun de ces tests ne lit | rien : ils sont dits « non exécutés » | dernier commit de code, contrôles de l'envoi, CI | environ 7 min par chantier | faible : la liste des fichiers lus existe déjà et n'est pas réduite |
+| Tests longs joués alors qu'un contrôle court a déjà échoué | 8:21 et 6:33 (deux commits), 11 min au plus (une passe) ; tous sur `attestations-avant-release` | les autres échecs ne sont pas montrés du même coup | rien n'est accepté : la passe reste refusée, et tout est joué à la suivante | 7 min par échec court | faible |
+| Preuve qui rejoue tout après la passe complète | 9:07 contre 0:11 : dans le premier cas, l'activité avait changé entre la passe et la preuve | rien | la passe complète, reprise sur l'arbre identique | environ 9 min quand l'ordre était mauvais | faible : consigne d'ordre, la règle de reprise ne change pas |
+| Envoi qui rejoue tout quand aucune passe complète n'a précédé la preuve | 7:22, 312 contrôles, juste après une preuve verte | rien | la passe complète, dont l'envoi reprend les verdicts | environ 7 min quand elle manquait | aucun : même consigne d'ordre |
+
+Avec ces changements, les trois chantiers auraient gagné environ 15, 31 et 6 min, soit 52 min sur 3 h 55 (22 %). C'est un calcul sur les
+durées ci-dessus, pas un essai.
+
+Écarté : reprendre au commit les verdicts de la passe qui vient de finir. Le seul cas qui y ressemblait (`cc165216`, 7:54) avait changé
+le registre des contrats entre les deux, donc rejouer était justifié.
+
+### Attente à l'envoi (envoi autorisé, accepté le 2026-12-31)
+
+Trois envois ont attendu 5 h 33 (`attestations-avant-release`), 52 min puis 1 h 01 (`du-cadrage-au-lancement-unique`), alors que leurs
+contrôles durent quelques secondes. Tous ont repris au retour du demandeur. Cause probable, non prouvée : la demande d'autorisation avant
+chaque `git push`, restée sans réponse. C'est le plus gros retard mesuré. Ce qui protège encore : les contrôles de l'envoi, la branche
+principale protégée par la forge, la PR et sa CI. Un projet sans protection de branche garde la demande pour sa branche principale.
+
+### Étapes gardées, et pourquoi
+
+- **Contrôles touchés à chaque commit de code** : trois commits refusés à raison sur ces chantiers.
+- **Une passe complète et la preuve avant la clôture** : seule preuve de la clôture.
+- **CI complète** : seule à jouer les couvertures et le paquet installé.
+- **Rejeu avec les hooks de la branche principale** : 7 à 11 s, seule protection contre une PR qui affaiblit ses propres contrôles.
+- **Couverture du code modifié en CI** : elle relance les tests des hooks déjà joués pour la couverture (119 à 147 s), en parallèle du
+  reste. Gain réel sur la durée non établi : non retenu.
+- **CI lancée deux fois quand la PR s'ouvre plus de quelques secondes après l'envoi** (PR #514) : coûte des machines, pas d'attente.
+
+### Index
+
+La liste acceptée couvre chacun des 115 sujets ouverts, avec sa raison : `docs/intentions/menage-de-l-index-liste.md`, condensée au
+journal puis supprimée par le lot 3.
 
 ## 5. Points à trancher
 
-- [IA] Relever ce que chaque passage rejoue, sur un vrai chantier : les deux premières fiches de la suite serviront de mesure.
-- [décision] Quelles étapes retirer, au vu de cette mesure : pour chacune, ce qu'elle couvrait et par quoi c'est encore couvert.
-- [décision] Quels sujets de l'index garder : la liste sera proposée en une fois, avec une recommandation par sujet.
+Aucun.
+
+## 6. Increments
+
+- **Lot 1 — les tests joués pour rien** [IA] : tests en échec d'abord : commit de clôture type, commit qui touche un fichier lu par les
+  tests des hooks, contrôle court en échec, contrôle court non exécuté, aucun contrôle déclaré « d'abord », passe en série et en
+  parallèle, CI ; puis le code. Critère de sortie : sur une copie de ce dépôt, un commit de clôture type passe en moins de 30 s, un
+  commit au fichier trop long est refusé en moins de 30 s, et l'envoi qui suit joue ou reprend chaque contrôle.
+- **Lot 2 — l'ordre de fin et l'envoi** [IA] : consignes, sous-agent, rappel d'état, autorisation d'envoi et ses refus testés sur le
+  réglage livré ; recette réelle : paquet de la branche en mise à jour sur une copie d'adoptant (`outils/recette-adoptant.mjs`). Critère
+  de sortie : la clôture de ce chantier suit l'ordre, et ses durées sont comparées au tableau de la section 1, dans le journal.
+- **Lot 3 — l'index** [IA] : appliquer la liste confirmée ; supprimer les fiches et intentions retirées, leurs renvois et l'historique de
+  l'index ; raisons au journal ; les sujets gardés pour après le pilote ne sont plus dits « prêts », pour que « Toutes les fiches
+  prêtes » ne lance que la suite. Critère de sortie : `node .githooks/check-docs.mjs` sans erreur, et la liste des fiches prêtes ne
+  contient que la suite en cours.
+- **Lot 4 — jugement** [humain] : le demandeur confirme que l'index est celui qu'il a choisi (attestation due avant la release).
 
 ## 7. Reprise
 
-Rien de commencé.
+- **Dernier état** (2026-12-31) : cadré et mesuré, rien de codé.
+- **Travail non commité** : aucun.
+- **Prochaine étape** : [humain] lancer le chantier.
