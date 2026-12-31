@@ -1,0 +1,258 @@
+# Projet : attestations gardées, relecteur utile après un accord humain, tests de bout en bout revus, fusion retenue expliquée
+
+**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; rien de réalisé.
+**Risque** : HIGH
+**Maturité** : prêt
+**Intention** : `docs/intentions/accord-apres-affaiblissement-accepte.md`
+
+<!-- scope
+files:
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/attestation-guard.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/bash-guard.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/scope-reminder.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/settings.json
+  - packages/drwil/templates/common/tools/claude/.claude/agents/drwil-reviewer.md
+  - packages/drwil/templates/common/tools/gemini/.gemini/settings.json
+  - packages/drwil/templates/common/tools/codex/.codex/hooks.json
+  - packages/drwil/test/claude-hooks.test.mjs
+  - packages/drwil/test/kit-hooks.test.mjs
+  - packages/drwil/test/kit-installation.test.mjs
+  - packages/drwil/test/kit-consignes.test.mjs
+  - packages/drwil/templates/common/base/.githooks/release-attestations.mjs
+  - packages/drwil/templates/common/base/.githooks/release-attestations-list.mjs
+  - packages/drwil/templates/common/base/.githooks/release-attestations-texts.mjs
+  - .githooks/release-attestations.test.mjs
+  - .github/workflows/ia-first.yml
+  - packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml
+  - packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml
+  - packages/drwil/test/ci-parite.test.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-accord.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-accord-except.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-accord-texts.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-bullets.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-branch.mjs
+  - packages/drwil/templates/common/base/.githooks/state-acceptance.mjs
+  - packages/drwil/templates/common/base/.githooks/state-acceptance-bullets.mjs
+  - .githooks/weakening-accord.test.mjs
+  - .githooks/weakening-branch.test.mjs
+  - .githooks/state.test.mjs
+  - packages/drwil/templates/common/base/.githooks/pr-watch.mjs
+  - packages/drwil/templates/common/base/.githooks/pr-watch-main.mjs
+  - packages/drwil/templates/common/base/.githooks/pr-watch-held.mjs
+  - packages/drwil/templates/common/base/.githooks/merge-auto-forge.mjs
+  - .githooks/pr-watch.test.mjs
+  - .githooks/merge-auto-forge.test.mjs
+  - packages/drwil/templates/common/base/docs/recipes/add-an-e2e-test.md
+  - packages/drwil/templates/common/base/docs/recipes/review-before-closing.md
+  - packages/drwil/templates/common/base/docs/recipes/attest-a-contract.md
+  - packages/drwil/templates/common/base/docs/projects/model-brief.md
+  - docs/projects/model-brief.md
+  - packages/drwil/test/e2e-sans-doublon.test.mjs
+  - packages/drwil/test/review-before-closing.test.mjs
+  - AGENTS.md
+  - packages/drwil/templates/common/base/AGENTS.md
+  - packages/drwil/templates/common/base/docs/ia-first/5-proving-the-work.md
+  - packages/drwil/templates/common/base/docs/ia-first/6-limits-and-tool-compatibility.md
+  - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - docs/projects/kit-mechanics.md
+  - docs/architecture.md
+  - docs/contracts.md
+  - .drwil/ia-first.json
+  - packages/drwil/CHANGELOG.md
+-->
+
+(Un fichier du gabarit couvre sa copie installée. `.claude/hooks/bash-guard.mjs`, `.githooks/weakening-accord.mjs` et `.githooks/state-acceptance.mjs` sont à moins de
+quinze lignes du plafond de 200 : leurs découpes sont listées ci-dessus.)
+
+## 1. Besoin
+
+Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à corriger avant la release.
+
+- **Attestations.** Rien n'empêche l'agent d'écrire lui-même un fichier d'attestation, et la PR de version ne montre pas ce qui a été
+  attesté : seule une lecture fichier par fichier le dirait.
+- **Relecteur.** Dès que le demandeur a accepté un affaiblissement, le relecteur ne peut plus donner d'accord sur le reste de la
+  branche. Mesuré sur le chantier `attestations-avant-release` : huit puces sont revenues au demandeur pour cette seule raison.
+- **Tests de bout en bout.** La recette ne parle que d'ajouter un test. Quand une fonctionnalité change un parcours, rien ne demande ce
+  que deviennent les tests existants : ils s'accumulent ou vérifient un parcours disparu.
+- **Fusion retenue.** Le 2026-12-31, la PR #514 avait une CI verte et une fusion programmée, mais un fil CodeQL non résolu la retenait.
+  `pr-watch` répétait « CI verte, attente de la fusion » sans le dire : une file attendrait pour rien. Le 2026-11-15, sur la PR #441, une
+  fusion programmée puis désactivée n'a pas été dite non plus (repris de la fiche `fusion-auto-perdue-signalee`, retirée).
+
+## Critères d'acceptation
+
+- Une écriture de l'agent dans le dossier des attestations est refusée avec sa raison, par l'outil d'édition comme par une commande qui
+  nomme ce dossier — contrat à créer
+- Le sondage lu par le hook après la réponse humaine et `drwil attest` dans un terminal écrivent toujours une attestation ; lire,
+  indexer et commiter les attestations restent permis — contrat à créer
+- Pour chaque outil, la page de compatibilité dit si cette écriture est refusée, et dit que ce refus arrête l'erreur et le raccourci,
+  pas un contournement délibéré — contrat à créer
+- La CI d'une PR de version liste les attestations données, renouvelées ou retirées depuis la dernière version : contrat en clair, date,
+  ce qui était à juger et ce qui a été essayé, sans droit d'écriture de plus — contrat à créer
+- Le relecteur peut donner son accord sur une branche dont un affaiblissement a été accepté par une réponse de l'humain ; l'accord
+  nomme ce qu'il ne couvre pas — contrat à créer
+- Une puce d'acceptation écrite ou modifiée par l'agent, sans réponse de l'humain lue par l'outil, n'ouvre aucun accord — contrat à créer
+- Quand un chantier change un parcours, la recette fait lister les tests de bout en bout touchés et décider pour chacun garder, adapter,
+  compléter ou retirer, avec la raison ; un retrait est soumis à l'humain — `QUA-363`
+- Cette consigne est lue au cadrage, par le modèle de fiche, et avant la clôture, par la relecture — contrat à créer
+- Une PR à la CI verte que la forge retient encore : `pr-watch` dit pourquoi dès qu'il peut le lire (fil de discussion non résolu, avec
+  son fichier ; approbation manquante ; branche en retard ou en conflit ; contrôle exigé absent), sinon « retenue, cause non lue », jamais
+  une cause supposée ; il cesse alors d'attendre et donne le geste suivant — `QUA-100`
+- Une fusion automatique non programmée, ou désactivée pendant l'attente, est dite avec la commande qui la relance ; `pr-watch` ne
+  relance, ne résout et ne fusionne jamais rien lui-même — `QUA-100`
+
+## Contrats modifiés
+
+- `QUA-365` — ancien critère : « `node .githooks/weakening-accord.mjs record` enregistre son verdict et refuse si un affaiblissement est
+  nommé » — raison : il refuse tout affaiblissement que l'humain n'a pas accepté par une réponse lue par l'outil ; le reste de la branche
+  peut être relu. Correction demandée le 2026-12-31 ; règle exacte en section 4, validée par le demandeur le 2026-12-31, sondage du chat
+- `QUA-174` — ancien critère : l'acceptation au lancement ne porte que sur les critères — raison : elle porte aussi sur les puces
+  « validé par le demandeur » de la fiche ; la règle des critères ne change pas. (validé par le demandeur le 2026-12-31, avec la règle du
+  relecteur)
+- `QUA-175` — ancien critère : le sondage `drwil-accept` montre la fiche active et ses critères — raison : il montre aussi ces puces.
+  (validé par le demandeur le 2026-12-31, avec la règle du relecteur)
+- `QUA-363` — ancien critère : la recette ne traite que l'ajout d'un test — raison : elle traite aussi les tests d'un parcours qui
+  change ; ses exigences actuelles restent toutes (validé par le demandeur le 2026-12-31)
+- `QUA-100` — ancien critère : `pr-watch` dit « verte », « fusionnée » ou « rouge » — raison : une PR verte que la forge retient, ou dont
+  la fusion n'est plus programmée, dit pourquoi et s'arrête (validé par le demandeur le 2026-12-31)
+- `.githooks/pr-watch.mjs` — dit ce qui retient une PR verte et cesse d'attendre (validé par le demandeur le 2026-12-31)
+- `.githooks/pr-watch-main.mjs` — reçoit une partie de cette lecture au besoin (validé par le demandeur le 2026-12-31)
+- `.githooks/pr-watch-held.mjs` (si présent) — fichier neuf : la lecture de ce qui retient la PR (validé par le demandeur le 2026-12-31)
+- `.githooks/merge-auto-forge.mjs` — lit l'état de fusion et les fils non résolus (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/attestation-guard.mjs` (si présent) — fichier neuf : le refus d'écrire une attestation, commun aux outils (validé par
+  le demandeur le 2026-12-31)
+- `.claude/hooks/bash-guard.mjs` — appelle ce refus pour une commande shell ; aucun refus existant retiré (validé par le demandeur le
+  2026-12-31)
+- `.claude/hooks/scope-reminder.mjs` — appelle ce refus avant une édition, quel que soit le réglage `scopeReminder` ; aucun refus retiré
+  (validé par le demandeur le 2026-12-31)
+- `.claude/settings.json` — deux refus `Edit` et `Write` ajoutés sur le dossier des attestations ; rien d'autre (validé par le demandeur
+  le 2026-12-31)
+- `.gemini/settings.json` — la garde ajoutée à l'outil shell de Gemini (validé par le demandeur le 2026-12-31)
+- `packages/drwil/templates/common/tools/codex/.codex/hooks.json` — la garde ajoutée à l'outil `Bash` de Codex (validé par le demandeur
+  le 2026-12-31)
+- `.githooks/release-attestations.mjs` — sous-commande `list` ; les refus de version inchangés (validé par le demandeur le 2026-12-31)
+- `.githooks/release-attestations-list.mjs` (si présent) — fichier neuf : la liste des attestations d'une version (validé par le
+  demandeur le 2026-12-31)
+- `.githooks/release-attestations-texts.mjs` — textes de cette liste (validé par le demandeur le 2026-12-31)
+- `.github/workflows/ia-first.yml` — une étape ajoutée au job `checks`, aucune retirée, aucun droit ajouté (validé par le demandeur le
+  2026-12-31)
+- `packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml` — la même étape livrée (validé par le demandeur le
+  2026-12-31)
+- `packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml` — la même liste, dans la sortie du job (validé par le demandeur le
+  2026-12-31)
+- `.githooks/weakening-accord.mjs` — applique la règle de la section 4. (validé par le demandeur le 2026-12-31, avec la règle du relecteur)
+- `.githooks/weakening-accord-except.mjs` (si présent) — fichier neuf : ce qu'un accord ne couvre pas. (validé par le demandeur le
+  2026-12-31, avec la règle du relecteur)
+- `.githooks/weakening-accord-texts.mjs` — messages correspondants. (validé par le demandeur le 2026-12-31, avec la règle du relecteur)
+- `.githooks/weakening-bullets.mjs` — rend aussi le texte de chaque puce ; lecture inchangée. (validé par le demandeur le 2026-12-31,
+  avec la règle du relecteur)
+- `.githooks/weakening-branch.mjs` — partage sa correspondance entre une puce et un affaiblissement ; le rejeu en CI ne change pas.
+  (validé par le demandeur le 2026-12-31, avec la règle du relecteur)
+- `.githooks/state-acceptance.mjs` — enregistre l'empreinte de ces puces avec celle des critères. (validé par le demandeur le 2026-12-31,
+  avec la règle du relecteur)
+- `.githooks/state-acceptance-bullets.mjs` (si présent) — fichier neuf, découpe du précédent. (validé par le demandeur le 2026-12-31,
+  avec la règle du relecteur)
+- `.claude/agents/drwil-reviewer.md` — le relecteur reçoit la liste acceptée et vérifie qu'elle n'est pas dépassée. (validé par le
+  demandeur le
+  2026-12-31, avec la règle du relecteur)
+- `AGENTS.md` — la ligne sur l'accord sans l'humain et celle du tableau sur les tests de bout en bout suivent ces règles. (validé par le
+  demandeur le 2026-12-31, avec la règle du relecteur)
+- `packages/drwil/templates/common/base/AGENTS.md` — les mêmes lignes, dans le gabarit. (validé par le demandeur le 2026-12-31, avec la
+  règle du relecteur)
+- `docs/ia-first/5-proving-the-work.md` — qui peut écrire une attestation, et ce que la liste de la CI montre (validé par le demandeur
+  le 2026-12-31)
+- `docs/ia-first/6-limits-and-tool-compatibility.md` — le tableau du refus par outil (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/8-conduct-rules.md` — « Accord sans l'humain » suit la règle de la section 4. (validé par le demandeur le 2026-12-31,
+  avec la règle du relecteur)
+- `.drwil/ia-first.json` — un contrôle par contrat créé ; aucun retiré ni réduit (validé par le demandeur le 2026-12-31)
+
+## 2. Hors périmètre
+
+- Relancer une fusion ou résoudre un fil à la place de l'humain ou de l'agent qui corrige.
+- Une identité réelle de celui qui atteste (approbation de la PR par un membre) : `docs/intentions/garanties-la-suite.md`.
+- Refuser au commit une attestation dont l'origine n'est pas un sondage : l'agent peut aussi écrire ce champ, ce ne serait pas une preuve.
+- Protéger de même les autres fichiers locaux de preuve (accords, acceptation, preuve de CI) :
+  `docs/projects/durcissements-audit-2026-11-12.md`.
+- Contrôler les doublons de tests par une machine : reporté après le pilote, `docs/intentions/controle-des-doublons-e2e.md`.
+
+## 3. Contraintes
+
+- **Ce que le refus ne voit pas** : un script qui construit le chemin, un programme lancé par l'agent, un autre terminal. Les textes
+  disent « arrête l'erreur et le raccourci », jamais « impossible » ni « garanti ».
+- **Aucun faux refus** (relevé du 2026-12-31) : un seul endroit écrit une attestation en service, `packages/drwil/src/attest.ts`, appelé
+  par la commande du terminal et par les hooks des sondages ; ces deux chemins ne passent pas par les outils de l'agent. Les tests
+  écrivent dans des projets temporaires, par `node --test`, sans nommer le dossier dans la commande. Restent à laisser passer : `git add`,
+  `git commit`, `git diff`, `git show`, `git log`, `git status`, `ls`, `cat`, `grep`, un message de commit ou un document qui cite le
+  chemin, et un chemin absolu hors du projet (projet d'essai).
+- **Par outil**, d'après les réglages livrés et `docs/ia-first/6-limits-and-tool-compatibility.md` :
+
+  | Outil | Édition | Commande shell |
+  |---|---|---|
+  | Claude Code | refusée, par le réglage et par le hook | refusée si elle nomme le dossier |
+  | Copilot CLI | refusée par le même hook, qu'il lit déjà ; à essayer | même garde ; à essayer |
+  | Gemini CLI | refusée par le hook d'écriture déjà livré ; à essayer | garde à ajouter ; à essayer |
+  | Codex | non tenue : aucun hook d'écriture livré, format non vérifié | garde à ajouter ; jamais essayée |
+  | Cursor | non tenue : seulement une consigne | non tenue |
+
+  Un outil non essayé reste dit « non testé », jamais « tenu ».
+- La liste de la CI n'est qu'un affichage : elle ne refuse rien et ne remplace pas le refus de `QUA-373`. Si elle ne peut pas être
+  établie, elle le dit, elle n'affiche pas « aucune ».
+
+## 4. Décisions
+
+- 2026-12-31, demandeur : « Ok pour les 2 » (écriture refusée à l'agent, liste dans la PR de version) ; « Oui » (tests de bout en bout
+  d'un parcours changé) ; correction du relecteur demandée, à condition de ne pas ouvrir de trou.
+- **Forme de la liste** : une étape écrit dans le résumé du job (`GITHUB_STEP_SUMMARY`), lisible depuis l'onglet des contrôles de la PR,
+  et dans la sortie du job. Pas de commentaire de PR : il demanderait un droit d'écriture. GitLab n'a pas de résumé : la sortie du job.
+- **Point de comparaison** : le dernier tag de version, pas la branche principale. Une attestation fusionnée par une PR ordinaire depuis
+  la dernière version serait sinon absente de la liste.
+- **Cause du blocage du relecteur**, lue dans `.githooks/weakening-accord.mjs` : `accordProblem` et `record` s'arrêtent dès que la liste
+  des affaiblissements n'est pas vide, sans lire la fiche. Le rejeu de la CI (`.githooks/weakening-branch.mjs`), lui, lit les puces.
+- **Règle du relecteur** (oui du demandeur le 2026-12-31, « il juge le reste », seulement ce que sa réponse lue par l'outil a accepté) :
+  1. Un affaiblissement est mis de côté si, et seulement si, une puce « validé par le demandeur » de la fiche active le désigne, avec la
+     correspondance déjà utilisée en CI, et si le texte exact de cette puce a été accepté par l'humain.
+  2. Cette acceptation est l'empreinte de la puce, enregistrée avec celle des critères par les deux seules réponses déjà lues par
+     l'outil : le lancement du chantier sur la fiche commitée, ou le sondage `drwil-accept`, qui affiche alors les puces. Une puce ajoutée
+     ou retouchée ensuite ne compte plus tant que l'humain n'a pas répondu.
+  3. Une lecture impossible, un registre ou une configuration retirés ne sont jamais mis de côté.
+  4. Le relecteur reçoit chaque affaiblissement mis de côté avec le texte de sa puce ; s'il va plus loin que la puce, il rend un
+     désaccord.
+  5. L'accord enregistré, et la ligne du journal, nomment ce qu'ils ne couvrent pas. Une puce « validé par la preuve et le relecteur »
+     sur un élément mis de côté est refusée.
+  6. Le rejeu en CI et la barrière au commit ne changent pas.
+- **Ce que cette règle ne prouve pas** : l'acceptation est un fichier local, que l'agent pourrait écrire ; même limite que pour les
+  critères aujourd'hui (`QUA-175`). Au lancement, l'humain accepte la fiche commitée ; la question ne récite pas ses puces.
+- **Où lire la consigne sur les tests** : dans le modèle de fiche au cadrage (« parcours changés et tests touchés »), puis dans
+  `docs/recipes/review-before-closing.md`, avant la clôture. La décision par test s'écrit dans la fiche, puis au journal. Un test retiré
+  ou renommé est déjà nommé comme affaiblissement par `.githooks/weakening.mjs` : il revient donc à l'humain, sans mécanisme nouveau.
+- **Retrait d'un test** : seulement si le parcours n'existe plus, ou si un autre test, nommé, vérifie la même chose.
+
+## 5. Points à trancher
+
+Aucun.
+
+## 6. Increments
+
+- **Lot 1 — les attestations** [IA] : tests en échec d'abord (édition, redirection, `tee`, `cp`, `mv`, `rm`, `sed -i`, commande qui entre
+  dans le dossier ; et les faux refus de la section 3) ; la garde, ses appels par outil, la page de compatibilité ; puis la liste de la
+  CI, éprouvée sur un dépôt temporaire avec un tag, une attestation neuve, une renouvelée et une retirée, sans tag, et liste impossible.
+  Critère de sortie : chaque écriture essayée est refusée sous Claude Code dans une vraie session, un sondage d'essai et `drwil attest`
+  écrivent encore, sur un projet temporaire.
+- **Lot 2 — le relecteur** [IA] : tests en échec d'abord sur un vrai dépôt temporaire : puce acceptée au lancement, puce ajoutée après,
+  puce retouchée, affaiblissement non désigné à côté d'un accepté, registre retiré, puce « relecteur » sur un élément mis de côté, file
+  de fiches, chantier rouvert ; en français et en anglais. Critère de sortie : le cas du chantier `attestations-avant-release`, rejoué en
+  réduit, obtient un accord sur le reste ; une puce écrite par l'agent seul n'en obtient aucun.
+- **Lot 3 — la fusion retenue** [IA] : tests en échec d'abord, `gh` et `glab` simulés : fil non résolu, approbation manquante, retard,
+  conflit, contrôle absent, fusion non programmée puis désactivée, forge muette ; en français et en anglais. En session cloud, GraphQL est
+  refusé : les fils se lisent par la route REST de l'environnement si elle répond, sinon « cause non lue ». Critère de sortie : le cas de
+  la PR #514, rejoué en simulé, est dit au premier tour après la CI verte.
+- **Lot 4 — les tests de bout en bout et la livraison** [IA] : recette, modèle de fiche, relecture, `AGENTS.md`, changelog ; recette
+  réelle :
+  paquet de la branche installé en mise à jour sur une copie d'adoptant (`outils/recette-adoptant.mjs`), puis les gardes et la liste y
+  sont essayées. Critère de sortie : `drwil verify --agent` sans échec ni erreur.
+
+## 7. Reprise
+
+- **Dernier état** (2026-12-31) : cadré, rien de codé.
+- **Travail non commité** : aucun.
+- **Prochaine étape** : [humain] lancer le chantier.

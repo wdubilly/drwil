@@ -152,8 +152,12 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : le full IA, le ménage, puis le pilote (2026-12-30)
 
-- [ ] [décision] [P0] Retirer les étapes en double et les sujets que personne ne réclame ; à affiner, sur la mesure des chantiers
-  précédents — `docs/projects/menage-des-etapes-et-de-l-index.md`.
+- [ ] [IA] [P0] Attestations gardées, relecteur utile après un accord humain, fusion retenue expliquée, tests de bout en bout revus ;
+  prêt — `docs/projects/attestations-et-relecteur.md`.
+- [ ] [IA] [P0] Installer drwil dans un dépôt vide sans commit refusé, et dire quand rien ne teste le code du projet ; prêt —
+  `docs/projects/installation-depot-vide.md`.
+- [ ] [IA] [P0] Ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert ; prêt —
+  `docs/projects/menage-des-etapes-et-de-l-index.md`.
 - [ ] [décision] [P0] Quelques fichiers livrés dans `.githooks/`, au lieu de 132 ; à affiner, sur un essai —
   `docs/projects/hooks-livres-regroupes.md`.
 
@@ -192,9 +196,6 @@ d'un outil) la dit dans son statut.
 ### Expérience au quotidien
 
 - [ ] [IA] [P0] (0.11.6) Un fichier d'index par fiche, sans conflit sur l'index commun (cadré le 2026-11-12) — `docs/projects/index-par-fiche.md`.
-- [ ] [IA] [P1] (0.11.7) Une fusion automatique qui n'est plus programmée est dite par `pr-watch`, avec la commande
-  `merge-auto` à relancer ; après l'attente de fusion (cadré le 2026-11-15) —
-  `docs/projects/fusion-auto-perdue-signalee.md`.
 - [ ] [IA] [P1] (0.12.0) Retirer le hook commit-msg et son refus « Co-Authored-By » (cadré le
   2026-11-06) — `docs/projects/retirer-le-hook-commit-msg.md`.
 
