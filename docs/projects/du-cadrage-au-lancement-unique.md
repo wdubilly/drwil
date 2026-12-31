@@ -30,6 +30,9 @@ files:
   - packages/drwil/templates/common/base/docs/ia-first/7-starting-and-closing.md
   - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
   - packages/drwil/templates/common/base/docs/recipes/adopt-the-kit.md
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - docs/contracts.md
+  - docs/architecture.md
   - packages/drwil/CHANGELOG.md
 -->
 
