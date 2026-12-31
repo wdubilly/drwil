@@ -25,8 +25,10 @@ release renames this section to its version.
   The session ends with an ordered series of ready briefs, the first one giving
   an application that starts, with its end-to-end test. You read the series
   again, then launch it: your yes is your agreement to its criteria. An existing
-  project is adopted as before. This is guidance: no check proves that the agent
-  asked every question.
+  project is adopted as before. The hosting question says that a private GitHub
+  repository on the free plan has no branch protection, which the mandatory
+  guarantees require, and gives the ways out. This is guidance: no check proves
+  that the agent asked every question.
 - The start poll can offer « All ready briefs (N) », beyond the four options a
   poll shows: one answer starts the first ready brief and queues the others, in
   the order of the index. The question lists them; if that list is wrong, or
@@ -77,6 +79,11 @@ release renames this section to its version.
   itself. The reviewer's agreement is a local file, a help and not a proof of
   identity: this replay is the real barrier. It starts once the update is
   merged into your main branch.
+
+### Fixed
+
+- `docs/ia-first/7-scope-barrier.md` said that `drwil init` writes `scopeGate`
+  as `warning`. A new install writes `blocking`, and already did.
 
 ## 0.11.4 (2026-12-28)
 

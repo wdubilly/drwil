@@ -22,7 +22,8 @@ agent's.
 0. **A new project (no code yet, no layer): scope it first.** Follow
    `docs/recipes/scope-a-new-project.md`: one session asks every question
    before any code, then ends with an ordered series of ready briefs, that
-   the requester launches in one answer. Its first brief carries steps 1 to 5
+   the requester launches in one answer. An interrupted session resumes there
+   too: the layers it created do not make the project an existing one. Its first brief carries steps 1 to 5
    below: 100 % coverage and the e2e test (step 3 bis) from the start. On an
    empty folder, `init` has already committed the kit itself, on the
    `workstream/kit-installation` branch it created, before enabling the

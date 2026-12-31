@@ -3,7 +3,8 @@ name: drwil-adopt
 description: Make the kit live on a project after `init` — a new project is scoped first (need, scope, stack and layers, first business rules, risk); an existing one gets its layer AGENTS.md files filled in, its stack's checks declared and the catalog's contracts proposed one by one (each choice stays a decision of the requester). Use when adopting the kit, starting a new project, or resuming an ongoing adoption.
 ---
 
-**New project, no code and no layer yet**: `docs/recipes/scope-a-new-project.md`.
+**New project, no application code yet**: `docs/recipes/scope-a-new-project.md`,
+also to resume an interrupted session, even if its layers already exist.
 One session settles every question before any code (users, first version,
 business rules, accounts and roles, personal data, hosting, load, budget), in
 grouped `AskUserQuestion` polls with a recommendation; a point without an answer
@@ -12,7 +13,7 @@ series of ready briefs, committed and listed in the index, the first one giving 
 application that starts with its end-to-end test; the requester reads it again,
 then answers the start poll (`/drwil-start`, « All ready briefs (N) »).
 
-**Existing project**: `docs/recipes/adopt-the-kit.md` (re-read the stack, fill in
+**Existing project** (application code present): `docs/recipes/adopt-the-kit.md` (re-read the stack, fill in
 the layer `AGENTS.md` files, declare the checks, propose the contracts
 from `docs/contracts-catalog.md` one by one). Once the stack is known, run
 `npx drwil guarantees` (step 3 bis): 100 % coverage per layer and an e2e test

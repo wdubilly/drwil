@@ -5,13 +5,14 @@ Section 7 of the "IA first" description, read on its own. The summary,
 
 The engine's `scope-gate` check (`.githooks/scope-gate.mjs`), run at
 commit, push, in CI and in `drwil verify`. Severity: `scopeGate` setting in
-`.drwil/ia-first.json` — `warning` (written by `drwil init`: gaps are
-shown, nothing is blocked), `blocking`, `off`.
+`.drwil/ia-first.json` — `blocking` (written by `drwil init` on a new
+install), `warning` (gaps are shown, nothing is blocked: what an update writes
+in a project that had no setting), `off`.
 
 | `scopeGate` | Gaps in scope | Missing reference branch (push, CI) |
 |---|---|---|
 | `blocking` | ✗ the commit, push or CI run is refused | not run: refused at push and in CI (QUA-013) |
-| `warning` (default) | ⚠ shown, nothing blocked | not run: same |
+| `warning` (setting absent) | ⚠ shown, nothing blocked | not run: same |
 | `off` | not checked, no trailer | not applicable |
 
 "No reference branch" (`origin/HEAD`, `master`, `main` or `DRWIL_BASE`) is

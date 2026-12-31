@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { init } from "../dist/index.js";
 import { tmp, quiet, git, read, consignes, envTest } from "./kit-commun.mjs";
 
@@ -257,8 +258,11 @@ test("QUA-377 : la recette livrée pose toutes les questions avant de coder, gro
     assert.match(plat(read(dir, "docs/recipes/adopt-the-kit.md")), /scope it first\.\*\* Follow `docs\/recipes\/scope-a-new-project\.md`/);
     if (tools === "codex") continue;
     const skill = plat(read(dir, ".claude/skills/adopt-the-kit/SKILL.md"));
-    assert.match(skill, /\*\*New project, no code and no layer yet\*\*: `docs\/recipes\/scope-a-new-project\.md`/);
-    assert.match(skill, /\*\*Existing project\*\*: `docs\/recipes\/adopt-the-kit\.md`/);
+    assert.match(
+      skill,
+      /\*\*New project, no application code yet\*\*: `docs\/recipes\/scope-a-new-project\.md`, also to resume an interrupted session, even if its layers already exist/,
+    );
+    assert.match(skill, /\*\*Existing project\*\* \(application code present\): `docs\/recipes\/adopt-the-kit\.md`/);
   }
 });
 
@@ -271,11 +275,30 @@ test("QUA-378 : la recette livrée finit par une suite ordonnée de fiches prêt
     recette,
     /`npx drwil guarantees` \(`--protect` if the requester agreed[^)]*\)\. That command waits for this brief: run earlier, it writes blocking briefs/,
   );
+  assert.match(
+    recette,
+    /mandatory guarantees \(100 % coverage, end-to-end test, protected forge, presentation\), which never leave this brief/,
+  );
+  assert.match(recette, /More than eight criteria: move some/);
+  assert.match(recette, /On that yes, never before, end each of those bullets with `\(approved on YYYY-MM-DD\)`/);
   assert.match(recette, /a `scope` whose paths exist or are created by it or a brief before it/);
   assert.match(recette, /`## Scoped briefs` \(`## Fiches cadrées` in French\), one line per brief in building order/);
   assert.match(recette, /`node \.githooks\/check-docs\.mjs` without error/);
   assert.match(recette, /\*\*their yes to the launch is their agreement to these criteria and default choices\*\*/);
   assert.match(recette, /« All ready briefs \(N\) » \(« Toutes les fiches prêtes \(N\) »\)\. The requester alone answers it/);
+});
+
+test("QUA-377 : la recette livrée dit la limite d'un dépôt GitHub privé gratuit, le second tour, l'accord d'avance, les cas nouveaux et la reprise d'une séance interrompue", async () => {
+  const dir = tmp();
+  await quiet(() => init({ lang: "fr", targetDir: dir, tools: "codex", git: false }));
+  const recette = plat(read(dir, RECETTE_NEUF));
+  assert.match(recette, /\*\*GitHub, private repository, free plan\*\*: no branch protection there, and automatic merge is to be checked/);
+  assert.match(recette, /a public repository, a paid plan, or GitLab.*A public repository or a paid plan is never a default choice/);
+  assert.match(recette, /\*\*Each answer may open new cases\*\*: before the next poll, look for them and ask/);
+  assert.match(recette, /\*\*Second round, once these answers are known\*\*.*the stack and its layers, the optional contracts/);
+  assert.match(recette, /« Agreed in advance ».*It never covers a cost, a public repository or the branch protection/);
+  assert.match(recette, /\*\*Interrupted session\*\*: stay on this recipe as long as no application code exists, even if the layers do/);
+  assert.match(plat(read(dir, "docs/recipes/adopt-the-kit.md")), /the layers it created do not make the project an existing one/);
 });
 
 const IDENTITE = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
@@ -326,6 +349,24 @@ Aucun.
 - **Prochaine étape** : [IA] lancer le lot 1.
 `;
 
+// Une intention aux titres que la recette donne pour un projet en français.
+const INTENTION = `# Intention : caution
+
+**Statut** : proposée le 2026-12-31.
+
+## Besoin
+
+Demander une caution.
+
+## Existant
+
+Aucun code au 2026-12-31.
+
+## Questions à trancher
+
+- [décision] Mention ou paiement ?
+`;
+
 /** Un dossier neuf où la suite est écrite et commitée comme la recette le dit ; `gater` abîme une fiche avant le commit. */
 async function projetCadre(gater = (_nom, texte) => texte) {
   const dir = tmp();
@@ -341,6 +382,7 @@ async function projetCadre(gater = (_nom, texte) => texte) {
     }
   }
   for (const f of SUITE) writeFileSync(join(dir, `docs/projects/${f[0]}.md`), gater(f[0], ficheDeLaSuite(f)));
+  writeFileSync(join(dir, "docs/intentions/caution.md"), INTENTION);
   const index = read(dir, "docs/projects/pending.md");
   const lignes = SUITE.map(([nom, titre]) => `- [ ] [IA] ${titre} — \`docs/projects/${nom}.md\``).join("\n");
   writeFileSync(join(dir, "docs/projects/pending.md"), `${index}\n## Fiches cadrées\n\n${lignes}\n`);
@@ -390,6 +432,27 @@ test("QUA-378 : la suite écrite comme la recette le dit se commite hooks actifs
   p.hook({ hook_event_name: "PostToolUse", tool_input, tool_response: { ...tool_input, answers } });
   const etat = JSON.parse(read(p.dir, ".drwil/state.json"));
   assert.deepEqual([etat.activity, etat.active_brief, ...etat.queue], ["BUILD", ...CHEMINS]);
+});
+
+test("QUA-378 : les formes que la recette donne sont celles que l'outil lit : titres français d'une intention, critère au contrat à créer, règle du catalogue sans accents graves, date d'accord", async () => {
+  const p = await projetCadre();
+  const recette = plat(read(p.dir, RECETTE_NEUF));
+  for (const [, titre] of INTENTION.matchAll(/^(## .+)$/gm)) assert.ok(recette.includes(`\`${titre}\``), titre);
+  // La traduction évidente, elle, n'est pas lue : la recette doit donc donner le titre.
+  writeFileSync(join(p.dir, "docs/intentions/caution.md"), INTENTION.replace("## Existant", "## État actuel"));
+  const docs = p.node(".githooks/check-docs.mjs");
+  assert.notEqual(docs.status, 0);
+  assert.match(docs.stdout + docs.stderr, /caution\.md.*Existant/);
+
+  const { acceptanceCriteria } = await import(pathToFileURL(join(p.dir, ".githooks/briefs-criteria.mjs")));
+  const lien = (critere) => acceptanceCriteria(`## Critères d'acceptation\n\n- ${critere} — contrat à créer\n`)[0].link;
+  assert.equal(lien("Un accès non déclaré est refusé (catalog:SEC-001)"), null, "encore à créer");
+  assert.equal(lien("Un accès non déclaré est refusé (`catalog:SEC-001`)"), "catalog:SEC-001", "lu comme une preuve");
+
+  const { declaredBullets } = await import(pathToFileURL(join(p.dir, ".githooks/weakening-bullets.mjs")));
+  const accord = (fin) => declaredBullets(`## Contrats modifiés\n\n- \`APP-001\` — exemple remplacé ${fin}\n`)[0].by;
+  assert.equal(accord(""), null);
+  for (const fin of ["(approved on 2026-12-31)", "(validé par le demandeur le 2026-12-31)"]) assert.equal(accord(fin), "human");
 });
 
 test("QUA-378 : une fiche mal faite n'entre pas dans la suite : décision ouverte, maturité à affiner ou critères absents ; le sondage ne part qu'avec les autres", async () => {
