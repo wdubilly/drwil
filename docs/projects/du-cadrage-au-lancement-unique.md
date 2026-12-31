@@ -8,7 +8,13 @@
 <!-- scope
 files:
   - packages/drwil/templates/common/tools/claude/.claude/hooks/start-poll.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/start-all.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/prompt-hook.mjs
   - packages/drwil/templates/common/base/.githooks/briefs-order.mjs
+  - packages/drwil/templates/common/base/.githooks/briefs.mjs
+  - packages/drwil/templates/common/base/.githooks/engine.mjs
+  - packages/drwil/templates/common/base/.githooks/repeated-failures.mjs
+  - .githooks/repeated-failures.test.mjs
   - packages/drwil/templates/common/base/.githooks/state-texts.mjs
   - packages/drwil/templates/common/base/.githooks/state-context-texts.mjs
   - packages/drwil/templates/common/base/.githooks/state-messages-fr.mjs
@@ -17,6 +23,7 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
   - packages/drwil/templates/common/tools/claude/.claude/skills/adopt-the-kit/SKILL.md
   - packages/drwil/test/claude-hooks.test.mjs
+  - packages/drwil/test/kit-hooks.test.mjs
   - packages/drwil/test/kit-consignes.test.mjs
   - packages/drwil/test/cadrage-complet.test.mjs
   - .drwil/ia-first.json
@@ -56,6 +63,10 @@ une application en demande davantage.
 - `.githooks/state-messages-fr.mjs` — messages du lancement de toutes les fiches prêtes (validé par le demandeur le 2026-12-30)
 - `.githooks/state-messages-en.mjs` — les mêmes messages, en anglais (validé par le demandeur le 2026-12-30)
 - `.githooks/state.test.mjs` — cas ajoutés sur ce lancement et cet arrêt ; aucun retiré (validé par le demandeur le 2026-12-30)
+- `.githooks/briefs.mjs` — la condition « peut entrer dans une file » se lit à un seul endroit, `.githooks/briefs-order.mjs`, inchangée
+  (validé par la preuve et le relecteur)
+- `.githooks/engine.mjs` — chaque verdict de contrôle est compté pour l'arrêt après trois échecs ; aucun verdict ne change (validé par
+  la preuve et le relecteur)
 
 ## 2. Hors périmètre
 
