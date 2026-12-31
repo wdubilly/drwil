@@ -1,5 +1,5 @@
 // `drwil doctor --fix` (QUA-318, QUA-303): rewrites in `.drwil/ia-first.json` only what has one safe, deterministic form;
-// anything else stays reported by its point, with the line to set. Without `--fix`, `doctor` writes nothing.
+// anything else stays reported by its point. Without `--fix`, `doctor` writes nothing.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { declaredPair, singleFromPair } from "./guarantees-merge.js";
@@ -45,6 +45,7 @@ const SCRIPTS: Record<string, string> = { vitest: "vitest", "vitest run": "vites
  * exist at that path: Vitest filters and Jest matches its arguments, the grouped form passes them as paths.
  */
 export function safeGrouped(run: string, root: string, testScript: unknown): string | null {
+  if (/[\r\n]/.test(run)) return null; // a line break chains commands, though the patterns read it as a space
   const direct = DIRECT.exec(run);
   const npm = direct ? null : NPM.exec(run);
   const script = typeof testScript === "string" ? SCRIPTS[testScript.trim()] : undefined;
@@ -58,6 +59,23 @@ export function safeGrouped(run: string, root: string, testScript: unknown): str
 const same = (a: Check, b: Check, key: string) => JSON.stringify(a[key]) === JSON.stringify(b[key]);
 const atRoot = (c: Check) => c.cwd === undefined || c.cwd === ".";
 
+/** The delivered module that plays the grouped form; without it, no check can be grouped. */
+export const hasGroupedTool = (root: string): boolean => existsSync(join(root, ".githooks", "contract-tests.mjs"));
+
+/** The `test` script of the project, `undefined` when `npm test` also plays a `pretest` or `posttest` a grouped form would lose. */
+export function testScriptOf(root: string): unknown {
+  try {
+    const scripts = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts;
+    return scripts?.pretest || scripts?.posttest ? undefined : scripts?.test;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The one line that may replace a declared check, `null` at the slightest doubt: `--fix` writes it, `doctor` proposes it. */
+export const groupedLine = (c: Check, root: string, testScript: unknown): string | null =>
+  hasGroupedTool(root) && atRoot(c) && typeof c.run === "string" ? safeGrouped(c.run, root, testScript) : null;
+
 /**
  * Rewrites `checks` in place, only the safe forms; returns what was rewritten. `cited`: the checks a contract cites (a merged
  * `coverage-<layer>` would leave its citation unknown, so the pair stays reported).
@@ -65,10 +83,9 @@ const atRoot = (c: Check) => c.cwd === undefined || c.cwd === ".";
 export function fixChecks(checks: unknown[], ctx: { root: string; cited: Set<string>; testScript: unknown }): Fix[] {
   const fixes: Fix[] = [];
   const list = checks.filter((c): c is Check => !!c && typeof c === "object");
-  const tool = existsSync(join(ctx.root, ".githooks", "contract-tests.mjs"));
   for (const c of list) {
     const id = typeof c.id === "string" ? c.id : String(c.run);
-    const grouped = tool && atRoot(c) && typeof c.run === "string" ? safeGrouped(c.run, ctx.root, ctx.testScript) : null;
+    const grouped = groupedLine(c, ctx.root, ctx.testScript);
     if (grouped) {
       c.run = grouped;
       fixes.push({ kind: "grouped", id });
@@ -106,12 +123,8 @@ export async function fixConfig(root: string): Promise<Fix[]> {
   const raw = JSON.parse(readFileSync(file, "utf8"));
   if (!Array.isArray(raw.checks)) return [];
   const contracts: { checks?: string[] | null }[] = project.contracts.readContracts(readFileSync(join(root, project.registry), "utf8"));
-  let testScript: unknown;
-  try {
-    testScript = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).scripts?.test;
-  } catch {}
   const cited = new Set(contracts.flatMap((k) => k.checks ?? []));
-  const fixes = fixChecks(raw.checks, { root, cited, testScript });
+  const fixes = fixChecks(raw.checks, { root, cited, testScript: testScriptOf(root) });
   if (fixes.length) writeFileSync(file, `${JSON.stringify(raw, null, 2)}\n`);
   return fixes;
 }

@@ -44,6 +44,7 @@ test("QUA-318 forme sûre : le lanceur seul, ses fichiers existants et un filtre
     ['npx vitest run --config v.config.ts -t "APP-001"'],
     ['npx vitest run -t "APP-001 cas"'],
     ['npx vitest run -t "APP-001" && echo fin'],
+    ['npx vitest run\n-t "APP-001"'],
     ['npx jest absent.test.ts -t "APP-001"'],
     ["npm test -- -t APP-001", "vitest --coverage"],
     ["npm test -- -t APP-001", undefined],
@@ -164,7 +165,8 @@ test("QUA-318 et QUA-303 doctor --fix : écrit la forme sûre, garde le reste si
   assert.equal(par("coverage-root"), undefined);
   assert.match(par("coverage-diff-root").run, /--coverage\.reporter=cobertura/);
   assert.match(point(d.points, "fixed").detail, /`app-001` groupé ; `e2e` .* ; `coverage-root` fusionné dans `coverage-diff-root`/);
-  assert.match(point(d.points, "contract-checks").detail, /app-002/, "la forme non sûre reste signalée, avec sa ligne");
+  assert.match(point(d.points, "contract-checks").detail, /`app-002` .*à la main/, "la forme non sûre reste signalée, sans ligne");
+  assert.doesNotMatch(point(d.points, "contract-checks").detail, /"run"/);
   assert.doesNotMatch(point(d.points, "contract-checks").detail, /app-001/);
   assert.equal(point(d.points, "ci-paths"), undefined);
   assert.equal(point(d.points, "coverage-twice"), undefined);
