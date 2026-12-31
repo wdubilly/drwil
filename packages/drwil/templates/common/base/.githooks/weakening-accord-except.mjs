@@ -33,8 +33,9 @@ export function readDiff(root, rev) {
 }
 
 /**
- * Sorts the weakenings of `base`..`tree` for the brief `brief`, whose accepted bullets have the `prints`: `aside`, accepted by the human, each with the texts of its accepted
- * `bullets`; `left`, all the others. `claimed(token)`: true if a bullet on `token` speaks of something left aside.
+ * Sorts the weakenings of `base`..`tree` for the brief `brief`, whose accepted bullets have the `prints`: `aside`, accepted by the
+ * human, each with the texts of its accepted `bullets`; `left`, all the others. `claimed(token)`: true if a bullet on `token` speaks
+ * of something left aside.
  */
 export function setAside(root, { base, tree }, weakened, { brief, prints }) {
   const cfg = configAt(root, base);

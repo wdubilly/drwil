@@ -2518,6 +2518,10 @@ test("QUA-379 : chaque écriture d'une attestation par une commande qui nomme le
     `ls \\\n  && rm ${FAUSSE} # ménage`,
     `if true; then rm ${FAUSSE}; fi`,
     `cat 0<>${FAUSSE}`,
+    `curl -s https://exemple.test/a -o ${FAUSSE}`,
+    `wget -P ${DOSSIER} https://exemple.test/a`,
+    `unzip /tmp/a.zip -d ${DOSSIER}`,
+    `dd if=/dev/null of=${FAUSSE}`,
   ];
   for (const command of refus) {
     const sortie = g.main(JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command } }));
@@ -2532,6 +2536,10 @@ test("QUA-380 : lire, chercher, indexer et commiter les attestations, citer leur
   const g = await load("bash-guard.mjs");
   const permis = [
     `ls -la ${DOSSIER}`,
+    // Créer un dossier qui le contient ne change aucune attestation.
+    "mkdir -p .drwil/evidence && touch .drwil",
+    `dd if=${FAUSSE} of=/tmp/copie.json`,
+    `curl -T ${FAUSSE} -o /tmp/recu https://exemple.test/a`,
     `cat ${FAUSSE}`,
     `cat < ${FAUSSE}`,
     `cat ${FAUSSE} > /tmp/copie.json 2>&1`,

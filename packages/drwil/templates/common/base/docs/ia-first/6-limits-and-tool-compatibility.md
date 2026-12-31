@@ -263,7 +263,7 @@ reads the text of the command: redirections, the usual writing commands (`rm`,
 `cp`, `mv`, `tee`, `sed -i`, `git rm`, `git checkout`, `find -delete`…), code
 given inline to `node` or `python`, a `cd` into the folder, a simple variable.
 It does not see a script that builds the path, a program the agent runs, a
-folder whose start it cannot know (`$(mktemp -d)/…`), PowerShell commands, or
+command it does not know as a writing one (`tar -x`), a folder whose start it cannot know (`$(mktemp -d)/…`), PowerShell commands, or
 another terminal. Reading, indexing and committing attestations stay allowed;
 what remains is the review of the pull request, helped by the list the CI of a
 version shows (`docs/recipes/attest-a-contract.md`, section 3).

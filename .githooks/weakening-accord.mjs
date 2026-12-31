@@ -30,9 +30,9 @@ const oneLine = (text) => text.replaceAll("`", "").replace(/\s+/g, " ").trim();
 const named = (root, list) => list.map((f) => finding(f, LANG(root))).join(" ; ");
 
 /** The weakenings of `diff` sorted by `setAside`, for the active brief. */
-function sort(root, diff) {
+function sort(root, diff, { weakened } = weakenings(root, diff.base, diff.tree)) {
   const brief = readState(root).state.active_brief;
-  return setAside(root, diff, weakenings(root, diff.base, diff.tree).weakened, { brief, prints: acceptedPrints(root, brief) });
+  return setAside(root, diff, weakened, { brief, prints: acceptedPrints(root, brief) });
 }
 /** The refusal naming the weakenings `left` to the human, and what lets the rest be reviewed. */
 const leftToHuman = (root, left) => `${fill(texts(root).weakened, named(root, left))}${texts(root).leaveAside}`;
@@ -137,8 +137,9 @@ function show(root) {
   const T = texts(root);
   const diff = readDiff(root);
   const { base, tree, digest, files } = diff;
-  const { weakened, toJudge } = weakenings(root, base, tree);
-  const { aside, left } = sort(root, diff);
+  const found = weakenings(root, base, tree);
+  const { weakened, toJudge } = found;
+  const { aside, left } = sort(root, diff, found);
   const lines = [fill(T.toRead, digest, base, tree)];
   if (left.length) lines.push(leftToHuman(root, left));
   for (const f of aside) lines.push(fill(T.aside, finding(f, LANG(root)), f.bullets.join("\n").replace(/^/gm, "    ")));

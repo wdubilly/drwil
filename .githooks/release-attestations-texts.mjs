@@ -1,4 +1,5 @@
-// Messages of release-attestations.mjs, in the project's language, and the intent a refused attestation opens (QUA-371, QUA-372), and the list of the CI (QUA-382).
+// Messages of release-attestations.mjs, in the project's language, the intent a refused attestation opens (QUA-371, QUA-372) and the
+// list the CI shows (QUA-382).
 export const TEXTS = {
   fr: {
     due: "{0} attestation(s) due(s) avant la release :",

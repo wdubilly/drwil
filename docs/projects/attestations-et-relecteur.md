@@ -18,8 +18,6 @@ files:
   - .gemini/settings.json
   - packages/drwil/templates/common/tools/codex/.codex/hooks.json
   - packages/drwil/test/claude-hooks.test.mjs
-  - packages/drwil/test/kit-hooks.test.mjs
-  - packages/drwil/test/kit-installation.test.mjs
   - packages/drwil/test/kit-consignes.test.mjs
   - packages/drwil/templates/common/base/.githooks/release-attestations.mjs
   - packages/drwil/templates/common/base/.githooks/release-attestations-list.mjs
@@ -28,7 +26,6 @@ files:
   - .github/workflows/ia-first.yml
   - packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml
   - packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml
-  - packages/drwil/test/ci-parite.test.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-accord.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-accord-except.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-accord-texts.mjs
@@ -37,22 +34,18 @@ files:
   - packages/drwil/templates/common/base/.githooks/state-acceptance.mjs
   - packages/drwil/templates/common/base/.githooks/state-acceptance-bullets.mjs
   - .githooks/weakening-accord.test.mjs
-  - .githooks/weakening-branch.test.mjs
   - .githooks/state.test.mjs
   - packages/drwil/templates/common/base/.githooks/pr-watch.mjs
   - packages/drwil/templates/common/base/.githooks/pr-watch-main.mjs
   - packages/drwil/templates/common/base/.githooks/pr-watch-held.mjs
   - packages/drwil/templates/common/base/.githooks/pr-watch-texts.mjs
-  - packages/drwil/templates/common/base/.githooks/merge-auto-forge.mjs
   - .githooks/pr-watch.test.mjs
-  - .githooks/merge-auto-forge.test.mjs
   - packages/drwil/templates/common/base/docs/recipes/add-an-e2e-test.md
   - packages/drwil/templates/common/base/docs/recipes/review-before-closing.md
   - packages/drwil/templates/common/base/docs/recipes/attest-a-contract.md
   - packages/drwil/templates/common/base/docs/projects/model-brief.md
   - docs/projects/model-brief.md
   - packages/drwil/test/e2e-sans-doublon.test.mjs
-  - packages/drwil/test/review-before-closing.test.mjs
   - AGENTS.md
   - packages/drwil/templates/common/base/AGENTS.md
   - packages/drwil/templates/common/base/docs/ia-first/5-proving-the-work.md
@@ -125,6 +118,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   relecteur)
 - `QUA-175` — ancien critère : le sondage `drwil-accept` montre la fiche active et ses critères — raison : il montre aussi ces puces.
   (validé par le demandeur le 2026-12-31, avec la règle du relecteur)
+- `QUA-175` — précision du lot 2 : le sondage ne montre, et n'accepte, que les puces qui désignent un affaiblissement présent sur la branche
+  et pas encore acceptées, au lieu de toutes ; les autres restent sans effet (validé par la preuve et le relecteur)
 - `QUA-363` — ancien critère : la recette ne traite que l'ajout d'un test — raison : elle traite aussi les tests d'un parcours qui
   change ; ses exigences actuelles restent toutes (validé par le demandeur le 2026-12-31)
 - `QUA-100` — ancien critère : `pr-watch` dit « verte », « fusionnée » ou « rouge » — raison : une PR verte que la forge retient, ou dont
@@ -134,7 +129,6 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `.githooks/pr-watch-held.mjs` (si présent) — fichier neuf : la lecture de ce qui retient la PR (validé par le demandeur le 2026-12-31)
 - `.githooks/pr-watch-texts.mjs` (si présent) — fichier neuf, découpe de `.githooks/pr-watch.mjs` arrivé au plafond de 200 lignes : ses
   messages, sans autre règle (validé par la preuve et le relecteur)
-- `.githooks/merge-auto-forge.mjs` — lit l'état de fusion et les fils non résolus (validé par le demandeur le 2026-12-31)
 - `.claude/hooks/attestation-guard.mjs` (si présent) — fichier neuf : le refus d'écrire une attestation, commun aux outils (validé par
   le demandeur le 2026-12-31)
 - `.claude/hooks/attestation-shell.mjs` (si présent) — fichier neuf, découpe du précédent : la lecture d'une commande shell (mots,
@@ -185,8 +179,14 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `docs/ia-first/5-proving-the-work.md` — qui peut écrire une attestation, et ce que la liste de la CI montre (validé par le demandeur
   le 2026-12-31)
 - `docs/ia-first/6-limits-and-tool-compatibility.md` — le tableau du refus par outil (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/6-limits-and-tool-compatibility.md` — lot 4 : dit que la double barrière d'une édition est gardée sous Claude Code, et qui
+  donne la raison (validé par la preuve et le relecteur)
 - `docs/ia-first/8-conduct-rules.md` — « Accord sans l'humain » suit la règle de la section 4. (validé par le demandeur le 2026-12-31,
   avec la règle du relecteur)
+- `docs/ia-first/8-conduct-rules.md` — lot 3 : le suivi d'une PR dit pourquoi une fusion programmée est retenue, règle de `QUA-100` (validé
+  par la preuve et le relecteur)
+- `outils/tri-des-preuves-humaines.md` — la ligne de `QUA-348` suit la décision sur GitLab ; aucune autre changée (validé par la preuve et le
+  relecteur)
 - `.claude/hooks/accept-poll.mjs` — lot 2 : la raison du refus « changés pendant la question » nomme aussi les puces ; rien d'autre
   (validé par la preuve et le relecteur)
 - `.githooks/state.test.mjs` — lot 2 : cas ajoutés sur les puces acceptées au lancement et au sondage, aucun retiré (validé par la
@@ -244,13 +244,16 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   2. Cette acceptation est l'empreinte de la puce, enregistrée avec celle des critères par les deux seules réponses déjà lues par
      l'outil : le lancement du chantier sur la fiche commitée, ou le sondage `drwil-accept`. Ce sondage n'affiche et n'accepte que les
      puces qui désignent un affaiblissement nommé aujourd'hui sur la branche et dont le texte exact n'est pas déjà accepté ; une puce non
-     affichée garde son état d'avant. Une puce ajoutée ou retouchée ensuite ne compte plus tant que l'humain n'a pas répondu.
+     affichée garde son état d'avant (tri des puces affichées ajouté au lot 2, validé par la preuve et le relecteur). Une puce ajoutée ou retouchée ensuite ne compte plus tant que l'humain n'a pas répondu.
   3. Une lecture impossible, un registre ou une configuration retirés ne sont jamais mis de côté.
   4. Le relecteur reçoit chaque affaiblissement mis de côté avec le texte de sa puce ; s'il va plus loin que la puce, il rend un
      désaccord.
   5. L'accord enregistré, et la ligne du journal, nomment ce qu'ils ne couvrent pas. Une puce « validé par la preuve et le relecteur »
      sur un élément mis de côté est refusée.
-  6. Le rejeu en CI et la barrière au commit ne changent pas.
+  6. Le rejeu en CI et la barrière au commit ne changent pas. Règle retenue : la barrière au commit reste stricte ; dans un détour ou un
+     chantier rouvert, un affaiblissement déjà accepté y demande encore le oui de l'humain, comme avant.
+- **Double barrière sur les attestations, gardée** : sous Claude Code, les refus `Edit` et `Write` du réglage répondent d'abord, avec le
+  message de l'outil ; le hook de drwil reste derrière et dit la raison quand c'est lui qui refuse. Comportement inchangé, textes corrigés.
 - **Ce que cette règle ne prouve pas** : l'acceptation est un fichier local, que l'agent pourrait écrire ; même limite que pour les
   critères aujourd'hui (`QUA-175`). Au lancement, l'humain accepte la fiche commitée ; la question ne récite pas ses puces.
 - **Où lire la consigne sur les tests** : dans le modèle de fiche au cadrage (« parcours changés et tests touchés »), puis dans
@@ -303,8 +306,6 @@ Aucun.
   contrôles) ont été lues sur trois PR fusionnées. Jamais essayés : la lecture par GraphQL hors session cloud, GitLab, une file de fusion.
 - **Lot 3, ce qu'il ne voit pas** : en session cloud, l'ancienne protection de branche et la relecture exigée d'un propriétaire de code
   (exigée sur ce dépôt) ne se lisent pas : « cause non lue ». Le premier refus de GraphQL y affiche une longue ligne, une fois par suivi.
-- **À trancher par le demandeur** : « la barrière au commit ne change pas » (section 4, point 6) est lu au plus strict : dans un détour ou
-  un chantier rouvert, un affaiblissement déjà accepté y demande encore son oui, comme avant. L'assouplir serait une autre règle.
 - **Puces de cette fiche** : ce chantier a été lancé avant la règle, aucune n'est enregistrée comme acceptée. Le sondage
   `drwil-accept` ne montre et n'accepte que celles qui désignent un affaiblissement de la branche : aucune à ce jour, il ne pose que les
   critères (2 165 caractères, contre 8 751 avec les 37 puces). Jamais posé en réel sous cette forme.
@@ -314,8 +315,6 @@ Aucun.
   terminal, la garde installée. Un agent ne doit pas simuler ce geste ; les tests, eux, simulent la réponse. À faire par le demandeur :
   la première attestation due donnée dans ce dépôt suffit. Copilot CLI, Gemini CLI et Codex : jamais essayés. La liste de la CI : jamais
   vue sur une vraie PR de version ; la PR de la 0.12.0 la montrera.
-- **À trancher par le demandeur** : sous Claude Code, les deux refus `Edit` et `Write` du réglage répondent avant le hook, avec un message
-  générique sans la raison de drwil. Les garder (double barrière) ou les retirer (raison toujours dite). Gardés, comme validé au cadrage.
 - **Attestations retombées par ce lot** : `QUA-063` (matrice de compatibilité) et `QUA-066` (réglage de Gemini), dues avant la release.
 - **Critères** : un critère ajouté après le lancement (`QUA-348`) ; la clôture demandera de les accepter de nouveau.
 - **Travail non commité** : aucun.

@@ -33,6 +33,9 @@ const CODE_WRITES = /write|append|unlink|remove|copy|rename|move|mkdir|truncate|
 // A copy writes its last operand only; the others change any file they are given, some of them only with an option.
 const COPIES = new Set(["cp", "install", "ln", "rsync", "scp"]);
 const WRITERS = new Set(["rm", "rmdir", "unlink", "shred", "mv", "touch", "mkdir", "tee", "truncate", "patch", "ed", "ex", "vi", "vim"]);
+// These create, and change nothing in a folder they are given; the ones below write where an option says.
+const CREATES = new Set(["mkdir", "touch"]);
+const OUTPUT = { curl: /^(?:-o|--output)$/, wget: /^(?:-[OP]|--output-document|--directory-prefix)$/, unzip: /^-d$/ };
 const IN_PLACE = { sed: /^(?:-[a-zA-Z]*i|--in-place)/, perl: /^-[0pnle]*i/, prettier: /^(?:-w|--write)$/, biome: /^--(?:write|fix)$/ };
 const UNSEEN = "$()"; // a value nobody knows, as attestation-shell.mjs writes it
 const GIT_WRITES = new Set(["rm", "mv", "clean", "checkout", "restore", "stash"]);
@@ -103,8 +106,10 @@ function writes(items, place, root) {
       const target = to < 0 ? args.at(-1) : args[to].includes("=") ? args[to].split("=")[1] : args[to + 1];
       return inside(target ?? "");
     }
+    if (name === "dd") return args.some((a) => a.startsWith("of=") && inside(a.slice(3)));
+    if (OUTPUT[name]) return args.some((a, n) => OUTPUT[name].test(args[n - 1]) && inside(a));
     if (!WRITERS.has(name) && !args.some((a) => IN_PLACE[name]?.test(a))) return false;
-    return fed || args.some((a) => inside(a, true));
+    return fed || args.some((a) => inside(a, !CREATES.has(name)));
   };
   const run = ({ words, input }, fed) => {
     let k = 0;
