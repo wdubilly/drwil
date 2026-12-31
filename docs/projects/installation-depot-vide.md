@@ -164,7 +164,7 @@ un audit lui-même ; ni `init`, ni `drwil guarantees`, ni la recette de cadrage 
 - Dire, après la première installation, comment créer la branche principale : `init` ne le dit aujourd'hui qu'à la relance.
 - Afficher l'avertissement dans `drwil verify --agent`, ou montrer tous les avertissements dans la sortie d'une passe (`QUA-126`).
 - Les étapes de contrôle rejouées (`docs/projects/menage-des-etapes-et-de-l-index.md`), les attestations et le relecteur
-  (`docs/projects/attestations-et-relecteur.md`), le regroupement des hooks (`docs/projects/hooks-livres-regroupes.md`).
+  (`docs/projects/journal.md`), le regroupement des hooks (`docs/projects/hooks-livres-regroupes.md`).
 
 ## 3. Contraintes
 
