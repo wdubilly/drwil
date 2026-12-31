@@ -24,17 +24,20 @@ const detail = (check, dir, lang = "fr") => point(checksPoints([check], lang, di
 
 test("QUA-318 forme groupée : vitest, jest, npm test, fichiers gardés ; rien hors d'un filtre par ID", () => {
   const nu = racine({ test: "vitest run" });
-  for (const [run, ligne] of [
-    ['npx vitest run -t "APP-001"', "--runner vitest APP-001"],
-    ["npx jest --testNamePattern=APP-002 src/a.test.ts", "--runner jest APP-002 src/a.test.ts"],
-    ["npm test -- -t 'APP-003'", "--runner vitest APP-003"],
-    ["npm run test -- --testNamePattern APP-004", "--runner vitest APP-004"],
-  ])
-    for (const [lang, mot] of [
+  const donne = (run, ligne) =>
+    [
       ["fr", "poser"],
       ["en", "set"],
-    ])
-      assert.ok(detail({ id: "x", run }, nu, lang).includes(`${mot} \`"run": "node .githooks/contract-tests.mjs ${ligne}"\``), run);
+    ].every(([lang, mot]) => detail({ id: "x", run }, nu, lang).includes(`${mot} \`"run": "node .githooks/contract-tests.mjs ${ligne}"\``));
+  assert.ok(donne('npx vitest run -t "APP-001"', "--runner vitest APP-001"));
+  assert.ok(donne("npx jest --testNamePattern=APP-002 src/a.test.ts", "--runner jest APP-002 src/a.test.ts"));
+  assert.ok(donne("npm test -- -t 'APP-003'", "--runner vitest APP-003"));
+  assert.ok(donne("npm run test -- --testNamePattern APP-004", "--runner vitest APP-004"));
+  assert.match(
+    detail({ id: "x", run: "npm test -- -t 'APP-003' 'src/a.test.ts'" }, nu),
+    /à la main/,
+    "npm test et un fichier : sans ligne",
+  );
   for (const run of [
     "npx vitest run",
     "pytest -k APP_001",
