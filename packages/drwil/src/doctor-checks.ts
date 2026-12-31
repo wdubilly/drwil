@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { fill, type MessageLang } from "./i18n.js";
 import type { DiagnosisPoint } from "./doctor.js";
 import { groupedLine, hasGroupedTool, testScriptOf } from "./doctor-fix.js";
+import { type Sources, sourcesOf } from "./doctor-test-names.js";
 import { kitCheck, kitPathsOf, projectFiles } from "./guarantees-e2e-tools.js";
 import { templatesDir } from "./render.js";
 
@@ -13,7 +14,7 @@ const TEXTS = {
     ungroupedDetail:
       '`{0}` relance le lanceur de tests pour son seul contrat : poser `"run": "{1}"` (un lancement par passe pour tous les contrats)',
     ungroupedManual:
-      "`{0}` relance le lanceur de tests pour son seul contrat : le regrouper à la main avec `.githooks/contract-tests.mjs`, en gardant le reste de sa commande (commande enchaînée, option, variable, filtre, argument, sous-dossier) ; aucune ligne proposée, elle pourrait en faire perdre une partie",
+      "`{0}` relance le lanceur de tests pour son seul contrat : le regrouper à la main avec `.githooks/contract-tests.mjs`, en gardant le reste de sa commande (commande enchaînée, option, variable, filtre, argument, sous-dossier) et en faisant commencer par l'ID le nom de chacun de ses tests, seuls jugés une fois groupés ; aucune ligne proposée, elle pourrait en faire perdre une partie",
     noGroupedTool:
       "`.githooks/contract-tests.mjs` absent, rien ne peut encore les grouper : mettre d'abord le kit à jour, `npx drwil init`",
     unfingerprinted: "Contrôles confiés à la CI sans paths",
@@ -34,7 +35,7 @@ const TEXTS = {
     ungroupedDetail:
       '`{0}` relaunches the test runner for its single contract: set `"run": "{1}"` (one launch per pass for every contract)',
     ungroupedManual:
-      "`{0}` relaunches the test runner for its single contract: group it by hand with `.githooks/contract-tests.mjs`, keeping the rest of its command (chained command, option, variable, filter, argument, subfolder); no line proposed, it could lose part of it",
+      "`{0}` relaunches the test runner for its single contract: group it by hand with `.githooks/contract-tests.mjs`, keeping the rest of its command (chained command, option, variable, filter, argument, subfolder) and starting the name of each of its tests with the ID, the only ones judged once grouped; no line proposed, it could lose part of it",
     noGroupedTool: "`.githooks/contract-tests.mjs` missing, nothing can group them yet: update the kit first, `npx drwil init`",
     unfingerprinted: "Checks left to CI without paths",
     unfingerprintedDetail:
@@ -51,7 +52,7 @@ const TEXTS = {
   },
 };
 
-type Check = { id?: unknown; run?: unknown; cwd?: unknown; runAt?: unknown; paths?: unknown };
+export type Check = { id?: unknown; run?: unknown; cwd?: unknown; runAt?: unknown; paths?: unknown };
 
 // The ID after `-t` or `--testNamePattern`, quoted or not; the runner named in the command, if any.
 const FILTER = /(?:^|\s)(?:-t|--testNamePattern)(?:\s+|=)["']?([A-Z][A-Z0-9]*-\d+)\b/;
@@ -61,13 +62,18 @@ const NPM_TEST = /\bnpm\s+(?:run\s+)?test\b/;
 /** A contract check that relaunches the runner for its single ID (`vitest|jest|npm test … -t "<ID>"`). */
 const ungroupedRun = (run: string) => FILTER.test(run) && (RUNNER.test(run) || NPM_TEST.test(run));
 
-/** What to say of an ungrouped check: a line only when `--fix` would write that same line, so that nothing is lost (QUA-318). */
-function ungroupedDetail(c: Check, T: (typeof TEXTS)["fr"], root?: string): string {
-  const line = root ? groupedLine(c, root, testScriptOf(root)) : null;
-  return line ? fill(T.ungroupedDetail, named(c), line) : fill(T.ungroupedManual, named(c));
-}
+export const named = (c: Check) => (typeof c.id === "string" ? c.id : String(c.run));
 
-const named = (c: Check) => (typeof c.id === "string" ? c.id : String(c.run));
+/** The declared checks still ungrouped, each with the line `--fix` would write, `null` when it could lose something (QUA-318). */
+export function ungroupedChecks(
+  checks: unknown,
+  root?: string,
+  sources = root ? sourcesOf(root) : undefined,
+): { check: Check; line: string | null }[] {
+  return (Array.isArray(checks) ? checks : [])
+    .filter((c): c is Check => !!c && typeof c === "object" && typeof c.run === "string" && ungroupedRun(c.run))
+    .map((check) => ({ check, line: root ? groupedLine(check, root, testScriptOf(root), sources) : null }));
+}
 
 /**
  * Points `contract-checks`, `ci-paths` and `kit-paths` (a kit check still on `["**"]`, QUA-303), each a warning only when it finds something; none otherwise. Only a check left to
@@ -75,10 +81,12 @@ const named = (c: Check) => (typeof c.id === "string" ? c.id : String(c.run));
  * With `root`, a kit check is not named when nothing delimits under it (`kitPaths` gives `["**"]` back): no advice to follow.
  * Without `root`, no grouped line can be proved safe: none is given.
  */
-export function checksPoints(checks: unknown, lang: MessageLang, root?: string): DiagnosisPoint[] {
+export function checksPoints(checks: unknown, lang: MessageLang, root?: string, sources?: Sources): DiagnosisPoint[] {
   const T = TEXTS[lang];
   const list: Check[] = Array.isArray(checks) ? checks.filter((c) => c && typeof c === "object") : [];
-  const ungrouped = list.filter((c) => typeof c.run === "string" && ungroupedRun(c.run)).map((c) => ungroupedDetail(c, T, root));
+  const ungrouped = ungroupedChecks(checks, root, sources).map(({ check, line }) =>
+    line ? fill(T.ungroupedDetail, named(check), line) : fill(T.ungroupedManual, named(check)),
+  );
   if (ungrouped.length && root && !hasGroupedTool(root)) ungrouped.push(T.noGroupedTool);
   const blind = list
     .filter((c) => Array.isArray(c.runAt) && c.runAt.join() === "ci" && !(Array.isArray(c.paths) && c.paths.length))

@@ -126,9 +126,12 @@ agent's.
    the command that hardens it, and `drwil verify` fails on a non-blocking `scopeGate` once the mandatory guarantees
    are enforced. Without writing anything, it also warns about **contract checks not grouped** (a `vitest`, `jest` or
    `npm test` command filtered by an ID, shown with its grouped form of step 5 only when that line keeps everything the
-   command does; otherwise, no line: group it by hand, keeping the rest of the command), **checks left to the CI without
-   `paths`** (`runAt: ["ci"]` alone, shown with `"paths": ["**"]`, step 4) and a coverage pair that runs the tests twice;
-   `npx drwil doctor --fix` writes the safe forms into `.drwil/ia-first.json`, the others stay reported.
+   command does; otherwise, no line: group it by hand, keeping the rest of the command, and start the name of each of
+   its tests with the ID, the only ones judged once grouped), the **human attestations that grouping would drop** (the
+   contracts to attest again afterwards), **checks left to the CI without `paths`** (`runAt: ["ci"]` alone: set its
+   `paths`, step 4) and a coverage pair that runs the tests twice. `npx drwil doctor --fix` writes the safe forms into
+   `.drwil/ia-first.json` (the missing `paths` are the ones the kit computes), then names the contracts whose attestation
+   its rewrites dropped: a human attests them again, `doctor` never writes one. The others stay reported.
 
 ## Human attestation in the conversation
 

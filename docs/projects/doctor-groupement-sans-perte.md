@@ -74,6 +74,12 @@ ajoutés au cadrage : `packages/drwil/src/doctor-test-names.ts` (la lecture des 
   […] n'est jamais réécrite et reste signalée avec sa ligne » — raison : cette ligne peut retirer une partie de la
   commande ; elle n'est plus donnée que si elle garde tout, et `doctor` comme `--fix` disent les attestations concernées
   (validé par le demandeur le 2026-11-29)
+- `QUA-318` — ancien critère : `--fix` n'exigeait que le lanceur, ses fichiers présents, un filtre sur un seul ID et la
+  racine — raison : il refuse aussi une commande de plusieurs lignes, un `pretest` ou un `posttest`, et un fichier de
+  tests illisible ou qui porte l'ID ailleurs qu'en tête d'un nom de test, formes qui perdaient une partie du contrôle
+  (validé par la preuve et le relecteur)
+- `QUA-318` — ancien critère : un contrôle confié à la CI sans `paths` reçoit `"paths": ["**"]` — raison : texte en retard
+  sur QUA-303, le code pose déjà les chemins que le kit calcule ; code inchangé (validé par la preuve et le relecteur)
 
 ## 2. Hors périmètre
 

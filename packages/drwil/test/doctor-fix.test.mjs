@@ -1,7 +1,7 @@
 // `drwil doctor --fix` : la déclaration réécrite seulement quand la forme est sûre et déterministe (QUA-318, QUA-303).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -52,6 +52,53 @@ test("QUA-318 forme sûre : le lanceur seul, ses fichiers existants et un filtre
     ["pytest -k APP_001"],
   ])
     assert.equal(g(run, script), null, run);
+});
+
+test("QUA-318 forme sûre : refusée quand un fichier de tests lu porte l'ID ailleurs qu'en tête d'un nom de test, ou n'est pas lisible", () => {
+  const LIGNE = "node .githooks/contract-tests.mjs --runner vitest APP-001";
+  const juge = (fichiers, run = 'npx vitest run -t "APP-001"') => {
+    const dir = mkdtempSync(join(tmpdir(), "drwil-doctor-noms-"));
+    for (const [f, texte] of Object.entries(fichiers)) ecrire(dir, f, texte);
+    return safeGrouped(run, dir, undefined);
+  };
+  for (const texte of [
+    'test("APP-001 cas", () => {});',
+    "it.only(\n  'APP-001 : cas', () => {});",
+    'describe("APP-001", () => { test("cas", () => {}); });',
+    'test("autre", () => {});',
+  ])
+    assert.equal(juge({ "src/a.test.ts": texte }), LIGNE, texte);
+  for (const texte of [
+    'test("cas de APP-001", () => {});',
+    'test("cas app-001", () => {});',
+    'test("APP-0011 cas", () => {});',
+    'test("APP-001-bis", () => {});',
+    'const ID = "APP-001"; test("cas " + ID, () => {});',
+    "test(`APP-001$" + "{n}`, () => {});",
+    'test("APP-001" + suite, () => {});',
+    'test.each(["APP-001"])("cas %s", () => {});',
+    '// APP-001\ntest("APP-001 cas", () => {});',
+  ])
+    assert.equal(juge({ "src/a.test.ts": texte }), null, texte);
+  const dedans = 'test("cas de APP-001", () => {});';
+  const tete = 'test("APP-001 cas", () => {});';
+  // Toute la suite : aussi un test que son nom de fichier n'annonce pas ; ni les dépendances, ni un code qui cite la règle.
+  for (const f of ["tests/a.ts", "src/__tests__/a.js", ".cache/a.spec.mts"]) assert.equal(juge({ [f]: dedans }), null, f);
+  assert.equal(juge({ "node_modules/x/a.test.js": dedans, "src/a.ts": "// APP-001 : 3 test(s)\nif (/x/.test(y)) z();" }), LIGNE);
+  // Fichiers nommés : eux seuls, et ceux que le lanceur prend avec eux.
+  const nomme = 'npx vitest run src/a.test.ts -t "APP-001"';
+  assert.equal(juge({ "src/a.test.ts": tete, "src/b.test.ts": dedans }, nomme), `${LIGNE} src/a.test.ts`);
+  assert.equal(juge({ "src/a.test.ts": tete, "web/src/a.test.ts": dedans }, nomme), null);
+  const jest = 'npx jest src/a.test.ts -t "APP-001"';
+  assert.equal(juge({ "src/a.test.ts": tete, "web/src/a.test.ts": tete }, jest), null, "Jest prend les deux, la forme groupée un seul");
+  assert.equal(juge({ "src/a.test.ts": tete }, jest), "node .githooks/contract-tests.mjs --runner jest APP-001 src/a.test.ts");
+  // Illisible : un lien vers un dossier au nom de test, un texte qui n'est pas en UTF-8.
+  const dir = mkdtempSync(join(tmpdir(), "drwil-doctor-noms-"));
+  ecrire(dir, "src/a.test.ts", tete);
+  symlinkSync(join(dir, "src"), join(dir, "b.test.ts"), "junction");
+  assert.equal(safeGrouped('npx vitest run -t "APP-001"', dir, undefined), null);
+  assert.equal(safeGrouped('npx vitest run -t "APP-001"', join(dir, "absent"), undefined), null);
+  assert.equal(juge({ "src/a.test.ts": Buffer.from(dedans, "utf16le") }), null);
 });
 
 test("QUA-318 fixChecks : contrôles groupés et paths posés, le reste intact ; rien sans le module livré", () => {
