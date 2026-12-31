@@ -2339,8 +2339,9 @@ test("QUA-174 : l'empreinte des critères ignore la preuve citée et la mise en 
   assert.match(base, /^sha256:[0-9a-f]{16}$/);
   const lie = CRITERES()
     .replace("deux lignes — contrat à créer", "deux lignes — `QUA-172`")
-    .replace("`QUA-001` (contrat modifié)", "`QUA-002`");
+    .replace("`QUA-001` (contrat modifié)", "`QUA-002` (contrat modifié)");
   assert.equal(criteriaFingerprint(lie), base, "un lien de preuve écrit ensuite ne change pas l'empreinte");
+  assert.notEqual(criteriaFingerprint(lie.replace(" (contrat modifié)", "")), base, "les mots qui suivent la preuve comptent");
   assert.equal(criteriaFingerprint(CRITERES().replace("Un critère sur\n  deux lignes", "Un  critère sur deux lignes")), base);
   assert.equal(criteriaFingerprint(CRITERES().replace("deux lignes", "trois lignes")) === base, false);
   assert.equal(criteriaFingerprint(CRITERES().replace("— contrat à créer", "— contract to create")), base);
@@ -2387,6 +2388,68 @@ test("QUA-174 : la place de la marque humaine ne change pas l'empreinte, entre l
     sans,
     "une marque citée en code reste du texte, même entre le tiret et la preuve",
   );
+});
+
+const criteres = (...textes) => `## Critères d'acceptation\n\n${textes.map((t) => `- ${t}`).join("\n")}\n\n## Suite\n`;
+
+test("QUA-174 : les mots écrits après la preuve comptent dans l'empreinte ; les marques de preuve seules, non", () => {
+  const lire = (...textes) => criteriaFingerprint(criteres(...textes));
+  const nu = lire("Écriture refusée");
+  for (const preuve of [
+    "`QUA-1`",
+    "`QUA-nouveau-2`",
+    "contrat à créer",
+    "contract to create.",
+    "`QUA-1`, `QUA-2`",
+    "`QUA-1` et `QUA-2` [humain]",
+    "contrat à créer. — `QUA-3`",
+    "[humain] `QUA-1` and `tests-qua-2`",
+  ]) {
+    assert.equal(lire(`Écriture refusée — ${preuve}`), nu, preuve);
+  }
+  const fins = [
+    "`QUA-1`, sauf si le réglage est coupé",
+    "`QUA-1` (hors essai)",
+    "`QUA-1` et `QUA-2` ; sauf en essai",
+    "`QUA-1`\n  sauf en essai",
+  ];
+  // Un nom de code n'est pas un identifiant de contrat ; une première preuve suivie de mots ne cache pas ces mots.
+  fins.push("`Write` compris", "`rm`", "`QUA-1` hors essai — `QUA-2`");
+  const lues = [nu, ...fins.map((fin) => lire(`Écriture refusée — ${fin}`))];
+  assert.equal(new Set(lues).size, lues.length, "chaque fin faite de mots est un autre critère");
+  const exception = lire("Écriture refusée — `QUA-1`, sauf en essai");
+  assert.equal(lire("Écriture refusée — contrat à créer, sauf en essai"), exception);
+  assert.equal(lire("Écriture refusée — `QUA-2`, `QUA-3`, sauf en essai"), exception);
+  assert.equal(lire("Écriture refusée — [humain] `QUA-2`, sauf en essai"), exception);
+  assert.notEqual(lire("Écriture refusée — `QUA-1`, sauf en recette"), exception);
+  // L'identifiant qui est le sujet de la phrase en fait partie.
+  assert.notEqual(lire("Écriture refusée — `QUA-1` reste vrai"), lire("Écriture refusée — `QUA-2` reste vrai"));
+});
+
+test("QUA-174 : une suite collée au critère, ou en retrait après une ligne vide, compte dans l'empreinte ; un autre paragraphe, non", () => {
+  const nu = criteriaFingerprint(criteres("Écriture refusée"));
+  for (const suite of ["\nsauf en essai", "\n\n  Sauf en essai.", "\n* sauf en essai", "\n  toujours\n\n  Sauf en essai."]) {
+    assert.notEqual(criteriaFingerprint(criteres(`Écriture refusée${suite}`)), nu, JSON.stringify(suite));
+  }
+  assert.equal(criteriaFingerprint(criteres("Écriture\nrefusée")), nu, "le retour à la ligne n'est que de la mise en forme");
+  for (const suite of ["\n\nTexte de la section.", "\n### Titre", "\n### Titre\ntexte"]) {
+    assert.equal(criteriaFingerprint(criteres(`Écriture refusée${suite}`)), nu, JSON.stringify(suite));
+  }
+});
+
+test("QUA-174 : une acceptation donnée quand la fin d'un critère n'était pas lue est redemandée ; sans une telle fin, elle tient", () => {
+  const { racine } = depotCriteres();
+  const lancee = criteres("Écriture refusée — `QUA-1`", "Autre [humain] — contrat à créer");
+  // Empreintes calculées par la version précédente, mot pour mot : « Écriture refusée » et « Autre ».
+  const print = `sha256:${createHash("sha256")
+    .update(JSON.stringify(["Écriture refusée", "Autre"]))
+    .digest("hex")
+    .slice(0, 16)}`;
+  mkdirSync(join(racine, ".drwil", "evidence"), { recursive: true });
+  const record = { fingerprint: print, acceptedAt: "2026-12-31T10:00:00.000Z" };
+  writeFileSync(join(racine, ".drwil", "evidence", "acceptance.json"), JSON.stringify({ [FICHE]: record }));
+  assert.equal(acceptanceCheck(racine, FICHE, lancee).kind, "same");
+  assert.equal(acceptanceCheck(racine, FICHE, lancee.replace("`QUA-1`", "`QUA-1`, sauf en essai")).kind, "changed");
 });
 
 test("QUA-174 : une empreinte de l'ancien calcul reste reconnue en repli ; un critère modifié est refusé avec les deux calculs", () => {
@@ -2478,7 +2541,10 @@ test("QUA-175 : mode agent, sans humain : le lancement n'enregistre aucune accep
   // Jamais acceptés : le sondage les montre tous, sans en compter aucun comme acquis.
   const jamais = acceptancePoll(racine);
   assert.equal(jamais.data.known, null);
-  assert.match(jamais.poll.questions[0].question, /\nCritères de .*\n- Un critère sur deux lignes\n- Autre critère\n\nAccepter/);
+  assert.match(
+    jamais.poll.questions[0].question,
+    /\nCritères de .*\n- Un critère sur deux lignes\n- Autre critère — `QUA-001` \(contrat modifié\)\n\nAccepter/,
+  );
   // Fichier absent ou illisible : aucune acceptation, jamais une erreur.
   writeFileSync(join(racine, ".drwil", "evidence", "acceptance.json"), "pas du json");
   assert.equal(acceptanceCheck(racine, FICHE, "").kind, "none");
@@ -2763,6 +2829,36 @@ test("QUA-175 : seuls les critères nouveaux, modifiés ou retirés depuis l'acc
   assert.match(questions(racine)[0], /\nCritères de .*\n- Troisième retouché\n- Premier `x`\n- Deuxième\n\nAccepter/);
 });
 
+test("QUA-386 : le sondage d'acceptation (QUA-175) et le terminal montrent la fin de chaque critère, mots écrits après la preuve compris", async () => {
+  const { racine, git } = depotCriteres({ texte: auxCriteres(["Écriture refusée — `QUA-1`", "Deuxième — `QUA-2`, `QUA-3`"]) });
+  assert.equal(start(racine, FICHE, { human: true }).code, 0);
+  const montre = (...textes) => {
+    writeFileSync(join(racine, FICHE), auxCriteres(textes));
+    return questions(racine)[0];
+  };
+  const exception = "Écriture refusée — `QUA-1`, sauf si le réglage est coupé";
+  const ajoutee = montre(exception, "Deuxième — `QUA-4`");
+  assert.match(ajoutee, /: 1 critère\(s\)/, "une preuve changée ne redemande rien");
+  assert.ok(ajoutee.includes(`\n- ${exception}\n`), ajoutee);
+  assert.match(ajoutee, /leur ancien texte :\n- Écriture refusée\n/);
+  assert.ok(acceptFromPoll(racine, acceptancePoll(racine).data));
+  git("add", FICHE);
+  git("commit", "-qm", "exception acceptée");
+  // Acceptée, l'exception est comptée, sa preuve libre ; la changer ou la retirer redemande l'accord.
+  assert.match(montre(exception.replace("QUA-1", "QUA-5"), "Deuxième", "Troisième"), /: 2 critère\(s\)[\s\S]*\n- Troisième\n/);
+  assert.match(montre(exception.replace("coupé", "absent"), "Deuxième"), /\n- .*absent\n[\s\S]*ancien texte :\n- .*coupé\n/);
+  assert.match(montre("Écriture refusée — `QUA-1`", "Deuxième"), /\n- Écriture refusée\n[\s\S]*ancien texte :\n- .*coupé\n/);
+  for (const [critere, lu] of [
+    ["Refuse la commande `rm`", "Refuse la commande `rm`"],
+    ["Refuse tout — `Write` compris", "Refuse tout — `Write` compris"],
+    ["Refuse\ntout\n\n  Sauf en essai — `QUA-1`", "Refuse tout Sauf en essai"],
+  ]) {
+    assert.ok(montre(critere).includes(`\n- ${lu}\n`), questions(racine)[0]);
+    const terminal = await avecTerminal(["non"], () => capturer(() => main(["accept"], racine)));
+    assert.ok(terminal.sortie.includes(`\n- ${lu}`), terminal.sortie);
+  }
+});
+
 test("QUA-386 : un sondage d'acceptation (QUA-175) trop long se découpe, 4 questions au plus, au mot près ; au-delà, la voie du terminal — en anglais aussi", () => {
   for (const [lang, partie, refus] of [
     [
@@ -2782,7 +2878,7 @@ test("QUA-386 : un sondage d'acceptation (QUA-175) trop long se découpe, 4 ques
     d.git("commit", "-qm", "scripts");
     assert.equal(start(racine, FICHE, { human: true }).code, 0);
     scripts(d, "z");
-    const textes = Array.from({ length: 10 }, (_, i) => `Critère ${i} ${"mot ".repeat(60)}fin ${i}`);
+    const textes = Array.from({ length: 10 }, (_, i) => `Critère ${i} ${"mot ".repeat(57)}fin ${i}`);
     writeFileSync(join(racine, FICHE), auxCriteres(textes, PUCE_HUMAINE));
     const posees = questions(racine);
     assert.equal(posees.length, 2, posees.map((q) => q.length).join());

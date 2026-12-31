@@ -3,45 +3,67 @@
 // a weakening aside (QUA-384). Its messages are here too.
 import { createHash } from "node:crypto";
 import { git } from "./scope-gate-merge.mjs";
-import { declaredBullets } from "./weakening-bullets.mjs";
+import { continuesBullet, declaredBullets } from "./weakening-bullets.mjs";
 
 const HEADING = /^##\s*(\d+\.\s*)?(Critères d'acceptation|Acceptance criteria)\b/i;
-// What follows a criterion's text: its proof (a contract ID, or the contract to create), written as the work
-// goes on without the criterion changing.
-const PROOF_TAIL = /\s+[—–]\s+(?:contrat à créer|contract to create|`[A-Za-z][\w.:-]*`).*$/;
+// A criterion's proof (contract IDs, or the contract to create) is written as the work goes on without the criterion changing. An
+// ID ends with a number: any other quoted code is a word of the sentence.
+const PROOF = "(?:contrat à créer|contract to create|`[A-Za-z][\\w.:-]*-\\d+`)";
+const AND = "[\\s,;./+—–]*(?:\\b(?:et|and)\\s+)?";
+// Left out only when nothing but proofs follows the dash: a word there may be an exception, which the human must see.
+const PROOF_TAIL = new RegExp(`\\s+[—–]\\s+${PROOF}(?:${AND}(?:${PROOF}|\\[[Hh][Uu][Mm][Aa][Ii]?[Nn]\\]))*[\\s.;]*$`);
+// The proof set apart by punctuation before such words: they count, the ID does not.
+const PROOF_BEFORE_WORDS = new RegExp(`(\\s[—–])\\s+${PROOF}(?:${AND}${PROOF})*(?=\\s*[,;:.(—–]\\s*[^\`\\s])`);
 // QUA-174 : la classification ne change pas le sens ; une marque citée en code reste du texte.
 const HUMAN_MARK = /(`+).*?\1|\[(?:humain|human)\]/gi;
 
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
-/**
- * The criteria of `text` as the fingerprint reads them: one line each, proofs and human marks left out.
- * QUA-174 : avant la 0.11.2, la preuve était retirée avant la marque ; une marque entre le tiret et la preuve laissait la preuve
- * dans le texte. Ce calcul (`legacy`) reste relu en repli pour un chantier accepté avant la mise à jour.
- */
-export function criteriaTexts(text, legacy = false) {
+/** The criteria of `text` as written, one line each. */
+function criteriaItems(text) {
   const items = [];
   let inside = false;
   let open = false;
+  let gap = false;
   for (const line of text.split(/\r?\n/)) {
+    const blank = !line.trim();
+    const item = inside ? /^\s*-\s+(.+)$/.exec(line) : null;
     if (/^##\s/.test(line)) {
       inside = HEADING.test(line);
       open = false;
-      continue;
+    } else if (item) {
+      items.push(item[1]);
+      open = true;
+    } else if (open && !blank) {
+      open = continuesBullet(line, gap);
+      if (open) items[items.length - 1] += ` ${line}`;
     }
-    const item = inside ? /^\s*-\s+(.+)$/.exec(line) : null;
-    if (item) items.push(item[1]);
-    else if (open && /^\s+\S/.test(line)) items[items.length - 1] += ` ${line.trim()}`;
-    open = Boolean(item) || (open && /^\s+\S/.test(line));
+    gap = blank;
   }
-  const unmark = (i) => i.replace(HUMAN_MARK, (m) => (m.startsWith("`") ? m : ""));
-  return items.map((i) => (legacy ? unmark(i.replace(PROOF_TAIL, "")) : unmark(i).replace(PROOF_TAIL, "")).replace(/\s+/g, " ").trim());
+  return items;
 }
 
-/** `sha256:<16 hex>` of the criteria of `text`, or null without any. */
+const flat = (text) => text.replace(/\s+/g, " ").trim();
+const unmark = (text) => text.replace(HUMAN_MARK, (m) => (m.startsWith("`") ? m : ""));
+
+/**
+ * The criteria of `text`: `raw`, as written; `shown`, its human marks and a tail made of proofs alone left out, never a word (QUA-386);
+ * `key`, what is compared (QUA-174): `shown`, less the proof set apart before other words.
+ */
+export const criteria = (text) =>
+  criteriaItems(text).map((raw) => {
+    const shown = flat(flat(unmark(raw)).replace(PROOF_TAIL, ""));
+    return { raw: flat(raw), shown, key: shown.replace(PROOF_BEFORE_WORDS, "$1") };
+  });
+
+/**
+ * `sha256:<16 hex>` of the criteria of `text`, or null without any.
+ * QUA-174 : avant la 0.11.2, la preuve était retirée avant la marque ; une marque entre le tiret et la preuve laissait la preuve
+ * dans le texte. Ce calcul (`legacy`) reste relu en repli pour un chantier accepté avant la mise à jour.
+ */
 export function criteriaFingerprint(text, legacy = false) {
-  const criteria = criteriaTexts(text, legacy);
-  return criteria.length ? `sha256:${sha256(JSON.stringify(criteria)).slice(0, 16)}` : null;
+  const keys = legacy ? criteriaItems(text).map((i) => flat(unmark(i.replace(PROOF_TAIL, "")))) : criteria(text).map((c) => c.key);
+  return keys.length ? `sha256:${sha256(JSON.stringify(keys)).slice(0, 16)}` : null;
 }
 
 /** The bullets of `text` that say the human's yes, `{ token, text, print }`: any byte of the text changed changes the print. */

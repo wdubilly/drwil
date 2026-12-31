@@ -3,7 +3,7 @@
 // when one would be too long for the tool (QUA-386), at the exact text, never truncated.
 import { POLL_MAX, POLL_QUESTIONS } from "./poll-size.mjs";
 import { git } from "./scope-gate-merge.mjs";
-import { criteriaFingerprint, criteriaTexts } from "./state-acceptance-bullets.mjs";
+import { criteria, criteriaFingerprint } from "./state-acceptance-bullets.mjs";
 
 /**
  * The criteria the human accepted, read in the version of the brief that has the recorded `fingerprint`: the acceptance keeps no text,
@@ -13,19 +13,20 @@ function acceptedCriteria(root, brief, fingerprint) {
   const revisions = (git(root, ["log", "--format=%H", "--", brief]) ?? "").split("\n").filter(Boolean);
   for (const rev of revisions) {
     const text = git(root, ["show", `${rev}:${brief}`]) ?? "";
-    if ([false, true].some((legacy) => criteriaFingerprint(text, legacy) === fingerprint)) return criteriaTexts(text);
+    if ([false, true].some((legacy) => criteriaFingerprint(text, legacy) === fingerprint)) return criteria(text);
   }
   return null;
 }
 
 /** The criteria as blocks `{ head, text }`; all of them unless the accepted ones are known and what changed can be shown. */
 function criteriaBlocks(root, { brief, text, bullets, check }, T) {
-  const now = criteriaTexts(text);
+  const now = criteria(text);
   const same = check.kind === "same";
   const known = same ? now : check.record && acceptedCriteria(root, brief, check.record.fingerprint);
-  const fresh = now.filter((c) => !known?.includes(c));
-  const gone = (known ?? []).filter((c) => !now.includes(c));
-  const section = (head, texts) => texts.map((c) => ({ head, text: `- ${c}` }));
+  const missing = (from, all) => from.filter((c) => !all.some((other) => other.key === c.key));
+  const fresh = missing(now, known || []);
+  const gone = missing(known || [], now);
+  const section = (head, list) => list.map((c) => ({ head, text: `- ${c.shown}` }));
   // Nothing new nor removed: accepted again as a whole, or their order alone changed.
   if (!known || (!fresh.length && !gone.length && !(same && bullets.length))) return section(T.show(brief), now);
   const kept = { head: T.kept(now.length - fresh.length, String(check.record.acceptedAt).slice(0, 10)) };

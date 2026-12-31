@@ -131,6 +131,13 @@ release renames this section to its version.
   to four questions, and nothing is recorded unless you accept them all. A poll
   that cannot be cut (attestation, transition, verdict, release) is refused with
   the terminal's command; a release with a long changelog is one of them.
+- Words written after a criterion's proof ("Writes are refused — `CTR-012`,
+  except in trial mode") were neither shown by the `drwil-accept` poll nor
+  compared with what you had accepted. They now are, as is text stuck under a
+  criterion or a bullet, or indented after a blank line. Filling in or changing
+  a contract ID still asks nothing. After the update, a workstream already
+  accepted with such an ending, or with a proof that does not end with a number
+  (`lint`), asks for your acceptance once more before its closing.
 - The shell guard no longer takes the JavaScript spread `...env` for a secrets
   file: it asked for your yes for nothing, and the agent waited. A real `.env`
   file still asks.

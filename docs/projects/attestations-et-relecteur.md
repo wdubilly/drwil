@@ -225,6 +225,17 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `.claude/hooks/limit-poll.mjs` — refuse une question trop longue et le dit (validé par la preuve et le relecteur)
 - `.githooks/state-acceptance-poll.mjs` (si présent) — fichier neuf, découpe de `.githooks/state-acceptance.mjs` : ce que le sondage montre
   (validé par la preuve et le relecteur)
+- `QUA-174` — ancien critère : tout ce qui suit la preuve d'un critère est exclu de l'empreinte — raison : une exception écrite après la preuve
+  n'était ni montrée ni comptée ; des mots à cet endroit, ou à la suite du critère, comptent désormais, la preuve seule reste exclue ; une
+  acceptation donnée sur une telle fin est redemandée (validé par la preuve et le relecteur)
+- `.githooks/state-acceptance-bullets.mjs` (si présent) — lit chaque critère jusqu'à sa vraie fin, même correction (validé par la preuve et le
+  relecteur)
+- `.githooks/state-acceptance.mjs` — le terminal montre chaque critère tel qu'il est écrit, preuve comprise (validé par la preuve et le
+  relecteur)
+- `.githooks/weakening-bullets.mjs` — le texte d'une puce, montré et accepté, va jusqu'à sa vraie fin ; qui dit oui se lit comme avant (validé
+  par la preuve et le relecteur)
+- `.githooks/state.test.mjs` — cas ajoutés sur la fin des critères, aucun retiré ; trois attendus corrigés : deux admettaient la perte de
+  « (contrat modifié) », le troisième raccourcit ses textes, que ces mots allongent (validé par la preuve et le relecteur)
 - `.githooks/poll-size.mjs` (si présent) — fichier neuf : la longueur qu'une question ne dépasse pas (validé par la preuve et le relecteur)
 - `docs/ia-first/6-limits-and-tool-compatibility.md` — correction avant clôture : la longueur d'un sondage sous Claude Code et sous Copilot
   CLI (validé par la preuve et le relecteur)
@@ -394,7 +405,13 @@ Aucun.
   d'acceptation, elle y reste un seul message (MAJOR).
 - **Couverture remesurée** : 100 % des lignes et des branches sur les modules de l'affaiblissement, de l'acceptation, du suivi de PR et des
   attestations de release, ainsi que sur `.claude/hooks/attestation-guard.mjs` et `.claude/hooks/attestation-shell.mjs`.
-- **Critères** : un critère ajouté (`QUA-348`) et un corrigé (`QUA-379`) après le lancement ; la clôture demandera de les accepter de nouveau.
+- **Critères et puces** : acceptés par le demandeur le 2026-12-31, par le sondage `drwil-accept` en deux questions : la nouvelle forme a donc
+  été posée en réel.
+- **Fin des critères** (`QUA-174`, `QUA-386`, défaut trouvé par le relecteur) : ce qui suivait la preuve d'un critère n'était ni montré ni
+  compté. Corrigé, avec le même défaut pour une suite collée ou écrite après une ligne vide, critères et puces, et au terminal, qui ôtait le
+  dernier nom de code. L'acceptation ci-dessus reste reconnue, celles des trois fiches en file aussi. Limites : l'identifiant suivi d'une
+  ponctuation puis de mots peut changer sans nouvel accord ; la preuve de clôture et la feuille de recette ôtent encore ce nom de code
+  (`.githooks/briefs-criteria.mjs`, hors cadre).
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [humain] accepter critères et puces par le sondage `drwil-accept`, ses 2 questions dans un seul appel ; puis [IA] le relecteur sur le diff exact, le lot marqué
-  fait, VERIFY et la clôture, qui retire aussi l'intention et sa ligne d'index.
+- **Prochaine étape** : [IA] le relecteur sur le diff exact, le lot marqué fait, VERIFY et la clôture, qui retire aussi l'intention et sa
+  ligne d'index.

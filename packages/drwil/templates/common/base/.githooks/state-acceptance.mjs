@@ -10,7 +10,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { acceptanceCriteria, config } from "./briefs.mjs";
-import { ACCEPTANCE_TEXTS, committedPrints, criteriaFingerprint } from "./state-acceptance-bullets.mjs";
+import { ACCEPTANCE_TEXTS, committedPrints, criteria, criteriaFingerprint } from "./state-acceptance-bullets.mjs";
 import { acceptanceQuestions } from "./state-acceptance-poll.mjs";
 import { readState } from "./state-validate.mjs";
 import { bulletsToAccept } from "./weakening-accord-except.mjs";
@@ -86,13 +86,12 @@ function activeCriteria(root, T) {
   } catch {
     // brief unreadable: reported as without criteria
   }
-  const labels = acceptanceCriteria(text);
-  if (!labels.length) return { message: T.noCriteria(brief) };
+  if (!acceptanceCriteria(text).length) return { message: T.noCriteria(brief) };
   return {
     brief,
     text,
     print: criteriaFingerprint(text),
-    shown: [T.show(brief), ...labels.map((c) => `- ${c.text}`)],
+    shown: [T.show(brief), ...criteria(text).map((c) => `- ${c.raw}`)],
   };
 }
 

@@ -290,6 +290,20 @@ test("QUA-365 : une puce « validée par la preuve et le relecteur » ne vaut qu
   assert.match(unprovenClaims(racine, fiche(puces)).join(), /hors de l'index/, "une modification non indexée n'a été lue par personne");
 });
 
+test("QUA-384 : le texte d'une puce va jusqu'à sa vraie fin, sans que cette fin dise le oui de personne", () => {
+  const lire = (suite) => declaredBullets(`## Contrats modifiés\n\n- \`a\` — raison${suite}\n\nautre\n\n- \`b\` — fin\n`);
+  for (const suite of ["\nsauf en essai", "\n  toujours\n\n  Sauf en essai.", "\n\n  Sauf en essai.\nsuite collée"]) {
+    const [puce, autre] = lire(suite);
+    assert.equal(puce.text, `- \`a\` — raison${suite}`);
+    assert.equal(autre.text, "- `b` — fin");
+  }
+  assert.equal(lire("\n- sans élément\n  suite")[0].text, "- `a` — raison");
+  assert.equal(lire("\n  (validé le 2026-12-31)")[0].by, "human");
+  for (const suite of ["\n(validé le 2026-12-31)", "\n\n  (validé le 2026-12-31)", "\ncollé\n  (validé le 2026-12-31)"]) {
+    assert.equal(lire(suite)[0].by, null, "un oui lu plus loin ouvrirait ce que la CI refusait");
+  }
+});
+
 test("QUA-365 : les puces se lisent dans les deux langues ; sans mention, elles ne disent le oui de personne", () => {
   const lire = (texte) => declaredBullets(`## 3. Modified contracts\n\n- \`a\` — ${texte}\n\nautre\n`)[0].by;
   assert.equal(lire("x (approved by the requester on 2026-12-30)"), "human");
