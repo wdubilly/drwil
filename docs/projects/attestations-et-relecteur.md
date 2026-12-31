@@ -11,6 +11,7 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/hooks/attestation-shell.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/bash-guard.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/scope-reminder.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/accept-poll.mjs
   - packages/drwil/templates/common/tools/claude/.claude/settings.json
   - packages/drwil/templates/common/tools/claude/.claude/agents/drwil-reviewer.md
   - packages/drwil/templates/common/tools/gemini/.gemini/settings.json
@@ -182,6 +183,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `docs/ia-first/6-limits-and-tool-compatibility.md` — le tableau du refus par outil (validé par le demandeur le 2026-12-31)
 - `docs/ia-first/8-conduct-rules.md` — « Accord sans l'humain » suit la règle de la section 4. (validé par le demandeur le 2026-12-31,
   avec la règle du relecteur)
+- `.claude/hooks/accept-poll.mjs` — lot 2 : la raison du refus « changés pendant la question » nomme aussi les puces ; rien d'autre
+  (validé par la preuve et le relecteur)
 - `.githooks/state.test.mjs` — lot 2 : cas ajoutés sur les puces acceptées au lancement et au sondage, aucun retiré (validé par la
   preuve et le relecteur)
 - `QUA-348` — ancien critère : « n'est tenu en réel qu'après un vrai passage sur un projet d'essai de chaque forge, GitHub et GitLab »
