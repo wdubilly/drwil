@@ -267,7 +267,10 @@ test("QUA-378 : la recette livrée finit par une suite ordonnée de fiches prêt
   await quiet(() => init({ lang: "fr", targetDir: dir, tools: "claude", git: false }));
   const recette = plat(read(dir, RECETTE_NEUF));
   assert.match(recette, /\*\*First brief: an application that starts, with its end-to-end test\.\*\*/);
-  assert.match(recette, /`npx drwil guarantees`\. That command waits for this brief/);
+  assert.match(
+    recette,
+    /`npx drwil guarantees` \(`--protect` if the requester agreed[^)]*\)\. That command waits for this brief: run earlier, it writes blocking briefs/,
+  );
   assert.match(recette, /a `scope` whose paths exist or are created by it or a brief before it/);
   assert.match(recette, /`## Scoped briefs` \(`## Fiches cadrées` in French\), one line per brief in building order/);
   assert.match(recette, /`node \.githooks\/check-docs\.mjs` without error/);
