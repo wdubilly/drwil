@@ -107,7 +107,10 @@ read at every request. The full text of each rule is here, read by section
   exact text of that bullet, by starting the workstream on the committed
   brief or by the `drwil-accept` poll (`node .githooks/state.mjs poll
   accept`), which shows and accepts only the bullets that designate a
-  weakening of the branch and are not accepted yet, never one it hides.
+  weakening of the branch, or a contract whose text it changes, and are not
+  accepted yet, never one it hides. A contract that demands less is not named
+  by the check: the reviewer also gets the other accepted bullets, and a
+  change one of them describes exactly is no cause to disagree.
   A bullet added or changed by one byte afterwards counts for nothing until
   the human answers again; a failed reading, a registry or a configuration
   removed is never set aside. The reviewer gets each weakening set aside
@@ -283,8 +286,10 @@ read at every request. The full text of each rule is here, read by section
   `node .githooks/state.mjs poll move <ACTIVITY>`) and the yes to a detour
   or a reopening's fix (`drwil-detour`, `node .githooks/state.mjs poll
   detour`). The agent asks the prepared poll unchanged, with no answer,
-  default or recommendation; only the human's answer writes the gesture;
-  the terminal stays available.
+  default or recommendation, all its questions in one call; only the human's
+  answer writes the gesture; the terminal stays available. A preparation too
+  long for the tool to show fails and names the terminal's command: give it
+  to the human, never shorten or split the poll yourself.
 - **Project language** (`lang` in `.drwil/ia-first.json`): reply, and write
   briefs, intents, journal entries and commit messages, in that language,
   even though the kit's own files are in English. What a visitor reads

@@ -117,6 +117,8 @@ files:
   - .githooks/state-cli-commands.mjs
   - .githooks/state-acceptance.mjs
   - .githooks/state-acceptance-bullets.mjs
+  - .githooks/state-acceptance-poll.mjs
+  - .githooks/poll-size.mjs
   - .githooks/state-polls.mjs
   - .githooks/state-hooks.mjs
   - .githooks/engine-branch.mjs

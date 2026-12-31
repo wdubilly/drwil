@@ -5,12 +5,13 @@
 // the chat, prepared by `node .githooks/state.mjs poll accept` and read by the hook, QUA-175). The record is local, in
 // the evidence folder outside git, like the state: it holds a fingerprint, never the criteria. The start and the poll also
 // record the « Modified contracts » bullets that say the human's yes (QUA-384); the terminal's `accept`, which does not show
-// them, leaves those already accepted as they are. The poll shows, and accepts, only those that count: they designate a weakening the
-// branch has now and their exact text is not accepted yet; one it does not show keeps its state.
+// them, leaves those already accepted as they are. What the poll shows: state-acceptance-poll.mjs; a bullet it does not show keeps
+// its state.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { acceptanceCriteria, config } from "./briefs.mjs";
 import { ACCEPTANCE_TEXTS, committedPrints, criteriaFingerprint } from "./state-acceptance-bullets.mjs";
+import { acceptanceQuestions } from "./state-acceptance-poll.mjs";
 import { readState } from "./state-validate.mjs";
 import { bulletsToAccept } from "./weakening-accord-except.mjs";
 
@@ -95,12 +96,16 @@ function activeCriteria(root, T) {
   };
 }
 
-/** What the poll shows: `activeCriteria` and the `bullets` to accept with them; `message` too when those cannot be known. */
+/**
+ * What the poll shows: `activeCriteria`, the `bullets` to accept with them and the `check` against what was accepted; `message` too
+ * when the bullets cannot be known.
+ */
 function pollContent(root, T) {
   const c = activeCriteria(root, T);
   if (c.message) return c;
   try {
-    return { ...c, bullets: bulletsToAccept(root, c.text, acceptedPrints(root, c.brief)) };
+    const bullets = bulletsToAccept(root, c.text, acceptedPrints(root, c.brief));
+    return { ...c, bullets, check: acceptanceCheck(root, c.brief, c.text) };
   } catch (e) {
     return { message: T.unreadable(e.message) };
   }
@@ -114,26 +119,25 @@ export function acceptancePoll(root) {
   const T = texts(root);
   const c = pollContent(root, T);
   if (c.message) return { code: 1, message: c.message };
-  const bullets = c.bullets.length ? ["", T.bullets, ...c.bullets.map((b) => b.text)] : [];
-  const question = [`drwil-accept ${c.brief}`, ...c.shown, ...bullets, "", bullets.length ? T.askBoth : T.ask].join("\n");
-  const options = T.options.map((o) => ({ ...o }));
-  const poll = { questions: [{ header: "drwil-accept", question, options }] };
-  return { code: 0, message: "", poll, data: { brief: c.brief, fingerprint: c.print, bullets: c.bullets.map((b) => b.print) } };
+  const questions = acceptanceQuestions(root, c, T);
+  if (!questions) return { code: 1, message: T.tooLong };
+  const options = () => T.options.map((o) => ({ ...o }));
+  const poll = { questions: questions.map((question) => ({ header: "drwil-accept", question, options: options() })) };
+  // `known`: the acceptance that what is not repeated rests on.
+  const data = { brief: c.brief, fingerprint: c.print, known: c.check.record?.fingerprint ?? null, bullets: c.bullets.map((b) => b.print) };
+  return { code: 0, message: "", poll, data };
 }
 
 /**
  * Records the acceptance the human gave by answering the poll, called by the hook only (QUA-175): the brief must
- * still be the active one, its criteria and the bullets to accept, read again, those of the poll. Done message, or null
- * (nothing recorded). Bullets accepted before stay accepted.
+ * still be the active one, its criteria, what was accepted before and the bullets to accept, read again, those of the poll.
+ * Done message, or null (nothing recorded). Bullets accepted before stay accepted.
  */
 export function acceptFromPoll(root, data) {
-  const T = texts(root);
-  const c = pollContent(root, T);
-  if (c.message || c.brief !== data?.brief || c.print !== data.fingerprint) return null;
-  const prints = c.bullets.map((b) => b.print);
-  if (JSON.stringify(prints) !== JSON.stringify(data.bullets)) return null;
-  const all = [...acceptedPrints(root, c.brief), ...prints];
-  return T.done(c.brief, recordAcceptance(root, c.brief, new Date(), all).fingerprint, prints.length);
+  const { data: now } = acceptancePoll(root);
+  if (!now || JSON.stringify(now) !== JSON.stringify(data)) return null;
+  const all = [...acceptedPrints(root, now.brief), ...now.bullets];
+  return texts(root).done(now.brief, recordAcceptance(root, now.brief, new Date(), all).fingerprint, now.bullets.length);
 }
 
 /** `accept` command: records the acceptance of the active brief's criteria, from an interactive terminal only. Exit code. */

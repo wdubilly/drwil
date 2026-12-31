@@ -105,9 +105,13 @@ release renames this section to its version.
   cover. Only a « Modified contracts » bullet whose exact text you accepted
   counts, by starting the workstream on the committed brief or by the
   `drwil-accept` poll; a bullet the agent adds or changes afterwards opens
-  nothing. That poll now shows, besides the criteria, only the bullets that
-  accept a weakening present on the branch and not accepted yet. In a detour or
-  a reopened workstream, any weakening still asks for your yes at commit.
+  nothing. That poll now shows, besides the criteria, only the bullets on a
+  weakening or a changed contract of the branch, not accepted yet. The reviewer
+  is also given the bullets you accepted, so that a contract you agreed to
+  soften no longer makes it disagree. In a detour or a reopened workstream, any
+  weakening still asks for your yes at commit.
+- The `drwil-accept` poll no longer repeats the criteria you already accepted: it
+  counts them, and shows those that are new, changed or removed.
 - `pr-watch` no longer waits up to 30 minutes for a scheduled merge the forge
   holds. A green pull request in that case now stops the follow-up with **exit
   code 1** (before: 2, at the time limit) and says why, with the next step:
@@ -122,6 +126,11 @@ release renames this section to its version.
 
 ### Fixed
 
+- Claude Code refuses to show a question over about 2,000 characters: a brief with
+  many criteria could not be accepted from the chat. The poll is now cut into up
+  to four questions, and nothing is recorded unless you accept them all. A poll
+  that cannot be cut (attestation, transition, verdict, release) is refused with
+  the terminal's command; a release with a long changelog is one of them.
 - The shell guard no longer takes the JavaScript spread `...env` for a secrets
   file: it asked for your yes for nothing, and the agent waited. A real `.env`
   file still asks.

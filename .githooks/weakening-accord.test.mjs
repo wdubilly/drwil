@@ -554,6 +554,38 @@ test("QUA-384 : la file garde pour chaque fiche ses puces acceptées au lancemen
   }
 });
 
+test("QUA-383 QUA-384 : le relecteur reçoit aussi les puces acceptées que nul affaiblissement ne désigne, jamais une puce non acceptée", () => {
+  const adoucie = `- \`QUA-1\` — un cas retiré\n  de la règle ${HUMAIN}\n`;
+  const nonAcceptee = `- \`${HOOK}\` — refuse moins ${HUMAIN}\n`;
+  const racine = lance(ACCEPTEE + adoucie);
+  const texte = chantier(ACCEPTEE + adoucie + nonAcceptee);
+  commiter(racine, { ...MOINS, "docs/contracts.md": CONTRATS.replace("strict", "souple"), [CHANTIER]: texte });
+  const d = lancer(racine, "diff");
+  assert.equal(d.code, 0, d.sortie);
+  const [avant, listees] = d.sortie.split("autres puces de la fiche dont l'humain a accepté le texte exact");
+  assert.match(avant, /l'étape de CI prévient/);
+  assert.match(listees, /un changement qui exige moins.*\n {4}- `QUA-1` — un cas retiré\n {6}de la règle \(validé par le demandeur/);
+  assert.doesNotMatch(listees, /l'étape de CI prévient/, "celle d'un affaiblissement mis de côté est déjà donnée avec lui");
+  assert.doesNotMatch(d.sortie, /refuse moins/);
+  // La règle mécanique ne bouge pas : un affaiblissement nommé que nulle puce acceptée ne désigne refuse toujours l'accord.
+  indexer(racine, { [ESSAI]: TEST_MOINS });
+  assert.equal(enregistrer(racine).code, 1);
+  // Lancée avant l'acceptation des puces : rien n'est listé, puis le sondage fait accepter la puce du contrat.
+  for (const [lang, dit] of [
+    ["fr", /autres puces de la fiche dont l'humain a accepté/],
+    ["en", /other bullets of the brief whose exact text the human accepted/],
+  ]) {
+    const ancienne = lance("", { cfg: { ...CFG_VERSION, lang } });
+    commiter(ancienne, { "docs/contracts.md": CONTRATS.replace("strict", "souple"), [CHANTIER]: chantier(adoucie + nonAcceptee) });
+    assert.doesNotMatch(lancer(ancienne, "diff").sortie, dit);
+    assert.ok(accepter(ancienne));
+    const apres = lancer(ancienne, "diff").sortie;
+    assert.match(apres, dit);
+    assert.match(apres, /un cas retiré/);
+    assert.doesNotMatch(apres, /refuse moins/);
+  }
+});
+
 test("QUA-384 : le sondage ne montre que la puce qui manque à l'accord ; ni celle d'un registre retiré, ni celle déjà acceptée au lancement", () => {
   const essai = `- \`${ESSAI}\` — cas doublé ${HUMAIN}\n`;
   const registreRetire = `- \`docs/contracts.md\` — registre ${HUMAIN}\n`;

@@ -9,6 +9,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { fill, runner } from "./acceptance-sheet.mjs";
 import { config } from "./briefs.mjs";
+import { shownPoll } from "./poll-size.mjs";
 import { check, parseArgs, write } from "./release-verdict.mjs";
 
 const TEXTS = {
@@ -92,13 +93,11 @@ export function verdictFromPoll(root, data, { run = runner(root), now = new Date
 
 /** Entry point; `deps` ({ run }) injected by the tests. Prints the poll in JSON; returns the exit code. */
 export function main(args, root, deps = {}) {
-  const r = verdictPoll(root, args, deps);
-  if (r.code !== 0) {
-    console.error(r.code === 2 ? r.message : `✗ ${r.message}`);
-    return r.code;
-  }
-  console.log(JSON.stringify(r.poll, null, 2));
-  return 0;
+  const quoted = args.map((a) => (a.startsWith("--") ? a : JSON.stringify(a)));
+  const r = shownPoll(root, verdictPoll(root, args, deps), ["node .githooks/release-verdict.mjs", ...quoted].join(" "));
+  if (r.code === 0) console.log(r.message);
+  else console.error(r.code === 2 ? r.message : `✗ ${r.message}`);
+  return r.code;
 }
 
 // Root: the parent of the `.githooks/` holding this script, never the current folder.

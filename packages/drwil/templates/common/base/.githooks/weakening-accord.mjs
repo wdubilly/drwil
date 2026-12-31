@@ -139,10 +139,13 @@ function show(root) {
   const { base, tree, digest, files } = diff;
   const found = weakenings(root, base, tree);
   const { weakened, toJudge } = found;
-  const { aside, left } = sort(root, diff, found);
+  const { aside, left, others: accepted } = sort(root, diff, found);
   const lines = [fill(T.toRead, digest, base, tree)];
   if (left.length) lines.push(leftToHuman(root, left));
-  for (const f of aside) lines.push(fill(T.aside, finding(f, LANG(root)), f.bullets.join("\n").replace(/^/gm, "    ")));
+  const quoted = (bullets) => bullets.join("\n").replace(/^/gm, "    ");
+  for (const f of aside) lines.push(fill(T.aside, finding(f, LANG(root)), quoted(f.bullets)));
+  // A contract that demands less is not named by the check: without these texts, the reviewer could only disagree (QUA-383).
+  if (accepted.length) lines.push(fill(T.acceptedTexts, quoted(accepted)));
   lines.push(...toJudge.map((f) => `? ${finding(f, LANG(root))}`));
   const others = files.filter((f) => ![...weakened, ...toJudge].some((x) => x.file === f));
   if (others.length) lines.push(fill(T.others, others.join(", ")));

@@ -35,7 +35,7 @@ export function readDiff(root, rev) {
 /**
  * Sorts the weakenings of `base`..`tree` for the brief `brief`, whose accepted bullets have the `prints`: `aside`, accepted by the
  * human, each with the texts of its accepted `bullets`; `left`, all the others. `claimed(token)`: true if a bullet on `token` speaks
- * of something left aside.
+ * of something left aside. `others`: texts of the accepted bullets that no weakening is set aside by.
  */
 export function setAside(root, { base, tree }, weakened, { brief, prints }) {
   const cfg = configAt(root, base);
@@ -47,22 +47,24 @@ export function setAside(root, { base, tree }, weakened, { brief, prints }) {
   }));
   const aside = sorted.filter((f) => f.bullets.length);
   const left = sorted.filter((f) => !f.bullets.length);
-  return { aside, left, claimed: (token) => aside.some((f) => designates(new Set([token]), f, cfg)) };
+  const others = accepted.map((b) => b.text).filter((said) => !aside.some((f) => f.bullets.includes(said)));
+  return { aside, left, others, claimed: (token) => aside.some((f) => designates(new Set([token]), f, cfg)) };
 }
 
 /**
  * Bullets of the brief `text` that the `drwil-accept` poll shows and accepts (QUA-175): they say the human's yes, designate a
- * weakening the branch has now, as `setAside` reads it, and their exact text is not among the accepted `prints`. Throws when the
- * weakenings cannot be read while such a bullet waits: never a shorter list.
+ * weakening the branch has now, as `setAside` reads it, or a contract whose text it changes, which only the reviewer can judge, and
+ * their exact text is not among the accepted `prints`. Throws when the weakenings cannot be read while such a bullet waits: never a
+ * shorter list.
  */
 export function bulletsToAccept(root, text, prints) {
   const waiting = humanBullets(text).filter((b) => !prints.includes(b.print));
   if (!waiting.length) return [];
   const { base, tree } = readDiff(root);
-  const { weakened } = weakenings(root, base, tree);
+  const { weakened, toJudge } = weakenings(root, base, tree);
   const failed = weakened.find((f) => f.kind === "unreadable");
   if (failed) throw new Error(finding(failed, config(root).lang === "en" ? "en" : "fr"));
   const cfg = configAt(root, base);
-  const named = weakened.filter((f) => !NEVER.has(f.kind));
+  const named = [...weakened.filter((f) => !NEVER.has(f.kind)), ...toJudge.filter((f) => f.kind === "contractText")];
   return waiting.filter((b) => named.some((f) => designates(new Set([b.token]), f, cfg)));
 }

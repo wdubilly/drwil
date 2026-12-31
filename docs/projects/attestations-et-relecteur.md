@@ -224,6 +224,10 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `.githooks/state-acceptance-poll.mjs` (si présent) — fichier neuf, découpe de `.githooks/state-acceptance.mjs` : ce que le sondage montre
   (validé par la preuve et le relecteur)
 - `.githooks/poll-size.mjs` (si présent) — fichier neuf : la longueur qu'une question ne dépasse pas (validé par la preuve et le relecteur)
+- `docs/ia-first/6-limits-and-tool-compatibility.md` — correction avant clôture : la longueur d'un sondage sous Claude Code et sous Copilot
+  CLI (validé par la preuve et le relecteur)
+- `docs/ia-first/8-conduct-rules.md` — correction avant clôture : puces montrées au sondage et données au relecteur, sondage trop long (validé
+  par la preuve et le relecteur)
 - `.githooks/state-polls.mjs` — dit qu'un sondage est trop long pour Claude Code, avec la voie de repli (validé par la preuve et le relecteur)
 - `.githooks/release-verdict-poll.mjs` — même garde pour le verdict de recette (validé par la preuve et le relecteur)
 - `.githooks/release-gesture-agreement.mjs` — même garde pour l'accord de release (validé par la preuve et le relecteur)
@@ -286,6 +290,17 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
      sur un élément mis de côté est refusée.
   6. Le rejeu en CI et la barrière au commit ne changent pas. Règle retenue : la barrière au commit reste stricte ; dans un détour ou un
      chantier rouvert, un affaiblissement déjà accepté y demande encore le oui de l'humain, comme avant.
+- **Le sondage d'acceptation, après le refus de l'outil** (2026-12-31, relève de la preuve et du relecteur) : l'outil refuse, avant affichage
+  et avant tout hook, une question de plus de 2 000 caractères environ. Trois règles, contrats `QUA-175` et `QUA-386` :
+  1. Un critère dont le texte est déjà accepté est compté, pas répété. L'enregistrement ne garde qu'une empreinte de l'ensemble : le texte
+     accepté se relit dans la version commitée de la fiche qui a cette empreinte. C'est sûr quel que soit le commit, et cela vaut pour une
+     fiche lancée avant ce changement ; sans version de cette empreinte, tout est montré.
+  2. Le sondage se découpe en 4 questions au plus, de 1 800 caractères chacune, au texte exact ; toutes doivent être acceptées. Au-delà : le
+     terminal. Les autres sondages préparés ne se découpent pas : refus clair, avec la commande du terminal.
+  3. La puce d'un contrat dont la branche change le texte est montrée aussi, tant qu'elle n'est pas acceptée.
+- **Contrat adouci et relecteur** (même date) : la machine ne nomme pas un contrat dont seul le texte exige moins, donc rien n'était montré
+  au relecteur, qui a refusé `QUA-348` (diff 3909b36479da). `diff` lui donne désormais les autres puces acceptées, dites comme telles ; un
+  changement que l'une d'elles décrit exactement n'est plus une cause de désaccord. Aucune règle mécanique n'est assouplie (`QUA-383`).
 - **Double barrière sur les attestations, gardée** : sous Claude Code, les refus `Edit` et `Write` du réglage répondent d'abord, avec le
   message de l'outil ; le hook de drwil reste derrière et dit la raison quand c'est lui qui refuse. Comportement inchangé, textes corrigés.
 - **Ce que cette règle ne prouve pas** : l'acceptation est un fichier local, que l'agent pourrait écrire ; même limite que pour les
@@ -340,9 +355,16 @@ Aucun.
   contrôles) ont été lues sur trois PR fusionnées. Jamais essayés : la lecture par GraphQL hors session cloud, GitLab, une file de fusion.
 - **Lot 3, ce qu'il ne voit pas** : en session cloud, l'ancienne protection de branche et la relecture exigée d'un propriétaire de code
   (exigée sur ce dépôt) ne se lisent pas : « cause non lue ». Le premier refus de GraphQL y affiche une longue ligne, une fois par suivi.
-- **Puces de cette fiche** : ce chantier a été lancé avant la règle, aucune n'est enregistrée comme acceptée. Le sondage
-  `drwil-accept` ne montre et n'accepte que celles qui désignent un affaiblissement de la branche : aucune à ce jour, il ne pose que les
-  critères (2 165 caractères, contre 8 751 avec les 37 puces). Jamais posé en réel sous cette forme.
+- **Puces de cette fiche** : ce chantier a été lancé avant la règle, aucune n'est enregistrée comme acceptée. Le sondage `drwil-accept` en
+  montre 6, celles des contrats que la branche change (`QUA-365`, `QUA-174`, `QUA-175`, `QUA-363`, `QUA-100`, `QUA-348`), avec 2 critères
+  nouveaux ou modifiés, 1 ancien texte, et 9 critères comptés sans être répétés : 2 questions, de 1 728 et 1 350 caractères.
+- **Corrections avant clôture** (`QUA-175`, `QUA-386`, `QUA-383`) : la première forme, une question de 2 165 caractères, a été refusée par
+  l'outil ; le relecteur a refusé `QUA-348` faute de texte accepté à lire. Voir la section 4. Jamais posé en réel sous la nouvelle forme.
+- **Longueur des autres sondages** (2026-12-31, 1 800 au plus) : attestation, 980 caractères environ en médiane sur les 16 contrats humains,
+  1 500 au plus, avant l'essai de l'agent (500 au plus) : 4 contrats peuvent dépasser, plusieurs par sondage presque toujours ; détour, 300 ;
+  liste des 17 fiches prêtes, 807 ; transition et verdict, selon le texte donné ; release, plus de 10 000 avec le changelog de la 0.12.0.
+- **Limite, liée** : l'accord de release ne peut donc pas se donner dans le chat pour la 0.12.0, l'outil refuserait la question ; la commande
+  le dit et donne `node .githooks/release-gesture.mjs agree`. Montrer moins que le contenu publié changerait `QUA-344` : à décider.
 - **Essayé en réel, lot 1** (Claude Code 2.1.358, sessions non interactives, projets temporaires) : `Write`, `Edit` et huit commandes refusés ;
   `cat`, `ls`, `git add`, `git diff`, `git commit`, `git log` permis.
 - **Non essayé en réel, critère de sortie du lot 1 resté ouvert sur ce point** : un sondage répondu par un humain et `drwil attest` dans un
@@ -369,5 +391,5 @@ Aucun.
   attestations de release, ainsi que sur `.claude/hooks/attestation-guard.mjs` et `.claude/hooks/attestation-shell.mjs`.
 - **Critères** : un critère ajouté (`QUA-348`) et un corrigé (`QUA-379`) après le lancement ; la clôture demandera de les accepter de nouveau.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [humain] accepter les critères par le sondage `drwil-accept` ; puis [IA] le relecteur sur le diff exact, le lot marqué
+- **Prochaine étape** : [humain] accepter critères et puces par le sondage `drwil-accept`, ses 2 questions dans un seul appel ; puis [IA] le relecteur sur le diff exact, le lot marqué
   fait, VERIFY et la clôture, qui retire aussi l'intention et sa ligne d'index.

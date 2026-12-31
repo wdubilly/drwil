@@ -42,6 +42,7 @@ import {
   validateState,
 } from "./state.mjs";
 
+import { pollLength } from "./poll-size.mjs";
 import { accept, acceptanceCheck, acceptancePoll, acceptFromPoll, criteriaFingerprint, recordAcceptance } from "./state-acceptance.mjs";
 import { mainTip, writeProof } from "./pr-watch-main.mjs";
 import { close } from "./close.mjs";
@@ -2474,6 +2475,10 @@ test("QUA-175 : mode agent, sans humain : le lancement n'enregistre aucune accep
   );
   assert.equal(start(racine, FICHE).code, 0);
   assert.deepEqual(Object.keys(accepte(racine)), ["autre"]);
+  // Jamais acceptés : le sondage les montre tous, sans en compter aucun comme acquis.
+  const jamais = acceptancePoll(racine);
+  assert.equal(jamais.data.known, null);
+  assert.match(jamais.poll.questions[0].question, /\nCritères de .*\n- Un critère sur deux lignes\n- Autre critère\n\nAccepter/);
   // Fichier absent ou illisible : aucune acceptation, jamais une erreur.
   writeFileSync(join(racine, ".drwil", "evidence", "acceptance.json"), "pas du json");
   assert.equal(acceptanceCheck(racine, FICHE, "").kind, "none");
@@ -2525,7 +2530,7 @@ test("QUA-175 : le sondage drwil-accept se prépare sans rien écrire ; il ne s'
   assert.ok(!("multiSelect" in q), "multiSelect:false n'est jamais écrit : Claude Code le retire avant le hook");
   assert.match(
     q.question,
-    /^drwil-accept docs\/projects\/exemple\.md\nCritères de docs\/projects\/exemple\.md :\n- Un critère modifié sur deux lignes/,
+    /^drwil-accept docs\/projects\/exemple\.md\nDéjà acceptés et inchangés.* : 1 critère.*\n\nCritères nouveaux ou modifiés de docs\/projects\/exemple\.md :\n- Un critère modifié sur deux lignes\n/,
   );
   assert.deepEqual(
     q.options.map((o) => o.label),
@@ -2693,6 +2698,153 @@ test("QUA-175 : affaiblissements illisibles : ni sondage, ni acceptation tant qu
     git("add", "package.json");
     assert.match(acceptancePoll(racine).message, dit);
   }
+});
+
+/** La fiche aux critères `textes`, une puce chacun, et aux puces « Contrats modifiés » données. */
+const auxCriteres = (textes, ...puces) =>
+  avecPuces(...puces).replace(
+    /(## Critères d'acceptation\n\n)[\s\S]*?(\n\n## )/,
+    (_, a, b) => `${a}${textes.map((t) => `- ${t}`).join("\n")}${b}`,
+  );
+const questions = (racine) => acceptancePoll(racine).poll.questions.map((q) => q.question);
+
+test("QUA-175 : seuls les critères nouveaux, modifiés ou retirés depuis l'acceptation sont montrés ; les autres sont comptés", () => {
+  const { racine, git } = depotCriteres({ texte: auxCriteres(["Premier `x`", "Deuxième — `QUA-1`", "Troisième"]) });
+  assert.equal(start(racine, FICHE, { human: true }).code, 0);
+  const inchanges = questions(racine)[0];
+  assert.match(inchanges, /\nCritères de docs\/projects\/exemple\.md :\n- Premier `x`\n- Deuxième\n- Troisième\n\nAccepter ces critères/);
+  // Une fiche retravaillée, commitée plusieurs fois : le texte accepté se relit à la version de même empreinte.
+  for (const textes of [["Provisoire"], ["Premier `x`", "Troisième", "Deuxième", "Quatrième"]]) {
+    mkdirSync(join(racine, dirname(FICHE)), { recursive: true });
+    writeFileSync(join(racine, FICHE), auxCriteres(textes));
+    git("add", "-A");
+    git("commit", "-qm", "retouche");
+    git("rm", "-q", FICHE);
+    git("commit", "-qm", "retrait");
+  }
+  mkdirSync(join(racine, dirname(FICHE)), { recursive: true });
+  writeFileSync(join(racine, FICHE), auxCriteres(["Premier `x`", "Deuxième [humain] — `QUA-2`", "Troisième retouché"]));
+  const jour = accepte(racine)[FICHE].acceptedAt.slice(0, 10);
+  assert.deepEqual(questions(racine), [
+    [
+      `drwil-accept ${FICHE}`,
+      `Déjà acceptés et inchangés, non repris ici : 2 critère(s) (acceptation du ${jour}).`,
+      "",
+      `Critères nouveaux ou modifiés de ${FICHE} :`,
+      "- Troisième retouché",
+      "",
+      "Critères retirés, ou leur ancien texte :",
+      "- Troisième",
+      "",
+      "Accepter ces critères tels quels ?",
+    ].join("\n"),
+  ]);
+  const { data } = acceptancePoll(racine);
+  // Une autre acceptation enregistrée pendant la question : ce qui a été montré ne vaut plus.
+  const avant = accepte(racine);
+  const fichier = join(racine, ".drwil", "evidence", "acceptance.json");
+  writeFileSync(fichier, JSON.stringify({ [FICHE]: { ...avant[FICHE], fingerprint: "sha256:0000000000000000" } }));
+  assert.equal(acceptFromPoll(racine, data), null);
+  // Empreinte introuvable dans l'historique : rien n'est présumé accepté, tout est montré.
+  assert.match(questions(racine)[0], /\nCritères de .*\n- Premier `x`\n- Deuxième\n- Troisième retouché\n/);
+  writeFileSync(fichier, JSON.stringify(avant));
+  // Sans historique lisible, de même.
+  const sansGit = tmp("drwil-sans-git-");
+  cpSync(racine, sansGit, { recursive: true, filter: (f) => !/[\\/]\.git$/.test(f) });
+  assert.match(questions(sansGit)[0], /\n- Premier `x`\n- Deuxième\n- Troisième retouché\n\nAccepter/);
+  assert.ok(acceptFromPoll(racine, data));
+  assert.equal(acceptanceCheck(racine, FICHE, readFileSync(join(racine, FICHE), "utf8")).kind, "same");
+  // Un critère seulement retiré est dit ; un simple changement d'ordre ne se résume pas : tout est montré.
+  git("add", FICHE);
+  git("commit", "-qm", "accepté");
+  writeFileSync(join(racine, FICHE), auxCriteres(["Premier `x`", "Deuxième"]));
+  assert.match(questions(racine)[0], /: 2 critère\(s\).*\n\nCritères retirés, ou leur ancien texte :\n- Troisième retouché\n\nAccepter/);
+  writeFileSync(join(racine, FICHE), auxCriteres(["Troisième retouché", "Premier `x`", "Deuxième"]));
+  assert.match(questions(racine)[0], /\nCritères de .*\n- Troisième retouché\n- Premier `x`\n- Deuxième\n\nAccepter/);
+});
+
+test("QUA-175 QUA-386 : un sondage d'acceptation trop long se découpe, 4 questions au plus, au mot près ; au-delà, la voie du terminal — en anglais aussi", () => {
+  for (const [lang, partie, refus] of [
+    [
+      "fr",
+      /^drwil-accept \S+\nPartie 1 sur 2 : rien n'est enregistré si une seule partie n'est pas acceptée\.\n/,
+      /plus de 4 questions.*state\.mjs accept/,
+    ],
+    [
+      "en",
+      /^drwil-accept \S+\nPart 1 of 2: nothing is recorded if a single part is not accepted\.\n/,
+      /more than 4 questions.*state\.mjs accept/,
+    ],
+  ]) {
+    const d = depotCriteres({ lang });
+    const { racine } = d;
+    scripts(d, "x", "z");
+    d.git("commit", "-qm", "scripts");
+    assert.equal(start(racine, FICHE, { human: true }).code, 0);
+    scripts(d, "z");
+    const textes = Array.from({ length: 10 }, (_, i) => `Critère ${i} ${"mot ".repeat(60)}fin ${i}`);
+    writeFileSync(join(racine, FICHE), auxCriteres(textes, PUCE_HUMAINE));
+    const posees = questions(racine);
+    assert.equal(posees.length, 2, posees.map((q) => q.length).join());
+    assert.match(posees[0], partie);
+    for (const q of posees) assert.ok(q.length <= 1800, String(q.length));
+    // Chaque texte entier, une seule fois, dans l'ordre ; le titre de section est redit dans chaque partie.
+    const lus = posees.join("\n").split("\n");
+    assert.deepEqual(
+      lus.filter((l) => l.startsWith("- Critère")),
+      textes.map((t) => `- ${t}`),
+    );
+    assert.ok(posees[1].includes(PUCE_HUMAINE));
+    const { data } = acceptancePoll(racine);
+    assert.match(acceptFromPoll(racine, data), /1 (puce|"Modified)/);
+    // Une puce seule dans sa partie : la question ne parle que de puces.
+    const longue = PUCE_HUMAINE.replace("raison", "mot ".repeat(300));
+    writeFileSync(join(racine, FICHE), auxCriteres(textes.slice(0, 5), longue));
+    assert.match(questions(racine).at(-1), /\n\n(Accepter ces puces telles quelles \?|Accept these bullets as they are\?)$/);
+    for (const trop of [Array.from({ length: 40 }, (_, i) => `${i} ${"mot ".repeat(60)}`), ["x".repeat(1800)]]) {
+      writeFileSync(join(racine, FICHE), auxCriteres(trop));
+      const r = acceptancePoll(racine);
+      assert.equal(r.code, 1);
+      assert.equal(r.poll, undefined);
+      assert.match(r.message, refus);
+    }
+  }
+});
+
+test("QUA-175 : le sondage montre aussi la puce de l'humain sur un contrat dont la branche change le texte, pas celle d'un contrat inchangé", () => {
+  const { racine, git } = depotCriteres();
+  const contrats = (regle) =>
+    `# Contrats\n\n## QUA-1 — x\n**Règle** : ${regle}.\n**Contrôle** : \`x\`\n\n## QUA-2 — y\n**Règle** : y.\n**Contrôle** : \`x\`\n`;
+  writeFileSync(join(racine, "docs", "contracts.md"), contrats("strict"));
+  git("add", "-A");
+  git("commit", "-qm", "contrats");
+  assert.equal(start(racine, FICHE, { human: true }).code, 0);
+  writeFileSync(join(racine, "docs", "contracts.md"), contrats("moins strict"));
+  git("add", "docs/contracts.md");
+  const puce = (id) => PUCE_HUMAINE.replace("`x`", `\`${id}\``);
+  writeFileSync(join(racine, FICHE), avecPuces(puce("QUA-1"), puce("QUA-2"), puce("docs/contracts.md")));
+  const [q] = questions(racine);
+  assert.ok(q.includes(puce("QUA-1")));
+  assert.doesNotMatch(q, /`QUA-2`|`docs\/contracts\.md`/);
+  assert.match(q, /Déjà acceptés et inchangés, non repris ici : 2 critère\(s\)/);
+  assert.match(acceptFromPoll(racine, acceptancePoll(racine).data), /, et 1 puce/);
+  assert.doesNotMatch(questions(racine)[0], /`QUA-1`/);
+});
+
+test("QUA-386 : une transition dont le texte dépasse la question de l'outil est refusée avec la voie du terminal, sa préparation restant lisible par Copilot CLI", async () => {
+  const { racine } = depotCriteres();
+  const demande = "mot ".repeat(500);
+  for (const [cfg, dit] of [
+    [{}, /^✗ sondage trop long pour Claude Code : \d{4} caractères, 1800 au plus.*node \.githooks\/state\.mjs move EXPECTATION/],
+    [{ lang: "en" }, /^✗ poll too long for Claude Code: \d{4} characters, 1800 at most.*node \.githooks\/state\.mjs move EXPECTATION/],
+  ]) {
+    writeFileSync(join(racine, ".drwil", "ia-first.json"), JSON.stringify(cfg));
+    const r = await capturer(() => main(["poll", "move", "EXPECTATION", "--brief", FICHE, "--request", demande], racine));
+    assert.equal(r.code, 1);
+    assert.match(r.erreurs, dit);
+    assert.equal(JSON.parse(r.sortie).questions[0].header, "drwil-move");
+  }
+  assert.equal(pollLength({ questions: [{ question: "a", options: [{ label: "bcd", description: "ef" }] }] }), 3);
 });
 
 test("QUA-175 : parmi les hooks et commandes du kit, seul state-acceptance.mjs écrit le fichier d'acceptation", () => {

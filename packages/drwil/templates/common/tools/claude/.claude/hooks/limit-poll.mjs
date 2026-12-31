@@ -9,12 +9,13 @@ import { pathToFileURL } from "node:url";
 import { copilotField } from "./start-poll.mjs";
 
 const MARK = "drwil-limite";
+const QUESTION_MAX = 1800;
 const RECOMMENDED_RE = /\((recommended|recommandée?)\)/i;
 
 const TEXTS = {
   fr: {
     refused:
-      "drwil : sondage des limites refusé — une question par limite (en-tête `drwil-limite`, 4 au plus), qui nomme le chemin `docs/intentions/<nom>.md` qu'elle deviendrait (un chemin distinct par question) et porte sa catégorie, seule sur sa ligne et suivie du fait qui la fonde : `Catégorie : <bloquant | lié | périphérique> — <fait>` (sous Copilot CLI, dans la description du champ), une seule par question ; choix unique, exactement deux réponses « Traiter maintenant » et « Noter en intention », sans réponse remplie, valeur par défaut ni recommandation ; c'est l'humain qui choisit.",
+      "drwil : sondage des limites refusé — une question par limite (en-tête `drwil-limite`, 4 au plus), qui nomme le chemin `docs/intentions/<nom>.md` qu'elle deviendrait (un chemin distinct par question) et porte sa catégorie, seule sur sa ligne et suivie du fait qui la fonde : `Catégorie : <bloquant | lié | périphérique> — <fait>` (sous Copilot CLI, dans la description du champ), une seule par question ; 1800 caractères au plus par question (au-delà l'outil ne l'affiche pas) ; choix unique, exactement deux réponses « Traiter maintenant » et « Noter en intention », sans réponse remplie, valeur par défaut ni recommandation ; c'est l'humain qui choisit.",
     noAnswer: "aucune réponse lue dans le sondage des limites : rien n'est enregistré, l'état est inchangé.",
     unanswered: (l) => ` Sans réponse lue, non enregistrée(s), à soumettre de nouveau : ${l}.`,
     uncategorised: (l) => `Sans catégorie lisible, réponse(s) non enregistrée(s), à soumettre de nouveau : ${l}.`,
@@ -22,7 +23,7 @@ const TEXTS = {
   },
   en: {
     refused:
-      "drwil: limits poll refused — one question per limit (header `drwil-limite`, 4 at most), naming the `docs/intentions/<name>.md` path it would become (a distinct path per question) and carrying its category, alone on its line and followed by the fact behind it: `Category: <blocking | related | peripheral> — <fact>` (under Copilot CLI, in the field's description), only one per question; single choice, exactly two answers « Handle now » and « Record as intent », with no answer filled in, default value or recommendation; the human chooses.",
+      "drwil: limits poll refused — one question per limit (header `drwil-limite`, 4 at most), naming the `docs/intentions/<name>.md` path it would become (a distinct path per question) and carrying its category, alone on its line and followed by the fact behind it: `Category: <blocking | related | peripheral> — <fact>` (under Copilot CLI, in the field's description), only one per question; 1800 characters at most per question (the tool does not show a longer one); single choice, exactly two answers « Handle now » and « Record as intent », with no answer filled in, default value or recommendation; the human chooses.",
     noAnswer: "no answer read in the limits poll: nothing recorded, the state is unchanged.",
     unanswered: (l) => ` No answer read, not recorded, to ask again: ${l}.`,
     uncategorised: (l) => `No readable category, answer(s) not recorded, to ask again: ${l}.`,
@@ -76,6 +77,7 @@ function pollValid(poll) {
       (q) =>
         q.intent &&
         q.category &&
+        q.key.length <= QUESTION_MAX &&
         !q.prefilled &&
         !q.recommended &&
         q.choices.length === 2 &&

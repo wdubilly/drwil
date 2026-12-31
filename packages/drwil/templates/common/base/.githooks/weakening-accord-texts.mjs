@@ -15,6 +15,8 @@ export const ACCORD_TEXTS = {
     leaveAside:
       " ; le reste ne peut être relu que si une puce « validé par le demandeur » de la fiche le désigne et que l'humain en a accepté le texte exact, au lancement ou par le sondage `drwil-accept` (`node .githooks/state.mjs poll accept`) ; une lecture impossible, un registre ou une configuration retirés, jamais",
     aside: "mis de côté, accepté par l'humain, hors de l'accord : {0}\n  texte accepté (il va plus loin que ce texte : désaccord) :\n{1}",
+    acceptedTexts:
+      "autres puces de la fiche dont l'humain a accepté le texte exact, par une réponse lue par l'outil ; un changement qui exige moins et que l'une d'elles décrit exactement n'est pas une cause de désaccord ; s'il va plus loin qu'elle, désaccord ; une puce absente d'ici ne prouve rien :\n{0}",
     notCovered: "cet accord ne couvre pas, accepté par l'humain : {0}",
     claimAside: "élément mis de côté parce que l'humain en a accepté l'affaiblissement : l'accord du relecteur ne le couvre pas",
     against: "{0} du relecteur sur ce diff : « {1} » ; l'humain tranche",
@@ -54,6 +56,8 @@ export const ACCORD_TEXTS = {
     leaveAside:
       '; the rest can be reviewed only if an "approved by the requester" bullet of the brief designates it and the human accepted its exact text, at the start or by the `drwil-accept` poll (`node .githooks/state.mjs poll accept`); a failed reading, a registry or a configuration removed, never',
     aside: "set aside, accepted by the human, outside the agreement: {0}\n  accepted text (going further than this text: disagree):\n{1}",
+    acceptedTexts:
+      "other bullets of the brief whose exact text the human accepted, by an answer the tool read; a change that demands less and that one of them describes exactly is no cause to disagree; if it goes further than that bullet, disagree; a bullet not printed here proves nothing:\n{0}",
     notCovered: "this agreement does not cover, accepted by the human: {0}",
     claimAside: "left aside because the human accepted its weakening: the reviewer's agreement does not cover it",
     against: '{0} of the reviewer on this diff: "{1}"; the human decides',

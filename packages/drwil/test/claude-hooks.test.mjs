@@ -462,6 +462,29 @@ test("QUA-235 : `drwil attest` à plusieurs ID pose la question contrat par cont
   assert.equal(existsSync(join(dir, ".drwil/evidence/attestations")), false, "préparer n'atteste rien");
 });
 
+test("QUA-386 : un sondage d'attestation trop long pour Claude Code est refusé, la voie de repli dite ; les autres outils le reçoivent comme avant", async () => {
+  const long = "relecture des fiches ".repeat(50);
+  for (const lang of ["fr", "en"]) {
+    const dir = await projetVerify(
+      ["QUA-001", "QUA-002"].map((id) => contrat(id, `**Contrôle** : \`ok\`\n**Manuel** : ${long}`)).join("") +
+        contrat("QUA-003", `**Contrôle** : \`ok\`\n**Manuel** : ${long}${long}`),
+    );
+    const reglage = join(dir, ".drwil/ia-first.json");
+    writeFileSync(reglage, JSON.stringify({ ...JSON.parse(readFileSync(reglage, "utf8")), lang }));
+    assert.equal(cli(dir, "attest-poll", "QUA-001", "--tried", "essai").status, 0);
+    for (const [ids, dit] of [
+      [["QUA-001", "QUA-002"], /(trop long|too long).*\d{4}.*1800.*(moins de contrats|fewer contracts)/],
+      [["QUA-003"], /(trop long|too long).*1800.*`drwil attest QUA-003`/],
+    ]) {
+      const r = cli(dir, "attest-poll", ...ids, "--tried", "essai");
+      assert.equal(r.status, 2);
+      assert.equal(r.stdout, "");
+      assert.match(r.stderr, dit);
+    }
+    assert.equal(cli(dir, "attest-poll", "QUA-003", "--tried", "essai", "--tool", "gemini").status, 0);
+  }
+});
+
 test("QUA-235 : chaque refus nomme sa cause et ce qu'il faut refaire, et garde sa charge pour la rejouer", async () => {
   const { dir, hook, prepare, post, contract, output } = await projetAttestation();
   const errors = [];
@@ -651,6 +674,74 @@ test("QUA-235 : sondage drwil-accept (QUA-175) — seule la réponse de l'humain
     assert.equal(await hook({}), null, "un autre sondage n'est pas le sien");
     assert.equal(await hook({ tool_input: { questions: [{ header: "drwil-attest" }] } }), null);
   } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("QUA-235 QUA-386 : un sondage drwil-accept (QUA-175) en plusieurs questions n'enregistre que si chacune est acceptée ; sous Copilot CLI, un seul message, un seul choix", async () => {
+  const { dir, hook, prepare, post, accepted, output } = await projetAcceptation();
+  const errors = [];
+  const error = console.error;
+  console.error = (text) => errors.push(String(text));
+  try {
+    const criteres = Array.from({ length: 10 }, (_, i) => `- Critère ${i} ${"mot ".repeat(80)}fin\n`).join("");
+    writeFileSync(join(dir, FICHE_ACCEPT), `# Projet : Exemple\n\n## Critères d'acceptation\n\n${criteres}`);
+    const input = prepare();
+    const asked = input.tool_input.questions;
+    assert.equal(asked.length, 3);
+    assert.ok(asked.every((q) => q.header === "drwil-accept" && q.question.length <= 1800));
+    const answered = (...labels) => {
+      const response = post(input);
+      response.tool_response.answers = Object.fromEntries(labels.map((l, i) => [asked[i]?.question ?? "autre", l]));
+      return response;
+    };
+    const [yes, no] = asked[0].options.map((o) => o.label);
+    for (const [labels, cause] of [
+      [[yes, yes, no], /refus choisi par l'humain \(« Ne pas accepter »\) : aucune acceptation enregistrée/],
+      [[no, yes, yes], /refus choisi par l'humain/],
+      [[yes, "Oui", yes], /réponse illisible \(« Oui » ∉ options\)/],
+      [[yes, yes], /réponse illisible \(tool_response\.answers: 2\)/],
+      [[yes, yes, yes, yes], /réponse illisible \(tool_response\.answers: 4\)/],
+    ]) {
+      assert.equal(await hook(input), 0, errors.join());
+      await hook(answered(...labels));
+      assert.match(output.at(-1), cause);
+      assert.equal(accepted(), null, labels.join());
+    }
+    // Une partie retirée, retouchée, remplie d'avance ou d'un autre sondage : refusé avant affichage.
+    for (const [change, cause] of [
+      [(x) => x.questions.pop(), /résumé différent/],
+      [(x) => (x.questions[2].question = x.questions[2].question.replace("Critère 9", "Critère neuf")), /résumé différent .*Critère neuf/],
+      [(x) => (x.questions[1].header = "autre"), /plusieurs questions \(3\) qui ne sont pas toutes/],
+      [(x) => x.questions.push(asked[0], asked[1]), /plusieurs questions \(5\)/],
+      [(x) => (x.questions[1].options[0].label += " (recommandé)"), /recommandation dans l'option/],
+      [(x) => (x.answers = { [asked[0].question]: yes }), /champ inattendu \(tool_input\.answers\)/],
+    ]) {
+      const faux = structuredClone(input);
+      change(faux.tool_input);
+      assert.equal(await hook(faux), 2);
+      assert.match(errors.at(-1), cause);
+    }
+    assert.equal(await hook(input), 0);
+    await hook(answered(yes, yes, yes));
+    assert.match(output.at(-1), /^✓ critères de docs\/projects\/exemple\.md acceptés/);
+    assert.match(accepted().fingerprint, /^sha256:/);
+
+    rmSync(join(dir, ".drwil/evidence/acceptance.json"));
+    const c = copilote(dir, prepare().tool_input);
+    assert.deepEqual(Object.keys(c.args.requestedSchema.properties), ["drwil-accept"]);
+    assert.match(c.args.message, /Critère 0 [\s\S]*Critère 9 /);
+    assert.equal(await c.hook(c.pre(), "pre"), 0, c.denied.join());
+    await c.hook(c.post(`User responded: ${no}`), "post");
+    assert.match(c.output.at(-1), /refus choisi par l'humain/);
+    assert.equal(accepted(), null);
+    assert.equal(await c.hook(c.pre({ ...c.args, message: c.args.message.replace("Critère 5", "Critère cinq") }), "pre"), 2);
+    assert.equal(await c.hook(c.pre(), "pre"), 0);
+    await c.hook(c.post(`User responded: ${yes}`), "post");
+    assert.match(c.output.at(-1), /^✓ critères/);
+    assert.match(accepted().fingerprint, /^sha256:/);
+  } finally {
+    console.error = error;
     rmSync(dir, { recursive: true, force: true });
   }
 });
@@ -2192,6 +2283,8 @@ export const limitCategory = (t) => (/^Catégorie : lié — /m.test(String(t)) 
     claude([q("sans chemin")]),
     claude([q(A), q(A)]),
     claude([q(A), q(B, { question: `Limite : deviendrait ${B}` })]),
+    // QUA-386 : une question que l'outil n'afficherait pas.
+    claude([q(A, { question: `${q(A).question}${"x".repeat(1800)}` })]),
   ])
     assert.equal(await avant(refus), 2);
   assert.equal(await avant(claude([q(A, { options: [{ label: "Traiter maintenant" }] })]), "en"), 2);

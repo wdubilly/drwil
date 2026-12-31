@@ -229,7 +229,12 @@ The native entry (the .github/hooks folder) translates the call into Claude
 Code's form and hands it to the same socle, with the same refusals (denied by
 `permissionDecision: "deny"`, the cause in its reason) and the same writing on
 the human's answer only. One contract per attestation poll (multiple choice is
-not read). Fictitious events of the real shape and installed hook commands
+not read). Claude Code refuses a question over about 2,000 characters: an
+acceptance poll is then asked there in up to four questions, all to accept;
+under Copilot CLI it stays one message with one choice, which holds for all its
+parts. No such limit is known under Copilot CLI: one of the last four
+preparations above, refused as too long for Claude Code, still goes through the
+converter. Fictitious events of the real shape and installed hook commands
 only: **no real interactive trial** of these six polls yet; whether Copilot CLI
 shows the `[drwil]` line given after the answer (`additionalContext`) is to be
 seen in that trial.

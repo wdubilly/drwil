@@ -4,6 +4,7 @@
 import { acceptancePoll } from "./state-acceptance.mjs";
 import { config } from "./briefs.mjs";
 import { detourPoll } from "./detour.mjs";
+import { shownPoll } from "./poll-size.mjs";
 import { move, prepareTransition, readState, requiresHuman } from "./state.mjs";
 import { fill } from "./state-texts.mjs";
 
@@ -91,6 +92,8 @@ const POLLS = {
   move: (root, args) => movePoll(root, moveArgs(args)),
   detour: (root) => detourPoll(root),
 };
+// The same gesture in a terminal, for a poll the tool would not show.
+const TERMINAL = { accept: "state.mjs accept", move: "state.mjs move", detour: "detour.mjs allow" };
 
 /** `poll <gesture>` command: the prepared poll in JSON on stdout, or why there is none. Exit code. */
 export function pollCommand(args, root) {
@@ -99,11 +102,9 @@ export function pollCommand(args, root) {
     console.error(`✗ ${texts(root).usage} : node .githooks/state.mjs poll <${Object.keys(POLLS).join("|")}>`);
     return 2;
   }
-  const r = prepare(root, args.slice(2));
-  if (r.code !== 0) {
-    console.error(`✗ ${r.message}`);
-    return r.code;
-  }
-  console.log(JSON.stringify(r.poll, null, 2));
-  return 0;
+  const fallback = [`node .githooks/${TERMINAL[args[1]]}`, ...args.slice(2, 3)].join(" ");
+  const r = shownPoll(root, prepare(root, args.slice(2)), fallback);
+  if (r.code === 0) console.log(r.message);
+  else console.error(`✗ ${r.message}`);
+  return r.code;
 }

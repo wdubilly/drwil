@@ -326,6 +326,14 @@ test("QUA-053 : verdict depuis le sondage — enregistré sur la candidate comme
   for (const data of [undefined, {}, { args: [TAG] }]) assert.equal(sondage.verdictFromPoll(racine, data, { run, now }), null);
 });
 
+test("QUA-386 : un verdict au texte trop long pour l'outil est refusé avec la commande du terminal, sa préparation restant sur la sortie", async () => {
+  const note = "mot ".repeat(480).trim();
+  const r = await capturer(() => sondage.main([TAG, "--approve", "--note", note], tmp(), { run: gh({ assets: avec }).run }));
+  assert.equal(r.code, 1);
+  assert.match(r.erreurs, /trop long.*1800 au plus.*node \.githooks\/release-verdict\.mjs "v1\.1\.0-rc\.1" --approve --note "mot mot/);
+  assert.equal(JSON.parse(r.sortie).questions[0].header, "drwil-verdict");
+});
+
 test("QUA-053 : préparation du sondage en ligne de commande — JSON sur la sortie, refus et usage, en anglais", () => {
   const racine = tmp();
   let r = capturerSync(() => sondage.main([TAG, "--approve"], racine, { run: gh({ assets: avec }).run }));
