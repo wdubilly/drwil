@@ -60,6 +60,12 @@ files:
   - docs/contracts.md
   - .drwil/ia-first.json
   - packages/drwil/CHANGELOG.md
+  - outils/tri-des-preuves-humaines.md
+  - docs/features.md
+  - README.md
+  - packages/drwil/README.md
+  - docs/recipes/create-a-release.md
+  - packages/drwil/templates/common/base/docs/recipes/create-a-release.md
 -->
 
 (Un fichier du gabarit couvre sa copie installée. `.claude/hooks/bash-guard.mjs`, `.githooks/weakening-accord.mjs` et `.githooks/state-acceptance.mjs` sont à moins de
@@ -100,6 +106,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   une cause supposée ; il cesse alors d'attendre et donne le geste suivant — `QUA-100`
 - Une fusion automatique non programmée, ou désactivée pendant l'attente, est dite avec la commande qui la relance ; `pr-watch` ne
   relance, ne résout et ne fusionne jamais rien lui-même — `QUA-100`
+- La release en un geste n'attend plus d'essai réel que sur GitHub ; sur GitLab, le code et ses tests restent, et les documents qui
+  l'annoncent disent « non essayé en réel » — `QUA-348`
 
 ## Contrats modifiés
 
@@ -164,6 +172,11 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `docs/ia-first/6-limits-and-tool-compatibility.md` — le tableau du refus par outil (validé par le demandeur le 2026-12-31)
 - `docs/ia-first/8-conduct-rules.md` — « Accord sans l'humain » suit la règle de la section 4. (validé par le demandeur le 2026-12-31,
   avec la règle du relecteur)
+- `.githooks/state.test.mjs` — lot 2 : cas ajoutés sur les puces acceptées au lancement et au sondage, aucun retiré (validé par la
+  preuve et le relecteur)
+- `QUA-348` — ancien critère : « n'est tenu en réel qu'après un vrai passage sur un projet d'essai de chaque forge, GitHub et GitLab »
+  — raison : le vrai passage n'est plus demandé que sur GitHub ; sur GitLab, le code, ses tests et la parité restent, dits « non essayé
+  en réel ». « Pour GitLab, pas la peine de l'essai, mais essayons d'être compatible » (validé par le demandeur le 2026-12-31)
 - `.drwil/ia-first.json` — un contrôle par contrat créé ; aucun retiré ni réduit (validé par le demandeur le 2026-12-31)
 
 ## 2. Hors périmètre
@@ -226,6 +239,10 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   `docs/recipes/review-before-closing.md`, avant la clôture. La décision par test s'écrit dans la fiche, puis au journal. Un test retiré
   ou renommé est déjà nommé comme affaiblissement par `.githooks/weakening.mjs` : il revient donc à l'humain, sans mécanisme nouveau.
 - **Retrait d'un test** : seulement si le parcours n'existe plus, ou si un autre test, nommé, vérifie la même chose.
+
+- 2026-12-31, demandeur, dans le chat : « Pour GitLab, pas la peine de l'essai, mais essayons d'être compatible ». `QUA-348` ne demande
+  plus d'essai réel sur GitLab ; rien d'autre ne change pour GitLab. Le critère d'acceptation correspondant est ajouté après le
+  lancement : la clôture demandera au demandeur d'accepter de nouveau les critères.
 
 ## 5. Points à trancher
 
