@@ -60,7 +60,7 @@ contract's detail when needed. Nothing else without a reason.
 |---|---|---|
 | an API route | `backend/AGENTS.md` (if present) | `docs/recipes/add-an-api-route.md` |
 | a screen | `frontend/AGENTS.md` (if present) | `docs/recipes/add-a-frontend-screen.md` |
-| an end-to-end test | the existing ones, listed by their runner | `docs/recipes/add-an-e2e-test.md` |
+| an end-to-end test, or a path that changes | the existing ones, listed by their runner | `docs/recipes/add-an-e2e-test.md` |
 | a large existing file | `node .githooks/glossary.mjs --contracts` | `docs/recipes/refactor-without-breaking.md` |
 | a defect to fix | `node .githooks/glossary.mjs --contract <ID>` | `docs/recipes/corriger-un-defaut.md` |
 | a human attestation awaited (`MANUAL`) | `node .githooks/glossary.mjs --contract <ID>` | `docs/recipes/attest-a-contract.md` |

@@ -93,8 +93,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 
 ## Critères d'acceptation
 
-- Une écriture de l'agent dans le dossier des attestations est refusée avec sa raison, par l'outil d'édition comme par une commande qui
-  nomme ce dossier — `QUA-379`
+- Une écriture de l'agent dans le dossier des attestations est refusée, par l'outil d'édition comme par une commande qui nomme ce
+  dossier ; quand c'est le hook de drwil qui refuse, il dit la raison — `QUA-379`
 - Le sondage lu par le hook après la réponse humaine et `drwil attest` dans un terminal écrivent toujours une attestation ; lire,
   indexer et commiter les attestations restent permis — `QUA-380`
 - Pour chaque outil, la page de compatibilité dit si cette écriture est refusée, et dit que ce refus arrête l'erreur et le raccourci,
@@ -106,7 +106,7 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - Une puce d'acceptation écrite ou modifiée par l'agent, sans réponse de l'humain lue par l'outil, n'ouvre aucun accord — `QUA-384`
 - Quand un chantier change un parcours, la recette fait lister les tests de bout en bout touchés et décider pour chacun garder, adapter,
   compléter ou retirer, avec la raison ; un retrait est soumis à l'humain — `QUA-363`
-- Cette consigne est lue au cadrage, par le modèle de fiche, et avant la clôture, par la relecture — contrat à créer
+- Cette consigne est lue au cadrage, par le modèle de fiche, et avant la clôture, par la relecture — `QUA-385`
 - Une PR à la CI verte que la forge retient encore : `pr-watch` dit pourquoi dès qu'il peut le lire (fil de discussion non résolu, avec
   son fichier ; approbation manquante ; branche en retard ou en conflit ; contrôle exigé absent), sinon « retenue, cause non lue », jamais
   une cause supposée ; il cesse alors d'attendre et donne le geste suivant — `QUA-100`

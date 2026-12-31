@@ -85,6 +85,10 @@ its own)
 
 (technical, business, scheduling)
 
+- **Changed paths and their end-to-end tests**: none, or each test the changed
+  path goes through: keep, adapt, complete or remove, and why
+  (`docs/recipes/add-an-e2e-test.md`; a removal is the human's decision).
+
 ## 4. Decisions
 
 (decided by the requester, dated)

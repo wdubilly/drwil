@@ -244,13 +244,15 @@ Claude Code was tried by the agent in non-interactive sessions of throwaway proj
 (2026-12-31, version 2.1.358): `Write`, `Edit` and eight shell commands
 refused (redirection, `tee`, `cp`, `mv`, `rm`, `sed -i`, `cd` then a
 redirection, `git rm`); `cat`, `ls`, `git add` and `git commit` allowed. The
-other forms are covered by tests only. Its settings answer an edit first, with
-their own message ("denied by your permission settings"), which does not give
-drwil's reason; the hook gives it when a project removed these settings.
+other forms are covered by tests only. An edit there meets two barriers, both
+kept on purpose: the settings answer first, with their own message ("denied by
+your permission settings") and without drwil's reason; the write hook, behind
+them, says the reason and the gesture to propose only when it is the one that
+refuses. A shell command is refused by the hook, reason given.
 
 | Tool | Edit tools | Shell command that names the folder |
 |---|---|---|
-| Claude Code | refused, by the settings and by the write hook | refused, by the shell guard |
+| Claude Code | refused, by the settings (generic message), then by the write hook | refused, by the shell guard |
 | Copilot CLI | same write hook, which it already reads; not tested | same shell guard; not tested |
 | Gemini CLI | same write hook; not tested | guard declared on `run_shell_command`; not tested |
 | Codex | not held: no write hook is delivered (`apply_patch`) | guard declared on `Bash`; not tested |

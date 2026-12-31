@@ -26,6 +26,9 @@ a fix made after `drwil verify` would make its evidence stale. Do it yourself, i
    - **Proof**: can a test of the workstream pass while the expected behaviour is wrong? Read what it
      asserts, and whether the contract a criterion cites really tests that criterion.
    - **Bias**: was a criterion read too broadly, or the scope reduced without saying so?
+5. **Changed path**: when the workstream changed what a user goes through, every end-to-end test it goes
+   through has its decision and reason in the brief, and the diff follows them
+   (`docs/recipes/add-an-e2e-test.md`). A test left out, or removed without the human's yes, is a finding.
 
 ## 2. Give the findings
 

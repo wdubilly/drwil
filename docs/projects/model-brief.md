@@ -88,6 +88,10 @@ régression : `drwil verify` le signale et la clôture est refusée.)
 
 (techniques, métier, de calendrier)
 
+- **Parcours changés et tests de bout en bout touchés** : aucun, ou chaque test
+  où passe le parcours changé : garder, adapter, compléter ou retirer, et
+  pourquoi (`docs/recipes/add-an-e2e-test.md` ; un retrait revient à l'humain).
+
 ## 4. Décisions
 
 (tranchées par le demandeur, datées)

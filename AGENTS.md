@@ -50,7 +50,7 @@ détail d'un contrat si besoin. Rien d'autre sans raison.
 |---|---|---|
 | une route API | `backend/AGENTS.md` (si présent) | `docs/recipes/add-an-api-route.md` |
 | un écran | `frontend/AGENTS.md` (si présent) | `docs/recipes/add-a-frontend-screen.md` |
-| un test de bout en bout | la liste des tests existants | `docs/recipes/add-an-e2e-test.md` |
+| un test de bout en bout, un parcours qui change | la liste des tests existants | `docs/recipes/add-an-e2e-test.md` |
 | refactor important | — | `docs/recipes/refactor-without-breaking.md` |
 | un défaut à corriger | `node .githooks/glossary.mjs --contract <ID>` | `docs/recipes/corriger-un-defaut.md` |
 | une attestation humaine attendue (`MANUAL`) | `node .githooks/glossary.mjs --contract <ID>` | `docs/recipes/attest-a-contract.md` |
