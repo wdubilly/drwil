@@ -42,8 +42,8 @@ try {
 // Left edge: no letter, no `$`, no `\` (a `\.env` regex is not a file).
 const BEFORE = "(?<![\\w$\\\\])";
 const RISKS = [
-  // .env and .env.<suffix>, but not .env.example nor .env.template (versioned).
-  [new RegExp(`${BEFORE}\\.env(?:\\.(?!example\\b|template\\b)[\\w-]+)?(?![\\w.-])`), "env"],
+  // .env and .env.<suffix>, but not .env.example nor .env.template (versioned), nor the JavaScript spread `...env`.
+  [new RegExp(`${BEFORE}(?<!(?<!\\.)\\.\\.)\\.env(?:\\.(?!example\\b|template\\b)[\\w-]+)?(?![\\w.-])`), "env"],
   // Private SSH key, full name (id_rsa_x included), not the public key.
   [/\bid_(?:rsa|ed25519|ecdsa|dsa)[\w-]*(?![\w-]|\.pub)/, "ssh"],
   [/[\w-]\.(?:pem|p12|pfx|jks)(?![\w.])/, "key"],

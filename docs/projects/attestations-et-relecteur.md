@@ -136,6 +136,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   redirections, heredocs, sous-shells) ; il ne décide d'aucun refus (validé par la preuve et le relecteur)
 - `.claude/hooks/bash-guard.mjs` — appelle ce refus pour une commande shell ; aucun refus existant retiré (validé par le demandeur le
   2026-12-31)
+- `.claude/hooks/bash-guard.mjs` — « trois points collés à env » (décomposition JavaScript) n'est plus pris pour un fichier de secrets ;
+  un vrai fichier de secrets demande toujours l'accord (validé par le demandeur le 2026-12-31, sondage du chat)
 - `.claude/hooks/scope-reminder.mjs` — appelle ce refus avant une édition, quel que soit le réglage `scopeReminder` ; aucun refus retiré
   (validé par le demandeur le 2026-12-31)
 - `.claude/settings.json` — deux refus `Edit` et `Write` ajoutés sur le dossier des attestations ; rien d'autre (validé par le demandeur

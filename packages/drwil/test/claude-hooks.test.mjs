@@ -1704,6 +1704,32 @@ test("bash-guard : demande un accord pour un secret, refuse le saut des hooks et
   assert.match(cli.stdout, /"ask"/);
 });
 
+test("bash-guard : la décomposition JavaScript « ...env » n'est pas un fichier de secrets ; un vrai .env demande toujours l'accord", async () => {
+  const g = await load("bash-guard.mjs");
+  const sortie = (command) => g.main(JSON.stringify({ tool_name: "Bash", tool_input: { command } }));
+  for (const permis of ["node -e 'f({ ...env })'", "node -e 'f({ a: 1, ...env, b })'", "node -e 'g(...env)'", "node -e '[...env.liste]'"])
+    assert.equal(sortie(permis), "", permis);
+  for (const secret of [
+    "cat .env",
+    "cat .env.local",
+    "cat conf/.env",
+    "cat ./.env",
+    "cat ../.env",
+    "cat ../../.env.prod",
+    "cat .../.env",
+    "cat ..env",
+    "cat ....env",
+    'cat ".env"',
+    "cat '.env'",
+    "sort <.env",
+    "echo A=1 >.env",
+    "echo A=1 >>.env",
+    "docker run --env-file=.env x",
+    "node -e 'f({ ...env })' && cat .env",
+  ])
+    assert.equal(JSON.parse(sortie(secret) || "{}").hookSpecificOutput?.permissionDecision, "ask", secret);
+});
+
 test("QUA-337 bash-guard : refuse une boucle while/until sur pgrep et renvoie à wait-command, laisse passer le reste", async () => {
   const g = await load("bash-guard.mjs");
   const sortie = (command) => g.main(JSON.stringify({ tool_name: "Bash", tool_input: { command } }));
