@@ -1,7 +1,7 @@
 # Preuve de clôture — du-cadrage-au-lancement-unique
 
 **Clos le** : 2026-12-31
-**Commit vérifié** : `ca52ea54ce` — verdict `drwil verify` : MANUAL — à attester avant la release, pas encore prouvé : `QUA-041`, `QUA-236`, `QUA-326`, `QUA-339`, `QUA-348`, `QUA-374`
+**Commit vérifié** : `fd1185af18` — verdict `drwil verify` : MANUAL — à attester avant la release, pas encore prouvé : `QUA-041`, `QUA-236`, `QUA-326`, `QUA-339`, `QUA-348`, `QUA-374`
 **Critères acceptés** : empreinte `sha256:da50191cda333686`, acceptés par l'humain au lancement le 2026-12-30
 
 critères de ce chantier, et ce qui les prouve aujourd'hui encore (rejoués par `drwil verify` après la clôture) :
