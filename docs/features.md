@@ -26,8 +26,11 @@ l'historique de gouvernance (`.drwil/`).
 
 ## Adoption (`/drwil-adopt`)
 
-Sur un dossier vide, cadre le projet d'abord (besoin, première version,
-pile, règles métier, risque) ; sur un code existant, construit la carte
+Sur un dossier vide, mène une séance de cadrage : toutes les questions avant
+de coder (utilisateurs, première version, règles métier, comptes et droits,
+données personnelles, hébergement, charge, budget), un choix par défaut écrit
+pour un point sans réponse, puis une suite ordonnée de fiches prêtes, lancée
+en une réponse (« Toutes les fiches prêtes (N) ») ; sur un code existant, construit la carte
 d'architecture et propose les contrats du catalogue un par un, chaque choix
 restant une décision du demandeur.
 

@@ -9,6 +9,7 @@
 //   chosen briefs, in the order of the poll's options, never in the order of the clicks: the agent
 //   starts the next one after each closing (QUA-037). Under a tool that reads a single choice only, the human
 //   builds the same queue by chained `drwil-file` polls, one brief per answer (queue-poll.mjs).
+// « All ready briefs (N) » queues every ready brief, checked before the poll and at the answer: start-all.mjs (QUA-375).
 // No merge poll at start nor at the end of a scoping: the automatic merge is the default (QUA-163, QUA-187).
 // The same hooks serve Claude Code and Copilot CLI, which reads this settings file; only the poll
 // formats differ. Gemini CLI and Codex call `prompt-hook.mjs <tool>`: portable-polls.mjs (QUA-266).
@@ -16,6 +17,7 @@ import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { NOT_NOW_RE, humanAnswer, inPollOrder, parallelChosen, startPoll, worktreeChosen } from "./start-poll.mjs";
+import { allRefusal, expandAll } from "./start-all.mjs";
 import { queueHook } from "./queue-poll.mjs";
 import { limitHook } from "./limit-poll.mjs";
 import { attestationHook } from "./attest-poll.mjs";
@@ -115,7 +117,9 @@ async function main() {
       console.error(TEXTS[language()].noWorktree);
       return 2;
     }
-    return 0;
+    const refusal = await allRefusal(input, poll, ctx);
+    if (refusal) console.error(refusal);
+    return refusal ? 2 : 0;
   }
   if (event !== "PostToolUse") return 0;
   const T = TEXTS[language()];
@@ -129,12 +133,17 @@ async function main() {
     .split(/,\s*/)
     .map((c) => c.trim())
     .filter(Boolean);
-  const [first, ...queue] = inPollOrder(chosen, poll.options);
-  if ([first, ...queue].some((c) => NOT_NOW_RE.test(c))) {
+  if (chosen.some((c) => NOT_NOW_RE.test(c))) {
     tell(T.notNow);
     return 0;
   }
   try {
+    const { refusal, briefs } = await expandAll(inPollOrder(chosen, poll.options), input, poll, ctx);
+    if (refusal) {
+      tell(`✗ ${refusal}`);
+      return 0;
+    }
+    const [first, ...queue] = briefs;
     // The new folder's state is written by its own start; this folder's state does not change.
     const worktree = async () => await import(pathToFileURL(join(ROOT, ".githooks", "worktree.mjs")).href);
     const r = parallelChosen(input, poll)

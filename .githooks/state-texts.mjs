@@ -8,6 +8,7 @@ import { worktreeLines } from "./worktree.mjs";
 import { TEXTS } from "./state-context-texts.mjs";
 import { lotLabel, lotStatus } from "./state-lots.mjs";
 import { limitLines } from "./state-limits.mjs";
+import { stopLines } from "./repeated-failures.mjs";
 import { changeForge } from "./close-checks.mjs";
 
 import { fill, STATE_MESSAGES } from "./state-messages.mjs";
@@ -86,6 +87,7 @@ export function context(read, root) {
   lines.push(...lotContext(read, root, T));
   // Limits (QUA-253): within the scope, handled on the spot; outside it, the human's poll before VERIFY.
   lines.push(...limitLines(state, STATE_MESSAGES[language(root)], language(root)));
+  lines.push(...stopLines(root)); // the same check failing pass after pass (QUA-376)
   lines.push(T.rule(T.rules[state.activity]));
   if (state.activity === "CLOSING") lines.push(T.docLanguage(docLanguage(root)));
   if (state.activity === "CLOSING" && !state.queue?.length) lines.push(T.closingNoQueue);
@@ -119,5 +121,5 @@ export function shortReminder(read, root) {
       })();
   const lot = problems.length ? [] : lotContext(read, root, T);
   const cancelled = !problems.length && state.merge_cancelled ? [fill(T.mergeCancelled, changeRef(root, state.merge_cancelled.pr))] : [];
-  return [head, ...lot, ...cancelled, T.rule(T.rules[state.activity])].join("\n");
+  return [head, ...lot, ...cancelled, ...stopLines(root), T.rule(T.rules[state.activity])].join("\n");
 }

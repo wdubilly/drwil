@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { acceptanceCriteria, declaredContracts } from "./briefs-criteria.mjs";
 import { scopesOverlap } from "./briefs-overlap.mjs";
-import { cadredOrder, pollComparator } from "./briefs-order.mjs";
+import { cadredOrder, pollComparator, readyBriefs } from "./briefs-order.mjs";
 import { branchFiles, briefIntent, intentsLeftBehind, lastReview, staleIntents } from "./briefs-intents.mjs";
 import { readBlock } from "./scope.mjs";
 
@@ -114,13 +114,9 @@ export function hasIncrements(text) {
   return /^\s*-\s*\*\*(Lot|Increment|Incrément)\b/im.test(text);
 }
 
-/**
- * Can this brief enter a queue (QUA-037)? Scoped, maturity « ready », no open decision, and
- * acceptance criteria: a queue runs without a human, so only what needs no decision.
- */
+/** Can this brief enter a queue (QUA-037)? Scoped, and one of the ready briefs (briefs-order.mjs). */
 export function queueable(root, brief) {
-  const b = scopedBriefs(root).find((x) => x.path === brief);
-  return Boolean(b?.ready && b.maturity === "ready" && acceptanceCriteria(readFileSync(join(root, brief), "utf8")).length);
+  return readyBriefs(root, scopedBriefs(root)).includes(brief);
 }
 
 /**

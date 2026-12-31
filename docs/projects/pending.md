@@ -152,8 +152,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : le full IA, le ménage, puis le pilote (2026-12-30)
 
-- [ ] [IA] [P0] Une séance de cadrage, une suite de fiches prêtes, un seul lancement ; prêt —
-  `docs/projects/du-cadrage-au-lancement-unique.md`.
 - [ ] [décision] [P0] Retirer les étapes en double et les sujets que personne ne réclame ; à affiner, sur la mesure des chantiers
   précédents — `docs/projects/menage-des-etapes-et-de-l-index.md`.
 - [ ] [décision] [P0] Quelques fichiers livrés dans `.githooks/`, au lieu de 132 ; à affiner, sur un essai —
@@ -379,6 +377,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 - [ ] [décision] (0.13.0) L'adoption et `init` sur un projet réel : code existant,
   couche d'un dossier apparu après l'installation, dépôt git existant avant
   `init` — `docs/intentions/adoption-et-init.md`.
+- [ ] [décision] Suites de l'essai de la séance de cadrage : niveau HIGH de toute fiche d'un projet neuf, passages propres
+  à un outil dans la recette d'adoption, aperçu d'`init` — `docs/intentions/suites-de-la-seance-de-cadrage.md`.
 - [ ] [décision] (0.13.0) Une documentation qui reste juste : renvois, citations,
   index, doc visiteur — `docs/intentions/coherence-de-la-doc.md`.
 - [ ] [décision] (0.12.0) Un écart déclaré entre le gabarit et sa copie ne couvre que

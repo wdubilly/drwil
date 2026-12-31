@@ -97,6 +97,7 @@ files:
   - .githooks/briefs-intents.mjs
   - .githooks/briefs-overlap.mjs
   - .githooks/briefs-order.mjs
+  - .githooks/repeated-failures.mjs
   - .githooks/check-docs-texts.mjs
   - .githooks/check-docs-workstreams.mjs
   - .githooks/check-docs-paths.mjs

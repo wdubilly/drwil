@@ -33,6 +33,15 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
      of the clicks (the hook sorts them), the first now, the next ones
      started by the agent after each closing; only ready briefs (maturity « ready », no open
      decision, acceptance criteria) can be queued, otherwise the whole start is refused.
+   - **The whole series** (at least two ready briefs; the only way beyond four under Claude Code): add
+     the option "All ready briefs (N)" ("Toutes les fiches prêtes (N)" in a French project) and write, in
+     the text of the question itself (Copilot CLI: in `message`, the option in the `enum` of `fiche`),
+     the numbered list of the N exact paths that would start, in the list's order: those with `ready` true,
+     `maturity` `ready` and acceptance criteria, and no other path. The hook reads the ready briefs itself:
+     a wrong N or list is refused before the poll is shown, with the exact option and list to copy; a list that
+     changed before the answer starts nothing and says so (ask the poll again). The answer starts the
+     first and queues the others; ticked with a brief outside the series, it is refused; with "New
+     worktree" it is refused like any queue, with "Parallel queue" `maxParallel` applies.
    - **A single scoped brief**: a question needs at least two options, so add a second one,
      label `Not now` (description: start nothing), never recommended; the hook reads it,
      starts nothing and says so.
@@ -165,7 +174,10 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
      one line that the main branch's CI is to be checked by hand.
    - Stop at the first workstream that gets stuck (FAIL or ERROR not fixed, check not run, red
      CI, main branch CI red or alert issue open, merge not done within 30 minutes, decision to make): say why and what is expected; never
-     start the next one on a merge not done. A missing attestation stops neither the workstream nor
+     start the next one on a merge not done. Three failures on the same problem stop it too, a check or
+     not (same error, same fix without effect, same refusal): no fourth try, say what fails, what was
+     tried and what is expected, never a bypass. The tool counts one case by itself, the same check
+     failing three passes in a row: its output and the state then say STOP. A missing attestation stops neither the workstream nor
      the queue: due before the release, the report gives its contract ID and the `npx drwil attest-poll <ID>
      --tried "<trial>"` to prepare; the main session asks that poll in the chat first, the terminal `npx drwil attest <ID>` as fallback
      (`docs/recipes/attest-a-contract.md`). The queue goes on once it is unblocked, or

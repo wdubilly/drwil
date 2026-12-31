@@ -17,6 +17,7 @@ import { ciOnly, runAtVerdict, runContext } from "./engine-runat.mjs";
 import { SELF_TEST_ENTRY, selfTestPlan } from "./engine-selftest.mjs";
 import { keepSharded, shardPlan } from "./engine-shards.mjs";
 import { texts } from "./engine-texts.mjs";
+import { counted } from "./repeated-failures.mjs";
 import { checkScope } from "./scope-gate.mjs";
 import { normalize } from "./scope.mjs";
 export { controlFingerprints, texts, treeFingerprint };
@@ -143,13 +144,14 @@ export function checks(root, { cfg = {}, env = process.env, staged = null, whole
   }
   if (shard?.index) keepSharded(list);
   // QUA-136: a check that ran reports `durationMs` (whole ms, its own on a parallel pass); not-run and not-applicable have none, never 0.
-  const timed = (fn) => (o) => {
+  // QUA-376: its verdict is also counted, for the same check failing pass after pass.
+  const timed = (c, fn) => (o) => {
     const start = performance.now();
-    const end = (r) => (r.status.startsWith("not-") ? r : { ...r, durationMs: Math.round(performance.now() - start) });
+    const end = (r) => (r.status.startsWith("not-") ? r : counted(root, c, { ...r, durationMs: Math.round(performance.now() - start) }));
     const r = fn(o);
     return r instanceof Promise ? r.then(end) : end(r);
   };
-  for (const c of list) for (const k of ["run", "runAsync"]) if (c[k]) c[k] = timed(c[k]);
+  for (const c of list) for (const k of ["run", "runAsync"]) if (c[k]) c[k] = timed(c, c[k]);
   // QUA-140: `reuse: false` in the project's check declares it always replayed (it reads the network, the forge, the clock).
   const declared = Array.isArray(cfg.checks) ? cfg.checks : [];
   // QUA-141: a check is also reused on its own (`perControl`) when it declares `paths` and neither `reuse: false` nor `reuse: "tree"`.

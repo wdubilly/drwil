@@ -158,7 +158,13 @@ read at every request. The full text of each rule is here, read by section
   only the reports; start the next one only after the previous PR is
   merged (followed with `gh`, 30 minutes at most), and stop at the first
   one that needs a human (unfixed FAIL or ERROR, check not run, red CI,
-  decision). A missing attestation stops neither the workstream nor the
+  decision). Three failures on the same problem stop the agent too: no
+  fourth try, but an explanation of what fails, what was tried and what is
+  expected; a stop, never a bypass. The engine counts the failures in a row
+  of the same check on the active brief, queue or not
+  (`.githooks/repeated-failures.mjs`), and says STOP in the check's output
+  and in the state reminder; any other repeated problem, and the stop
+  itself, rest on the agent. A missing attestation stops neither the workstream nor the
   queue: the report names it, due before the release. A queue resumed in a
   new session waits for the human's explicit yes.
 - **One session per workstream**: once a closing is done and the state is
