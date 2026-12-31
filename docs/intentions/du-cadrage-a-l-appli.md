@@ -1,7 +1,8 @@
 # Intention : du cadrage complet à une application qui marche, d'un seul lancement
 
 **Statut** : proposée le 2026-12-27 par le demandeur, avec un pilote réel ; mené avec drwil 0.12.0
-(décidé le 2026-12-30). Le lancement unique est cadré dans `docs/projects/du-cadrage-au-lancement-unique.md` ; reste ici le pilote.
+(décidé le 2026-12-30). La séance de cadrage et le lancement unique sont livrés le 2026-12-31 (`QUA-375` à `QUA-378`,
+`docs/projects/journal.md`) ; reste ici le pilote.
 
 ## Besoin
 
@@ -11,12 +12,13 @@ dans son propre dépôt privé (pas de fork de drwil), pour voir si drwil vaut s
 
 ## Existant
 
-Relevé dans la doc le 2026-12-27 :
+Relevé dans la doc le 2026-12-27, revu le 2026-12-31 :
 
-- Le cadrage d'un projet neuf, une décision à la fois, est décrit à l'étape 0 de `docs/recipes/adopt-the-kit.md` ; il
-  ne produit pas de suite de fiches prêtes.
-- La couverture à 100 % et le test de bout en bout sont exigés dès le départ (étape 3 bis de la même recette).
-- Une file de fiches prêtes se lance d'un geste (QUA-037). Elle s'arrête au premier chantier qui demande un humain.
+- Le cadrage d'un projet neuf suit `docs/recipes/scope-a-new-project.md` : toutes les questions d'abord, puis une suite de fiches
+  prêtes, essayé une fois sur une idée inventée, jamais jusqu'à l'application construite.
+- La couverture à 100 % et le test de bout en bout sont exigés dès le départ (étape 3 bis de `docs/recipes/adopt-the-kit.md`).
+- Toutes les fiches prêtes se lancent d'une réponse (QUA-375, QUA-037). La file s'arrête au premier chantier qui demande un humain ;
+  une attestation manquante ne l'arrête pas.
 - L'apport de drwil n'est pas mesuré : la campagne du mini-banc reste à faire
   (`docs/intentions/campagne-mini-banc.md`).
 - L'orchestration des agents relève de `docs/intentions/fabrique-autonome.md`, pas de cette fiche.
