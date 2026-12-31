@@ -38,7 +38,9 @@ function passe(dir, { vert = false, staged = null } = {}) {
   if (vert) writeFileSync(join(dir, "vert"), "");
   else rmSync(join(dir, "vert"), { force: true });
   const cfg = { lang: JSON.parse(readFileSync(join(dir, ".drwil/ia-first.json"), "utf8")).lang };
-  cfg.checks = [{ id: "tests", name: "tests du projet", run: "test -f vert", paths: ["src/**"] }];
+  cfg.checks = [
+    { id: "tests", name: "tests du projet", run: `node -e "process.exit(require('fs').existsSync('vert')?0:1)"`, paths: ["src/**"] },
+  ];
   const liste = checks(dir, { cfg, env: { ...process.env }, staged });
   const r = liste.find((c) => c.id === "tests").run({ stdio: "pipe" });
   liste.finish();

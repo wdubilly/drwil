@@ -23,7 +23,6 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
   - packages/drwil/templates/common/tools/claude/.claude/skills/adopt-the-kit/SKILL.md
   - packages/drwil/test/claude-hooks.test.mjs
-  - packages/drwil/test/kit-hooks.test.mjs
   - packages/drwil/test/kit-consignes.test.mjs
   - packages/drwil/test/cadrage-complet.test.mjs
   - .drwil/ia-first.json
@@ -101,4 +100,17 @@ Aucun.
 
 ## 7. Reprise
 
-Rien de commencé.
+**Lot 1 fait** (2026-12-31).
+
+- Option « Toutes les fiches prêtes (N) » : `QUA-375`, `QUA-037` modifié. La question doit lister les N fiches dans l'ordre ; le hook
+  compare avant l'affichage et à la réponse. Essai joué dans un projet jetable : `packages/drwil/test/cadrage-complet.test.mjs`.
+- Trois échecs de suite du même contrôle : `QUA-376`. Le compte et le message sont dans le moteur, l'arrêt reste une consigne.
+- Chemins ajoutés au périmètre : lecture et refus du sondage (hook), condition d'entrée en file lue à un seul endroit, moteur et module
+  du compte, registre, carte et mécanique du kit.
+
+**Pour le lot 2** : écrire la recette et la skill de cadrage ; ses fiches doivent être `prêt`, sans [décision] ouverte, avec critères et
+bloc scope commités, et citées dans « Fiches cadrées » de l'index : c'est cet ordre que l'option lance. Tests neufs dans
+`packages/drwil/test/cadrage-complet.test.mjs`, jamais dans un fichier kit-<thème> (inventaire figé, `QUA-315`). Le critère de sortie
+se vérifie avec l'option du lot 1. Changelog dans ce lot.
+
+**Avant la clôture** : trois puces disent « validé par la preuve et le relecteur » ; le relecteur doit encore lire le diff final.
