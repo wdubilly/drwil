@@ -332,6 +332,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
   sautant (notée le 2026-12-30) — `docs/intentions/couverture-hooks-sous-root.md`.
 - [ ] [décision] [P1] (0.12.0) Le relecteur ne peut plus donner son accord sur une branche dès qu'un affaiblissement y
   est accepté par le demandeur (notée le 2026-12-31) — `docs/intentions/accord-apres-affaiblissement-accepte.md`.
+- [ ] [décision] [P2] (0.12.0) Une attestation de version 2 tient encore un contrat sans regarder ses fichiers couverts
+  (notée le 2026-12-31) — `docs/intentions/attestation-v2-sans-couverture.md`.
 - [ ] [décision] (0.11.7) Surveiller qu'un contrôle ne lit que ses `paths` (reprise
   par contrôle, QUA-141) —
   `docs/intentions/reprise-par-controle-limites.md`.
