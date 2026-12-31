@@ -836,7 +836,7 @@ The names are the same whatever the project language.
 | `/drwil-serve` | Get the link to the project's live, read-only view, started if needed |
 | `/drwil-usage` | Measure a workstream's tokens from the session logs of Claude Code and Copilot CLI (another AI tool: estimated by hand) and record its closing line |
 | `/drwil-progress` | Generate a static HTML progress dashboard |
-| `/drwil-release` | Publish a release on GitHub or GitLab from one human answer (version, changelog, PR or MR, CI, merge, tag and release); on GitHub only, a candidate pre-release with its acceptance sheet, promoted once a human approved it |
+| `/drwil-release` | Publish a release on GitHub or GitLab from one human answer (version, changelog, PR or MR, CI, merge, tag and release; on GitLab, not tried for real); on GitHub only, a candidate pre-release with its acceptance sheet, promoted once a human approved it |
 
 There is deliberately **no** agent-run `/drwil attest`: the human attests
 in their own terminal (`drwil attest <CONTRACT_ID>`) or answers a Claude Code

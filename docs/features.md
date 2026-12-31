@@ -190,7 +190,7 @@ est tenu, outil par outil, avec sa date d'essai.
   montée de version à la release publiée ; au moindre doute rien n'est publié
   et la cause est dite, et un tag sans release n'est jamais un succès
   (QUA-341, QUA-342, QUA-344, QUA-346, QUA-347). Éprouvé avec des forges
-  simulées seulement. Sur GitLab, `release.requiredOs` fait refuser le geste ;
+  simulées seulement ; sur GitLab, non essayé en réel (QUA-348). Sur GitLab, `release.requiredOs` fait refuser le geste ;
   la candidate, le verdict et la promotion, propres à GitHub, le disent et
   s'arrêtent avant tout appel `gh`.
 

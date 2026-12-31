@@ -799,7 +799,8 @@ them, with an **Origin** field.
 it publishes nothing, and a release is only made on explicit request. With
 `release.mode` set to `solo`, on GitHub or GitLab, one human answer given on
 the proposed version and its content leads, if everything passes, to the
-published release. If your
+published release. On GitLab this path is tested against a simulated forge
+and has not been tried for real. If your
 project has its own version of one of the module's files, `init` writes none
 of the module and says how to move to the kit's one. See
 `docs/recipes/create-a-release.md`.
