@@ -53,7 +53,7 @@ une application en demande davantage.
   démarre et son test de bout en bout — contrat à créer
 - Le sondage de lancement propose « Toutes les fiches prêtes (N) », dans l'ordre de l'index, au-delà de quatre ; une fiche non prête
   n'y entre jamais, et seul l'humain répond — `QUA-375`
-- En file, trois échecs sur le même problème arrêtent l'agent, avec l'explication — contrat à créer
+- En file, trois échecs sur le même problème arrêtent l'agent, avec l'explication — `QUA-376`
 
 ## Contrats modifiés
 
@@ -70,6 +70,7 @@ une application en demande davantage.
   (validé par la preuve et le relecteur)
 - `.githooks/engine.mjs` — chaque verdict de contrôle est compté pour l'arrêt après trois échecs ; aucun verdict ne change (validé par
   la preuve et le relecteur)
+- `.githooks/repeated-failures.mjs` — module neuf : compte les échecs de suite d'un même contrôle (validé par la preuve et le relecteur)
 
 ## 2. Hors périmètre
 

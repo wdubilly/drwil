@@ -174,7 +174,10 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
      one line that the main branch's CI is to be checked by hand.
    - Stop at the first workstream that gets stuck (FAIL or ERROR not fixed, check not run, red
      CI, main branch CI red or alert issue open, merge not done within 30 minutes, decision to make): say why and what is expected; never
-     start the next one on a merge not done. A missing attestation stops neither the workstream nor
+     start the next one on a merge not done. Three failures on the same problem stop it too, a check or
+     not (same error, same fix without effect, same refusal): no fourth try, say what fails, what was
+     tried and what is expected, never a bypass. The tool counts one case by itself, the same check
+     failing three passes in a row: its output and the state then say STOP. A missing attestation stops neither the workstream nor
      the queue: due before the release, the report gives its contract ID and the `npx drwil attest-poll <ID>
      --tried "<trial>"` to prepare; the main session asks that poll in the chat first, the terminal `npx drwil attest <ID>` as fallback
      (`docs/recipes/attest-a-contract.md`). The queue goes on once it is unblocked, or

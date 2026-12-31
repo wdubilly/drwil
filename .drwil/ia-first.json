@@ -5979,6 +5979,19 @@
       ],
       "needsBuild": true,
       "degradable": false
+    },
+    {
+      "id": "tests-qua-376",
+      "name": "tests de QUA-376, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-376 .githooks/repeated-failures.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",
