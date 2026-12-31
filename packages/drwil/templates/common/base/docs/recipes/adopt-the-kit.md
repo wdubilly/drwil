@@ -19,31 +19,18 @@ each choice adds to the repository, besides `AGENTS.md`, which they all read:
 files to review and to keep current. The choice is the requester's, never the
 agent's.
 
-0. **A new project (no code yet, no layer): scope it first.** On an
+0. **A new project (no code yet, no layer): scope it first.** Follow
+   `docs/recipes/scope-a-new-project.md`: one session asks every question
+   before any code, then ends with an ordered series of ready briefs, that
+   the requester launches in one answer. Its first brief carries steps 1 to 5
+   below: 100 % coverage and the e2e test (step 3 bis) from the start. On an
    empty folder, `init` has already committed the kit itself, on the
    `workstream/kit-installation` branch it created, before enabling the
    hooks (`scopeGate` is `blocking`, so files outside any brief could not be
    committed afterwards): the first workstream starts on a clean tree. In
    an existing repository, it commits the installation on that same branch,
    cut from the main branch, and an update on `workstream/kit-update`; only
-   without a git identity is the first commit yours. With the
-   requester, one `[decision]` at a time: the need and its users, the
-   scope of the first version, the stack (hence the layers), the first
-   business rules (hence the first `APP` contracts, step 5) and the risk
-   level. Write the result into `AGENTS.md` (« The project in 5 lines »),
-   `docs/architecture.md` (the map, kept current from then on) and a first
-   `README.md`; open intents for what is left. Then declare the layers:
-   `drwil init --layers <layers>` (nothing to detect yet) creates each
-   layer's `AGENTS.md` and the tools' per-layer instructions; fill them in
-   with the stack's conventions (structure, build and test commands) and
-   declare the stack's checks (step 3). Then wire the mandatory guarantees
-   (step 3 bis): a new project is at 100 % coverage and has its e2e test
-   from the start. Last, the first push to the empty remote repository:
-   `git push -u origin master` (or `main`), once, from the main branch
-   holding your first commit. The branch protection (QUA-017) accepts that
-   push only because the remote has no branch yet; after it, every change
-   goes through a branch and a pull/merge request, and a second direct
-   push is refused (`docs/recipes/working-with-branches.md`).
+   without a git identity is the first commit yours.
 1. **Re-read the detected stack** (`.drwil/ia-first.json`): layers, tools,
    CI. Correct it if `init` got it wrong. Then **build the map**
    `docs/architecture.md` from the real code (what the application does,

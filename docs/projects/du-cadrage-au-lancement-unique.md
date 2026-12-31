@@ -48,9 +48,9 @@ une application en demande davantage.
 
 - La recette de cadrage d'un projet neuf pose toutes les questions avant de coder : utilisateurs, première version, règles métier,
   comptes et droits, données personnelles, hébergement, charge, budget ; un point sans réponse reçoit un choix par défaut écrit —
-  contrat à créer
+  `QUA-377`
 - Elle finit par une suite ordonnée de fiches prêtes, chacune avec critères et périmètre, la première donnant une application qui
-  démarre et son test de bout en bout — contrat à créer
+  démarre et son test de bout en bout — `QUA-378`
 - Le sondage de lancement propose « Toutes les fiches prêtes (N) », dans l'ordre de l'index, au-delà de quatre ; une fiche non prête
   n'y entre jamais, et seul l'humain répond — `QUA-375`
 - En file, trois échecs sur le même problème arrêtent l'agent, avec l'explication — `QUA-376`

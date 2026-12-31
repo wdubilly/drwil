@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { init } from "../dist/index.js";
-import { tmp, quiet, git, read, consignes } from "./kit-commun.mjs";
+import { tmp, quiet, git, read, consignes, envTest } from "./kit-commun.mjs";
 
 /** Projet jetable aux fiches de `fiches` ([nom, prête ?]), dans l'ordre de l'index, et de quoi jouer le sondage comme le ferait l'outil. */
 async function projetSuite(fiches, { lang = "fr" } = {}) {
@@ -226,4 +226,201 @@ test("QUA-375 : la skill livrée dit de proposer toute la suite avec sa liste da
   assert.match(skill, /the text of the question itself \(Copilot CLI: in `message`/);
   assert.match(skill, /changed before the answer starts nothing/);
   assert.match(consignes(dir).replace(/\s+/g, " "), /starts nothing if they differ/);
+});
+
+// La séance de cadrage d'un projet neuf (QUA-377, QUA-378) : la recette livrée, puis la suite qu'elle décrit, jouée dans un
+// projet installé comme chez un utilisateur (branche d'installation, hooks actifs, barrière bloquante).
+const RECETTE_NEUF = "docs/recipes/scope-a-new-project.md";
+const plat = (texte) => texte.replace(/\s+/g, " ");
+
+test("QUA-377 : la recette livrée pose toutes les questions avant de coder, groupées et avec une recommandation ; un point sans réponse reçoit un choix par défaut écrit et daté, montré au demandeur", async () => {
+  // Sans Claude Code aussi : la recette ne dépend pas de la skill.
+  for (const tools of ["claude", "codex"]) {
+    const dir = tmp();
+    await quiet(() => init({ lang: "fr", targetDir: dir, tools, git: false }));
+    const recette = read(dir, RECETTE_NEUF);
+    const questions = recette.split(/^## /m).find((s) => s.startsWith("1. Ask everything, before any code"));
+    const points = [...questions.matchAll(/^\| ([^|]+?) \| (?!To settle)[^|]{15,}\|$/gm)].map((m) => m[1]);
+    assert.deepEqual(points, [
+      "Users",
+      "First version",
+      "Business rules",
+      "Accounts and roles",
+      "Personal data",
+      "Hosting",
+      "Load",
+      "Budget",
+    ]);
+    assert.match(plat(questions), /short grouped polls \(Claude Code: `AskUserQuestion`.*your recommendation first with its reason/);
+    assert.match(plat(questions), /\*\*No answer\*\*.*never a `\[decision\]` left open.*`- YYYY-MM-DD, default choice: … — reason: …`/);
+    assert.match(plat(recette), /then \*\*every default choice\*\*/);
+    assert.match(plat(read(dir, "docs/recipes/adopt-the-kit.md")), /scope it first\.\*\* Follow `docs\/recipes\/scope-a-new-project\.md`/);
+    if (tools === "codex") continue;
+    const skill = plat(read(dir, ".claude/skills/adopt-the-kit/SKILL.md"));
+    assert.match(skill, /\*\*New project, no code and no layer yet\*\*: `docs\/recipes\/scope-a-new-project\.md`/);
+    assert.match(skill, /\*\*Existing project\*\*: `docs\/recipes\/adopt-the-kit\.md`/);
+  }
+});
+
+test("QUA-378 : la recette livrée finit par une suite ordonnée de fiches prêtes, la première donnant une application qui démarre et son test de bout en bout, relue avant le lancement dont le oui vaut accord", async () => {
+  const dir = tmp();
+  await quiet(() => init({ lang: "fr", targetDir: dir, tools: "claude", git: false }));
+  const recette = plat(read(dir, RECETTE_NEUF));
+  assert.match(recette, /\*\*First brief: an application that starts, with its end-to-end test\.\*\*/);
+  assert.match(recette, /`npx drwil guarantees`\. That command waits for this brief/);
+  assert.match(recette, /a `scope` whose paths exist or are created by it or a brief before it/);
+  assert.match(recette, /`## Scoped briefs` \(`## Fiches cadrées` in French\), one line per brief in building order/);
+  assert.match(recette, /`node \.githooks\/check-docs\.mjs` without error/);
+  assert.match(recette, /\*\*their yes to the launch is their agreement to these criteria and default choices\*\*/);
+  assert.match(recette, /« All ready briefs \(N\) » \(« Toutes les fiches prêtes \(N\) »\)\. The requester alone answers it/);
+});
+
+const IDENTITE = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
+
+// Prêt d'outils entre voisins (idée inventée) : [nom, titre, fichiers de son périmètre].
+const SUITE = [
+  ["socle", "Voir la liste des outils", ["app/serveur.mjs", "app/test/serveur.test.mjs", "e2e/liste.test.mjs", "AGENTS.md", "README.md"]],
+  ["pret", "Emprunter un outil", ["app/pret.mjs", "app/test/pret.test.mjs"]],
+  ["compte", "Se connecter", ["app/compte.mjs", "app/test/compte.test.mjs"]],
+  ["retard", "Voir les retards", ["app/retard.mjs", "app/test/retard.test.mjs"]],
+  ["export", "Exporter ses prêts", ["app/export.mjs", "app/test/export.test.mjs"]],
+];
+const COMMUNS = ["docs/contracts.md", "docs/architecture.md", "docs/features.md", ".drwil/ia-first.json"];
+const ficheDeLaSuite = ([, titre, fichiers]) => `# Projet : ${titre}
+
+**Statut** : cadré le 2026-12-31.
+**Risque** : HIGH
+**Maturité** : prêt
+
+<!-- scope
+files:
+${[...fichiers, ...COMMUNS].map((f) => `  - ${f}`).join("\n")}
+-->
+
+## 1. Besoin
+
+${titre}, pour les voisins d'un immeuble.
+
+## Critères d'acceptation
+
+- ${titre} : un voisin le fait depuis son téléphone — contrat à créer
+
+## 4. Décisions
+
+- 2026-12-31, demandeur : aucun compte payant ; un contrôle non exécuté n'est pas passé (\`QUA-013\`).
+- 2026-12-31, choix par défaut : données gardées un an — raison : le plus court qui couvre une saison.
+
+## 5. Points à trancher
+
+Aucun.
+
+## 6. Incréments
+
+- **Lot 1 — ${titre}** [IA] : écran, règle et tests. Critère de sortie : contrôles verts.
+
+## 7. Reprise
+
+- **Prochaine étape** : [IA] lancer le lot 1.
+`;
+
+/** Un dossier neuf où la suite est écrite et commitée comme la recette le dit ; `gater` abîme une fiche avant le commit. */
+async function projetCadre(gater = (_nom, texte) => texte) {
+  const dir = tmp();
+  const avant = Object.fromEntries(Object.keys(IDENTITE).map((k) => [k, process.env[k]]));
+  Object.assign(process.env, IDENTITE);
+  try {
+    await quiet(() => init({ lang: "fr", targetDir: dir, name: "demo", tools: "claude" }));
+    await quiet(() => init({ lang: "fr", targetDir: dir, layers: "app", ci: "github" }));
+  } finally {
+    for (const [k, v] of Object.entries(avant)) {
+      if (v === undefined) delete process.env[k];
+      else process.env[k] = v;
+    }
+  }
+  for (const f of SUITE) writeFileSync(join(dir, `docs/projects/${f[0]}.md`), gater(f[0], ficheDeLaSuite(f)));
+  const index = read(dir, "docs/projects/pending.md");
+  const lignes = SUITE.map(([nom, titre]) => `- [ ] [IA] ${titre} — \`docs/projects/${nom}.md\``).join("\n");
+  writeFileSync(join(dir, "docs/projects/pending.md"), `${index}\n## Fiches cadrées\n\n${lignes}\n`);
+  const node = (...args) => spawnSync(process.execPath, args, { cwd: dir, encoding: "utf8", env: envTest });
+  const commit = (message) => {
+    git(dir, "add", "-A");
+    return git(dir, "commit", "-m", message);
+  };
+  const sondage = (chemins) => ({
+    questions: [
+      {
+        question: `Que lancer ? Dans cet ordre :\n${chemins.map((c, i) => `${i + 1}. ${c}`).join("\n")}`,
+        header: "drwil-start",
+        multiSelect: true,
+        options: [`Toutes les fiches prêtes (${chemins.length})`, ...chemins.slice(0, 3)].map((label) => ({ label })),
+      },
+      { question: "Où ?", header: "drwil-worktree", multiSelect: false, options: [{ label: "Nouveau worktree" }, { label: "Ce dossier" }] },
+    ],
+  });
+  const hook = (entree) =>
+    spawnSync(process.execPath, [".claude/hooks/prompt-hook.mjs"], {
+      cwd: dir,
+      encoding: "utf8",
+      env: envTest,
+      input: JSON.stringify({ tool_name: "AskUserQuestion", ...entree }),
+    });
+  const poser = (chemins) => hook({ hook_event_name: "PreToolUse", tool_input: sondage(chemins) });
+  return { dir, node, commit, sondage, hook, poser };
+}
+const CHEMINS = SUITE.map(([nom]) => `docs/projects/${nom}.md`);
+
+test("QUA-378 : la suite écrite comme la recette le dit se commite hooks actifs, passe check-docs et part entière d'une réponse, dans l'ordre de l'index", async () => {
+  const p = await projetCadre();
+  const docs = p.node(".githooks/check-docs.mjs");
+  assert.equal(docs.status, 0, docs.stdout + docs.stderr);
+  const c = p.commit("Cadrage : la suite de l'application");
+  assert.equal(c.status, 0, c.stdout + c.stderr);
+  const vues = JSON.parse(p.node(".githooks/state.mjs", "briefs", "--json").stdout);
+  assert.deepEqual(
+    vues.map((b) => [b.path, b.ready, b.maturity, b.decisions]),
+    CHEMINS.map((chemin) => [chemin, true, "ready", 0]),
+  );
+  git(p.dir, "branch", "main");
+  assert.equal(p.poser(CHEMINS).status, 0, p.poser(CHEMINS).stderr);
+  const tool_input = p.sondage(CHEMINS);
+  const answers = { [tool_input.questions[0].question]: "Toutes les fiches prêtes (5)", "Où ?": "Ce dossier" };
+  p.hook({ hook_event_name: "PostToolUse", tool_input, tool_response: { ...tool_input, answers } });
+  const etat = JSON.parse(read(p.dir, ".drwil/state.json"));
+  assert.deepEqual([etat.activity, etat.active_brief, ...etat.queue], ["BUILD", ...CHEMINS]);
+});
+
+test("QUA-378 : une fiche mal faite n'entre pas dans la suite : décision ouverte, maturité à affiner ou critères absents ; le sondage ne part qu'avec les autres", async () => {
+  const defauts = {
+    pret: (t) => t.replace("Aucun.", "- [décision] combien de jours ?"),
+    compte: (t) => t.replace("**Maturité** : prêt", "**Maturité** : à affiner"),
+    export: (t) => t.replace(/## Critères d'acceptation\n\n.*\n/, ""),
+  };
+  const p = await projetCadre((nom, texte) => defauts[nom]?.(texte) ?? texte);
+  // check-docs refuse ce qui se dit prêt sans l'être ; la fiche « à affiner » est licite, mais pas lançable en file.
+  const docs = p.node(".githooks/check-docs.mjs");
+  const dit = docs.stdout + docs.stderr;
+  for (const nom of ["pret", "export"]) assert.match(dit, new RegExp(`docs/projects/${nom}\\.md`));
+  // Commitées malgré tout, hooks coupés dans ce seul projet jetable : le sondage les écarte lui-même.
+  git(p.dir, "config", "core.hooksPath", "/dev/null");
+  assert.equal(p.commit("suite mal faite").status, 0);
+  const refus = p.poser(CHEMINS);
+  assert.equal(refus.status, 2);
+  assert.match(refus.stderr, /Toutes les fiches prêtes \(2\)[\s\S]*1\. docs\/projects\/socle\.md\n2\. docs\/projects\/retard\.md/);
+  assert.equal(p.poser(["socle", "retard"].map((n) => `docs/projects/${n}.md`)).status, 0);
+});
+
+test("QUA-378 : pourquoi la première fiche porte AGENTS.md, le README et les garanties : en SCOPING la barrière refuse ces fichiers, et `guarantees` lancé trop tôt retire la suite du sondage", async () => {
+  const p = await projetCadre();
+  writeFileSync(join(p.dir, "README.md"), "# Prêt d'outils\n");
+  const refus = p.commit("README pendant le cadrage");
+  assert.notEqual(refus.status, 0);
+  assert.match(refus.stdout + refus.stderr, /hors fiches commité\(s\) en SCOPING/);
+  git(p.dir, "restore", "--staged", "--worktree", "README.md");
+  assert.equal(p.commit("Cadrage : la suite").status, 0);
+  assert.equal(p.poser(CHEMINS).status, 0);
+  const { guarantees } = await import("../dist/guarantees.js");
+  guarantees({ targetDir: p.dir });
+  git(p.dir, "add", "docs/projects");
+  git(p.dir, "commit", "-m", "garanties trop tôt");
+  assert.equal(p.poser(CHEMINS).status, 2, "seules les fiches de garantie sont proposées");
 });

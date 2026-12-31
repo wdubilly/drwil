@@ -3714,3 +3714,23 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.githooks/repeated-failures.test.mjs`
 **Origine** : du-cadrage-au-lancement-unique — « En file, trois échecs sur le même problème arrêtent l'agent, avec l'explication »
 **Raison** : Sans humain dans la boucle, un agent peut retenter sans fin la même correction ou finir par affaiblir le contrôle ; un arrêt expliqué coûte moins.
+
+## QUA-377 — Le cadrage d'un projet neuf pose toutes les questions avant de coder, et un point sans réponse reçoit un choix par défaut écrit
+**Règle** : Livré à tout projet. Pour un projet sans code ni couche, la recette d'adoption et sa skill renvoient à une seule recette, `docs/recipes/scope-a-new-project.md`. Elle fait poser, avant tout code, les questions sur huit points : utilisateurs, première version, règles métier, comptes et droits, données personnelles, hébergement, charge, budget ; puis la pile, les contrats facultatifs et les chemins critiques. Questions courtes, groupées, par sondage quand l'outil en offre un, avec une recommandation et sa raison. Un point sans réponse ne reste jamais une décision ouverte : l'agent écrit dans les « Décisions » de la fiche concernée un choix daté, marqué « choix par défaut » avec sa raison, et montre tous ces choix au demandeur avant le lancement. Un projet existant n'est pas concerné. Consigne à l'agent : aucun contrôle ne prouve qu'il a posé les questions.
+**Périmètre** : `docs/recipes/scope-a-new-project.md`, `docs/recipes/adopt-the-kit.md` (étape 0), skill `adopt-the-kit` ; livrés dans le gabarit.
+**Source de vérité** : `docs/recipes/scope-a-new-project.md`.
+**Preuve** : test qui lit la recette et la skill d'un projet installé par `init`, avec et sans Claude Code. La qualité des questions reste jugée par l'humain.
+**Contrôle** : `tests-qua-377`
+**Tests** : `packages/drwil/test/cadrage-complet.test.mjs`
+**Origine** : du-cadrage-au-lancement-unique — « La recette de cadrage d'un projet neuf pose toutes les questions avant de coder ; un point sans réponse reçoit un choix par défaut écrit »
+**Raison** : Une question oubliée au cadrage arrête la file en plein chantier, ou l'agent décide sans le dire.
+
+## QUA-378 — Le cadrage d'un projet neuf finit par une suite ordonnée de fiches prêtes, lançable en une réponse
+**Règle** : Livré à tout projet. La recette `docs/recipes/scope-a-new-project.md` finit par une suite de fiches prêtes, commitées et listées dans l'ordre sous « Fiches cadrées » (« Scoped briefs ») de l'index : critères, bloc scope dont les chemins existent ou naissent de la suite, lots, aucune décision ouverte. La première donne une application qui démarre et son test de bout en bout ; elle seule porte les consignes, le README, la carte, les contrôles et `drwil guarantees`, qui, lancé plus tôt, retirerait la suite du sondage. Le demandeur relit la suite et les choix par défaut, l'agent lui dit que son oui au lancement vaut accord des critères, puis ouvre le sondage de lancement avec « Toutes les fiches prêtes (N) » (QUA-375). Une suite écrite ainsi se commite hooks actifs, passe `check-docs` et part entière ; une fiche avec une décision ouverte, sans critère ou à affiner n'y entre pas.
+**Périmètre** : `docs/recipes/scope-a-new-project.md`, skill `adopt-the-kit` ; livrés dans le gabarit.
+**Source de vérité** : `docs/recipes/scope-a-new-project.md` ; condition d'entrée en file : `.githooks/briefs-order.mjs` (`readyBriefs`).
+**Preuve** : tests sur de vrais dépôts git installés par `init`, barrière bloquante : cinq fiches conformes commitées, vues prêtes et lancées par le hook dans l'ordre ; trois défauts écartés ; README refusé pendant le cadrage ; garanties lancées trop tôt. Événements de sondage fictifs. Aucun test ne prouve qu'un agent écrit de bonnes fiches.
+**Contrôle** : `tests-qua-378`
+**Tests** : `packages/drwil/test/cadrage-complet.test.mjs`
+**Origine** : du-cadrage-au-lancement-unique — « Elle finit par une suite ordonnée de fiches prêtes, chacune avec critères et périmètre, la première donnant une application qui démarre et son test de bout en bout »
+**Raison** : Sans suite de fiches, le demandeur devait cadrer puis lancer chaque morceau de l'application un par un.
