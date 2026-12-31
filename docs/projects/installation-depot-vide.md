@@ -115,11 +115,12 @@ du code sans couverture ni test. Le trou est donc entre l'installation et `drwil
 - `QUA-206` — ancien critère : « Sur un dossier sans dépôt git, `drwil init` crée le dépôt sur la branche d'installation […] et y commite
   le kit » et « Sur un dépôt neuf sans identité git, `init` le dit et ne casse pas : le commit reste à faire à la main » — raison : un
   dépôt git sans aucun commit est traité comme un dossier neuf (correction demandée le 2026-12-31) ; ce commit à la main est refusé par
-  la barrière, donc `init` refuse avant d'écrire, comme il le fait déjà dans un dépôt qui a des commits (à confirmer au lancement)
-- `.githooks/run-checks.mjs` — un avertissement ajouté quand les seuls contrôles déclarés sont ceux du kit ; aucun échec retiré (à
-  confirmer au lancement)
-- `.githooks/run-checks-texts.mjs` — le texte de cet avertissement, en français et en anglais (à confirmer au lancement)
-- `.drwil/ia-first.json` — un contrôle par contrat créé ; aucun retiré ni réduit (à confirmer au lancement)
+  la barrière, donc `init` refuse avant d'écrire, comme il le fait déjà dans un dépôt qui a des commits
+  (validé par le demandeur le 2026-12-31)
+- `.githooks/run-checks.mjs` — un avertissement ajouté quand les seuls contrôles déclarés sont ceux du kit ; aucun échec retiré
+  (validé par le demandeur le 2026-12-31)
+- `.githooks/run-checks-texts.mjs` — le texte de cet avertissement, en français et en anglais (validé par le demandeur le 2026-12-31)
+- `.drwil/ia-first.json` — un contrôle par contrat créé ; aucun retiré ni réduit (validé par le demandeur le 2026-12-31)
 
 ## 2. Hors périmètre
 
@@ -150,7 +151,7 @@ du code sans couverture ni test. Le trou est donc entre l'installation et `drwil
 ## 4. Décisions
 
 - 2026-12-31, demandeur : une petite fiche sur les deux défauts d'installation, à corriger avant la 0.12.0 et le projet pilote.
-- Choix de cadrage, à confirmer au lancement :
+- Choix de cadrage, acceptés par le demandeur le 2026-12-31 (« Oui, les deux ») :
   - l'avertissement ne bloque nulle part, même en CI : le bloquer ferait échouer tout projet neuf dès sa première pull request ;
   - il s'affiche à la fin d'`init`, dans `doctor` (point `⚠`) et dans `verify` (ligne d'information), et se tait dès que
     `guarantees.enforced` est vrai, car les garanties prennent le relais ;
@@ -178,4 +179,4 @@ Aucun point ouvert pour réaliser.
 
 - **Dernier état** (2026-12-31) : cadré et reproduit, rien de codé.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [humain] confirmer les points « à confirmer au lancement », puis lancer le chantier.
+- **Prochaine étape** : [humain] lancer le chantier.

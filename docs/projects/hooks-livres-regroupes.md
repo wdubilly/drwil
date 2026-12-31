@@ -1,42 +1,270 @@
-# Projet : quelques fichiers livrés dans `.githooks/`, au lieu de 132
+# Projet : moins de 30 fichiers livrés dans `.githooks/`, au lieu de 147
 
-**Statut** : à affiner, noté le 2026-12-30.
+**Statut** : cadré le 2026-12-31, sur essai.
 **Risque** : HIGH
-**Maturité** : à affiner
+**Maturité** : prêt
 **Intention** : `docs/intentions/menage-du-kit.md` (pistes 1 et 2)
+
+<!-- scope
+files:
+  - outils/assembler-hooks.mjs
+  - outils/assembler-hooks-lecture.mjs
+  - outils/assembler-hooks.test.mjs
+  - outils/verifier-hooks-assembles.mjs
+  - outils/verifier-hooks-assembles.test.mjs
+  - outils/installer-depot.mjs
+  - outils/installer-depot.test.mjs
+  - outils/tester-tarball.mjs
+  - outils/tester-tarball.test.mjs
+  - outils/miroirs.json
+  - packages/drwil/package.json
+  - packages/drwil/src/hook-files.ts
+  - packages/drwil/src/kit-install.ts
+  - packages/drwil/src/essentials-hooks.ts
+  - packages/drwil/templates/common/base/.githooks/commit-msg
+  - .githooks/commit-msg
+  - packages/drwil/test/kit.test.mjs
+  - packages/drwil/src/render.ts
+  - packages/drwil/src/render-hooks.ts
+  - packages/drwil/src/index.ts
+  - packages/drwil/src/preview.ts
+  - packages/drwil/src/manifest.ts
+  - packages/drwil/src/drift.ts
+  - packages/drwil/src/release-module.ts
+  - packages/drwil/src/verify-project.ts
+  - packages/drwil/src/cli-contracts.ts
+  - packages/drwil/src/criteria.ts
+  - packages/drwil/src/existing-code.ts
+  - packages/drwil/src/doctor-checks.ts
+  - packages/drwil/src/doctor-upgrade.ts
+  - packages/drwil/src/doctor-texts.ts
+  - packages/drwil/src/kit-update-package.ts
+  - packages/drwil/src/guarantees-e2e-tools.ts
+  - packages/drwil/templates/common/base/.githooks/scope-gate.mjs
+  - packages/drwil/templates/common/base/.githooks/weakening-branch.mjs
+  - packages/drwil/templates/common/base/.githooks/base-overlay.mjs
+  - packages/drwil/templates/common/base/.githooks/fingerprints.mjs
+  - packages/drwil/templates/common/base/.githooks/check-kit-size.mjs
+  - packages/drwil/templates/common/base/.githooks/check-docs.mjs
+  - packages/drwil/templates/common/base/.githooks/check-docs-paths.mjs
+  - packages/drwil/templates/common/base/.githooks/format-staged.mjs
+  - .githooks/scope-gate.test.mjs
+  - .githooks/weakening-branch.test.mjs
+  - .githooks/run-checks-shards.test.mjs
+  - .githooks/engine.test.mjs
+  - .githooks/check-kit-size.test.mjs
+  - .githooks/check-docs.test.mjs
+  - .githooks/format-staged.test.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/governance.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/accept-poll.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/attest-batch.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/detour-poll.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/id-glossary.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/limit-poll.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/move-poll.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/prompt-hook.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/queue-poll.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/release-poll.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/reply-glossary.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/scope-reminder.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/start-all.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/verdict-poll.mjs
+  - packages/drwil/templates/common/base/docs/contracts.md
+  - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
+  - packages/drwil/templates/common/base/docs/recipes/create-a-release.md
+  - packages/drwil/templates/common/base/docs/recipes/refactor-without-breaking.md
+  - packages/drwil/templates/common/base/docs/ia-first/4-checks-in-git.md
+  - packages/drwil/templates/common/base/docs/ia-first/5-proving-the-work.md
+  - packages/drwil/templates/common/base/docs/ia-first/7-governance-state.md
+  - packages/drwil/templates/common/base/docs/ia-first/7-scope-barrier.md
+  - packages/drwil/templates/common/base/docs/ia-first/7-scoping-reminder.md
+  - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
+  - packages/drwil/test/hooks-assembles.test.mjs
+  - packages/drwil/test/kit-*.test.mjs
+  - packages/drwil/test/kit-commun.mjs
+  - packages/drwil/test/cadrage-complet.test.mjs
+  - packages/drwil/test/claude-hooks.test.mjs
+  - packages/drwil/test/cycle.test.mjs
+  - packages/drwil/test/doctor-checks.test.mjs
+  - packages/drwil/test/format-avant-commit.test.mjs
+  - packages/drwil/test/mise-a-jour-empreinte.test.mjs
+  - packages/drwil/test/montee-de-version.test.mjs
+  - packages/drwil/test/release-installation.test.mjs
+  - .drwil/ia-first.json
+  - docs/projects/kit-mechanics.md
+  - docs/recipes/create-a-release.md
+  - docs/contracts.md
+  - docs/architecture.md
+  - docs/features.md
+  - docs/intentions/menage-du-kit.md
+  - docs/projects/pending.md
+  - docs/projects/journal.md
+  - packages/drwil/CHANGELOG.md
+-->
+
+(Un fichier du gabarit couvre sa copie installée.)
 
 ## 1. Besoin
 
-Un projet neuf reçoit 242 fichiers, dont 132 dans `.githooks/`. Ce sont les morceaux de l'outil, pas des fichiers utiles au
-développeur. Le demandeur veut une application propre avant le pilote.
+Un projet neuf reçoit 257 fichiers, dont 147 dans `.githooks/` (132 en 0.11.4). Ce sont les morceaux de l'outil, pas des fichiers
+utiles au développeur. Le demandeur veut une application propre avant le pilote, sans rien perdre. Les sources restent découpées et
+testées dans ce dépôt.
+
+**Forme retenue** : un fichier commun, `.githooks/drwil.mjs` (à créer), où chaque source est une section en clair (même texte, mêmes
+commentaires, son nom en titre), et un lanceur de quelques lignes par commande. Restent entiers : `.githooks/base-checks.mjs`, que la
+CI extrait seul de la branche principale, et `.githooks/check-code-rules.mjs`, où le projet écrit ses règles. Les hooks git restent des
+fichiers. Essayé de bout en bout.
 
 ## Critères d'acceptation
 
-- Un projet neuf reçoit moins de 30 fichiers dans `.githooks/`, lisibles, chacun disant ce qu'il contient — contrat à créer
-- Chaque commande citée par les consignes, les hooks git, les hooks d'agent et la CI marche comme avant — contrat à créer
-- Le code reste découpé dans ce dépôt, et un fichier livré qui ne correspond pas à sa source est refusé — contrat à créer
-- Une mise à jour depuis la 0.11.4 retire les anciens fichiers du kit et aucun fichier du projet — contrat à créer
+- Un projet neuf reçoit moins de 30 fichiers dans `.githooks/`, en clair, et chacun dit en tête ce qu'il contient ; un fichier de trop
+  est refusé dans ce dépôt — contrat à créer
+- Chaque commande citée par les consignes, les réglages, la CI livrée et la configuration garde son nom, son code de sortie et sa sortie
+  — contrat à créer
+- Le code reste découpé et testé dans ce dépôt ; un fichier livré qui ne correspond pas à ses sources est refusé, et les tests des
+  sources passent aussi sur le fichier commun — contrat à créer
+- Une mise à jour depuis le paquet public 0.11.4 retire les anciens fichiers du kit et aucun fichier du projet ; un ancien fichier
+  modifié par le projet est gardé, et `init` puis `drwil doctor` disent qu'il ne sert plus — contrat à créer
+- Un module du kit qu'un contrôle, un script ou un hook du projet appelle par son nom marche encore après la mise à jour —
+  contrat à créer
+- La PR de mise à jour passe la CI, hooks de l'ancienne version rejoués compris ; annuler son commit par git rend le projet d'avant,
+  contrôles verts — contrat à créer
+- Après la mise à jour, un commit hors fiche, une règle affaiblie ou un fichier commun modifié est refusé au rejeu comme avant —
+  contrat à créer
+
+- Une installation neuve ne livre plus `.githooks/commit-msg` et ne règle plus `advice.ignoredHook` ; une mise à jour retire ce fichier s'il
+  n'a jamais été modifié, sinon elle le laisse et le dit ; aucune doc livrée ne le cite — contrat à créer
+
+## Contrats modifiés
+
+- `QUA-157` — ancien critère : « compare chaque fichier installé à son plafond, en lignes : 200 pour le code et les hooks » — raison :
+  le fichier commun fait environ 17 000 lignes ; il est exempté chez le projet, ses sources gardent le plafond ici
+  (validé par le demandeur le 2026-12-31)
+- `QUA-340` — ancien critère : « pose le module de release dans `.githooks/` […], l'inscrit au manifeste » — raison : ses commandes ont un
+  lanceur, le reste est dans le fichier commun ; une version du projet reste intacte et n'est jamais mêlée
+  (validé par le demandeur le 2026-12-31)
+- `QUA-270` — ancien critère : « moteur de `run-checks` (quatre fichiers) identique à celui de ce dépôt » — raison : identique à
+  l'assemblage des sources de ce dépôt ; `.githooks/base-checks.mjs` reste identique à l'octet (validé par le demandeur le 2026-12-31)
+- `QUA-044` — ancien critère : « tout point d'entrée livré […] compare les chemins réels des deux côtés » dans son propre texte — raison :
+  la même comparaison est faite une fois, dans le fichier commun, pour tous les lanceurs, lien symbolique compris
+  (validé par le demandeur le 2026-12-31)
+- `QUA-141` — ancien critère : l'empreinte prend les fichiers du moteur et le repère est lu dans `.githooks/fingerprints.mjs` — raison :
+  elle prend les sections du moteur dans le fichier commun ; une mise à jour qui ne les change pas ne fait rien rejouer
+  (validé par le demandeur le 2026-12-31)
+- `QUA-026` — ancien critère : « `FINGERPRINT_SCHEME` de `.githooks/fingerprints.mjs` » — raison : lu dans le fichier ou dans sa section
+  (validé par le demandeur le 2026-12-31)
+- `QUA-238` — ancien critère : le garde d'avant la mise à jour est lu dans `.githooks/scope-gate-kit.mjs` de HEAD — raison : lu dans ce
+  fichier ou dans sa section (validé par le demandeur le 2026-12-31)
+- `.githooks/scope-gate.mjs` — un commit est jugé si son parent avait la barrière, en fichier ou en section ; sans ce changement, la
+  barrière se tairait au rejeu (validé par le demandeur le 2026-12-31)
+- `.githooks/weakening-branch.mjs` — les règles de la base se lisent dans leur fichier ou dans le fichier commun ; sans ce changement,
+  « non exécuté » (validé par le demandeur le 2026-12-31)
+- `.githooks/base-overlay.mjs` — le moteur de la base se charge dans les deux formes (validé par le demandeur le 2026-12-31)
+- `.githooks/fingerprints.mjs` — empreinte du moteur calculée sur ses sections quand il est assemblé (validé par le demandeur le 2026-12-31)
+- `.githooks/check-kit-size.mjs` — le fichier commun n'est pas mesuré chez le projet (validé par le demandeur le 2026-12-31)
+- `.githooks/check-docs.mjs` — un hook cité par son chemin et présent en section n'est pas « introuvable »
+  (validé par le demandeur le 2026-12-31)
+- `.githooks/check-docs-paths.mjs` — la liste des sections, lue dans le fichier commun (validé par le demandeur le 2026-12-31)
+- `.githooks/format-staged.mjs` — le lancement direct suit la règle commune des chemins réels, au lieu de la fin du nom
+  (validé par le demandeur le 2026-12-31)
+- `.githooks/scope-gate.test.mjs` — cas ajoutés pour les deux formes, aucun retiré (validé par le demandeur le 2026-12-31)
+- `.githooks/weakening-branch.test.mjs` — cas ajoutés, aucun retiré (validé par le demandeur le 2026-12-31)
+- `.githooks/run-checks-shards.test.mjs` — cas ajouté, aucun retiré (validé par le demandeur le 2026-12-31)
+- `.githooks/engine.test.mjs` — cas ajouté sur l'empreinte, aucun retiré (validé par le demandeur le 2026-12-31)
+- `.githooks/check-kit-size.test.mjs` — cas ajouté, aucun retiré (validé par le demandeur le 2026-12-31)
+- `.githooks/check-docs.test.mjs` — cas ajouté, aucun retiré (validé par le demandeur le 2026-12-31)
+- `.githooks/format-staged.test.mjs` — cas ajouté, aucun retiré (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/governance.mjs` (à créer) — neuf : charge un module de la gouvernance, en fichier ou en section
+  (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/accept-poll.mjs` — passe par ce module neuf, rien d'autre (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/attest-batch.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/detour-poll.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/id-glossary.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/limit-poll.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/move-poll.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/prompt-hook.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/queue-poll.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/release-poll.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/reply-glossary.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/scope-reminder.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/start-all.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/verdict-poll.mjs` — même changement (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/4-checks-in-git.md` — cite la section, plus un fichier absent ; aucune règle changée
+  (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/5-proving-the-work.md` — même changement (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/7-governance-state.md` — même changement (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/7-scope-barrier.md` — même changement (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/7-scoping-reminder.md` — même changement (validé par le demandeur le 2026-12-31)
+- `docs/ia-first/8-conduct-rules.md` — même changement (validé par le demandeur le 2026-12-31)
+- `packages/drwil/package.json` — le script `build` assemble aussi les hooks ; `node .githooks/weakening.mjs` y voit un affaiblissement
+  (script changé), le oui du demandeur est donc obligatoire (validé par le demandeur le 2026-12-31)
+
+- `.githooks/commit-msg` — supprimé du gabarit et du dépôt ; il est livré désactivé et ne sert à personne (validé par le demandeur le
+  2026-11-06)
+- `QUA-013` — seulement son test « couverture CI verte par défaut, pre-push et commit-msg livrés » : « commit-msg livré désactivé »
+  devient « commit-msg non livré » ; la règle est inchangée (validé par le demandeur le 2026-11-06)
 
 ## 2. Hors périmètre
 
+- Les clones existants qui gardent `git config advice.ignoredHook false` : l'outil ne défait pas un réglage git local ; le changelog donne la
+  commande.
+
 - Déplacer l'outil dans le paquet npm : la CI rejoue les hooks de la branche principale (`QUA-113`) sans rien installer.
+- Regrouper `.claude/hooks/` (24 fichiers, 25 après ce chantier) et les documents livrés.
+- Assembler les hooks de ce dépôt : il garde ses sources, seules à être testées une à une et couvertes.
 
 ## 3. Contraintes
 
-- Ne pas livrer de code illisible : pas de minification.
-- Touche presque tous les tests d'installation : à faire seul, après les autres fiches de la suite.
+- **Le compte est juste** : 25 commandes, 3 hooks git et le fichier commun font 29. Avec `commit-msg`, 30 : l'objectif est manqué. Une
+  commande nouvelle passera par `node .githooks/drwil.mjs <nom>` ou en remplacera une.
+- Pas de minification, aucune dépendance nouvelle : l'assembleur se sert de TypeScript, déjà là. Rien d'assemblé n'est commité ici.
+- Les sources qui s'importent en rond (33 dans le plus grand groupe) imposent de lier leurs noms après coup ; un simple collage échoue.
+- Un lanceur attend son chargement (`await` de premier niveau). Sans danger tant que le fichier commun n'importe aucun lanceur : le test
+  de correspondance le refuse, `QUA-248` le prouve dans un vrai processus.
+- `import.meta.url` désigne le lanceur pour une commande, le fichier commun pour le reste.
+- Les documents livrés ne citent plus un module sans fichier par son chemin : la CI de la mise à jour rejoue l'ancien contrôle.
+- Le registre et les recettes d'un projet, jamais réécrits, citent d'anciens chemins : le contrôle les accepte s'ils sont en section.
+- `init` compare un fichier modifié ligne à ligne : sur le fichier commun, 2,5 Go de mémoire. Écarter d'abord le début et la fin communs.
+- `npm run installer-depot` s'appuie sur `init` : sans adaptation, il remplacerait ici les sources par l'assemblé.
+- Windows et macOS ne jouent la suite qu'au tag ou au lancement manuel (`QUA-045`) : le lancer sur la branche avant de fusionner.
+- À faire seul, après les autres fiches de la suite : 15 fichiers de tests du paquet nomment des modules installés.
 
 ## 4. Décisions
 
 - 2026-12-30, demandeur : les fichiers livrés sont nettoyés avant le pilote ; il a été prévenu que ce chantier est gros et le retarde.
+- 2026-12-30, demandeur : moins de 30 fichiers, sans rien perdre ; les commandes documentées gardent leur nom.
+- 2026-12-31, cadrage, sur mesures : un fichier commun et des lanceurs. Un fichier assemblé par commande est écarté : 39 fichiers,
+  11,5 Mo au lieu de 0,9, et l'empreinte d'un contrôle y diffère entre `run-checks` et le moteur lu par `drwil verify`.
+- 2026-12-31, cadrage : un module cité par le projet retrouve un lanceur à son nom ; le compte peut alors dépasser 29 chez lui.
 
 ## 5. Points à trancher
 
-- [IA] Essayer deux formes sur une copie : un fichier assemblé par commande, ou un seul fichier et de petits lanceurs ; comparer le
-  nombre de fichiers, la taille, la vitesse et la lisibilité d'une erreur.
-- [IA] Relever ce qui lit ces fichiers par leur nom : manifeste, empreintes des attestations, copies, contrôles du registre.
-- [décision] La forme retenue, au vu de cet essai.
+Aucun.
+
+## 6. Increments
+
+- **Lot 0 — retirer `commit-msg`** [IA] : décision du demandeur du 2026-11-06. Les sources et les tests ont
+  bougé depuis l'essai (chantiers précédents de la 0.12.0) : relire aussi le bloc scope et la liste des lecteurs avant de commencer.
+  Critère de sortie : tests verts, 30 lignes de fichiers au plus prévues dans `.githooks/`.
+- **Lot 1 — l'assembleur et sa preuve** [IA] : outil en deux fichiers, sortie dans le `dist/` du paquet, contrôle qui rejoue les tests des
+  sources sur l'assemblé, confié à la CI. Rien ne change pour un projet. Critère de sortie : deux assemblages identiques à l'octet ; tous
+  les tests des hooks verts sur l'assemblé, sauf ceux qui lisent le texte d'une source, nommés un à un (2 à l'essai, sur 1 041) ; une
+  source changée sans réassembler, ou un octet changé dans l'assemblé, fait échouer le contrôle.
+- **Lot 2 — les deux formes lues partout** [IA] : hooks, hooks d'agent, paquet. Rien ne change pour un projet. Critère de sortie : tests
+  verts en fichiers comme en sections ; un commit hors fiche refusé au rejeu dans les deux formes.
+- **Lot 3 — livrer l'assemblé** [IA] : installation, mise à jour, `doctor`, documents, tests du paquet, `installer-depot`. Critère de
+  sortie : moins de 30 fichiers comptés dans un projet neuf ; les 55 lancements comparés à l'essai donnent le même code et la même
+  sortie ; tests du paquet verts, aucun retiré.
+- **Lot 4 — recette réelle** [IA] : paquet public 0.11.4 vers celui de la branche, sur un projet neuf qui a ses fichiers et sur une copie
+  d'adoptant ; retour par `git revert` ; Windows et macOS. Critère de sortie : aucun fichier du projet perdu (comparaison au manifeste),
+  commits et rejeu verts, `verify` et `doctor` corrects, un lancement manuel de la CI vert sur les trois systèmes. Mesurer `.githooks/state.mjs` et
+  un commit ; au-delà de 25 % de plus qu'avant, essayer le cache de compilation de Node avant de clore.
 
 ## 7. Reprise
 
-Rien de commencé.
+- **Dernier état** (2026-12-31) : essai fait sur une copie, rien dans ce dépôt. Les deux formes, la mise à jour et le retour en arrière ont
+  été joués ; mesures : `docs/intentions/hooks-regroupes-essai.md`. Le code de l'essai
+  n'est pas gardé : il n'est pas au niveau du dépôt.
+- **Non essayé** : l'empreinte calculée sur les seules sections du moteur (l'essai prenait tout le fichier commun), l'avis de `doctor`,
+  la comparaison allégée, Windows et macOS, les autres outils que Claude Code hors tests du paquet.
+- **Prochaine étape** : [humain] lancer le chantier, en dernier de la suite.

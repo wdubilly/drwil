@@ -158,7 +158,7 @@ d'un outil) la dit dans son statut.
   `docs/projects/installation-depot-vide.md`.
 - [ ] [IA] [P0] Ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert ; prêt —
   `docs/projects/menage-des-etapes-et-de-l-index.md`.
-- [ ] [décision] [P0] Quelques fichiers livrés dans `.githooks/`, au lieu de 132 ; à affiner, sur un essai —
+- [ ] [IA] [P0] Moins de 30 fichiers livrés dans `.githooks/`, au lieu de 147, sans rien perdre ; en dernier ; prêt —
   `docs/projects/hooks-livres-regroupes.md`.
 
 
@@ -196,8 +196,6 @@ d'un outil) la dit dans son statut.
 ### Expérience au quotidien
 
 - [ ] [IA] [P0] (0.11.6) Un fichier d'index par fiche, sans conflit sur l'index commun (cadré le 2026-11-12) — `docs/projects/index-par-fiche.md`.
-- [ ] [IA] [P1] (0.12.0) Retirer le hook commit-msg et son refus « Co-Authored-By » (cadré le
-  2026-11-06) — `docs/projects/retirer-le-hook-commit-msg.md`.
 
 ### Mesure
 
