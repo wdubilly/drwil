@@ -63,7 +63,7 @@ test("QUA-318 forme sûre : refusée quand un fichier de tests lu porte l'ID ail
   };
   for (const texte of [
     'test("APP-001 cas", () => {});',
-    "it.only(\n  'APP-001 : cas', () => {});",
+    "it.concurrent(\n  'APP-001 : cas', () => {});",
     'describe("APP-001", () => { test("cas", () => {}); });',
     'test("autre", () => {});',
   ])

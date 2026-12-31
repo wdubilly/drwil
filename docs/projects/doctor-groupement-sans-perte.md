@@ -132,7 +132,8 @@ Aucun.
 - **Relecture du diff** : première passe, corrigés : `MAJOR` un texte du module livré (« test(s) ») faisait refuser toute
   ligne sur un projet neuf ; `MAJOR` un dossier illisible aurait fait échouer `doctor` ; `MINOR` les fichiers de tests lus
   deux fois ; `MINOR` un contrat sans contrôle ni champ Manuel, attestable, était oublié ; `MINOR` « rien n'est écrit
-  sans `--fix` » affiché aussi avec `--fix`. Seconde passe : rien de neuf.
+  sans `--fix` » affiché aussi avec `--fix`. Seconde passe : `MINOR` un test renommé au lot 1
+  avait perdu deux cas (`npm run test`, `go test`) ; titre et cas rétablis.
 - **Limites restantes** :
   - Lié, dit dans `QUA-318` : un nom de test composé sans que l'ID soit écrit dans un fichier de tests (importé, ou
     assemblé) n'est pas vu ; fait : le texte lu ne porte pas l'ID, seul un lancement le montrerait.

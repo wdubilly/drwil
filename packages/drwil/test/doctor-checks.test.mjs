@@ -22,19 +22,26 @@ const racine = (scripts, module = true) => {
 };
 const detail = (check, dir, lang = "fr") => point(checksPoints([check], lang, dir), "contract-checks")?.detail;
 
-test("QUA-318 ligne proposée : seulement celle qui garde toute la commande, lanceur, fichiers et ID", () => {
+test("QUA-318 forme groupée : vitest, jest, npm test, fichiers gardés ; rien hors d'un filtre par ID", () => {
   const nu = racine({ test: "vitest run" });
   for (const [run, ligne] of [
     ['npx vitest run -t "APP-001"', "--runner vitest APP-001"],
     ["npx jest --testNamePattern=APP-002 src/a.test.ts", "--runner jest APP-002 src/a.test.ts"],
     ["npm test -- -t 'APP-003'", "--runner vitest APP-003"],
+    ["npm run test -- --testNamePattern APP-004", "--runner vitest APP-004"],
   ])
     for (const [lang, mot] of [
       ["fr", "poser"],
       ["en", "set"],
     ])
       assert.ok(detail({ id: "x", run }, nu, lang).includes(`${mot} \`"run": "node .githooks/contract-tests.mjs ${ligne}"\``), run);
-  for (const run of ["npx vitest run", "pytest -k APP_001", 'make -t "APP-001"', "node .githooks/contract-tests.mjs APP-001"])
+  for (const run of [
+    "npx vitest run",
+    "pytest -k APP_001",
+    "go test -run APP001",
+    'make -t "APP-001"',
+    "node .githooks/contract-tests.mjs APP-001",
+  ])
     assert.equal(detail({ id: "x", run }, nu), undefined, run);
 });
 
