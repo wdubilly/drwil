@@ -216,7 +216,8 @@ fichiers. Essayé de bout en bout.
 ## 3. Contraintes
 
 - **Le compte est juste** : 25 commandes, 3 hooks git et le fichier commun font 29. Avec `commit-msg`, 30 : l'objectif est manqué. Une
-  commande nouvelle passera par `node .githooks/drwil.mjs <nom>` ou en remplacera une.
+  commande nouvelle passera par `node .githooks/drwil.mjs <nom>` ou en remplacera une : c'est le cas de l'audit des dépendances, ajouté par
+  `docs/projects/installation-depot-vide.md`.
 - Pas de minification, aucune dépendance nouvelle : l'assembleur se sert de TypeScript, déjà là. Rien d'assemblé n'est commité ici.
 - Les sources qui s'importent en rond (33 dans le plus grand groupe) imposent de lier leurs noms après coup ; un simple collage échoue.
 - Un lanceur attend son chargement (`await` de premier niveau). Sans danger tant que le fichier commun n'importe aucun lanceur : le test
