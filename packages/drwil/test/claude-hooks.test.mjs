@@ -678,7 +678,7 @@ test("QUA-235 : sondage drwil-accept (QUA-175) — seule la réponse de l'humain
   }
 });
 
-test("QUA-235 QUA-386 : un sondage drwil-accept (QUA-175) en plusieurs questions n'enregistre que si chacune est acceptée ; sous Copilot CLI, un seul message, un seul choix", async () => {
+test("QUA-386 : un sondage drwil-accept (QUA-175, QUA-235) en plusieurs questions n'enregistre que si chacune est acceptée ; sous Copilot CLI, un seul message, un seul choix", async () => {
   const { dir, hook, prepare, post, accepted, output } = await projetAcceptation();
   const errors = [];
   const error = console.error;

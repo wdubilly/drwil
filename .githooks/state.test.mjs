@@ -2763,7 +2763,7 @@ test("QUA-175 : seuls les critères nouveaux, modifiés ou retirés depuis l'acc
   assert.match(questions(racine)[0], /\nCritères de .*\n- Troisième retouché\n- Premier `x`\n- Deuxième\n\nAccepter/);
 });
 
-test("QUA-175 QUA-386 : un sondage d'acceptation trop long se découpe, 4 questions au plus, au mot près ; au-delà, la voie du terminal — en anglais aussi", () => {
+test("QUA-386 : un sondage d'acceptation (QUA-175) trop long se découpe, 4 questions au plus, au mot près ; au-delà, la voie du terminal — en anglais aussi", () => {
   for (const [lang, partie, refus] of [
     [
       "fr",

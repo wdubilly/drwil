@@ -387,6 +387,9 @@ Aucun.
   puces du sondage dit « validé par la preuve et le relecteur » (MAJOR). Écartés sur un fait : `find .drwil -name '*.log' -delete` reste
   refusé, la garde ne lit pas le filtre de `find` et le réglage de Claude Code refuse déjà `find -delete` ; `tar -x` n'est pas vu, la page de
   compatibilité le dit. Deuxième passe : rien de neuf à corriger.
+- **Relecture des corrections avant clôture** (une passe sur le diff ajouté) : corrigés, les deux tests de la découpe ne comptaient pas dans le
+  contrôle de `QUA-386`, leur titre commençait par un autre contrat (MAJOR) ; sous Copilot CLI, la découpe aurait fermé le sondage
+  d'acceptation, elle y reste un seul message (MAJOR).
 - **Couverture remesurée** : 100 % des lignes et des branches sur les modules de l'affaiblissement, de l'acceptation, du suivi de PR et des
   attestations de release, ainsi que sur `.claude/hooks/attestation-guard.mjs` et `.claude/hooks/attestation-shell.mjs`.
 - **Critères** : un critère ajouté (`QUA-348`) et un corrigé (`QUA-379`) après le lancement ; la clôture demandera de les accepter de nouveau.
