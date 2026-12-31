@@ -231,9 +231,11 @@ SCOPING ──start──▶ BUILD ──▶ EVIDENCE ──▶ VERIFY ──▶
    carries a `Drwil-Brief` trailer; widening the scope takes its own
    commit, touching only the work item.
 4. **EVIDENCE / VERIFY** — `drwil verify --evidence` writes the proof.
-   Closing requires a `PASS` or `ATTESTED` verdict on the current commit; a
-   `MANUAL` contract waits for the human's `drwil attest`. An unproven
-   acceptance criterion makes the verdict fail.
+   Closing requires a `PASS` or `ATTESTED` verdict on the current commit, or
+   a `MANUAL` one where every check passes and only human attestations are
+   missing: it then reads `(to attest before the release)`, still exits 1 and
+   is never a proof (`drwil due` lists them). An unproven acceptance criterion
+   makes the verdict fail.
    After a `FAIL`, `drwil verify --failed` (QUA-159) replays only the
    contracts that were not `PASS` or `ATTESTED` at the last evidence, so a fix
    is checked without a full pass. Its verdict is partial: it says so
@@ -308,7 +310,8 @@ each verdict with the one announced here.
    ```
 
 5. **Verify**: `npx drwil verify` shows `QUA-020` as `PASS`. The overall
-   verdict of a fresh project is `GOVERNANCE: MANUAL REVIEW REQUIRED`
+   verdict of a fresh project is
+   `GOVERNANCE: MANUAL REVIEW REQUIRED (to attest before the release)`
    (exit 1): the baseline contracts keep a human part (`MANUAL`), and a
    human part is never counted as a pass. Without
    [gitleaks](https://github.com/gitleaks/gitleaks) installed, `SEC-007`
@@ -534,6 +537,18 @@ npx drwil attest QUA-015 --renew
 
 `--renew` replaces, on purpose, an attestation that is still valid (the history
 is kept). Same interactive terminal, same typing of the identifier: no `--yes`.
+
+### `due` — the attestations due before the release
+
+```bash
+npx drwil due          # --json: stable format, version 1
+```
+
+Lists the blocking contracts whose human part has no valid attestation (never
+attested, or obsolete since a given date). The list is computed from the registry
+and the versioned attestations: no check is run, nothing is written, and it says
+nothing of the checks, which `drwil verify` judges. Exit 0: none; 1: some; 2: the
+list cannot be established (unreadable registry or project).
 
 ### `attest-poll` — prepare a native human judgment
 

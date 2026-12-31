@@ -311,6 +311,31 @@ for (const tool of ["copilot", "gemini", "codex"]) {
     }
   });
 
+  test(`QUA-372 : ${tool}, le refus explicite de l'humain ouvre l'intention ; un résultat invalide, non`, async () => {
+    for (const [lang, non, fichier, dit] of [
+      ["fr", "Refuser", "attestation-refusee-app-009.md", /APP-009 refusé par l'humain[\s\S]*intention ouverte/],
+      ["en", "Decline", "refused-attestation-app-009.md", /APP-009 declined by the human[\s\S]*intent opened/],
+    ]) {
+      const p = await projet(tool, lang);
+      try {
+        const intention = join(p.root, "docs/intentions", fichier);
+        for (const [reponse, ouverte] of [
+          ["", false],
+          [non, true],
+        ]) {
+          const event = p.before(await p.prepare());
+          assert.equal(await p.hook(event), 0);
+          await p.hook(p.after(event, reponse), "post");
+          assert.equal(existsSync(intention), ouverte, `${lang} « ${reponse} »`);
+        }
+        assert.match(p.output.at(-1), dit);
+        assert.equal((await p.contract()).status, "MANUAL");
+      } finally {
+        p.dispose();
+      }
+    }
+  });
+
   test(`QUA-235 : ${tool}, concurrence inter-appels et inter-retours, nonce réservé une fois même hors session`, async () => {
     const p = await projet(tool);
     try {
@@ -506,6 +531,23 @@ test("QUA-235 : copilot, `attest-poll --tool copilot` rend le sondage du socle e
     assert.equal(plusieurs.status, 2);
     assert.match(plusieurs.stderr, /--tool claude only with several contracts/);
   } finally {
+    p.dispose();
+  }
+});
+
+test("QUA-235 : codex, l'appel direct de l'entrée de confirmation est refusé, en français quand la configuration est illisible", async () => {
+  const p = await projet("codex", "en");
+  const dits = [];
+  const erreur = mock.method(console, "error", (m) => dits.push(m));
+  try {
+    const appel = { ...p.before({}), tool_name: "Bash", tool_input: { command: "node .claude/hooks/prompt-hook.mjs codex" } };
+    assert.equal(await p.hook(appel), 2);
+    writeFileSync(join(p.root, ".drwil/ia-first.json"), "{");
+    assert.equal(await p.hook(appel), 2);
+    assert.match(dits[0], /Attestation poll refused/);
+    assert.match(dits[1], /Sondage d'attestation refusé/);
+  } finally {
+    erreur.mock.restore();
     p.dispose();
   }
 });

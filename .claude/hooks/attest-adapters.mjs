@@ -72,21 +72,22 @@ export function portableIdentity(args) {
   return match ? { tool: match[1], nonce: match[2], id: match[3], renew: Boolean(match[4]), tried: match[5] } : {};
 }
 
-export function nativePositive(event, tool) {
+/** Le résultat natif est exactement le choix `rank` du sondage : 0 atteste, 1 refuse ; tout autre résultat n'est ni l'un ni l'autre. */
+export function nativeChoice(event, tool, rank) {
   if (tool === "cursor")
     return (
       serialise(event.result) ===
       serialise({
-        outcome: { outcome: "answered", answers: [{ questionId: "drwil_attest", selectedOptionIds: ["attest"] }] },
+        outcome: { outcome: "answered", answers: [{ questionId: "drwil_attest", selectedOptionIds: [["attest", "decline"][rank]] }] },
       })
     );
   if (tool === "copilot")
-    return event.result?.resultType === "success" && event.result.textResultForLlm === `User responded: ${event.args.choices[0]}`;
+    return event.result?.resultType === "success" && event.result.textResultForLlm === `User responded: ${event.args.choices[rank]}`;
   if (tool === "codex") {
     if (typeof event.result !== "string") return false;
     try {
       const question = event.args.questions[0];
-      return serialise(JSON.parse(event.result)) === serialise({ answers: { [question.id]: { answers: [question.options[0].label] } } });
+      return serialise(JSON.parse(event.result)) === serialise({ answers: { [question.id]: { answers: [question.options[rank].label] } } });
     } catch {
       return false;
     }
@@ -94,7 +95,7 @@ export function nativePositive(event, tool) {
   if (event.result?.error || typeof event.result?.llmContent !== "string") return false;
   try {
     const result = JSON.parse(event.result.llmContent);
-    return serialise(result) === serialise({ answers: { 0: event.args.questions[0].options[0].label } });
+    return serialise(result) === serialise({ answers: { 0: event.args.questions[0].options[rank].label } });
   } catch {
     return false;
   }

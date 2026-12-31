@@ -36,6 +36,7 @@
   "mode": "full",
   "release": {
     "mode": "solo",
+    "attestationsInCi": true,
     "requiredOs": [
       "ubuntu-latest",
       "windows-latest",
@@ -570,7 +571,7 @@
     {
       "id": "tests-qua-034",
       "name": "tests de QUA-034, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-034 packages/drwil/test/cycle.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-034 packages/drwil/test/cycle.test.mjs packages/drwil/test/attestations-dues.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
@@ -5807,6 +5808,159 @@
         ".drwil/ia-first.json",
         "!.githooks/*.test.mjs",
         ".githooks/weakening-branch.test.mjs"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-369",
+      "name": "tests de QUA-369, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-369 packages/drwil/test/attestations-dues.test.mjs .githooks/state.test.mjs .githooks/close.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false,
+      "needsBuild": true
+    },
+    {
+      "id": "tests-qua-370",
+      "name": "tests de QUA-370, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-370 packages/drwil/test/attestations-dues.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false,
+      "needsBuild": true
+    },
+    {
+      "id": "tests-qua-371",
+      "name": "tests de QUA-371, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-371 .githooks/release-attestations.test.mjs .githooks/create-release.test.mjs .githooks/release-gesture-plan.test.mjs .githooks/promote-release.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-372",
+      "name": "tests de QUA-372, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-372 .githooks/release-attestations.test.mjs .githooks/create-release.test.mjs packages/drwil/test/claude-hooks.test.mjs packages/drwil/test/portable-attest.test.mjs packages/drwil/test/cursor-acp.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/**",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false,
+      "needsBuild": true
+    },
+    {
+      "id": "tests-qua-373",
+      "name": "tests de QUA-373, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-373 .githooks/release-attestations.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/**",
+        ".github/workflows/ia-first.yml",
+        "packages/drwil/templates/common/ci/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-019",
+      "name": "tests de QUA-019, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-019 outils/pas-de-contournement.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/pre-commit",
+        ".githooks/pre-push",
+        ".github/workflows/ia-first.yml",
+        ".claude/settings.json",
+        "outils/pas-de-contournement.test.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-339",
+      "name": "tests de QUA-339, relevé des noms, conditions et déclencheurs des jobs de CI",
+      "run": "node .githooks/contract-tests.mjs QUA-339 outils/releves-preuves.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/releves-preuves.mjs",
+        "outils/releves-preuves.test.mjs",
+        "outils/releve-controles-ci.json",
+        ".github/workflows/ia-first.yml",
+        "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml",
+        ".githooks/*.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-348",
+      "name": "tests de QUA-348, relevé des appels aux forges du geste de release",
+      "run": "node .githooks/contract-tests.mjs QUA-348 outils/releves-preuves.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/releves-preuves.mjs",
+        "outils/releves-preuves.test.mjs",
+        "outils/releve-appels-forges.json",
+        ".githooks/*.mjs",
+        ".github/workflows/ia-first.yml",
+        "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-374",
+      "name": "tests de QUA-374, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-374 outils/tri-preuves-humaines.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/contracts.mjs",
+        "docs/contracts.md",
+        "outils/tri-des-preuves-humaines.md",
+        "outils/tri-preuves-humaines.test.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
       ],
       "degradable": false
     }

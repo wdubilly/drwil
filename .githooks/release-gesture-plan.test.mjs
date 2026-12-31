@@ -254,3 +254,25 @@ test("QUA-341 session cloud : réseau, authentification, quota ou délai ne sont
   ])
     assert.deepEqual(prepare(racine, { gh: () => r }).plan, attendu, r.stderr);
 });
+
+/** drwil factice du projet : ses réponses à `due` et `verify` sont lues dans un fichier, hors de git. */
+function drwilFactice(racine, ids, verify = "pass") {
+  ecrire(racine, ".git/info/exclude", "node_modules/\n");
+  const due = { exitCode: ids.length ? 1 : 0, due: ids.map((id) => ({ id, title: "lisible", manual: "relire" })), errors: [] };
+  ecrire(racine, "node_modules/drwil/reponses.json", JSON.stringify({ due, verify: { status: verify, results: [] } }));
+  const bin = 'const r = require("../reponses.json")[process.argv[2]]; console.log(JSON.stringify(r)); process.exitCode = 1;';
+  ecrire(racine, "node_modules/drwil/bin/drwil.js", bin);
+}
+
+test("QUA-371 le geste de release refuse avant tout sondage de release tant qu'une attestation est due ; l'attestation donnée part dans le commit de version", () => {
+  const { racine } = depot();
+  drwilFactice(racine, ["QUA-001", "QUA-002"]);
+  assert.match(cause(racine), /^2 attestation\(s\) due before the release:[\s\S]*npx drwil attest-poll QUA-001 QUA-002 --tried/);
+  drwilFactice(racine, []);
+  const attestation = ".drwil/evidence/attestations/QUA-001-essai.json";
+  ecrire(racine, attestation, "{}");
+  const r = prepare(racine);
+  assert.ok(r.ok, r.cause);
+  assert.deepEqual(r.plan.docs, [attestation]);
+  assert.ok(!isReleaseDocument(".drwil/evidence/attestations/x.js"));
+});

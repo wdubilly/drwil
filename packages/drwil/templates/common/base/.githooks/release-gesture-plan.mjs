@@ -21,13 +21,15 @@ import {
 import { graphqlRefused, restClient } from "./forge-rest.mjs";
 import { ghRun } from "./merge-auto-forge.mjs";
 import { gitRun, versionEdits } from "./release-gesture-files.mjs";
+import { dueBarrier } from "./release-attestations.mjs";
 import { asksOs } from "./release-gesture-gitlab.mjs";
 import { fill, gestureLang, TEXTS } from "./release-gesture-texts.mjs";
 import { REVIEW_FILE, REVIEWED, reviewDocuments } from "./release-review.mjs";
 import { governanceDisabled, readState } from "./state.mjs";
 
-/** A release document the agent may have prepared, uncommitted: it goes into the version commit. */
-export const isReleaseDocument = (f) => REVIEWED.includes(f) || f === REVIEW_FILE || /(^|\/)CHANGELOG\.md$/.test(f);
+/** A release document the agent may have prepared, or an attestation just given, uncommitted: it goes into the version commit. */
+export const isReleaseDocument = (f) =>
+  REVIEWED.includes(f) || f === REVIEW_FILE || /(^|\/)CHANGELOG\.md$|^\.drwil\/evidence\/attestations\/[^/]+\.json$/.test(f);
 
 /** Paths of `git status --porcelain -z` (renames give two). */
 function changed(root) {
@@ -142,6 +144,9 @@ export function prepare(root, { date = new Date().toISOString().slice(0, 10), st
   const { edits, changelog } = versionEdits(root, { number: version.slice(1), packages, tracked, date });
   const review = reviewDocuments(root, { tag: previous, version, lang, worktree: true });
   if (!review.ok) return no([review.refused, ...review.lines].join("\n"));
+  // Said before the human is asked anything: these attestations come first (QUA-371); the verdict is read before the tag.
+  const due = dueBarrier(root);
+  if (due) return no(due);
   const release = config(root).release ?? {};
   const trial = release.trial;
   if (trial !== undefined && (typeof trial !== "string" || !trial.trim())) return no(fill(T.badTrial, JSON.stringify(trial)));

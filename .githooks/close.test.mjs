@@ -83,9 +83,10 @@ function depot({ activite = "CLOSING", criteres = "- Un critère — `QUA-001`",
  * Dernière évidence de `drwil verify --evidence` (hors git) : ce que la clôture recopie dans la
  * preuve de clôture, jamais un jugement refait par elle.
  */
-function ecrireEvidence(racine, { statut = "pass", commit, contrats } = {}) {
+function ecrireEvidence(racine, { statut = "pass", commit, contrats, dues } = {}) {
   const contenu = {
     status: statut,
+    ...(dues ? { toAttestBeforeRelease: dues } : {}),
     commit: commit ?? git(racine, "rev-parse", "HEAD"),
     dirtyWorktree: false,
     evidence: contrats ?? [
@@ -731,6 +732,28 @@ test("QUA-084 : la clôture écrit la preuve versionnée du chantier — critèr
   assert.match(preuve, /\| Un critère \| `QUA-001` \| `tests-qua-001` \| `sha256:[0-9a-f]{16}` \(1 fichier\(s\)\) \|/);
   assert.match(preuve, /\| Relu \[humain\] \| `QUA-002` \| — \| — \|/, "un contrat absent de l'évidence : rien d'inventé");
   assert.ok(!existsSync(join(racine, FICHE)), "la fiche n'est supprimée qu'une fois la preuve écrite");
+});
+
+test("QUA-369 : une clôture avec une attestation due écrit sa preuve, qui la nomme « à attester avant la release » ; un MANUAL sans liste, ou un FAIL, la refuse", () => {
+  const criteres = "- Un critère — `QUA-001`\n- Relu [humain] — `QUA-002`";
+  const lire = (racine) => readFileSync(join(racine, "docs/preuves/exemple.md"), "utf8");
+  const racine = depot({ criteres, evidence: { statut: "manual", dues: ["QUA-002", "QUA-003"] } });
+  const r = close(racine, { logs: journaux() });
+  assert.equal(r.code, 0, r.message);
+  assert.match(lire(racine), /: MANUAL — à attester avant la release, pas encore prouvé : `QUA-002`, `QUA-003`\n/);
+  assert.match(lire(racine), /\| Un critère \| `QUA-001` \| `tests-qua-001` \|/);
+  assert.match(lire(racine), /\| Relu \[humain\] \| `QUA-002` — à attester avant la release \| — \| — \|/);
+  const anglais = depot({ lang: "en", criteres, evidence: { statut: "manual", dues: ["QUA-002"] } });
+  assert.equal(close(anglais, { logs: journaux() }).code, 0);
+  assert.match(lire(anglais), /verdict: MANUAL — to attest before the release, not proven yet: `QUA-002`\n/);
+
+  for (const evidence of [{ statut: "manual" }, { statut: "fail", dues: ["QUA-002"] }]) {
+    const refuse = depot({ criteres, evidence });
+    const non = close(refuse, { logs: journaux() });
+    assert.equal(non.code, 1);
+    assert.match(non.message, /le verdict de la dernière évidence est (MANUAL|FAIL)/);
+    assert.ok(existsSync(join(refuse, FICHE)), "la fiche reste");
+  }
 });
 
 test("QUA-084 : la preuve conserve la citation d'une marque sans lui ajouter une classification humaine", () => {

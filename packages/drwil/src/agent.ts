@@ -4,7 +4,7 @@
 // the project's language (consumed by agents).
 import { durabilityHint } from "./criteria.js";
 import { rulesLine } from "./rules.js";
-import { labelIds, PARTIAL_LABEL, PENDING_LABEL } from "./verdict.js";
+import { DUE_LABEL, labelIds, PARTIAL_LABEL, PENDING_LABEL } from "./verdict.js";
 import type { verdictJson } from "./verify.js";
 
 type VerdictJson = ReturnType<typeof verdictJson>;
@@ -17,6 +17,8 @@ const CONDUCT: Record<string, string> = {
     "This is a partial verdict (--failed): the contracts not replayed are not judged. Work is NOT verified. Fix the failing contracts, replay with `drwil verify --failed`, then run the full pass `drwil verify --evidence`.",
   manual:
     "Work is NOT verified yet. Stop claiming validation and ask the human to attest the contracts below: the attestation poll in the chat first, the terminal as fallback.",
+  // QUA-369: the closing goes on, the claim does not.
+  due: "Work is NOT proven yet: every check run here passes (those left to CI are proven by the PR or MR CI only), human attestations are missing. You may close the workstream, the closing does not wait for them, but never claim them proven: they are due before the release (list: `drwil due`). Ask the human for them: the attestation poll in the chat first, the terminal as fallback.",
   // QUA-260: never « Work is verified » under a PASS (CI pending).
   ciPending:
     "Work is NOT verified yet: the checks left to CI have not run here. You may continue, but do not claim the work is verified until the PR or MR CI is green on them (`node .githooks/pr-watch.mjs <number>`).",
@@ -54,7 +56,7 @@ export function formatForAgent(j: VerdictJson): string {
       ? [`Note: Checks left to CI, not run here and never counted as passed — pending the PR or MR CI: ${j.ciPending.join(", ")}`]
       : []),
     ...reuseLine(j),
-    `Next step: ${(j.label === PENDING_LABEL ? CONDUCT.ciPending : CONDUCT[j.status]) ?? CONDUCT.error}`,
+    `Next step: ${(j.label === PENDING_LABEL ? CONDUCT.ciPending : j.label === DUE_LABEL ? CONDUCT.due : CONDUCT[j.status]) ?? CONDUCT.error}`,
     ...partialLines(j),
   ];
   if (j.status === "pass" && c.attested)
@@ -73,7 +75,7 @@ export function formatForAgent(j: VerdictJson): string {
         `  - ${r.id} — ${r.title}: ${r.reasons.filter((x) => !/ok \((automatisé|automated)\)$/.test(x) && !REUSED.test(x) && !REPLAYED.test(x)).join(" ; ")}`,
       );
   }
-  const unproven = j.criteria.filter((c) => c.status !== "pass");
+  const unproven = j.criteria.filter((c) => c.status !== "pass" && c.status !== "to-attest");
   if (unproven.length) {
     l.push("", "Unproven acceptance criteria of the active brief (each one needs a passing contract):");
     for (const c of unproven) {

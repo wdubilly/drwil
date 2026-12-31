@@ -151,6 +151,7 @@ checks:
           node .githooks/base-checks.mjs --base "$base" --aggregate-shards .drwil/evidence/shards
         fi
       fi
+    - "[ ! -f .githooks/release-attestations.mjs ] || node .githooks/release-attestations.mjs ci" # QUA-373: version branch or tag, attestations due
     # QUA-296: last line of the kit, so laid only when every line above succeeded: the tree this pipeline proved.
     - '[ -n "$CI_COMMIT_TAG" ] || [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ] || git rev-parse "HEAD^{tree}" > .drwil/evidence/pr-verdicts/proven-tree.txt'
     # drwil-project-begin steps
@@ -175,9 +176,8 @@ checks:
 # drwil-project-end jobs
 
 # No branch protection is possible on an equivalent GitLab plan (merging stays an unconditional click): only an after-the-fact alert.
-# `when: on_failure` + a dedicated stage: triggers only if a job of the `test` stage failed, and only on the main branch. Best-effort:
-# depending on the GitLab project's configuration, the job token may not be allowed to write issues — this job then fails without
-# blocking `checks`. Opens no duplicate if an equivalent issue is already open.
+# `when: on_failure` + a dedicated stage: only if a job of the `test` stage failed, and only on the main branch. Best-effort: the job token
+# may not be allowed to write issues — this job then fails without blocking `checks`. Opens no duplicate if an equivalent issue is open.
 alert-if-ci-broken:
   stage: alert
   image: alpine:3

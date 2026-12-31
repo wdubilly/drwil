@@ -120,13 +120,19 @@ Agent : drwil verify            (or /drwil verify; --agent output)
 DRWIL : PASS / FAIL / ERROR / MANUAL
   FAIL   → the agent fixes, then runs drwil verify again
   ERROR  → the agent reports the problem, never claims it is verified
-  MANUAL → the agent stops: "Human attestation required."
+  MANUAL → only the human attests: "Human attestation required."
+           "(to attest before the release)": the closing does not wait for it
 Agent : drwil attest-poll <id> --tried "<trial>"   (prepares the chat poll, asks it unchanged)
 Human : answers the poll        (chat poll first, if MANUAL)
      or drwil attest <id>       (fallback, in their own terminal)
 Then  : drwil verify
 Last  : GOVERNANCE: PASS        (only this verdict counts as validation)
 ```
+
+A missing attestation is due before the release: when every check passes,
+the closing does not wait for it, the release is refused while one is due
+(`drwil due` lists them). A check that failed, is in error or did not run
+always blocks the closing.
 
 The agent produces and verifies proofs; only the human attests. The
 attestation poll in the chat comes first, the terminal as fallback: see

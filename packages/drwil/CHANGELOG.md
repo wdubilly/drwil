@@ -6,8 +6,39 @@ Each workstream that changes what a user sees adds its line here, in the
 last increment of its build (the closing scope gate refuses this file); the
 release renames this section to its version.
 
+### Added
+
+- `npx drwil due` (`--json`): the human attestations due before the release,
+  computed from the registry without running a check. Exit 0: none; 1: some; 2:
+  the list cannot be established.
+- `release.attestationsInCi` in `.drwil/ia-first.json`: set to `true`, the CI
+  (GitHub and GitLab) also refuses a version pull request or a version tag while
+  an attestation is due, which a release published by hand from the forge's page
+  meets too. `team` mode is left to its acceptance sheet, when the main branch
+  is in that mode too. Absent by default: an update changes nothing in your CI's
+  verdict.
+
 ### Changed
 
+- A missing human attestation no longer holds a workstream: when every check
+  passes, `drwil verify` reads `GOVERNANCE: MANUAL REVIEW REQUIRED (to attest
+  before the release)`, the closing and the queue go on, and nothing is reported
+  as proven (the exit code stays 1, the closing proof names what is still to
+  attest). A check that failed, is in error or did not run holds the closing as
+  before.
+- The release waits for your attestations instead. `create-release.mjs`, the
+  one-gesture release and, outside `team` mode, the promotion of a candidate
+  publish nothing while one is due, while the list cannot be established, or
+  when, nothing being due, `drwil verify` still does not pass (a check failed, or
+  one that does not apply here leaves a rule without proof); the refusal names each contract and
+  prepares the polls, four contracts at most in each. This needs drwil installed
+  in the project (`node_modules/drwil`). A candidate and `team` mode are not
+  concerned: their acceptance sheet lists what to attest again.
+- Declining an attestation in its poll now has an effect: the hook opens an
+  intent that holds the release until you remove it, once corrected. In a poll
+  on several contracts, a contract left unticked is declined, and the poll says
+  so; to decide later, close it without answering. In a terminal, `node
+  .githooks/release-attestations.mjs refused <ID> --fact "<reason>"` opens it.
 - With Claude Code, the agent no longer waits for your yes on a change of the
   rules that weakens nothing: a modified contract, a detour, the fix of a
   reopened workstream, a limit that blocks the workstream or shares its cause.

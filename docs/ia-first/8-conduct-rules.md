@@ -157,8 +157,10 @@ read at every request. The full text of each rule is here, read by section
   Code, each one in a subagent (fresh context), the main session keeping
   only the reports; start the next one only after the previous PR is
   merged (followed with `gh`, 30 minutes at most), and stop at the first
-  one that needs a human (attestation, unfixed FAIL, red CI, decision). A
-  queue resumed in a new session waits for the human's explicit yes.
+  one that needs a human (unfixed FAIL or ERROR, check not run, red CI,
+  decision). A missing attestation stops neither the workstream nor the
+  queue: the report names it, due before the release. A queue resumed in a
+  new session waits for the human's explicit yes.
 - **One session per workstream**: once a closing is done and the state is
   back in SCOPING, the next workstream starts in a new session (Claude
   Code: `/clear`; another tool: a new conversation): a fresh context does
@@ -239,7 +241,10 @@ read at every request. The full text of each rule is here, read by section
   `drwil attest-poll <ID> --tried "<trial>"` and asks it unchanged, with no
   answer, default or recommendation; only the human answers it), then the
   terminal `drwil attest <ID>` as fallback, never the terminal alone
-  (`docs/recipes/attest-a-contract.md`). Likewise, the acceptance verdict
+  (`docs/recipes/attest-a-contract.md`). A missing attestation does not hold
+  the closing when every check passes: it is due before the release, refused
+  while one is missing, and never reported as proven (`drwil due` lists them).
+  A failed, errored or not-run check always holds the closing. Likewise, the acceptance verdict
   on a candidate release (`.githooks/release-verdict.mjs` (if present),
   release module) is a **human** gesture: an agent never runs it. Every
   human gesture is also given from the chat, by a poll the tool prepares

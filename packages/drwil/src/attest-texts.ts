@@ -25,9 +25,10 @@ export const TEXTS = {
     trial: "Essai de l'agent",
     single: [
       { label: "Attester", description: "Je confirme la partie humaine du contrat." },
-      { label: "Refuser", description: "Je ne l'atteste pas." },
+      { label: "Refuser", description: "Je ne l'atteste pas : une intention retient la release jusqu'à sa correction." },
     ],
-    batch: "Cocher chaque contrat dont je confirme la partie humaine ; un contrat non coché n'est pas attesté.",
+    batch:
+      "Cocher chaque contrat dont je confirme la partie humaine ; un contrat non coché n'est pas attesté, et une intention retient la release jusqu'à sa correction. Pour décider plus tard, fermer le sondage sans répondre.",
   },
   en: {
     rule: "Rule: {0}",
@@ -53,8 +54,9 @@ export const TEXTS = {
     trial: "Agent trial",
     single: [
       { label: "Attest", description: "I confirm the human part of the contract." },
-      { label: "Decline", description: "I do not attest it." },
+      { label: "Decline", description: "I do not attest it: an intent holds the release until it is corrected." },
     ],
-    batch: "Tick each contract whose human part I confirm; a contract left unticked is not attested.",
+    batch:
+      "Tick each contract whose human part I confirm; a contract left unticked is not attested, and an intent holds the release until it is corrected. To decide later, close the poll without answering.",
   },
 };

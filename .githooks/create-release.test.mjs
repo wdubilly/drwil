@@ -706,3 +706,54 @@ test(
       essai(cause, true);
   },
 );
+
+/** drwil factice du projet : ses réponses à `due` et `verify` sont lues dans un fichier, hors de git. */
+function drwilFactice(racine, ids, verify = "pass") {
+  ecrire(racine, ".git/info/exclude", "node_modules/\n");
+  const due = { exitCode: ids.length ? 1 : 0, due: ids.map((id) => ({ id, title: "lisible", manual: "relire" })), errors: [] };
+  ecrire(racine, "node_modules/drwil/reponses.json", JSON.stringify({ due, verify: { status: verify, results: [] } }));
+  const bin = 'const r = require("../reponses.json")[process.argv[2]]; console.log(JSON.stringify(r)); process.exitCode = 1;';
+  ecrire(racine, "node_modules/drwil/bin/drwil.js", bin);
+}
+
+test(
+  "QUA-371 release refusée tant qu'une attestation est due ou que verify est en échec, sans tag ; l'aperçu le dit ; acceptée ensuite",
+  posix,
+  () => {
+    const { racine, origine } = depot();
+    const PATH = chemin({ gh: "exit 0" });
+    const refus = (args, motif) => {
+      const r = lancer(racine, args, PATH);
+      assert.equal(r.status, 1, r.stdout);
+      assert.match(r.stderr, motif);
+      assert.equal(git(racine, "tag", "-l") + git(origine, "tag", "-l"), "", "aucun tag, ni local ni poussé");
+    };
+    drwilFactice(racine, ["QUA-001"]);
+    const apercu = lancer(racine, ["--dry-run"], PATH);
+    assert.equal(apercu.status, 0, "comme les OS exigés (QUA-268) : dit, sans refuser");
+    assert.match(apercu.stdout, /✗ en réel, la release serait refusée : 1 attestation\(s\) due\(s\)[\s\S]*QUA-001/);
+    for (const args of [[], ["--expect", "v0.1.0"]])
+      refus(args, /✗ release refusée : 1 attestation\(s\) due\(s\)[\s\S]*QUA-001 — lisible : relire[\s\S]*attest-poll QUA-001 --tried/);
+    assert.equal(
+      lancer(racine, ["--candidate", "--dry-run"], PATH).status,
+      0,
+      "une candidate part en recette, sa fiche liste les attestations",
+    );
+    drwilFactice(racine, [], "fail");
+    refus([], /le verdict de `drwil verify` est FAIL/);
+    assert.equal(lancer(racine, ["--dry-run"], PATH).status, 0, "l'aperçu ne joue pas verify");
+    drwilFactice(racine, []);
+    const r = lancer(racine, [], PATH);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(git(origine, "tag", "-l"), "v0.1.0");
+  },
+);
+
+test("QUA-372 release refusée tant que l'intention d'une attestation refusée est là, même si plus rien n'est dû", posix, () => {
+  const { racine, origine } = depot({ "docs/intentions/x.md": "# X\n\n**Attestation refusée** : `QUA-001`\n" });
+  drwilFactice(racine, []);
+  const r = lancer(racine, [], chemin({ gh: "exit 0" }));
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /1 attestation\(s\) refusée\(s\)[\s\S]*QUA-001 : docs\/intentions\/x\.md/);
+  assert.equal(git(origine, "tag", "-l"), "");
+});

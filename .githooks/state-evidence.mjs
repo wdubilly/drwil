@@ -38,10 +38,19 @@ export function latestEvidence(root) {
 }
 
 /**
+ * Contracts the evidence leaves to attest before the release (QUA-369), null when it is not only that. `drwil verify` fills
+ * the list only when no check failed, stayed unrun or is missing: judged there alone, read here and by the closing's proof.
+ */
+export function dueBeforeRelease(ev) {
+  const due = ev.status === "manual" ? ev.toAttestBeforeRelease : null;
+  return Array.isArray(due) && due.length ? due : null;
+}
+
+/**
  * What the latest evidence says about closing: `{ ok: true }` if it allows it, otherwise
  * `{ ok: false, reason }` (`code` "noEvidence" or "otherCommit" when it is to be renewed). Verdict
- * pass or attested, on the HEAD commit, clean worktree at verify time and now: otherwise, what is
- * closed would not be what was verified.
+ * pass or attested, or only attestations due before the release (QUA-369), on the HEAD commit, clean worktree at
+ * verify time and now: otherwise, what is closed would not be what was verified.
  */
 export function verifyEvidence(root) {
   const T = texts(root);
@@ -57,9 +66,12 @@ export function verifyEvidence(root) {
   if (!head) return { ok: false, reason: T.noHead };
   if (ev.commit !== head) return { ok: false, code: "otherCommit", reason: fill(T.otherCommit, name) };
   if (ev.dirtyWorktree !== false || git("status", "--porcelain") !== "") return { ok: false, reason: T.dirty };
-  if (ev.status === "pass" || ev.status === "attested") {
+  const due = dueBeforeRelease(ev);
+  if (ev.status === "pass" || ev.status === "attested" || due) {
     // Evidence without `criteria` (no active brief, or written by an older verify): nothing to judge.
-    const unproven = (Array.isArray(ev.criteria) ? ev.criteria : []).filter((c) => c.status !== "pass");
+    const unproven = (Array.isArray(ev.criteria) ? ev.criteria : []).filter(
+      (c) => c.status !== "pass" && !(due && c.status === "to-attest"),
+    );
     if (unproven.length) return { ok: false, reason: fill(T.criteria, unproven.map((c) => `« ${c.text} » (${c.status})`).join(", ")) };
     if (Array.isArray(ev.undeclared) && ev.undeclared.length) return { ok: false, reason: fill(T.undeclared, ev.undeclared.join(", ")) };
     return { ok: true };

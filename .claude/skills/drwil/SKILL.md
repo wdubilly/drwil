@@ -35,7 +35,12 @@ verdict yourself) and follow its "Next step" line:
   again.
 - `GOVERNANCE: VERIFY ERROR`: report the verification problem; never claim
   the work is verified.
-- `GOVERNANCE: MANUAL REVIEW REQUIRED`: stop claiming validation; relay
+- `GOVERNANCE: MANUAL REVIEW REQUIRED`: never claim validation. With
+  `(to attest before the release)`, every check passes: the closing does not
+  wait, but nothing is proven, and the release is refused while one is due
+  (`npx drwil due`). Without that mention, a contract is not attestable yet,
+  a check did not run or a proof is missing: the closing is blocked, fix what
+  verify names. Relay
   "Human attestation required." and the listed contracts, then propose
   first the attestation poll in the chat: prepare it with
   `npx drwil attest-poll <CONTRACT_ID> --tried "<what you tried>"` (under

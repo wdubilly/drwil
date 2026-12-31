@@ -8,7 +8,8 @@
 // published tag and release (QUA-080). The final release becomes `releases/latest`, which never shows
 // a pre-release (QUA-055). `--dry-run` shows what the promotion would do, note included, without
 // publishing anything. With `release.requiredOs` set, the candidate's commit must have its CI green
-// on every OS listed (QUA-268).
+// on every OS listed (QUA-268). Refused too while a human attestation is due or refused (QUA-371), as read in the current folder;
+// not in `team` mode, whose acceptance sheet lists the attestations to redo.
 // Usage: node .githooks/promote-release.mjs <vX.Y.Z-rc.N> [--dry-run]
 import { mkdtempSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { ciGate, fill, readFingerprints, repoUrl, runner, sha256 } from "./acceptance-sheet.mjs";
 import { config } from "./briefs.mjs";
 import { gitlabRefusal } from "./create-release-texts.mjs";
+import { dueBarrier } from "./release-attestations.mjs";
 import { publishNote, noteTexts, renderNote } from "./recette-note.mjs";
 import { asset, CANDIDATE_RE, sheetAsset, VERDICT_ASSET } from "./release-verdict.mjs";
 
@@ -32,6 +34,8 @@ const TEXTS = {
     noTag: "tag {0} introuvable dans le dépôt (git fetch --tags)",
     noSheet: "{0} : fiche de recette introuvable ({1})",
     mismatch: "{0} : empreinte différente de la fiche de recette (ou absente) : promotion refusée",
+    due: "{0} : promotion refusée : {1}",
+    wouldRefuse: "⚠ --dry-run : la promotion serait refusée : {0}",
     plan: "[promote-release] {0} ({1}) → {2}, sur le commit {3}, avec : {4}",
     none: "aucun tarball",
     note: "[promote-release] note de la release :",
@@ -57,6 +61,8 @@ const TEXTS = {
     noTag: "tag {0} not found in the repository (git fetch --tags)",
     noSheet: "{0}: acceptance sheet not found ({1})",
     mismatch: "{0}: fingerprint differs from the acceptance sheet (or is missing): promotion refused",
+    due: "{0}: promotion refused: {1}",
+    wouldRefuse: "⚠ --dry-run: the promotion would be refused: {0}",
     plan: "[promote-release] {0} ({1}) → {2}, on commit {3}, with: {4}",
     none: "no tarball",
     note: "[promote-release] release note:",
@@ -115,6 +121,8 @@ export function promote(root, { tag, dryRun = false }, { run = runner(root) } = 
   if (!commit) return refused(fill(T.noTag, tag));
   const gate = ciGate(root, run, { sha: commit, ref: tag, dryRun });
   if (!gate.ok) return refused(gate.message);
+  const due = config(root).release?.mode === "team" ? null : dueBarrier(root, { run, verdict: !dryRun });
+  if (due && !dryRun) return refused(fill(T.due, tag, due));
   const sheet = asset(run, tag, sheetAsset(tag), dir);
   if (sheet === null) return refused(fill(T.noSheet, tag, sheetAsset(tag)));
   const prints = readFingerprints(sheet);
@@ -128,6 +136,7 @@ export function promote(root, { tag, dryRun = false }, { run = runner(root) } = 
   const note = releaseNote({ tag, url: view.url, verdict, tarballs, repo: repoUrl(run), final }, T);
   const lines = [fill(T.plan, tag, T.kinds[verdict.verdict], final, commit.slice(0, 7), tarballs.map((t) => t.name).join(", ") || T.none)];
   if (gate.message) lines.push(gate.message);
+  if (due) lines.push(fill(T.wouldRefuse, due));
   lines.push(T.note, "", note);
   const recette = {
     version: final,
