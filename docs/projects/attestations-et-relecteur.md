@@ -64,6 +64,7 @@ files:
   - packages/drwil/CHANGELOG.md
   - packages/drwil/src/release-module.ts
   - outils/tri-des-preuves-humaines.md
+  - outils/releves-preuves.mjs
   - docs/features.md
   - README.md
   - packages/drwil/README.md
@@ -149,6 +150,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `.githooks/release-attestations-list.mjs` (si présent) — fichier neuf : la liste des attestations d'une version (validé par le
   demandeur le 2026-12-31)
 - `.githooks/release-attestations-texts.mjs` — textes de cette liste (validé par le demandeur le 2026-12-31)
+- `outils/releves-preuves.mjs` — écarte `.githooks/release-attestations-list.mjs` (si présent) du relevé des appels aux forges, avec sa
+  raison : le geste de release importe ce module mais seule la CI l'appelle (validé par la preuve et le relecteur)
 - `.github/workflows/ia-first.yml` — une étape ajoutée au job `checks`, aucune retirée, aucun droit ajouté (validé par le demandeur le
   2026-12-31)
 - `packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml` — la même étape livrée (validé par le demandeur le
