@@ -71,8 +71,9 @@ typed in the chat instead.
 `.githooks/create-release.mjs` (if present) and the release gesture refuse, and
 publish nothing, while an attestation is due, while the list cannot be
 established, or when `drwil verify` does not pass once nothing is due (a check
-failed, or has no result here). The refusal names the contracts and prints the polls to prepare: four contracts at most each with
-Claude Code, one per poll elsewhere (`--tool`). drwil must be installed in the
+failed, or has no result here). The refusal names the contracts and prints the
+polls to prepare: four contracts at most each with Claude Code, one per poll
+elsewhere (`--tool`). drwil must be installed in the
 project (`node_modules/drwil`).
 
 1. Try what each contract asks, ask the polls (section 1), then commit the

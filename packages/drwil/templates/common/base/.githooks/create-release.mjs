@@ -19,7 +19,7 @@
 // release and keeps the candidate, verdict and promotion path; any other value is refused.
 // Before any tag, preview included, the review of README.md, docs/features.md and
 // docs/architecture.md must be done (release-review.mjs, QUA-098): otherwise the release is refused.
-// Refused too while an attestation is due or refused, or `drwil verify` is FAIL or ERROR (QUA-371, QUA-372); with
+// Refused too while an attestation is due or refused, or `drwil verify` does not pass (QUA-371, QUA-372); with
 // `release.requiredOs` set, every OS listed must have tested the commit green in CI (QUA-268).
 // A tag without its release is never a success: exit 1 and the catch-up command; a tag not pushed is removed (QUA-342).
 // `--expect vX.Y.Z` (release-gesture.mjs): refused before any tag if the version differs or a tarball fails (QUA-341).

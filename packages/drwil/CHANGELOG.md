@@ -14,7 +14,9 @@ release renames this section to its version.
 - `release.attestationsInCi` in `.drwil/ia-first.json`: set to `true`, the CI
   (GitHub and GitLab) also refuses a version pull request or a version tag while
   an attestation is due, which a release published by hand from the forge's page
-  meets too. Absent by default: an update changes nothing in your CI's verdict.
+  meets too. `team` mode is left to its acceptance sheet, when the main branch
+  is in that mode too. Absent by default: an update changes nothing in your CI's
+  verdict.
 
 ### Changed
 
@@ -27,7 +29,8 @@ release renames this section to its version.
 - The release waits for your attestations instead. `create-release.mjs`, the
   one-gesture release and, outside `team` mode, the promotion of a candidate
   publish nothing while one is due, while the list cannot be established, or
-  when `drwil verify` is FAIL or ERROR; the refusal names each contract and
+  when, nothing being due, `drwil verify` still does not pass (a check failed, or
+  one that does not apply here leaves a rule without proof); the refusal names each contract and
   prepares the polls, four contracts at most in each. This needs drwil installed
   in the project (`node_modules/drwil`). A candidate and `team` mode are not
   concerned: their acceptance sheet lists what to attest again.

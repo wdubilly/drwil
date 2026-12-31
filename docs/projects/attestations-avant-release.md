@@ -220,33 +220,48 @@ Aucun.
 ## 7. Reprise
 
 **Lots 1, 2 et 3 réalisés et commités.** Lot 1 : un chantier se clôt sans attestation (`QUA-369`), `drwil due` liste ce qui est dû
-(`QUA-370`). Lot 2 : la release est refusée tant qu'une attestation est due et le refus prépare les sondages (`QUA-371`), un refus de
-l'humain ouvre une intention qui la refuse aussi (`QUA-372`), la CI refuse une PR ou un tag de version (`QUA-373`). Lot 3 : le hook du
-sondage ouvre l'intention lui-même, la promotion d'une candidate refuse aussi, les 26 contrats à preuve humaine sont triés (`QUA-374`),
-le non-contournement des contrôles a son test (`QUA-019`), le changelog est écrit.
+(`QUA-370`). Lot 2 : la release est refusée tant qu'une attestation est due (`QUA-371`) ou refusée (`QUA-372`), la CI refuse une PR ou un
+tag de version (`QUA-373`). Lot 3 : le refus lu par le hook, la promotion d'une candidate, et le tri (`QUA-374`), jugé par le demandeur
+le 2026-12-31 et appliqué : six contrats retirés, la part humaine de cinq autres, deux relevés versionnés pour `QUA-339` et `QUA-348`.
 
-**Reste à faire, dans cet ordre, par la session principale** :
+**Reste à faire** : VERIFY, clôture, push, PR et fusion programmée.
 
-1. Débloquer les huit puces « validé par la preuve et le relecteur » (sept fichiers et `QUA-019`). Lancer le relecteur ne suffit pas :
-   `node .githooks/weakening-accord.mjs record` refuse tout diff où un affaiblissement est nommé, même accepté par le demandeur, et
-   `release.attestationsInCi` en est un pour lui. Constaté le 2026-12-30 ; sans suite, la clôture est refusée. La voie prévue est le oui
-   du demandeur sur ces huit puces, par sondage, l'avis du relecteur à l'appui ; changer l'outil serait un autre chantier.
-2. Faire juger au demandeur le tri, `outils/tri-des-preuves-humaines.md` : dix retraits proposés (six contrats, quatre parts humaines), un
-   contrat devenu test, des fichiers couverts à changer. Rien n'en est appliqué ; chaque accord s'applique au registre avec sa puce.
-3. `node .githooks/state.mjs lot next`, puis VERIFY et clôture. Les attestations dues ne la retiennent pas, elles retiennent la release.
+**Attestations dues avant la prochaine release**, au 2026-12-31 (`npx drwil due`) : `QUA-041` (doc d'entrée, `INSTALL.md` compris),
+`QUA-236` (sondage d'attestation), `QUA-326` (installation et mise à jour sur un vrai projet), `QUA-339` (PR en échec jamais fusionnable),
+`QUA-348` (release réelle sur chaque forge), `QUA-374` (tri appliqué comme jugé).
+
+**Relecteur** : DÉSACCORD (empreinte `ec9d1d8c51f7…`), l'outil l'arrêtant au réglage `release.attestationsInCi`, puis avis consultatif de
+lecture, sans accord. Ce n'est pas un accord : c'est le demandeur qui a validé les puces. Ses constats :
+
+- Corrigé : une fois rien dû, un verdict `MANUAL` ne passe plus à la release. Test vu en échec d'abord.
+- Corrigé : la PR qui passe au mode `team`, ou en sort, est jugée. Test vu en échec d'abord.
+- Corrigé : `--agent` ne dit plus que tous les contrôles passent quand certains sont confiés à la CI.
+- Limites ci-dessous pour le reste.
+
+**Limites** :
+
+- Retirer l'intention ouverte par un refus lève la barrière : personne ne vérifie que la correction est faite.
+- Une attestation non commitée entre dans le commit de version. Aucune garde n'empêche un agent d'écrire un fichier dans
+  `.drwil/evidence/attestations/` : vérifié le 2026-12-31, les gardes d'écriture et de commande laissent passer. Seule la relecture de la PR
+  de version le verrait ; une identité forte est hors périmètre.
+- Le réglage `release.attestationsInCi` se retire en deux temps : la PR qui l'éteint est jugée si elle change la version, les suivantes non.
+- La promotion d'une candidate lit les attestations et le verdict du dossier courant, pas du commit de la candidate.
+- Une release faite à la main depuis la page de la forge, sans PR de version, n'est vue qu'après coup, par la CI du tag.
+- Relevé des appels aux forges : lu dans la forme du code, il ne voit pas un appel construit autrement que par les formes que son test
+  liste, et couvre aussi des appels de modules partagés que la release n'utilise pas tous.
+- Aucun essai interactif réel du refus au sondage : événements fictifs des cinq outils seulement.
+
+Limites notées en intention, périphériques : `docs/intentions/accord-apres-affaiblissement-accepte.md` et
+`docs/intentions/attestation-v2-sans-couverture.md` (`QUA-069` tient par une attestation qui ne regarde aucun fichier).
 
 Choix à connaître :
 
-- Sondage par lot : un contrat non coché vaut refus et ouvre une intention ; le sondage le dit, et fermer sans répondre laisse le contrat
-  dû. Un refus donné au sondage n'a pas de raison : la fiche ouverte dit de la demander.
-- Promotion d'une candidate : mêmes conditions que la release, même exception du mode `team`, dont le module de recette reste inchangé.
-  Les attestations sont lues dans le dossier courant, pas au commit de la candidate.
+- Sondage par lot : un contrat non coché vaut refus et ouvre une intention ; fermer sans répondre laisse le contrat dû.
 - Projets adoptants : l'étape de CI est livrée mais ne juge rien sans `release.attestationsInCi`. En local, le refus vaut toujours, et
   drwil doit être installé dans le projet.
 - L'aperçu (`--dry-run`) dit le refus sans refuser, comme pour les OS exigés.
-- Aucun essai interactif réel du refus au sondage : événements fictifs des cinq outils seulement.
 
-Relecture du diff de la branche (deux passes) : MINOR, une ligne trop longue et mal coupée dans la recette d'attestation, corrigée ;
-OBSERVATION, les textes du sondage ne sont couverts par aucune attestation, porté au tri (`QUA-236`). Seconde passe :
-BLOCKER, l'accord du relecteur ne peut pas s'enregistrer sur cette branche, hors cadre, point 1 ci-dessus. Tests du lot 1 et du lot 2 non
-relus ligne à ligne.
+Relecture du diff : deux passes le 2026-12-30 (MINOR, une ligne mal coupée dans la recette d'attestation, corrigée ; OBSERVATION, les
+textes du sondage sans couverture, réglée par `QUA-236`). Passe du 2026-12-31 sur les correctifs et le tri : MAJOR, l'ajout d'`INSTALL.md` à
+`QUA-041` restait sans effet, une attestation de version 2 tenant encore, corrigé en nommant `INSTALL.md` dans le jugement demandé ;
+MINOR, un commentaire et le changelog disaient encore « FAIL ou ERROR », corrigés. Tests des lots 1 et 2 non relus ligne à ligne.
