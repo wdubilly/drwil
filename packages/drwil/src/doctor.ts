@@ -15,7 +15,9 @@ import { installPoints } from "./doctor-install.js";
 import { coveragePoints } from "./doctor-coverage.js";
 import { checksPoints, fingerprintPoints, parallelPoints } from "./doctor-checks.js";
 import { fixShards, shardsPoints } from "./doctor-shards.js";
+import { attestedContracts, fallenPoints, riskPoints } from "./doctor-attestations.js";
 import { fixConfig, fixedPoints } from "./doctor-fix.js";
+import { sourcesOf } from "./doctor-test-names.js";
 import { defaultExec, type Exec } from "./guarantees-table.js";
 
 export type PointState = "ok" | "warning" | "problem";
@@ -43,6 +45,7 @@ function toolPresent(cmd: string, args: string[]): boolean {
 export async function doctor(opts: { targetDir: string; exec?: Exec; fix?: boolean }): Promise<Diagnosis> {
   const root = opts.targetDir;
   // `--fix` (QUA-318, QUA-303) rewrites the safe forms first: the diagnosis then reads what is left.
+  const attested = opts.fix ? await attestedContracts(root) : [];
   const fixed = opts.fix ? await fixConfig(root) : [];
   const sliced = opts.fix ? await fixShards(root) : null;
   const project = await loadProject(root);
@@ -62,8 +65,11 @@ export async function doctor(opts: { targetDir: string; exec?: Exec; fix?: boole
       ? fill(T.contractErrors, errors.length, errors.map((e) => e.message).join(" ; "))
       : fill(T.validContracts, contracts.length, registry),
   );
+  const sources = sourcesOf(root); // the test files, read once for the points that need them
   const live = contracts.filter((k) => !k.retired); // a retired contract, without proof (QUA-298), is not counted
-  points.push(...coveragePoints(live, lang, cfg.checks), ...checksPoints(cfg.checks, lang, root), ...fixedPoints(fixed, lang));
+  points.push(...coveragePoints(live, lang, cfg.checks), ...checksPoints(cfg.checks, lang, root, sources), ...fixedPoints(fixed, lang));
+  if (attested.length) points.push(...fallenPoints(attested, await attestedContracts(root), lang));
+  points.push(...riskPoints(root, cfg, contracts, lang, sources));
   points.push(...fingerprintPoints(root, lang), ...parallelPoints(cfg, lang));
   points.push(...shardsPoints(root, cfg.checks, lang, sliced));
 

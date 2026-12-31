@@ -84,6 +84,22 @@ release renames this section to its version.
 
 - `docs/ia-first/7-scope-barrier.md` said that `drwil init` writes `scopeGate`
   as `warning`. A new install writes `blocking`, and already did.
+- `npx drwil doctor` no longer proposes a grouped line that would lose part of a
+  contract check: a chained command, an option, a variable, a narrower filter,
+  an argument or a subfolder used to vanish from the line to copy. It now gives
+  a line only when that line keeps everything; otherwise it names the check, to
+  group by hand while keeping the rest.
+- `npx drwil doctor --fix` refuses more forms for the same reason: a command on
+  several lines, an `npm test` with a `pretest` or `posttest` script, a test
+  file it cannot read, or one that writes the ID elsewhere than at the start of
+  a test's name (`-t "APP-001"` also plays « case of APP-001 », which the
+  grouped form does not judge). A comment that cites the ID is enough: group
+  that check by hand.
+- Grouping a check changes its command, which makes the human attestations of
+  the contracts that cite it obsolete. `npx drwil doctor` now names those
+  contracts before anything is rewritten, and `--fix` names the ones whose
+  attestation it dropped, to attest again. It never writes an attestation, and
+  what makes one obsolete does not change.
 
 ## 0.11.4 (2026-12-28)
 

@@ -5109,7 +5109,7 @@
     {
       "id": "tests-qua-318",
       "name": "tests de QUA-318, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-318 packages/drwil/test/doctor-checks.test.mjs packages/drwil/test/doctor-fix.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-318 packages/drwil/test/doctor-checks.test.mjs packages/drwil/test/doctor-fix.test.mjs packages/drwil/test/doctor-attestations.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
@@ -5121,6 +5121,7 @@
         "!packages/drwil/test/*.test.mjs",
         "packages/drwil/test/doctor-checks.test.mjs",
         "packages/drwil/test/doctor-fix.test.mjs",
+        "packages/drwil/test/doctor-attestations.test.mjs",
         "!packages/drwil/CHANGELOG.md",
         "!packages/drwil/README.md",
         "!packages/drwil/serve/**"

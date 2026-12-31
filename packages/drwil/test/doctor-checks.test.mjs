@@ -1,24 +1,43 @@
 // Points de `drwil doctor` sur les contrôles déclarés : contrôles de contrats non groupés, contrôles CI sans paths (QUA-318).
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { doctor, init } from "../dist/index.js";
-import { checksPoints, groupedForm, parallelPoints } from "../dist/doctor-checks.js";
+import { checksPoints, parallelPoints } from "../dist/doctor-checks.js";
 
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
 
 const point = (points, id) => points.find((p) => p.id === id);
 
+/** Un dossier au module livré, son test et son `package.json` (`scripts`). */
+const racine = (scripts, module = true) => {
+  const dir = mkdtempSync(join(tmpdir(), "drwil-doctor-lignes-"));
+  for (const d of [".githooks", "src"]) mkdirSync(join(dir, d));
+  if (module) writeFileSync(join(dir, ".githooks/contract-tests.mjs"), "");
+  writeFileSync(join(dir, "src/a.test.ts"), "");
+  if (scripts) writeFileSync(join(dir, "package.json"), JSON.stringify({ scripts }));
+  return dir;
+};
+const detail = (check, dir, lang = "fr") => point(checksPoints([check], lang, dir), "contract-checks")?.detail;
+
 test("QUA-318 forme groupée : vitest, jest, npm test, fichiers gardés ; rien hors d'un filtre par ID", () => {
-  assert.equal(groupedForm('npx vitest run -t "APP-001"'), "node .githooks/contract-tests.mjs --runner vitest APP-001");
-  assert.equal(
-    groupedForm("npx jest --testNamePattern=APP-002 src/a.test.ts"),
-    "node .githooks/contract-tests.mjs --runner jest APP-002 src/a.test.ts",
+  const nu = racine({ test: "vitest run" });
+  const donne = (run, ligne) =>
+    [
+      ["fr", "poser"],
+      ["en", "set"],
+    ].every(([lang, mot]) => detail({ id: "x", run }, nu, lang).includes(`${mot} \`"run": "node .githooks/contract-tests.mjs ${ligne}"\``));
+  assert.ok(donne('npx vitest run -t "APP-001"', "--runner vitest APP-001"));
+  assert.ok(donne("npx jest --testNamePattern=APP-002 src/a.test.ts", "--runner jest APP-002 src/a.test.ts"));
+  assert.ok(donne("npm test -- -t 'APP-003'", "--runner vitest APP-003"));
+  assert.ok(donne("npm run test -- --testNamePattern APP-004", "--runner vitest APP-004"));
+  assert.match(
+    detail({ id: "x", run: "npm test -- -t 'APP-003' 'src/a.test.ts'" }, nu),
+    /à la main/,
+    "npm test et un fichier : sans ligne",
   );
-  assert.equal(groupedForm("npm test -- -t 'APP-003' 'src/b.spec.js'"), "node .githooks/contract-tests.mjs APP-003 src/b.spec.js");
-  assert.equal(groupedForm("npm run test -- --testNamePattern APP-004"), "node .githooks/contract-tests.mjs APP-004");
   for (const run of [
     "npx vitest run",
     "pytest -k APP_001",
@@ -26,7 +45,54 @@ test("QUA-318 forme groupée : vitest, jest, npm test, fichiers gardés ; rien h
     'make -t "APP-001"',
     "node .githooks/contract-tests.mjs APP-001",
   ])
-    assert.equal(groupedForm(run), null, run);
+    assert.equal(detail({ id: "x", run }, nu), undefined, run);
+});
+
+test("QUA-318 aucune ligne qui fait perdre : le contrôle est nommé, à regrouper à la main en gardant le reste, en français et en anglais", () => {
+  const nu = racine({ test: "vitest run" });
+  const perdants = [
+    [{ run: 'node scripts/check-design-tokens.mjs && npx vitest run -t "UI-022"' }, "commande enchaînée avant"],
+    [{ run: 'npx vitest run -t "APP-001" && echo fin' }, "commande enchaînée après"],
+    [{ run: 'npx vitest run -t "APP-001"; echo fin' }, "commande enchaînée par ;"],
+    [{ run: 'npx vitest run\n-t "APP-001"' }, "commande sur deux lignes"],
+    [{ run: 'npx vitest run --config v.config.ts -t "APP-001"' }, "option"],
+    [{ run: 'TZ=UTC npx vitest run -t "APP-001"' }, "variable"],
+    [{ run: 'npx vitest run -t "APP-001 cas"' }, "filtre plus étroit que l'ID"],
+    [{ run: 'npx vitest run -t "APP-001|APP-002"' }, "filtre sur deux ID"],
+    [{ run: 'npx vitest run src/dossier -t "APP-001"' }, "argument"],
+    [{ run: 'npx vitest run src/absent.test.ts -t "APP-001"' }, "fichier de tests absent"],
+    [{ run: 'npx vitest run -t "APP-001"', cwd: "web" }, "sous-dossier"],
+    [{ run: "npm test -- -t APP-001 src/a.test.ts" }, "npm test et un fichier"],
+    [{ run: "npm test -- -t APP-001" }, "script test avec option", racine({ test: "vitest run --coverage" })],
+    [{ run: "npm test -- -t APP-001" }, "script pretest", racine({ pretest: "node verifie.mjs", test: "vitest run" })],
+    [{ run: "npm test -- -t APP-001" }, "script posttest", racine({ posttest: "node verifie.mjs", test: "vitest run" })],
+    [{ run: "npm test -- -t APP-001" }, "sans package.json", racine()],
+    [{ run: 'npx vitest run -t "APP-001"' }, "racine inconnue", null],
+  ];
+  for (const [check, cas, dir = nu] of perdants) {
+    const fr = detail({ id: "x", ...check }, dir ?? undefined);
+    assert.match(fr ?? "", /^`x` relance .*regrouper à la main .*en gardant le reste de sa commande/, cas);
+    const en = detail({ id: "x", ...check }, dir ?? undefined, "en");
+    assert.match(en, /^`x` relaunches .*group it by hand .*keeping the rest of its command/, cas);
+    for (const d of [fr, en]) assert.doesNotMatch(d, /"run"|contract-tests\.mjs (--runner|[A-Z])/, cas);
+  }
+  const deux = checksPoints(
+    [
+      { id: "a", ...perdants[0][0] },
+      { id: "b", run: "npx vitest run -t APP-001" },
+    ],
+    "fr",
+    nu,
+  );
+  assert.match(point(deux, "contract-checks").detail, /^`a` [^;]*à la main.* ; `b` .*"run": "node .*--runner vitest APP-001"/);
+});
+
+test("QUA-318 module groupé absent : aucune ligne qui le lancerait, la mise à jour du kit d'abord", () => {
+  const sans = racine({ test: "vitest run" }, false);
+  const check = { id: "x", run: 'npx vitest run -t "APP-001"' };
+  assert.match(detail(check, sans), /à la main.* ; `\.githooks\/contract-tests\.mjs` absent.*`npx drwil init`/);
+  assert.match(detail(check, sans, "en"), /by hand.* ; `\.githooks\/contract-tests\.mjs` missing.*`npx drwil init`/);
+  assert.doesNotMatch(detail(check, sans), /"run"/);
 });
 
 test("QUA-318 points : un contrôle non groupé et un contrôle CI sans paths signalés, textes français et anglais", () => {
@@ -39,7 +105,7 @@ test("QUA-318 points : un contrôle non groupé et un contrôle CI sans paths si
     { run: "npx jest -t APP-003", runAt: ["verify", "ci"] },
     null,
   ];
-  const fr = checksPoints(checks, "fr");
+  const fr = checksPoints(checks, "fr", racine());
   assert.deepEqual(
     fr.map((p) => [p.id, p.state]),
     [
@@ -59,7 +125,7 @@ test("QUA-318 points : un contrôle non groupé et un contrôle CI sans paths si
   assert.match(ci, /`e2e-vide`/);
   assert.doesNotMatch(ci, /APP-003/);
   assert.doesNotMatch(ci, /e2e-ok/);
-  const en = checksPoints(checks, "en");
+  const en = checksPoints(checks, "en", racine());
   assert.match(point(en, "contract-checks").detail, /relaunches the test runner/);
   assert.match(point(en, "ci-paths").detail, /the CI replays it on a commit it just passed/);
   for (const rien of [
