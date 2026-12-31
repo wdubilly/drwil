@@ -70,8 +70,8 @@ typed in the chat instead.
 
 `.githooks/create-release.mjs` (if present) and the release gesture refuse, and
 publish nothing, while an attestation is due, while the list cannot be
-established, or when `drwil verify` is FAIL or ERROR. The refusal names the
-contracts and prints the polls to prepare: four contracts at most each with
+established, or when `drwil verify` does not pass once nothing is due (a check
+failed, or has no result here). The refusal names the contracts and prints the polls to prepare: four contracts at most each with
 Claude Code, one per poll elsewhere (`--tool`). drwil must be installed in the
 project (`node_modules/drwil`).
 
@@ -87,7 +87,8 @@ project (`node_modules/drwil`).
 **In CI** (GitHub and GitLab), set `release.attestationsInCi` to `true` in
 `.drwil/ia-first.json`: the `checks` job then also refuses a version pull request
 (a published package changes version, or a `release/vX.Y.Z` branch) and a version
-tag `vX.Y.Z`; never an ordinary pull request, a candidate or `team` mode. A
+tag `vX.Y.Z`; never an ordinary pull request, a candidate or `team` mode (on
+both sides of the pull request). A
 release published by hand from the forge's page meets it on its pull request.
 Absent by default, an update never adds it. The CI needs drwil in
 `node_modules`: install the dependencies in the `setup` zone of the CI file,

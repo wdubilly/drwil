@@ -18,7 +18,7 @@ const CONDUCT: Record<string, string> = {
   manual:
     "Work is NOT verified yet. Stop claiming validation and ask the human to attest the contracts below: the attestation poll in the chat first, the terminal as fallback.",
   // QUA-369: the closing goes on, the claim does not.
-  due: "Work is NOT proven yet: every check passes, human attestations are missing. You may close the workstream, the closing does not wait for them, but never claim them proven: they are due before the release (list: `drwil due`). Ask the human for them: the attestation poll in the chat first, the terminal as fallback.",
+  due: "Work is NOT proven yet: every check run here passes (those left to CI are proven by the PR or MR CI only), human attestations are missing. You may close the workstream, the closing does not wait for them, but never claim them proven: they are due before the release (list: `drwil due`). Ask the human for them: the attestation poll in the chat first, the terminal as fallback.",
   // QUA-260: never « Work is verified » under a PASS (CI pending).
   ciPending:
     "Work is NOT verified yet: the checks left to CI have not run here. You may continue, but do not claim the work is verified until the PR or MR CI is green on them (`node .githooks/pr-watch.mjs <number>`).",

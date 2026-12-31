@@ -140,18 +140,20 @@ réel : utiles avant de publier, pas avant chaque fusion.
 - `.drwil/ia-first.json` — réglage `release.attestationsInCi` mis à vrai : validé par le demandeur le 2026-12-30 (étape de CI qui refuse
   la release), par le sondage du chat ; il a validé l'ajout de cette étape, et ce réglage est ce qui l'active dans ce dépôt
 - `.claude/hooks/attest-poll.mjs` — le refus de l'humain au sondage ouvre l'intention qui retient la release, sans dépendre de l'agent
-  (validé par la preuve et le relecteur)
-- `.claude/hooks/attest-batch.mjs` — la même chose par lot : un contrat non coché est refusé, et le sondage le dit (validé par la preuve
-  et le relecteur)
-- `.claude/hooks/prepared-poll.mjs` — le message d'un refus humain peut porter sa suite (validé par la preuve et le relecteur)
-- `.claude/hooks/portable-attest.mjs` — la même ouverture sous Gemini, Codex et Cursor (validé par la preuve et le relecteur)
-- `.claude/hooks/attest-adapters.mjs` — y lire le refus explicite, distinct d'un résultat invalide (validé par la preuve et le
-  relecteur)
+  (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/attest-batch.mjs` — la même chose par lot : un contrat non coché est refusé, et le sondage le dit (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/prepared-poll.mjs` — le message d'un refus humain peut porter sa suite (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/portable-attest.mjs` — la même ouverture sous Gemini, Codex et Cursor (validé par le demandeur le 2026-12-31)
+- `.claude/hooks/attest-adapters.mjs` — y lire le refus explicite, distinct d'un résultat invalide (validé par le demandeur le 2026-12-31)
 - `.githooks/promote-release.mjs` — une candidate n'est plus promue tant qu'une attestation est due, mode `team` excepté comme pour la
-  release (validé par la preuve et le relecteur)
-- `.githooks/promote-release.test.mjs` — cas ajoutés sur ce refus ; aucun retiré (validé par la preuve et le relecteur)
+  release (validé par le demandeur le 2026-12-31)
+- `.githooks/promote-release.test.mjs` — cas ajoutés sur ce refus ; aucun retiré (validé par le demandeur le 2026-12-31)
 - `QUA-019` — ancien critère : « Preuve : humaine » — raison : un test s'y ajoute, la part humaine et les fichiers couverts restent
-  (validé par la preuve et le relecteur)
+  (validé par le demandeur le 2026-12-31)
+- `QUA-371` — créé par ce chantier puis resserré : une fois tout attesté, un verdict `MANUAL` ne laisse plus passer la release (correction
+  validée par le demandeur le 2026-12-31)
+- `QUA-373` — créé par ce chantier puis resserré, constat du relecteur : le mode `team` n'exempte une PR que s'il est aussi celui de la
+  branche principale
 
 ## 2. Hors périmètre
 

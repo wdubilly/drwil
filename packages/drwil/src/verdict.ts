@@ -21,7 +21,7 @@ export const PARTIAL_LABEL = "GOVERNANCE: PARTIAL (--failed) — NOT A VERDICT";
 // QUA-260: a PASS with checks left to CI (`runAt: ["ci"]`, QUA-208) is never a PASS without reserve, in every output
 // of the verdict (human, --agent, --json and the evidence written by --evidence): only the PR or MR CI proves them.
 export const PENDING_LABEL = "GOVERNANCE: PASS (CI pending)";
-// QUA-369: only human attestations are missing; the closing does not wait for them, the release does. Never a PASS.
+// QUA-369: only human attestations are missing among what is judged here (checks left to CI stay pending, and are named); the closing does not wait for them, the release does. Never a PASS.
 export const DUE_LABEL = "GOVERNANCE: MANUAL REVIEW REQUIRED (to attest before the release)";
 
 /** Checks left to CI cited by the verdict's contracts: neither run nor reused here, pending the PR or MR CI (QUA-260). */

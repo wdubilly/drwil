@@ -118,7 +118,20 @@ test("QUA-371 : rien n'est dû, le verdict de drwil verify est encore exigé : F
   };
   const k = (id, status, check = "ok") => ({ id, title: id, status, checks: [{ id: check, status }] });
   assert.equal(juger({ status: "pass", results: [] }), null);
-  assert.equal(juger({ status: "manual", results: [] }), null);
+  // Rien n'étant dû, un verdict MANUAL dit une preuve absente que `drwil due` ne voit pas : contrôle non applicable, critère sans preuve.
+  const absent = (id, check, reste = {}) => ({ ...k(id, "manual", check), checks: [{ id: check, status: "not-applicable" }], ...reste });
+  assert.match(
+    juger({ status: "manual", results: [absent("QUA-002", "tests"), k("QUA-009", "pass")] }),
+    /drwil verify.* MANUAL \(QUA-002\)/,
+  );
+  assert.match(juger({ status: "manual", results: [], criteria: [{ text: "x", status: "no-proof" }] }), /drwil verify.* MANUAL :/);
+  // La règle de la branche principale, non applicable en CI, ne compte pas ; à côté d'un vrai manque ou d'une part humaine, il reste.
+  const branche = absent("QUA-017", "main-branch");
+  assert.equal(juger({ status: "manual", results: [branche, absent("QUA-008", "tests", { severity: "warning" })] }), null);
+  assert.match(juger({ status: "manual", results: [branche, absent("QUA-002", "tests")] }), /MANUAL \(QUA-002\)/);
+  assert.match(juger({ status: "manual", results: [{ ...branche, checks: [] }] }), /MANUAL \(QUA-017\)/, "aucun contrôle");
+  assert.match(juger({ status: "manual", results: [{ ...branche, manual: "relire" }] }), /MANUAL \(QUA-017\)/);
+  assert.match(juger({ status: "manual", results: [branche], criteria: [{ text: "x", status: "no-proof" }] }), /MANUAL :/);
   assert.match(juger({ status: "fail", results: [k("QUA-002", "fail"), k("QUA-009", "pass")] }), /drwil verify.* FAIL \(QUA-002\)/);
   assert.match(juger({ status: "error", results: [] }), /drwil verify.* ERROR/);
   assert.match(juger({ status: "error" }), /drwil verify.* ERROR :/, "projet illisible : aucun résultat");
@@ -290,6 +303,19 @@ test("QUA-373 : sans le réglage, rien ne change pour le projet ; la PR qui l'é
   const t = equipe.ci(PR);
   assert.equal(t.status, 0);
   assert.match(t.sortie, /mode « team »/);
+  // La PR qui passe au mode « team », ou qui en sort, est jugée : le mode exempté est celui des deux côtés.
+  for (const [avant, apres] of [
+    ["solo", "team"],
+    ["team", "solo"],
+  ]) {
+    const change = depotCi({ release: { mode: avant, attestationsInCi: true } });
+    ecrire(change.racine, ".drwil/ia-first.json", JSON.stringify({ lang: "fr", release: { mode: apres, attestationsInCi: true } }));
+    change.monter();
+    assert.equal(change.ci(PR).status, 1, `${avant} vers ${apres}`);
+    assert.equal(change.ci(BRANCHE).status, 1, `${avant} vers ${apres}, GitLab`);
+  }
+  assert.match(equipe.ci({ ...PR, GITHUB_BASE_REF: "absente" }).sortie, /origin\/absente/, "mode de la branche principale illisible");
+  assert.match(equipe.ci({ GITHUB_REF: "refs/tags/v1.1.0" }).sortie, /mode « team »/, "un tag n'a pas de base");
   const perdu = depotCi();
   const b = perdu.ci({ ...PR, GITHUB_BASE_REF: "absente" });
   assert.equal(b.status, 1);

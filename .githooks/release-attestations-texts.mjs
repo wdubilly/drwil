@@ -11,7 +11,8 @@ export const TEXTS = {
     unknown: "liste des attestations dues non établie : {0}",
     noDrwil: "drwil n'est pas installé dans ce projet (`node_modules/drwil`)",
     mute: "réponse illisible de `npx drwil due` (paquet non construit, ou antérieur à cette commande)",
-    verdict: "le verdict de `drwil verify` est {0}{1} : un contrôle en échec ou en erreur refuse la release",
+    verdict:
+      "le verdict de `drwil verify` est {0}{1} : un contrôle en échec, en erreur ou sans résultat ici, ou un critère sans preuve, refuse la release",
     noVerdict: "verdict de `drwil verify` illisible : le lancer pour en voir la cause",
     notHuman: "{0} : aucun contrat à preuve humaine de ce nom au registre, rien n'est écrit",
     open: "intention déjà ouverte : {0}",
@@ -24,7 +25,7 @@ export const TEXTS = {
     ok: "[release] {0} : aucune attestation due.",
     barred: "[release] ✗ {0} refusé(e) : {1}",
     tagged: "Cette version est déjà étiquetée : attester, commiter, puis publier une nouvelle version.",
-    noBase: "origin/{0} illisible : impossible de savoir si cette PR change la version",
+    noBase: "origin/{0} illisible : impossible de savoir si cette PR change la version ou le mode de release",
     file: "attestation-refusee",
     intent: (k, fact, day) => `# Intention : corriger ce que l'attestation de ${k.id} a refusé
 
@@ -55,7 +56,8 @@ Relevé le ${day} : la release est refusée tant que ce fichier existe. Le retir
     unknown: "list of due attestations not established: {0}",
     noDrwil: "drwil is not installed in this project (`node_modules/drwil`)",
     mute: "unreadable answer of `npx drwil due` (package not built, or older than that command)",
-    verdict: "the verdict of `drwil verify` is {0}{1}: a check that failed or is in error refuses the release",
+    verdict:
+      "the verdict of `drwil verify` is {0}{1}: a check that failed, is in error or has no result here, or a criterion without proof, refuses the release",
     noVerdict: "verdict of `drwil verify` unreadable: run it to see why",
     notHuman: "{0}: no contract with a human proof by that name in the registry, nothing written",
     open: "intent already open: {0}",
@@ -68,7 +70,7 @@ Relevé le ${day} : la release est refusée tant que ce fichier existe. Le retir
     ok: "[release] {0}: no attestation due.",
     barred: "[release] ✗ {0} refused: {1}",
     tagged: "This version is already tagged: attest, commit, then publish a new version.",
-    noBase: "origin/{0} unreadable: cannot tell whether this pull request changes the version",
+    noBase: "origin/{0} unreadable: cannot tell whether this pull request changes the version or the release mode",
     file: "refused-attestation",
     intent: (k, fact, day) => `# Intent: correct what the attestation of ${k.id} refused
 

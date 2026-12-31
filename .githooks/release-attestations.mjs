@@ -43,19 +43,30 @@ function dueList(root, run, T) {
   }
 }
 
-/** Why the verdict of `drwil verify` refuses the release, or null; the list of due attestations judges no check. */
+/** Held only by the main-branch rule, not applicable in CI: excused like its failure (`releaseVerdict`). */
+const onlyMainBranch = (k) =>
+  !k.manual && k.checks.some((c) => c.id === "main-branch") && k.checks.every((c) => c.status === "ok" || c.id === "main-branch");
+
+/**
+ * Why the verdict of `drwil verify` refuses the release, or null; the list of due attestations judges no check. Nothing being due any
+ * more, a MANUAL verdict names a proof that list cannot see: a check not applicable here, a criterion without proof.
+ */
 function verdictProblem(root, run, T) {
   const json = verifyJson(root, run);
   const { status } = releaseVerdict(json);
-  if (["pass", "manual"].includes(status)) return null;
+  if (status === "pass") return null;
   if (!status) return T.noVerdict;
-  const failed = (json.results ?? []).filter((k) => ["fail", "error"].includes(k.status)).map((k) => k.id);
+  const results = json.results ?? [];
+  const open = results.filter((k) => k.status === "manual" && (k.severity ?? "blocking") === "blocking" && !onlyMainBranch(k));
+  const main = results.some((k) => k.status === "manual" && onlyMainBranch(k));
+  if (status === "manual" && main && !open.length && (json.criteria ?? []).every((c) => c.status === "pass")) return null;
+  const failed = [...results.filter((k) => ["fail", "error"].includes(k.status)), ...open].map((k) => k.id);
   return fill(T.verdict, status.toUpperCase(), failed.length ? ` (${failed.join(", ")})` : "");
 }
 
 /**
- * Why the human attestations refuse the release, or null. `verdict`: also requires a verdict without FAIL nor ERROR, once nothing is
- * due. A project with neither a registry nor drwil (the release scripts alone) has no contract to attest.
+ * Why the human attestations refuse the release, or null. `verdict`: also requires a passing verdict, once nothing is due.
+ * A project with neither a registry nor drwil (the release scripts alone) has no contract to attest.
  */
 export function dueBarrier(root, { run = runner(root), verdict = false } = {}) {
   if (!existsSync(registry(root)) && !existsSync(join(root, "node_modules", "drwil"))) return null;
@@ -113,15 +124,19 @@ function changesVersion(root, { branch, target }, T) {
   });
 }
 
-/** The CI step: `{ code, message }`. The setting counts on either side of the pull request: the one that removes it is still judged. */
+/** The CI step: `{ code, message }`. The setting counts on either side of the pull request, the team mode only on both: the one that changes them is still judged. */
 export function ciStep(root, env = process.env) {
   const T = texts(root);
   const seen = subject(env);
   try {
     const { release } = config(root);
     const old = seen.target ? gitRun(root, ["show", `origin/${seen.target}:.drwil/ia-first.json`]).stdout : "";
-    if (!release?.attestationsInCi && !(old && JSON.parse(old).release?.attestationsInCi)) return { code: 0, message: T.off };
-    if (release?.mode === "team") return { code: 0, message: T.team };
+    const base = old ? JSON.parse(old).release : release;
+    if (!release?.attestationsInCi && !base?.attestationsInCi) return { code: 0, message: T.off };
+    if (release?.mode === "team" && base?.mode === "team") {
+      if (seen.target && !old) throw new Error(fill(T.noBase, seen.target));
+      return { code: 0, message: T.team };
+    }
     const version = seen.tag ? /^v\d+\.\d+\.\d+$/.test(seen.tag) : seen.branch && changesVersion(root, seen, T);
     if (!version) return { code: 0, message: T.ordinary };
     const name = seen.tag ?? seen.branch;
