@@ -8,6 +8,7 @@
 <!-- scope
 files:
   - packages/drwil/templates/common/tools/claude/.claude/hooks/attestation-guard.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/attestation-shell.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/bash-guard.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/scope-reminder.mjs
   - packages/drwil/templates/common/tools/claude/.claude/settings.json
@@ -60,6 +61,7 @@ files:
   - docs/contracts.md
   - .drwil/ia-first.json
   - packages/drwil/CHANGELOG.md
+  - packages/drwil/src/release-module.ts
   - outils/tri-des-preuves-humaines.md
   - docs/features.md
   - README.md
@@ -129,6 +131,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `.githooks/merge-auto-forge.mjs` — lit l'état de fusion et les fils non résolus (validé par le demandeur le 2026-12-31)
 - `.claude/hooks/attestation-guard.mjs` (si présent) — fichier neuf : le refus d'écrire une attestation, commun aux outils (validé par
   le demandeur le 2026-12-31)
+- `.claude/hooks/attestation-shell.mjs` (si présent) — fichier neuf, découpe du précédent : la lecture d'une commande shell (mots,
+  redirections, heredocs, sous-shells) ; il ne décide d'aucun refus (validé par la preuve et le relecteur)
 - `.claude/hooks/bash-guard.mjs` — appelle ce refus pour une commande shell ; aucun refus existant retiré (validé par le demandeur le
   2026-12-31)
 - `.claude/hooks/scope-reminder.mjs` — appelle ce refus avant une édition, quel que soit le réglage `scopeReminder` ; aucun refus retiré
