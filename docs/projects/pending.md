@@ -163,10 +163,6 @@ d'un outil) la dit dans son statut.
 - [ ] [décision] (0.11.7) Un run de CI annulé ne compte jamais comme un `checks` réussi, cas sans tranches à trancher
   (notée le 2026-12-08, reportée de la 0.11.3 le 2026-12-10) — `docs/intentions/ci-checks-annule.md`.
 
-- [ ] [IA] [P0] (0.11.5) `drwil doctor` ne propose aucune ligne de groupement qui ferait perdre une partie d'une
-  commande, et dit les attestations que le groupement fait tomber ; prêt (cadré le 2026-11-29) —
-  `docs/projects/doctor-groupement-sans-perte.md`.
-
 - [ ] [IA] [P0] (0.11.5) La clôture ne supprime jamais la fiche permanente d'entretien courant ; prêt,
   P1 à P4 tranchés (cadré le 2026-11-26) — `docs/projects/cloture-fiche-permanente.md`.
 - [ ] [IA] [P0] (0.11.6) La CI GitLab dit pourquoi une preuve ou des verdicts ne sont pas repris ; prêt, cause non
