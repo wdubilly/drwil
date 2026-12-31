@@ -58,10 +58,12 @@ une application en demande davantage.
 - `QUA-037` — ancien critère : la file se compose en cochant les fiches une à une — raison : une réponse de l'humain peut désigner
   toutes les fiches prêtes (validé le 2026-12-30)
 - `.githooks/briefs-order.mjs` — l'ordre de toutes les fiches prêtes, au-delà de quatre (validé par le demandeur le 2026-12-30)
-- `.githooks/state-texts.mjs` — textes du lancement de toute la suite (validé par le demandeur le 2026-12-30)
+- `.githooks/state-texts.mjs` — le rappel d'état affiche l'arrêt après trois échecs sur le même contrôle, rien d'autre (validé par la
+  preuve et le relecteur)
 - `.githooks/state-context-texts.mjs` — rappel de la file : arrêt après trois échecs sur le même problème (validé par le
   demandeur le 2026-12-30)
-- `.githooks/state.test.mjs` — cas ajoutés sur ce lancement et cet arrêt ; aucun retiré (validé par le demandeur le 2026-12-30)
+- `.githooks/state.test.mjs` — cas ajouté sur ce lancement ; aucun retiré (validé par le demandeur le 2026-12-30). Les cas de l'arrêt
+  sont dans `.githooks/repeated-failures.test.mjs`, neuf
 - `.githooks/briefs.mjs` — la condition « peut entrer dans une file » se lit à un seul endroit, `.githooks/briefs-order.mjs`, inchangée
   (validé par la preuve et le relecteur)
 - `.githooks/engine.mjs` — chaque verdict de contrôle est compté pour l'arrêt après trois échecs ; aucun verdict ne change (validé par
