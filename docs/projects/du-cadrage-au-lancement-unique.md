@@ -33,6 +33,7 @@ files:
   - packages/drwil/templates/common/base/docs/projects/kit-mechanics.md
   - docs/contracts.md
   - docs/architecture.md
+  - docs/features.md
   - packages/drwil/CHANGELOG.md
 -->
 
