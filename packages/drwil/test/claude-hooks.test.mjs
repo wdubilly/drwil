@@ -2346,7 +2346,9 @@ test("QUA-375 : start-all : l'option de toute la suite se vérifie sur la liste 
     projet(
       {},
       {
-        ".githooks/briefs.mjs": `export const scopedBriefs = () => ${JSON.stringify(pretes.map(fiche))};\n`,
+        ".githooks/briefs.mjs":
+          'import { readFileSync } from "node:fs";\nexport const scopedBriefs = () => JSON.parse(readFileSync(new URL("fiches.json", import.meta.url), "utf8"));\n',
+        ".githooks/fiches.json": JSON.stringify(pretes.map(fiche)),
         ".githooks/briefs-order.mjs": "export const readyBriefs = (root, briefs) => briefs;\n",
       },
     );
