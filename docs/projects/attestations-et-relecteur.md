@@ -1,6 +1,6 @@
 # Projet : attestations gardées, relecteur utile après un accord humain, tests de bout en bout revus, fusion retenue expliquée
 
-**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; rien de réalisé.
+**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; lot 1 réalisé.
 **Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/accord-apres-affaiblissement-accepte.md`
@@ -280,6 +280,19 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : cadré, rien de codé.
+- **Dernier état** (2026-12-31) : lot 1 fait et commité. La garde contre l'écriture d'une attestation (`QUA-379`, `QUA-380`, `QUA-381`) :
+  `.claude/hooks/attestation-guard.mjs` et `.claude/hooks/attestation-shell.mjs`, appelés par la garde shell et par le hook d'écriture.
+  La liste des attestations d'une version en CI (`QUA-382`) : `.githooks/release-attestations-list.mjs`. `QUA-348` ne demande plus
+  d'essai réel sur GitLab. La garde shell ne prend plus la décomposition JavaScript pour un fichier de secrets (oui du demandeur).
+- **Essayé en réel** (Claude Code 2.1.358, sessions non interactives, projets temporaires) : `Write`, `Edit` et huit commandes refusés ;
+  `cat`, `ls`, `git add`, `git diff`, `git commit`, `git log` permis.
+- **Non essayé en réel, critère de sortie du lot 1 resté ouvert sur ce point** : un sondage répondu par un humain et `drwil attest` dans un
+  terminal, la garde installée. Un agent ne doit pas simuler ce geste ; les tests, eux, simulent la réponse. À faire par le demandeur :
+  la première attestation due donnée dans ce dépôt suffit. Copilot CLI, Gemini CLI et Codex : jamais essayés. La liste de la CI : jamais
+  vue sur une vraie PR de version ; la PR de la 0.12.0 la montrera.
+- **À trancher par le demandeur** : sous Claude Code, les deux refus `Edit` et `Write` du réglage répondent avant le hook, avec un message
+  générique sans la raison de drwil. Les garder (double barrière) ou les retirer (raison toujours dite). Gardés, comme validé au cadrage.
+- **Attestations retombées par ce lot** : `QUA-063` (matrice de compatibilité) et `QUA-066` (réglage de Gemini), dues avant la release.
+- **Critères** : un critère ajouté après le lancement (`QUA-348`) ; la clôture demandera de les accepter de nouveau.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [humain] lancer le chantier.
+- **Prochaine étape** : [IA] lot 2, le relecteur, dans un sous-agent neuf ; `.githooks/state.test.mjs` est déjà déclaré pour lui.
