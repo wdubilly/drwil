@@ -119,7 +119,7 @@ Aucun.
   - Avertir avant réécriture : `groupedLine` donne la commande future ; comparer `covers` (`packages/drwil/src/fingerprint.ts`)
     avant et après, sur les contrats qui citent le contrôle, jamais sur l'ID du filtre. Un contrôle à regrouper à la main
     n'a pas de commande future : son attestation tombera aussi, à dire sans la calculer.
-  - `packages/drwil/src/doctor-fix.ts` a 143 lignes, `packages/drwil/src/doctor-checks.ts` 122 : les attestations vont dans
+  - `packages/drwil/src/doctor-fix.ts` a 143 lignes, `packages/drwil/src/doctor-checks.ts` 119 : les attestations vont dans
     leur propre module, déjà au cadrage. La ligne du changelog reste à écrire.
   - Limite connue : `-t "<ID>"` joue tout test dont le nom contient l'ID, la forme groupée ne juge que ceux dont le nom
     commence par lui (QUA-316). Une ligne sûre peut donc laisser un test nommé autrement hors du verdict ; `--fix` le
