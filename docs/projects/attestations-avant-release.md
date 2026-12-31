@@ -76,6 +76,10 @@ files:
   - outils/tri-des-preuves-humaines.md
   - outils/tri-preuves-humaines.test.mjs
   - outils/pas-de-contournement.test.mjs
+  - outils/releves-preuves.mjs
+  - outils/releves-preuves.test.mjs
+  - outils/releve-controles-ci.json
+  - outils/releve-appels-forges.json
 -->
 
 (Un fichier du gabarit couvre sa copie installée. Les découpes au plafond de 200 lignes se listent au lot qui les crée.)
