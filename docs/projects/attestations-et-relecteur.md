@@ -42,6 +42,7 @@ files:
   - packages/drwil/templates/common/base/.githooks/pr-watch.mjs
   - packages/drwil/templates/common/base/.githooks/pr-watch-main.mjs
   - packages/drwil/templates/common/base/.githooks/pr-watch-held.mjs
+  - packages/drwil/templates/common/base/.githooks/pr-watch-texts.mjs
   - packages/drwil/templates/common/base/.githooks/merge-auto-forge.mjs
   - .githooks/pr-watch.test.mjs
   - .githooks/merge-auto-forge.test.mjs
@@ -131,6 +132,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `.githooks/pr-watch.mjs` — dit ce qui retient une PR verte et cesse d'attendre (validé par le demandeur le 2026-12-31)
 - `.githooks/pr-watch-main.mjs` — reçoit une partie de cette lecture au besoin (validé par le demandeur le 2026-12-31)
 - `.githooks/pr-watch-held.mjs` (si présent) — fichier neuf : la lecture de ce qui retient la PR (validé par le demandeur le 2026-12-31)
+- `.githooks/pr-watch-texts.mjs` (si présent) — fichier neuf, découpe de `.githooks/pr-watch.mjs` arrivé au plafond de 200 lignes : ses
+  messages, sans autre règle (validé par la preuve et le relecteur)
 - `.githooks/merge-auto-forge.mjs` — lit l'état de fusion et les fils non résolus (validé par le demandeur le 2026-12-31)
 - `.claude/hooks/attestation-guard.mjs` (si présent) — fichier neuf : le refus d'écrire une attestation, commun aux outils (validé par
   le demandeur le 2026-12-31)
@@ -152,7 +155,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   demandeur le 2026-12-31)
 - `.githooks/release-attestations-texts.mjs` — textes de cette liste (validé par le demandeur le 2026-12-31)
 - `outils/releves-preuves.mjs` — écarte `.githooks/release-attestations-list.mjs` (si présent) du relevé des appels aux forges, avec sa
-  raison : le geste de release importe ce module mais seule la CI l'appelle (validé par la preuve et le relecteur)
+  raison : le geste de release importe ce module mais seule la CI l'appelle ; `.githooks/pr-watch-held.mjs` (si présent) de même : il ne
+  lit que ce qui retient une fusion programmée, que le geste ne programme jamais (validé par la preuve et le relecteur)
 - `.github/workflows/ia-first.yml` — une étape ajoutée au job `checks`, aucune retirée, aucun droit ajouté (validé par le demandeur le
   2026-12-31)
 - `packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml` — la même étape livrée (validé par le demandeur le
