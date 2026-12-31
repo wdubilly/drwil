@@ -3821,3 +3821,23 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.githooks/state.test.mjs`, `.githooks/release-verdict.test.mjs`, `.githooks/release-gesture-agreement.test.mjs`, `packages/drwil/test/claude-hooks.test.mjs`, `packages/drwil/test/cadrage-complet.test.mjs`
 **Origine** : attestations-et-relecteur — défaut constaté à la clôture : le sondage d'acceptation de la fiche, 2 165 caractères, refusé par l'outil
 **Raison** : Une fiche aux critères nombreux ne pouvait plus être acceptée dans le chat, et l'agent n'avait aucune voie à proposer.
+
+## QUA-387 — `init`, `drwil doctor` et `drwil verify` disent que rien ne teste le code d'un projet, sans changer leur verdict
+**Règle** : Livré à tout projet. Tant que les seuls contrôles déclarés dans `.drwil/ia-first.json` → `checks` sont ceux que le kit pose lui-même (`KIT_CHECKS` : `taille-kit`), ou qu'aucun ne l'est, et que `guarantees.enforced` n'est pas vrai, un avertissement dit que rien ne teste le code du projet, comment déclarer sa commande de tests et quand lancer `npx drwil guarantees` : dernière ligne de `drwil init`, point `⚠` de `drwil doctor` (`own-checks`), ligne d'information de `drwil verify` et de son JSON (`notices`). Code de sortie, verdict et erreurs sont ceux d'un projet non averti. Il se tait dès qu'un contrôle du projet est déclaré (couverture et e2e posés par `drwil guarantees` compris), ou une fois les garanties imposées, qui disent alors elles-mêmes ce qui manque (QUA-088). En français ou en anglais selon le projet. Limites : un contrôle du projet qui ne teste rien (un lint seul) suffit à le taire ; `drwil verify --agent` et `--failed` ne le montrent pas.
+**Périmètre** : `drwil init`, `drwil doctor`, `drwil verify`.
+**Source de vérité** : `packages/drwil/src/own-checks.ts` (`KIT_CHECKS`, `noOwnCheck`, `ownChecksPoints`), appelé par `packages/drwil/src/index.ts`, `packages/drwil/src/doctor.ts` et `packages/drwil/src/guarantees-verify.ts` (`judgeGuarantees`).
+**Preuve** : tests du paquet sur des projets temporaires : dernière ligne d'`init` avec et sans code, relance ; `doctor` et `verify` avertis puis muets, mêmes codes, verdict et erreurs qu'avec un contrôle du projet ; garanties imposées ; liste absente, vide, du kit seul ; français et anglais ; rien dans la sortie d'agent.
+**Contrôle** : `tests-qua-387`
+**Tests** : `packages/drwil/test/own-checks.test.mjs`
+**Origine** : installation-depot-vide — « Tant qu'un projet n'a aucun contrôle à lui et que les garanties ne sont pas encore imposées, `init`, `drwil doctor` et `drwil verify` disent que rien ne teste son code et quoi faire, sans changer leur code de sortie ni leur verdict »
+**Raison** : Un projet neuf avec du code et sans test voyait partout « OK » et « Installation saine » : rien ne disait que son code n'était pas testé.
+
+## QUA-388 — Une passe de contrôles compte et écrit que rien ne teste le code d'un projet, sans échouer
+**Règle** : Livré à tout projet. Quand les seuls contrôles déclarés sont ceux du kit et que `guarantees.enforced` n'est pas vrai, `.githooks/run-checks.mjs` ajoute l'avertissement de QUA-387, au mot près, à son compte d'avertissements et à son détail (`.drwil/evidence/run-checks.log` (si présent)), au commit, hors commit et en CI, sans changer son code de sortie ; sa sortie ne montre toujours que les échecs et le résumé (QUA-126). Une liste `checks` vide ou absente garde sa règle : « non exécuté », avertissement en local, échec en CI (QUA-013). Le hook ne peut pas lire le paquet : il garde une copie de la liste des contrôles du kit et du texte.
+**Périmètre** : `.githooks/run-checks.mjs`, `.githooks/run-checks-texts.mjs` ; livrés dans le gabarit.
+**Source de vérité** : `.githooks/run-checks.mjs`, `.githooks/run-checks-texts.mjs` (`KIT_CHECKS`, `noOwnCheck`), copie de `packages/drwil/src/own-checks.ts`.
+**Preuve** : tests des hooks sur des projets temporaires : un avertissement de plus, même code de sortie, au commit, hors commit et en CI ; muet avec un contrôle du projet, une entrée illisible ou les garanties imposées ; liste vide en échec en CI ; français et anglais. Tests du paquet : la copie du hook comparée à la liste et au texte du paquet ; passe d'un projet neuf installé.
+**Contrôle** : `tests-qua-388`
+**Tests** : `.githooks/run-checks.test.mjs`, `packages/drwil/test/own-checks.test.mjs`
+**Origine** : installation-depot-vide — « Une passe de contrôles compte cet avertissement dans son résumé et l'écrit dans son détail, sans échouer, en CI non plus ; une liste de contrôles vide garde sa règle actuelle, échec en CI compris »
+**Raison** : Le contrôle du kit, déclaré dans tout projet, rendait la liste non vide et masquait l'alerte.

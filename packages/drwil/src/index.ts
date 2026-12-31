@@ -45,6 +45,7 @@ import { commitEquipped, prepareFirstCommit } from "./kit-install-first.js";
 import { complete, type Addition } from "./complete.js";
 import { writeCompleted } from "./manifest-completed.js";
 import { formatGaps } from "./essentials.js";
+import { noOwnCheck } from "./own-checks.js";
 import { attachExistingCode, type ProjectConfig } from "./existing-code.js";
 
 const TEXTS = {
@@ -159,4 +160,7 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   // Not yet enforced: wired once the stack is known (QUA-087), never silently skipped.
   if (readConfig(opts.targetDir)?.guarantees === undefined) console.log(TEXTS[r.lang].guarantees);
   if (update) finishUpdate(opts.targetDir, r.lang, update, engineVersion(), drifted.length);
+  // The very last line, after the kit's commit and its hooks' output: nothing tests the project's code yet (QUA-387).
+  const untested = noOwnCheck(readConfig(opts.targetDir) ?? {}, r.lang);
+  if (untested) console.log(`⚠ ${untested}`);
 }

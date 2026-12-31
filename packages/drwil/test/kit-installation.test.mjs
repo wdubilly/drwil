@@ -38,9 +38,10 @@ test("init d'un projet en français : tous les outils, git et hooks, contrôles 
   assert.match(read(dir, "docs/architecture.md"), /Not decided/);
   const r = checks(dir);
   assert.equal(r.status, 0, r.stdout + r.stderr);
-  // Le contrôle du kit (taille-kit, QUA-157) compte comme contrôle déclaré : l'alerte « aucun contrôle du projet »
-  // n'apparaît plus (limite actée : docs/intentions/controle-du-kit-masque-l-alerte-sans-controle.md).
+  // Le contrôle du kit (taille-kit, QUA-157) compte comme contrôle déclaré : la liste n'est pas vide, mais la passe dit
+  // que rien ne teste le code (QUA-388).
   assert.doesNotMatch(r.stdout, /non exécuté : contrôles du projet/);
+  assert.match(r.stdout, /⚠ Rien ne teste encore le code de ce projet/);
   assert.match(r.stdout, /taille des fichiers du kit/);
 });
 

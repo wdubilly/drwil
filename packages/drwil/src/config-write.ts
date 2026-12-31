@@ -5,17 +5,12 @@ import { CI_FILES, ciFromConfig, projectName, readConfig, type Resolved, splitCs
 import { TEXT } from "./config-text.js";
 import { RELEASE_MODES } from "./migration-table.js";
 import { sourceFiles } from "./guarantees-table.js";
+import { KIT_CHECKS } from "./own-checks.js";
 
-const KIT_SIZE_CHECK = {
-  id: "taille-kit",
-  name: "taille des fichiers du kit : un dépassement avertit, il ne bloque pas",
-  run: "node .githooks/check-kit-size.mjs",
-};
-
-/** The project's checks, plus the kit-size one when the project does not declare it yet (by its id). */
-function withKitSize(previous: unknown): unknown[] {
+/** The project's checks, plus the kit's own ones the project does not declare yet (by their id). */
+function withKitChecks(previous: unknown): unknown[] {
   const checks = Array.isArray(previous) ? previous : [];
-  return checks.some((c) => c?.id === KIT_SIZE_CHECK.id) ? checks : [...checks, KIT_SIZE_CHECK];
+  return [...checks, ...KIT_CHECKS.filter((k) => !checks.some((c) => c?.id === k.id))];
 }
 
 /** `release` key: other keys of the project kept, `mode` defaulted. */
@@ -48,7 +43,7 @@ export async function writeConfig(r: Resolved): Promise<void> {
     stack: r.stack,
     // The project's checks are entered by the user or the AI: a reinstall must not erase them; the kit's
     // own size check is declared once, without any gesture, and a project that removes its id gets it back.
-    checks: withKitSize(previous?.checks),
+    checks: withKitChecks(previous?.checks),
     // Severity of the scope reminder (QUA-016 only): "blocking" | "warning" | "off". Default
     // "blocking"; a value already chosen by the project is never overwritten by a reinstall.
     scopeReminder: typeof previous?.scopeReminder === "string" ? previous.scopeReminder : "blocking",

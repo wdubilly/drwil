@@ -56,7 +56,9 @@ agent's.
    from the existing code, not generalities.
 3. **Declare the stack's checks** in `.drwil/ia-first.json` → `checks`
    (lint, typecheck, tests, build…): each with a `name` and a `run`, run by
-   `node .githooks/run-checks.mjs` and at commit time.
+   `node .githooks/run-checks.mjs` and at commit time. Until one is
+   declared, `init`, `drwil doctor`, `drwil verify` and each pass warn that
+   nothing tests the project's code, without failing.
 3 bis. **Wire the mandatory guarantees**: `npx drwil guarantees` (once the
    stack is known; `--dry-run` to preview). For every layer whose stack is
    in its table (Node/TypeScript, Python, Go, JVM), it declares the coverage

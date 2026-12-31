@@ -365,7 +365,9 @@ A single command for every case:
   `init` again. Then scope the project with your agent
   (`/drwil-adopt`: need, first version, stack, first business rules), and
   declare its layers once decided: `npx drwil init --layers api,web`
-  creates each layer's `AGENTS.md`.
+  creates each layer's `AGENTS.md`. Until the project declares a check of
+  its own or runs `npx drwil guarantees`, `init`, `doctor`, `verify` and
+  each pass of the checks warn that nothing tests its code, without failing.
 - **Existing project** (code, Git history, dependencies): detects the
   stack (subfolders become the layers) and the CI already in use
   (`.github/workflows/` or the GitLab CI configuration), and installs the kit on top
