@@ -14,6 +14,7 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/settings.json
   - packages/drwil/templates/common/tools/claude/.claude/agents/drwil-reviewer.md
   - packages/drwil/templates/common/tools/gemini/.gemini/settings.json
+  - .gemini/settings.json
   - packages/drwil/templates/common/tools/codex/.codex/hooks.json
   - packages/drwil/test/claude-hooks.test.mjs
   - packages/drwil/test/kit-hooks.test.mjs
