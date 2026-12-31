@@ -3,6 +3,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Command } from "commander";
 import { attest, fill, prepareAttestationPoll, preparePortableAttestationPoll, type AttestResult } from "./index.js";
+import type { AttestationQuestion, PreparedAttestationPoll } from "./attest.js";
+import { projectLang } from "./i18n.js";
 import { texts } from "./cli-texts.js";
 import { registerCursor } from "./cli-cursor.js";
 
@@ -26,6 +28,27 @@ export async function attestEach(ids: string[], one: (id: string) => Promise<Att
   return worst;
 }
 
+// QUA-386 : Claude Code refuse, avant tout hook, un texte de plus de 2 000 caractères environ ; même seuil dans .githooks/poll-size.mjs.
+const POLL_MAX = 1800;
+const LONG = {
+  fr: {
+    several: "sondage trop long pour Claude Code : {0} caractères, {1} au plus ; préparer moins de contrats par sondage",
+    one: "sondage trop long pour Claude Code : {0} caractères, {1} au plus ; raccourcir le texte de --tried, sinon l'humain atteste dans un terminal : `drwil attest {2}`",
+  },
+  en: {
+    several: "poll too long for Claude Code: {0} characters, {1} at most; prepare fewer contracts per poll",
+    one: "poll too long for Claude Code: {0} characters, {1} at most; shorten the --tried text, else the human attests in a terminal: `drwil attest {2}`",
+  },
+};
+
+/** Pourquoi l'outil n'afficherait pas ces questions, avec la voie de repli ; null si elles tiennent. */
+function tooLong(questions: AttestationQuestion[], ids: string[]): string | null {
+  const shown = questions.flatMap((q) => [q.question, ...q.options.map((o) => o.description)]);
+  const length = Math.max(...shown.map((t) => t.length));
+  if (length <= POLL_MAX) return null;
+  return fill(LONG[projectLang(process.cwd())][ids.length > 1 ? "several" : "one"], length, POLL_MAX, ids[0]);
+}
+
 export function registerAttest(program: Command): void {
   registerCursor(program);
   program
@@ -47,8 +70,11 @@ export function registerAttest(program: Command): void {
         if ("poll" in r && opts.tool === "copilot") {
           const hooks = pathToFileURL(join(process.cwd(), ".claude", "hooks", "copilot-polls.mjs")).href;
           console.log(JSON.stringify((await import(hooks)).copilotArgs(r.poll), null, 2));
-        } else if ("poll" in r) console.log(JSON.stringify(r.poll, null, 2));
-        else console.error(`✗ ${r.message}`);
+        } else if ("poll" in r) {
+          const long = opts.tool === "claude" ? tooLong((r as PreparedAttestationPoll).poll.questions, ids) : null;
+          if (long) throw new Error(long);
+          console.log(JSON.stringify(r.poll, null, 2));
+        } else console.error(`✗ ${r.message}`);
         process.exit(r.code);
       } catch (e) {
         console.error(`✗ ${(e as Error).message}`);

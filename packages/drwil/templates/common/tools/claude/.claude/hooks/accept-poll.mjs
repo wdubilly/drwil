@@ -12,14 +12,16 @@ const TEXTS = {
     refused: "sondage d'acceptation refusé",
     none: "aucune acceptation enregistrée",
     redo: "relancer `node .githooks/state.mjs poll accept` et poser son sondage tel quel, sans rien ajouter ni modifier",
-    criteres: "critères ou chantier actif changés pendant la question",
+    questions: "plusieurs questions ({d}) qui ne sont pas toutes celles de la préparation",
+    criteres: "critères, puces acceptées ou chantier actif changés pendant la question",
     humain: "refus choisi par l'humain (« {d} ») : aucune acceptation enregistrée ; les critères sont à revoir avec lui.",
   },
   en: {
     refused: "acceptance poll refused",
     none: "no acceptance recorded",
     redo: "run `node .githooks/state.mjs poll accept` again and ask its poll as is, adding or changing nothing",
-    criteres: "criteria or active workstream changed during the question",
+    questions: "several questions ({d}) that are not all those of the preparation",
+    criteres: "criteria, accepted bullets or active workstream changed during the question",
     humain: "refusal chosen by the human (« {d} »): no acceptance recorded; the criteria are to be reviewed with them.",
   },
 };
@@ -38,8 +40,10 @@ export function acceptanceHook(input, ctx) {
       return { ...acceptance, redact: drwil?.redact };
     },
     prepare: async (acceptance, _match, root) => acceptance.acceptancePoll(root),
-    confirm: async ({ mod: acceptance, label, question, data, root, refuse, tell }) => {
-      const no = yesOrRefusal(question, label);
+    // Des critères nombreux tiennent en plusieurs questions (QUA-386) : une seule non acceptée, et rien n'est enregistré.
+    max: 4,
+    confirm: async ({ mod: acceptance, answers, data, root, refuse, tell }) => {
+      const no = answers.map(([question, label]) => yesOrRefusal(question, label)).find(Boolean);
       if (no) return refuse(no);
       const done = acceptance.acceptFromPoll(root, data);
       if (!done) return refuse({ cause: "criteres" });

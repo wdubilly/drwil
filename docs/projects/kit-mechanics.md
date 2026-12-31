@@ -43,6 +43,8 @@ files:
   - .githooks/briefs.mjs
   - .githooks/pr-watch.mjs
   - .githooks/pr-watch-main.mjs
+  - .githooks/pr-watch-held.mjs
+  - .githooks/pr-watch-texts.mjs
   - .githooks/merge-auto.mjs
   - .githooks/merge-auto-forge.mjs
   - .githooks/forge-rest.mjs
@@ -114,6 +116,9 @@ files:
   - .githooks/state-resume.mjs
   - .githooks/state-cli-commands.mjs
   - .githooks/state-acceptance.mjs
+  - .githooks/state-acceptance-bullets.mjs
+  - .githooks/state-acceptance-poll.mjs
+  - .githooks/poll-size.mjs
   - .githooks/state-polls.mjs
   - .githooks/state-hooks.mjs
   - .githooks/engine-branch.mjs
@@ -136,6 +141,7 @@ files:
   - .githooks/weakening-ci.mjs
   - .githooks/weakening-texts.mjs
   - .githooks/weakening-accord.mjs
+  - .githooks/weakening-accord-except.mjs
   - .githooks/weakening-accord-texts.mjs
   - .githooks/weakening-register.mjs
   - .githooks/weakening-bullets.mjs
@@ -193,6 +199,7 @@ files:
   - .githooks/dashboard.mjs
   - .githooks/create-release.mjs
   - .githooks/release-attestations.mjs
+  - .githooks/release-attestations-list.mjs
   - .githooks/release-attestations-texts.mjs
   - .githooks/release-attestations.test.mjs
   - .githooks/release-review.mjs

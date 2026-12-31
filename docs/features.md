@@ -90,7 +90,10 @@ l'humain sans rien faire entrer dans le contexte du modèle.
 Un contrat `MANUAL` se valide par l'humain, d'abord par le sondage
 d'attestation dans le chat, sinon dans son propre terminal (`drwil attest`) ;
 l'attestation est versionnée et tombe quand un fichier qu'elle couvre
-change. Un agent ne l'atteste jamais. `drwil attest-poll` prépare le
+change. Un agent ne l'atteste jamais : là où l'outil a un hook, son écriture
+du fichier est refusée, ce qui arrête l'erreur et le raccourci, pas un
+contournement (QUA-379). La CI d'une version liste les attestations qu'elle
+apporte (QUA-382). `drwil attest-poll` prépare le
 sondage dans l'outil de l'agent (recette `docs/recipes/attest-a-contract.md`) :
 seule la réponse de l'humain, lue par le hook, l'enregistre ; hors Claude Code (Copilot, Gemini,
 Codex, Cursor par `drwil cursor-acp`), ce n'est prouvé que par des tests.
@@ -190,7 +193,7 @@ est tenu, outil par outil, avec sa date d'essai.
   montée de version à la release publiée ; au moindre doute rien n'est publié
   et la cause est dite, et un tag sans release n'est jamais un succès
   (QUA-341, QUA-342, QUA-344, QUA-346, QUA-347). Éprouvé avec des forges
-  simulées seulement. Sur GitLab, `release.requiredOs` fait refuser le geste ;
+  simulées seulement ; sur GitLab, non essayé en réel (QUA-348). Sur GitLab, `release.requiredOs` fait refuser le geste ;
   la candidate, le verdict et la promotion, propres à GitHub, le disent et
   s'arrêtent avant tout appel `gh`.
 
@@ -198,7 +201,8 @@ est tenu, outil par outil, avec sa date d'essai.
 
 - Tableau de bord HTML statique de l'avancement (`/drwil-progress`).
 - Suivi de la CI d'une PR (`.githooks/pr-watch.mjs`) : verte, fusionnée ou
-  rouge avec le contrôle en échec.
+  rouge avec le contrôle en échec ; une fusion programmée que la forge retient,
+  avec sa cause quand elle se lit et le geste suivant.
 
 ## Vérifié en conditions réelles
 

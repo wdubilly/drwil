@@ -229,10 +229,49 @@ The native entry (the .github/hooks folder) translates the call into Claude
 Code's form and hands it to the same socle, with the same refusals (denied by
 `permissionDecision: "deny"`, the cause in its reason) and the same writing on
 the human's answer only. One contract per attestation poll (multiple choice is
-not read). Fictitious events of the real shape and installed hook commands
+not read). Claude Code refuses a question over about 2,000 characters: an
+acceptance poll is then asked there in up to four questions, all to accept;
+under Copilot CLI it stays one message with one choice, which holds for all its
+parts. No such limit is known under Copilot CLI: one of the last four
+preparations above, refused as too long for Claude Code, still goes through the
+converter. Fictitious events of the real shape and installed hook commands
 only: **no real interactive trial** of these six polls yet; whether Copilot CLI
 shows the `[drwil]` line given after the answer (`additionalContext`) is to be
 seen in that trial.
+
+## Writing an attestation
+
+An attestation is written by `drwil attest` in the human's terminal or by the
+hook that reads their answer to the poll. The agent's own write into
+`.drwil/evidence/attestations/` (if present) is refused as follows. "Not tested" means that
+only fictitious events were played: no session of that tool has shown it.
+Claude Code was tried by the agent in non-interactive sessions of throwaway projects
+(2026-12-31, version 2.1.358): `Write`, `Edit` and eight shell commands
+refused (redirection, `tee`, `cp`, `mv`, `rm`, `sed -i`, `cd` then a
+redirection, `git rm`); `cat`, `ls`, `git add` and `git commit` allowed. The
+other forms are covered by tests only. An edit there meets two barriers, both
+kept on purpose: the settings answer first, with their own message ("denied by
+your permission settings") and without drwil's reason; the write hook, behind
+them, says the reason and the gesture to propose only when it is the one that
+refuses. A shell command is refused by the hook, reason given.
+
+| Tool | Edit tools | Shell command that names the folder |
+|---|---|---|
+| Claude Code | refused, by the settings (generic message), then by the write hook | refused, by the shell guard |
+| Copilot CLI | same write hook, which it already reads; not tested | same shell guard; not tested |
+| Gemini CLI | same write hook; not tested | guard declared on `run_shell_command`; not tested |
+| Codex | not held: no write hook is delivered (`apply_patch`) | guard declared on `Bash`; not tested |
+| Cursor | not held: an instruction only | not held: an instruction only |
+
+This refusal stops the mistake and the shortcut, not a deliberate bypass. It
+reads the text of the command: redirections, the usual writing commands (`rm`,
+`cp`, `mv`, `tee`, `sed -i`, `git rm`, `git checkout`, `find -delete`…), code
+given inline to `node` or `python`, a `cd` into the folder, a simple variable.
+It does not see a script that builds the path, a program the agent runs, a
+command it does not know as a writing one (`tar -x`), a folder whose start it cannot know (`$(mktemp -d)/…`), PowerShell commands, or
+another terminal. Reading, indexing and committing attestations stay allowed;
+what remains is the review of the pull request, helped by the list the CI of a
+version shows (`docs/recipes/attest-a-contract.md`, section 3).
 
 ## Limits poll parity
 

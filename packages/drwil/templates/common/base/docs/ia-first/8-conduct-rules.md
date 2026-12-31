@@ -99,8 +99,27 @@ read at every request. The full text of each rule is here, read by section
   `node .githooks/weakening-accord.mjs record <agree|disagree|doubt>
   --digest <digest it read> --fact <its fact>`. One byte changed afterwards
   takes a new review. A weakening, a disagreement, a doubt, or no reviewer
-  (a tool without subagents): the human decides, by the polls. A modified
-  contract keeps its « Modified contracts » bullet, with the former
+  (a tool without subagents): the human decides, by the polls. A weakening
+  the human accepted does not stop the review of the rest: it is set aside
+  when a « Modified contracts » bullet of the active brief, « approved by
+  the requester on <date> », designates it (its ID for a contract or a
+  check, its name or its file for the rest) and the human accepted the
+  exact text of that bullet, by starting the workstream on the committed
+  brief or by the `drwil-accept` poll (`node .githooks/state.mjs poll
+  accept`), which shows and accepts only the bullets that designate a
+  weakening of the branch, or a contract whose text it changes, and are not
+  accepted yet, never one it hides. A contract that demands less is not named
+  by the check: the reviewer also gets the other accepted bullets, and a
+  change one of them describes exactly is no cause to disagree.
+  A bullet added or changed by one byte afterwards counts for nothing until
+  the human answers again; a failed reading, a registry or a configuration
+  removed is never set aside. The reviewer gets each weakening set aside
+  with its accepted text and disagrees if the diff goes further; the
+  agreement and the journal's line name what they do not cover, and a
+  bullet « approved by the proof and the reviewer » on something set aside
+  is refused. The commit gate of a detour or of a reopening does not
+  change: any weakening on the branch still asks for the human's yes.
+  A modified contract keeps its « Modified contracts » bullet, with the former
   criterion and the reason, and says who validated it: « approved by the
   requester on <date> » or « approved by the proof and the reviewer on
   <date> ». The agreement is a local file the main agent could write: a
@@ -182,7 +201,12 @@ read at every request. The full text of each rule is here, read by section
   and says « green », « merged » or « red » with the failing check. A red
   CI is fixed at its cause, never bypassed (QUA-019), the contract against
   bypassing a check; without `gh` reachable, the follow-up is « not run », never « green »
-  (QUA-013, a check that did not run is not a passed check).
+  (QUA-013, a check that did not run is not a passed check). A green PR
+  whose scheduled merge the forge holds: it stops waiting and says why
+  (unresolved thread with its file, missing approval, branch behind or in
+  conflict, required check missing, merge no longer scheduled), otherwise
+  « held, cause not read », never a guess, with the next step; it
+  schedules, resolves and merges nothing itself.
 - **Mandatory guarantees**: once the stack is known (`/drwil-adopt`),
   `npx drwil guarantees` wires 100 % test coverage per layer and requires
   an e2e test of the critical paths, a protected forge with a CI and a
@@ -262,8 +286,10 @@ read at every request. The full text of each rule is here, read by section
   `node .githooks/state.mjs poll move <ACTIVITY>`) and the yes to a detour
   or a reopening's fix (`drwil-detour`, `node .githooks/state.mjs poll
   detour`). The agent asks the prepared poll unchanged, with no answer,
-  default or recommendation; only the human's answer writes the gesture;
-  the terminal stays available.
+  default or recommendation, all its questions in one call; only the human's
+  answer writes the gesture; the terminal stays available. A preparation too
+  long for the tool to show fails and names the terminal's command: give it
+  to the human, never shorten or split the poll yourself.
 - **Project language** (`lang` in `.drwil/ia-first.json`): reply, and write
   briefs, intents, journal entries and commit messages, in that language,
   even though the kit's own files are in English. What a visitor reads

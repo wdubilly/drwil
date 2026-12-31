@@ -65,7 +65,7 @@ export function pollDifference(prepared, asked, path = "") {
 }
 
 /** Le sondage `header` de Claude Code, sa forme jugée ; null sans lui. `match` : la première ligne lue par `pattern`. */
-export function readPoll(input, header, pattern) {
+export function readPoll(input, header, pattern, max = 1) {
   const e = input?.tool_input;
   const all = Array.isArray(e?.questions) ? e.questions : [];
   const q = all.find((q) => q?.header === header);
@@ -77,14 +77,14 @@ export function readPoll(input, header, pattern) {
   const missing = ["session_id", "tool_use_id"].filter((k) => typeof input[k] !== "string" || !input[k].trim());
   const extra = Object.keys(e).filter((k) => k !== "questions" && !added.includes(k));
   // La recommandation n'est cherchée que dans les options : un résumé qui cite le mot reste valide.
-  const recommended = (Array.isArray(q.options) ? q.options : []).find((o) =>
-    [o?.label, o?.description].some((t) => typeof t === "string" && RECOMMENDED.test(t)),
-  );
+  const recommended = all
+    .flatMap((x) => (Array.isArray(x?.options) ? x.options : []))
+    .find((o) => [o?.label, o?.description].some((t) => typeof t === "string" && RECOMMENDED.test(t)));
   const refusal = [
     [input.tool_name !== "AskUserQuestion", "appel", `tool_name ${input.tool_name}`],
     [missing.length, "appel", `${missing.join(", ")} ∅`],
     [extra.length, "champ", extra.map((k) => `tool_input.${k}`).join(", ")],
-    [all.length !== 1, "questions", String(all.length)],
+    [all.length > max || all.some((x) => x?.header !== header), "questions", String(all.length)],
     [recommended, "recommandation", recommended?.label],
     [!match, "resume", `questions[0].question:1 « ${String(q.question ?? "").split("\n")[0]} »`],
   ]
@@ -126,11 +126,11 @@ function english(root) {
 /**
  * Hook d'un sondage préparé : `spec` = { header, pattern, name, texts: {fr, en}, load(), prepare(mod, match, root),
  * confirm(ctx) }. PreToolUse : la préparation refaite doit être le sondage posé, gardée liée à l'appel. PostToolUse :
- * consommée une fois, une heure au plus ; `confirm` ne reçoit que le libellé lu dans `tool_response.answers`.
- * `deny` reçoit le refus d'avant affichage, `source` nomme l'outil dans la provenance (copilot-polls.mjs).
+ * consommée une fois, une heure au plus ; `confirm` ne reçoit que le libellé lu dans `tool_response.answers`, et `answers`,
+ * [question, libellé] de chacune (1, ou `spec.max` au plus). `deny` reçoit le refus d'avant affichage, `source` nomme l'outil dans la provenance (copilot-polls.mjs).
  */
 export async function preparedPollHook(input, { root, tell, deny = console.error, source = "claude-poll" }, spec) {
-  const poll = readPoll(input, spec.header, spec.pattern);
+  const poll = readPoll(input, spec.header, spec.pattern, spec.max);
   if (!poll) return null;
   const pre = input.hook_event_name === "PreToolUse";
   if (!pre && input.hook_event_name !== "PostToolUse") return 0;
@@ -183,13 +183,14 @@ export async function preparedPollHook(input, { root, tell, deny = console.error
     const askedAt = Date.parse(pending.askedAt);
     if (!Number.isFinite(askedAt) || Date.now() < askedAt || Date.now() - askedAt > 3_600_000)
       return refuse({ cause: "expiree", detail: String(pending.askedAt) });
-    const question = poll.asked.questions[0];
     const answer = input.tool_response?.answers;
     const keys = answer && typeof answer === "object" ? Object.keys(answer) : [];
-    if (keys.length !== 1 || keys[0] !== question.question)
+    if (keys.length !== poll.asked.questions.length || poll.asked.questions.some((q) => !keys.includes(q.question)))
       return refuse({ cause: "illisible", detail: `tool_response.answers: ${keys.length}` });
+    const answers = poll.asked.questions.map((q) => [q, answer[q.question]]);
+    const [[question, label]] = answers;
     const origin = { source, sessionId: input.session_id, toolUseId: input.tool_use_id, askedAt: pending.askedAt };
-    const ctx = { mod, match: poll.match, label: answer[question.question], question, data: pending.data, origin, root };
+    const ctx = { mod, match: poll.match, label, question, answers, data: pending.data, origin, root };
     return await spec.confirm({ ...ctx, refuse, tell, T, en });
   } catch (e) {
     return refuse({ cause: "erreur", detail: e?.message ?? String(e) });

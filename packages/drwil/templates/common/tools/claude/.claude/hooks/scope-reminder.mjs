@@ -9,6 +9,7 @@
 // - "warning": PostToolUse hook, a simple reminder after the write.
 // - "off": nothing.
 // Any unexpected input, or even an exception, gives "nothing" (the git hook stays the gate).
+// Whatever the setting, writing a human attestation is refused before it happens (QUA-379, attestation-guard.mjs).
 // The grammar comes from .githooks/scope.mjs, the same as the commit-time check; a file derived from a
 // brief's scope (.githooks/scope-derived.mjs, never a rules file) is covered as if cited.
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
@@ -113,6 +114,14 @@ async function remind(input, root = ROOT) {
   if (typeof path !== "string" || !path) return "";
   const rel = relativePath(path, root);
   if (!rel) return "";
+  // Without an event name (direct call, older configuration): PostToolUse behaviour.
+  const before = event.hook_event_name === "PreToolUse" || event.hook_event_name === "BeforeTool";
+  if (before) {
+    // Optional: without this guard (a partial copy), the scope is still judged.
+    const guard = await import("./attestation-guard.mjs").catch(() => null);
+    const attested = guard?.editRefusal(rel, root);
+    if (attested) return guard.denial(event, attested);
+  }
 
   const scope = await import(pathToFileURL(join(root, ".githooks", "scope.mjs")).href);
   const cfg = loadConfig(root);
@@ -128,8 +137,6 @@ async function remind(input, root = ROOT) {
 
   const T = TEXTS[cfg.lang === "en" ? "en" : "fr"];
   const blocking = (cfg.scopeReminder ?? "blocking") === "blocking";
-  // Without an event name (direct call, older configuration): PostToolUse behaviour.
-  const before = event.hook_event_name === "PreToolUse" || event.hook_event_name === "BeforeTool";
   if (before && blocking) {
     // Gemini CLI reads a top-level decision, not Claude Code's permissionDecision.
     if (event.hook_event_name === "BeforeTool") return JSON.stringify({ decision: "deny", reason: T.refused(rel) });

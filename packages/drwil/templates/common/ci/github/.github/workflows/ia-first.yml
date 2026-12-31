@@ -85,8 +85,7 @@ jobs:
           else
             node .githooks/run-checks.mjs --shard "$SLICE"
           fi
-      # Even after a failure: a failed slice leaves its verdict "fail"; one that left none is missing for the aggregation.
-      - if: always()
+      - if: always() # Even after a failure: a failed slice leaves its verdict "fail"; one that left none is missing for the aggregation.
         uses: actions/upload-artifact@v4
         with: { name: "shard-${{ matrix.index }}-of-${{ matrix.total }}", path: .drwil/evidence/shards, overwrite: true }
       # drwil-project-begin shard-steps
@@ -173,6 +172,7 @@ jobs:
       - if: github.event_name == 'pull_request' && always() && hashFiles('.drwil/evidence/pr-verdicts/pr-verdicts.json') != ''
         uses: actions/upload-artifact@v4
         with: { name: pr-verdicts, path: .drwil/evidence/pr-verdicts, retention-days: 14, overwrite: true }
+      - { if: needs.plan.outputs.skip != 'true' && always() && hashFiles('.githooks/release-attestations-list.mjs') != '', run: node .githooks/release-attestations.mjs list } # QUA-382: a version PR or tag, its attestations in the job summary
       - { if: needs.plan.outputs.skip != 'true' && hashFiles('.githooks/release-attestations.mjs') != '', run: node .githooks/release-attestations.mjs ci } # QUA-373: a version PR or tag, attestations due
       - name: Record the tree proven by this CI (read by the main branch's push, "Is the tree already proven…"; last, so only if every step succeeded, QUA-296)
         if: github.event_name == 'pull_request'

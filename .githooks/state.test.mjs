@@ -42,6 +42,7 @@ import {
   validateState,
 } from "./state.mjs";
 
+import { pollLength } from "./poll-size.mjs";
 import { accept, acceptanceCheck, acceptancePoll, acceptFromPoll, criteriaFingerprint, recordAcceptance } from "./state-acceptance.mjs";
 import { mainTip, writeProof } from "./pr-watch-main.mjs";
 import { close } from "./close.mjs";
@@ -2338,8 +2339,9 @@ test("QUA-174 : l'empreinte des critères ignore la preuve citée et la mise en 
   assert.match(base, /^sha256:[0-9a-f]{16}$/);
   const lie = CRITERES()
     .replace("deux lignes — contrat à créer", "deux lignes — `QUA-172`")
-    .replace("`QUA-001` (contrat modifié)", "`QUA-002`");
+    .replace("`QUA-001` (contrat modifié)", "`QUA-002` (contrat modifié)");
   assert.equal(criteriaFingerprint(lie), base, "un lien de preuve écrit ensuite ne change pas l'empreinte");
+  assert.notEqual(criteriaFingerprint(lie.replace(" (contrat modifié)", "")), base, "les mots qui suivent la preuve comptent");
   assert.equal(criteriaFingerprint(CRITERES().replace("Un critère sur\n  deux lignes", "Un  critère sur deux lignes")), base);
   assert.equal(criteriaFingerprint(CRITERES().replace("deux lignes", "trois lignes")) === base, false);
   assert.equal(criteriaFingerprint(CRITERES().replace("— contrat à créer", "— contract to create")), base);
@@ -2386,6 +2388,68 @@ test("QUA-174 : la place de la marque humaine ne change pas l'empreinte, entre l
     sans,
     "une marque citée en code reste du texte, même entre le tiret et la preuve",
   );
+});
+
+const criteres = (...textes) => `## Critères d'acceptation\n\n${textes.map((t) => `- ${t}`).join("\n")}\n\n## Suite\n`;
+
+test("QUA-174 : les mots écrits après la preuve comptent dans l'empreinte ; les marques de preuve seules, non", () => {
+  const lire = (...textes) => criteriaFingerprint(criteres(...textes));
+  const nu = lire("Écriture refusée");
+  for (const preuve of [
+    "`QUA-1`",
+    "`QUA-nouveau-2`",
+    "contrat à créer",
+    "contract to create.",
+    "`QUA-1`, `QUA-2`",
+    "`QUA-1` et `QUA-2` [humain]",
+    "contrat à créer. — `QUA-3`",
+    "[humain] `QUA-1` and `tests-qua-2`",
+  ]) {
+    assert.equal(lire(`Écriture refusée — ${preuve}`), nu, preuve);
+  }
+  const fins = [
+    "`QUA-1`, sauf si le réglage est coupé",
+    "`QUA-1` (hors essai)",
+    "`QUA-1` et `QUA-2` ; sauf en essai",
+    "`QUA-1`\n  sauf en essai",
+  ];
+  // Un nom de code n'est pas un identifiant de contrat ; une première preuve suivie de mots ne cache pas ces mots.
+  fins.push("`Write` compris", "`rm`", "`QUA-1` hors essai — `QUA-2`");
+  const lues = [nu, ...fins.map((fin) => lire(`Écriture refusée — ${fin}`))];
+  assert.equal(new Set(lues).size, lues.length, "chaque fin faite de mots est un autre critère");
+  const exception = lire("Écriture refusée — `QUA-1`, sauf en essai");
+  assert.equal(lire("Écriture refusée — contrat à créer, sauf en essai"), exception);
+  assert.equal(lire("Écriture refusée — `QUA-2`, `QUA-3`, sauf en essai"), exception);
+  assert.equal(lire("Écriture refusée — [humain] `QUA-2`, sauf en essai"), exception);
+  assert.notEqual(lire("Écriture refusée — `QUA-1`, sauf en recette"), exception);
+  // L'identifiant qui est le sujet de la phrase en fait partie.
+  assert.notEqual(lire("Écriture refusée — `QUA-1` reste vrai"), lire("Écriture refusée — `QUA-2` reste vrai"));
+});
+
+test("QUA-174 : une suite collée au critère, ou en retrait après une ligne vide, compte dans l'empreinte ; un autre paragraphe, non", () => {
+  const nu = criteriaFingerprint(criteres("Écriture refusée"));
+  for (const suite of ["\nsauf en essai", "\n\n  Sauf en essai.", "\n* sauf en essai", "\n  toujours\n\n  Sauf en essai."]) {
+    assert.notEqual(criteriaFingerprint(criteres(`Écriture refusée${suite}`)), nu, JSON.stringify(suite));
+  }
+  assert.equal(criteriaFingerprint(criteres("Écriture\nrefusée")), nu, "le retour à la ligne n'est que de la mise en forme");
+  for (const suite of ["\n\nTexte de la section.", "\n### Titre", "\n### Titre\ntexte"]) {
+    assert.equal(criteriaFingerprint(criteres(`Écriture refusée${suite}`)), nu, JSON.stringify(suite));
+  }
+});
+
+test("QUA-174 : une acceptation donnée quand la fin d'un critère n'était pas lue est redemandée ; sans une telle fin, elle tient", () => {
+  const { racine } = depotCriteres();
+  const lancee = criteres("Écriture refusée — `QUA-1`", "Autre [humain] — contrat à créer");
+  // Empreintes calculées par la version précédente, mot pour mot : « Écriture refusée » et « Autre ».
+  const print = `sha256:${createHash("sha256")
+    .update(JSON.stringify(["Écriture refusée", "Autre"]))
+    .digest("hex")
+    .slice(0, 16)}`;
+  mkdirSync(join(racine, ".drwil", "evidence"), { recursive: true });
+  const record = { fingerprint: print, acceptedAt: "2026-12-31T10:00:00.000Z" };
+  writeFileSync(join(racine, ".drwil", "evidence", "acceptance.json"), JSON.stringify({ [FICHE]: record }));
+  assert.equal(acceptanceCheck(racine, FICHE, lancee).kind, "same");
+  assert.equal(acceptanceCheck(racine, FICHE, lancee.replace("`QUA-1`", "`QUA-1`, sauf en essai")).kind, "changed");
 });
 
 test("QUA-174 : une empreinte de l'ancien calcul reste reconnue en repli ; un critère modifié est refusé avec les deux calculs", () => {
@@ -2474,6 +2538,13 @@ test("QUA-175 : mode agent, sans humain : le lancement n'enregistre aucune accep
   );
   assert.equal(start(racine, FICHE).code, 0);
   assert.deepEqual(Object.keys(accepte(racine)), ["autre"]);
+  // Jamais acceptés : le sondage les montre tous, sans en compter aucun comme acquis.
+  const jamais = acceptancePoll(racine);
+  assert.equal(jamais.data.known, null);
+  assert.match(
+    jamais.poll.questions[0].question,
+    /\nCritères de .*\n- Un critère sur deux lignes\n- Autre critère — `QUA-001` \(contrat modifié\)\n\nAccepter/,
+  );
   // Fichier absent ou illisible : aucune acceptation, jamais une erreur.
   writeFileSync(join(racine, ".drwil", "evidence", "acceptance.json"), "pas du json");
   assert.equal(acceptanceCheck(racine, FICHE, "").kind, "none");
@@ -2525,7 +2596,7 @@ test("QUA-175 : le sondage drwil-accept se prépare sans rien écrire ; il ne s'
   assert.ok(!("multiSelect" in q), "multiSelect:false n'est jamais écrit : Claude Code le retire avant le hook");
   assert.match(
     q.question,
-    /^drwil-accept docs\/projects\/exemple\.md\nCritères de docs\/projects\/exemple\.md :\n- Un critère modifié sur deux lignes/,
+    /^drwil-accept docs\/projects\/exemple\.md\nDéjà acceptés et inchangés.* : 1 critère.*\n\nCritères nouveaux ou modifiés de docs\/projects\/exemple\.md :\n- Un critère modifié sur deux lignes\n/,
   );
   assert.deepEqual(
     q.options.map((o) => o.label),
@@ -2565,6 +2636,311 @@ test("QUA-175 : le sondage drwil-accept se prépare sans rien écrire ; il ne s'
   assert.match(acceptancePoll(en).poll.questions[0].question, /\n\nAccept these criteria as they are\?$/);
   r = await capturer(() => main(["poll", "autre"], en));
   assert.match(r.erreurs, /^✗ usage : node \.githooks\/state\.mjs poll <accept\|move\|detour>/);
+});
+
+const PUCE_HUMAINE = "- `x` — raison\n  sur deux lignes (validé par le demandeur le 2026-12-31)";
+const avecPuces = (...puces) => CRITERES().replace("## 6. Increments", `## Contrats modifiés\n\n${puces.join("\n")}\n\n## 6. Increments`);
+const PUCE_AGENT = "- `y` — autre (validé par la preuve et le relecteur)";
+/** Scripts du paquet, indexés : en retirer un de la branche principale est l'affaiblissement que nomme une puce à son nom. */
+const scripts = ({ racine, git }, ...noms) => {
+  writeFileSync(join(racine, "package.json"), JSON.stringify({ scripts: Object.fromEntries(noms.map((n) => [n, `node ${n}`])) }));
+  git("add", "package.json");
+};
+/** Dépôt lancé par l'humain dont la branche principale a les scripts `x` et `z` ; `x` est ensuite retiré. */
+function depotAffaibli(options) {
+  const d = depotCriteres(options);
+  scripts(d, "x", "z");
+  d.git("commit", "-qm", "scripts");
+  assert.equal(start(d.racine, FICHE, { human: true }).code, 0);
+  scripts(d, "z");
+  return d;
+}
+
+test("QUA-174 : le lancement humain enregistre aussi l'empreinte des puces de l'humain, celles de la fiche commitée, pour la fiche et la file", () => {
+  const { racine, git } = depotCriteres({ texte: avecPuces(PUCE_HUMAINE, PUCE_AGENT) });
+  const suivante = "docs/projects/suivante.md";
+  writeFileSync(join(racine, suivante), avecPuces(PUCE_HUMAINE).replace("src/auth/login.ts", "src/s.ts"));
+  git("add", "-A");
+  git("commit", "-qm", "suivante");
+  git("switch", "-qc", "workstream/exemple");
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE, PUCE_HUMAINE.replace("`x`", "`z`")));
+  assert.equal(start(racine, FICHE, { human: true, queue: [suivante] }).code, 0);
+  const tout = accepte(racine);
+  assert.equal(tout[FICHE].bullets.length, 1, "ni la puce du relecteur, ni celle qui n'est pas commitée");
+  assert.match(tout[FICHE].bullets[0], /^sha256:[0-9a-f]{64}$/);
+  assert.deepEqual(tout[suivante].bullets, tout[FICHE].bullets);
+  assert.equal(acceptanceCheck(racine, FICHE, CRITERES()).kind, "same", "les puces ne changent rien à la règle des critères");
+});
+
+test("QUA-175 : le sondage drwil-accept montre les puces de l'humain au mot près et n'enregistre que celles qu'il a montrées ; le terminal n'en ajoute aucune", async () => {
+  const { racine } = depotAffaibli();
+  assert.equal(accepte(racine)[FICHE].bullets, undefined);
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE, PUCE_AGENT));
+  const terminal = await avecTerminal(["ACCEPT"], () => capturer(() => main(["accept"], racine)));
+  assert.equal(terminal.code, 0);
+  assert.doesNotMatch(terminal.sortie, /raison|puce/);
+  assert.equal(accepte(racine)[FICHE].bullets, undefined, "une puce que le terminal ne montre pas n'est pas acceptée");
+  const { poll, data } = acceptancePoll(racine);
+  const { question } = poll.questions[0];
+  assert.ok(question.includes(PUCE_HUMAINE));
+  assert.doesNotMatch(question, /`y`/);
+  assert.match(question, /\n\nAccepter ces critères et ces puces tels quels \?$/);
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE.replace("raison", "Raison")));
+  assert.equal(acceptFromPoll(racine, data), null, "puce changée pendant la question : rien n'est enregistré");
+  assert.equal(accepte(racine)[FICHE].bullets, undefined);
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE));
+  assert.equal(acceptFromPoll(racine, { ...data, bullets: undefined }), null, "sondage préparé sans puces : rien n'est enregistré");
+  assert.match(acceptFromPoll(racine, data), /, et 1 puce\(s\) « Contrats modifiés »$/);
+  const donnees = accepte(racine)[FICHE].bullets;
+  assert.equal(donnees.length, 1);
+  await avecTerminal(["ACCEPT"], () => capturer(() => main(["accept"], racine)));
+  assert.deepEqual(accepte(racine)[FICHE].bullets, donnees, "accepter les critères au terminal garde les puces déjà acceptées");
+  const en = depotAffaibli({ lang: "en" }).racine;
+  writeFileSync(join(en, FICHE), avecPuces(PUCE_HUMAINE));
+  const anglais = acceptancePoll(en);
+  assert.match(
+    anglais.poll.questions[0].question,
+    /word for word:\n- `x` — raison[\s\S]*Accept these criteria and these bullets as they are\?$/,
+  );
+  assert.match(acceptFromPoll(en, anglais.data), /, and 1 "Modified contracts" bullet\(s\)$/);
+});
+
+test("QUA-175 : le sondage drwil-accept ne montre et n'accepte que les puces d'un affaiblissement nommé aujourd'hui, pas encore acceptées", () => {
+  const d = depotAffaibli();
+  const { racine } = d;
+  const autre = PUCE_HUMAINE.replace("`x`", "`z`");
+  const lue = () => acceptancePoll(racine).poll.questions[0].question;
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE, autre));
+  assert.ok(lue().includes(PUCE_HUMAINE));
+  assert.doesNotMatch(lue(), /`z`/, "rien n'est affaibli de ce que dit cette puce");
+  // Un affaiblissement de plus, ou de moins, entre la question et la réponse : la liste n'est plus celle montrée.
+  const { data } = acceptancePoll(racine);
+  for (const noms of [[], ["x", "z"], ["x"]]) {
+    scripts(d, ...noms);
+    assert.equal(acceptFromPoll(racine, data), null, noms.join());
+  }
+  assert.equal(accepte(racine)[FICHE].bullets, undefined);
+  scripts(d, "z");
+  assert.match(acceptFromPoll(racine, data), /, et 1 puce/);
+  const [premiere, ...reste] = accepte(racine)[FICHE].bullets;
+  assert.deepEqual(reste, [], "la puce non montrée n'est pas acceptée");
+  assert.equal(acceptFromPoll(racine, data), null, "déjà acceptée : la liste a changé");
+  // Plus rien à accepter : les critères seuls, et ce qui était accepté le reste.
+  assert.doesNotMatch(lue(), /puce|raison/i);
+  assert.match(lue(), /\n\nAccepter ces critères tels quels \?$/);
+  assert.doesNotMatch(acceptFromPoll(racine, acceptancePoll(racine).data), /puce/);
+  assert.deepEqual(accepte(racine)[FICHE].bullets, [premiere]);
+  scripts(d);
+  assert.ok(lue().includes(autre) && !lue().includes(PUCE_HUMAINE), "seule la puce nouvelle est montrée");
+  assert.match(acceptFromPoll(racine, acceptancePoll(racine).data), /, et 1 puce/);
+  assert.equal(accepte(racine)[FICHE].bullets.length, 2, "la réponse s'ajoute aux puces déjà acceptées");
+});
+
+test("QUA-175 : affaiblissements illisibles : ni sondage, ni acceptation tant qu'une puce de l'humain attend — en anglais aussi", () => {
+  for (const [lang, dit] of [
+    ["fr", /^acceptation impossible : .*illisibles.*aucune branche principale/],
+    ["en", /^acceptance impossible: .*cannot be read.*no main branch/],
+  ]) {
+    const { racine, git } = depotAffaibli({ lang });
+    writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE));
+    const { data } = acceptancePoll(racine);
+    const avant = accepte(racine);
+    for (const b of git("branch", "--format=%(refname:short)").stdout.trim().split("\n")) git("branch", "-M", b, `autre-${b}`);
+    assert.match(acceptancePoll(racine).message, dit);
+    assert.equal(acceptFromPoll(racine, data), null);
+    assert.deepEqual(accepte(racine), avant);
+    // Aucune puce de l'humain à accepter : rien à lire, les critères se soumettent comme avant.
+    writeFileSync(join(racine, FICHE), avecPuces(PUCE_AGENT));
+    assert.equal(acceptancePoll(racine).code, 0);
+  }
+  // Une lecture en échec, rangée parmi les affaiblissements, n'est pas une liste sûre.
+  for (const [lang, dit] of [
+    ["fr", /illisibles.*package\.json : lecture impossible/],
+    ["en", /cannot be read.*package\.json : /],
+  ]) {
+    const { racine, git } = depotAffaibli({ lang });
+    writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE));
+    writeFileSync(join(racine, "package.json"), "{");
+    git("add", "package.json");
+    assert.match(acceptancePoll(racine).message, dit);
+  }
+});
+
+/** La fiche aux critères `textes`, une puce chacun, et aux puces « Contrats modifiés » données. */
+const auxCriteres = (textes, ...puces) =>
+  avecPuces(...puces).replace(
+    /(## Critères d'acceptation\n\n)[\s\S]*?(\n\n## )/,
+    (_, a, b) => `${a}${textes.map((t) => `- ${t}`).join("\n")}${b}`,
+  );
+const questions = (racine) => acceptancePoll(racine).poll.questions.map((q) => q.question);
+
+test("QUA-175 : seuls les critères nouveaux, modifiés ou retirés depuis l'acceptation sont montrés ; les autres sont comptés", () => {
+  const { racine, git } = depotCriteres({ texte: auxCriteres(["Premier `x`", "Deuxième — `QUA-1`", "Troisième"]) });
+  assert.equal(start(racine, FICHE, { human: true }).code, 0);
+  const inchanges = questions(racine)[0];
+  assert.match(inchanges, /\nCritères de docs\/projects\/exemple\.md :\n- Premier `x`\n- Deuxième\n- Troisième\n\nAccepter ces critères/);
+  // Une fiche retravaillée, commitée plusieurs fois : le texte accepté se relit à la version de même empreinte.
+  for (const textes of [["Provisoire"], ["Premier `x`", "Troisième", "Deuxième", "Quatrième"]]) {
+    mkdirSync(join(racine, dirname(FICHE)), { recursive: true });
+    writeFileSync(join(racine, FICHE), auxCriteres(textes));
+    git("add", "-A");
+    git("commit", "-qm", "retouche");
+    git("rm", "-q", FICHE);
+    git("commit", "-qm", "retrait");
+  }
+  mkdirSync(join(racine, dirname(FICHE)), { recursive: true });
+  writeFileSync(join(racine, FICHE), auxCriteres(["Premier `x`", "Deuxième [humain] — `QUA-2`", "Troisième retouché"]));
+  const jour = accepte(racine)[FICHE].acceptedAt.slice(0, 10);
+  assert.deepEqual(questions(racine), [
+    [
+      `drwil-accept ${FICHE}`,
+      `Déjà acceptés et inchangés, non repris ici : 2 critère(s) (acceptation du ${jour}).`,
+      "",
+      `Critères nouveaux ou modifiés de ${FICHE} :`,
+      "- Troisième retouché",
+      "",
+      "Critères retirés, ou leur ancien texte :",
+      "- Troisième",
+      "",
+      "Accepter ces critères tels quels ?",
+    ].join("\n"),
+  ]);
+  const { data } = acceptancePoll(racine);
+  // Une autre acceptation enregistrée pendant la question : ce qui a été montré ne vaut plus.
+  const avant = accepte(racine);
+  const fichier = join(racine, ".drwil", "evidence", "acceptance.json");
+  writeFileSync(fichier, JSON.stringify({ [FICHE]: { ...avant[FICHE], fingerprint: "sha256:0000000000000000" } }));
+  assert.equal(acceptFromPoll(racine, data), null);
+  // Empreinte introuvable dans l'historique : rien n'est présumé accepté, tout est montré.
+  assert.match(questions(racine)[0], /\nCritères de .*\n- Premier `x`\n- Deuxième\n- Troisième retouché\n/);
+  writeFileSync(fichier, JSON.stringify(avant));
+  // Sans historique lisible, de même.
+  const sansGit = tmp("drwil-sans-git-");
+  cpSync(racine, sansGit, { recursive: true, filter: (f) => !/[\\/]\.git$/.test(f) });
+  assert.match(questions(sansGit)[0], /\n- Premier `x`\n- Deuxième\n- Troisième retouché\n\nAccepter/);
+  assert.ok(acceptFromPoll(racine, data));
+  assert.equal(acceptanceCheck(racine, FICHE, readFileSync(join(racine, FICHE), "utf8")).kind, "same");
+  // Un critère seulement retiré est dit ; un simple changement d'ordre ne se résume pas : tout est montré.
+  git("add", FICHE);
+  git("commit", "-qm", "accepté");
+  writeFileSync(join(racine, FICHE), auxCriteres(["Premier `x`", "Deuxième"]));
+  assert.match(questions(racine)[0], /: 2 critère\(s\).*\n\nCritères retirés, ou leur ancien texte :\n- Troisième retouché\n\nAccepter/);
+  writeFileSync(join(racine, FICHE), auxCriteres(["Troisième retouché", "Premier `x`", "Deuxième"]));
+  assert.match(questions(racine)[0], /\nCritères de .*\n- Troisième retouché\n- Premier `x`\n- Deuxième\n\nAccepter/);
+});
+
+test("QUA-386 : le sondage d'acceptation (QUA-175) et le terminal montrent la fin de chaque critère, mots écrits après la preuve compris", async () => {
+  const { racine, git } = depotCriteres({ texte: auxCriteres(["Écriture refusée — `QUA-1`", "Deuxième — `QUA-2`, `QUA-3`"]) });
+  assert.equal(start(racine, FICHE, { human: true }).code, 0);
+  const montre = (...textes) => {
+    writeFileSync(join(racine, FICHE), auxCriteres(textes));
+    return questions(racine)[0];
+  };
+  const exception = "Écriture refusée — `QUA-1`, sauf si le réglage est coupé";
+  const ajoutee = montre(exception, "Deuxième — `QUA-4`");
+  assert.match(ajoutee, /: 1 critère\(s\)/, "une preuve changée ne redemande rien");
+  assert.ok(ajoutee.includes(`\n- ${exception}\n`), ajoutee);
+  assert.match(ajoutee, /leur ancien texte :\n- Écriture refusée\n/);
+  assert.ok(acceptFromPoll(racine, acceptancePoll(racine).data));
+  git("add", FICHE);
+  git("commit", "-qm", "exception acceptée");
+  // Acceptée, l'exception est comptée, sa preuve libre ; la changer ou la retirer redemande l'accord.
+  assert.match(montre(exception.replace("QUA-1", "QUA-5"), "Deuxième", "Troisième"), /: 2 critère\(s\)[\s\S]*\n- Troisième\n/);
+  assert.match(montre(exception.replace("coupé", "absent"), "Deuxième"), /\n- .*absent\n[\s\S]*ancien texte :\n- .*coupé\n/);
+  assert.match(montre("Écriture refusée — `QUA-1`", "Deuxième"), /\n- Écriture refusée\n[\s\S]*ancien texte :\n- .*coupé\n/);
+  for (const [critere, lu] of [
+    ["Refuse la commande `rm`", "Refuse la commande `rm`"],
+    ["Refuse tout — `Write` compris", "Refuse tout — `Write` compris"],
+    ["Refuse\ntout\n\n  Sauf en essai — `QUA-1`", "Refuse tout Sauf en essai"],
+  ]) {
+    assert.ok(montre(critere).includes(`\n- ${lu}\n`), questions(racine)[0]);
+    const terminal = await avecTerminal(["non"], () => capturer(() => main(["accept"], racine)));
+    assert.ok(terminal.sortie.includes(`\n- ${lu}`), terminal.sortie);
+  }
+});
+
+test("QUA-386 : un sondage d'acceptation (QUA-175) trop long se découpe, 4 questions au plus, au mot près ; au-delà, la voie du terminal — en anglais aussi", () => {
+  for (const [lang, partie, refus] of [
+    [
+      "fr",
+      /^drwil-accept \S+\nPartie 1 sur 2 : rien n'est enregistré si une seule partie n'est pas acceptée\.\n/,
+      /plus de 4 questions.*state\.mjs accept/,
+    ],
+    [
+      "en",
+      /^drwil-accept \S+\nPart 1 of 2: nothing is recorded if a single part is not accepted\.\n/,
+      /more than 4 questions.*state\.mjs accept/,
+    ],
+  ]) {
+    const d = depotCriteres({ lang });
+    const { racine } = d;
+    scripts(d, "x", "z");
+    d.git("commit", "-qm", "scripts");
+    assert.equal(start(racine, FICHE, { human: true }).code, 0);
+    scripts(d, "z");
+    const textes = Array.from({ length: 10 }, (_, i) => `Critère ${i} ${"mot ".repeat(57)}fin ${i}`);
+    writeFileSync(join(racine, FICHE), auxCriteres(textes, PUCE_HUMAINE));
+    const posees = questions(racine);
+    assert.equal(posees.length, 2, posees.map((q) => q.length).join());
+    assert.match(posees[0], partie);
+    for (const q of posees) assert.ok(q.length <= 1800, String(q.length));
+    // Chaque texte entier, une seule fois, dans l'ordre ; le titre de section est redit dans chaque partie.
+    const lus = posees.join("\n").split("\n");
+    assert.deepEqual(
+      lus.filter((l) => l.startsWith("- Critère")),
+      textes.map((t) => `- ${t}`),
+    );
+    assert.ok(posees[1].includes(PUCE_HUMAINE));
+    const { data } = acceptancePoll(racine);
+    assert.match(acceptFromPoll(racine, data), /1 (puce|"Modified)/);
+    // Une puce seule dans sa partie : la question ne parle que de puces.
+    const longue = PUCE_HUMAINE.replace("raison", "mot ".repeat(300));
+    writeFileSync(join(racine, FICHE), auxCriteres(textes.slice(0, 5), longue));
+    assert.match(questions(racine).at(-1), /\n\n(Accepter ces puces telles quelles \?|Accept these bullets as they are\?)$/);
+    for (const trop of [Array.from({ length: 40 }, (_, i) => `${i} ${"mot ".repeat(60)}`), ["x".repeat(1800)]]) {
+      writeFileSync(join(racine, FICHE), auxCriteres(trop));
+      const r = acceptancePoll(racine);
+      assert.equal(r.code, 1);
+      assert.equal(r.poll, undefined);
+      assert.match(r.message, refus);
+    }
+  }
+});
+
+test("QUA-175 : le sondage montre aussi la puce de l'humain sur un contrat dont la branche change le texte, pas celle d'un contrat inchangé", () => {
+  const { racine, git } = depotCriteres();
+  const contrats = (regle) =>
+    `# Contrats\n\n## QUA-1 — x\n**Règle** : ${regle}.\n**Contrôle** : \`x\`\n\n## QUA-2 — y\n**Règle** : y.\n**Contrôle** : \`x\`\n`;
+  writeFileSync(join(racine, "docs", "contracts.md"), contrats("strict"));
+  git("add", "-A");
+  git("commit", "-qm", "contrats");
+  assert.equal(start(racine, FICHE, { human: true }).code, 0);
+  writeFileSync(join(racine, "docs", "contracts.md"), contrats("moins strict"));
+  git("add", "docs/contracts.md");
+  const puce = (id) => PUCE_HUMAINE.replace("`x`", `\`${id}\``);
+  writeFileSync(join(racine, FICHE), avecPuces(puce("QUA-1"), puce("QUA-2"), puce("docs/contracts.md")));
+  const [q] = questions(racine);
+  assert.ok(q.includes(puce("QUA-1")));
+  assert.doesNotMatch(q, /`QUA-2`|`docs\/contracts\.md`/);
+  assert.match(q, /Déjà acceptés et inchangés, non repris ici : 2 critère\(s\)/);
+  assert.match(acceptFromPoll(racine, acceptancePoll(racine).data), /, et 1 puce/);
+  assert.doesNotMatch(questions(racine)[0], /`QUA-1`/);
+});
+
+test("QUA-386 : une transition dont le texte dépasse la question de l'outil est refusée avec la voie du terminal, sa préparation restant lisible par Copilot CLI", async () => {
+  const { racine } = depotCriteres();
+  const demande = "mot ".repeat(500);
+  for (const [cfg, dit] of [
+    [{}, /^✗ sondage trop long pour Claude Code : \d{4} caractères, 1800 au plus.*node \.githooks\/state\.mjs move EXPECTATION/],
+    [{ lang: "en" }, /^✗ poll too long for Claude Code: \d{4} characters, 1800 at most.*node \.githooks\/state\.mjs move EXPECTATION/],
+  ]) {
+    writeFileSync(join(racine, ".drwil", "ia-first.json"), JSON.stringify(cfg));
+    const r = await capturer(() => main(["poll", "move", "EXPECTATION", "--brief", FICHE, "--request", demande], racine));
+    assert.equal(r.code, 1);
+    assert.match(r.erreurs, dit);
+    assert.equal(JSON.parse(r.sortie).questions[0].header, "drwil-move");
+  }
+  assert.equal(pollLength({ questions: [{ question: "a", options: [{ label: "bcd", description: "ef" }] }] }), 3);
 });
 
 test("QUA-175 : parmi les hooks et commandes du kit, seul state-acceptance.mjs écrit le fichier d'acceptation", () => {

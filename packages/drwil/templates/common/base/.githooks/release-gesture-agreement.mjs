@@ -4,6 +4,7 @@
 // agent cannot write, so that a resuming session reads it; it is cleared once published or failed.
 // Usage: node .githooks/release-gesture.mjs poll | agree | run | cancel
 import { publicPackages } from "./create-release-version.mjs";
+import { shownPoll } from "./poll-size.mjs";
 import { afterInterruption, gitRun } from "./release-gesture-files.mjs";
 import { forgeFor, forgeTexts } from "./release-gesture-forge.mjs";
 import { announcement, prepare } from "./release-gesture-plan.mjs";
@@ -182,10 +183,7 @@ async function question(text) {
 export async function command(root, args, { log = console.log, error = console.error, ...deps } = {}) {
   const tty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
   const actions = {
-    poll: () => {
-      const r = releasePoll(root, deps);
-      return r.poll ? { code: 0, message: JSON.stringify(r.poll, null, 2) } : r;
-    },
+    poll: () => shownPoll(root, releasePoll(root, deps), "node .githooks/release-gesture.mjs agree", log),
     agree: () => agreeAtTerminal(root, { tty, ask: question, log, ...deps }),
     run: () => runAgreed(root, { log, ...deps }),
     cancel: () => cancel(root),

@@ -113,6 +113,20 @@ test("QUA-375 : la liste a changé entre l'affichage et la réponse : refus avec
   assert.equal(p.etat(), null);
 });
 
+test("QUA-386 : une liste de fiches prêtes trop longue pour une question : l'option est à retirer, jamais la liste à recopier — en anglais aussi", async () => {
+  const fiches = Array.from({ length: 30 }, (_, i) => [`une-fiche-au-nom-vraiment-tres-long-pour-la-question-${i}`, true]);
+  for (const [lang, dit] of [
+    ["fr", /fait \d{4} caractères, trop .*1800.*retirer l'option de toute la suite/],
+    ["en", /is \d{4} characters long, too much .*1800.*remove the option for the whole series/],
+  ]) {
+    const p = await projetSuite(fiches, { lang });
+    const r = p.poser(p.claude({ affichees: [] }));
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, dit);
+    assert.doesNotMatch(r.stderr, /\n1\. docs/);
+  }
+});
+
 test("QUA-375 : l'option est refusée avant l'affichage si N ou la liste de la question est faux, si une fiche non prête y figure, si une réponse est remplie", async () => {
   const p = await projetSuite(SEPT);
   const refus = (sondage, motif) => {

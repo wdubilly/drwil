@@ -152,8 +152,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : le full IA, le ménage, puis le pilote (2026-12-30)
 
-- [ ] [IA] [P0] Attestations gardées, relecteur utile après un accord humain, fusion retenue expliquée, tests de bout en bout revus ;
-  prêt — `docs/projects/attestations-et-relecteur.md`.
 - [ ] [IA] [P0] Installer drwil dans un dépôt vide, dire quand rien ne teste le code, et auditer les dépendances d'un projet ; prêt —
   `docs/projects/installation-depot-vide.md`.
 - [ ] [IA] [P0] Ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert ; prêt —
@@ -321,8 +319,6 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
   `docs/intentions/couverture-paquet-100.md` (partie « ex-couverture-hooks-intermittente »).
 - [ ] [décision] [P3] La couverture des hooks (QUA-004) n'atteint pas 100 % sur une machine en root, deux tests s'y
   sautant (notée le 2026-12-30) — `docs/intentions/couverture-hooks-sous-root.md`.
-- [ ] [décision] [P1] (0.12.0) Le relecteur ne peut plus donner son accord sur une branche dès qu'un affaiblissement y
-  est accepté par le demandeur (notée le 2026-12-31) — `docs/intentions/accord-apres-affaiblissement-accepte.md`.
 - [ ] [décision] [P2] (0.12.0) Une attestation de version 2 tient encore un contrat sans regarder ses fichiers couverts
   (notée le 2026-12-31) — `docs/intentions/attestation-v2-sans-couverture.md`.
 - [ ] [décision] (0.11.7) Surveiller qu'un contrôle ne lit que ses `paths` (reprise

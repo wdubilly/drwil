@@ -7,6 +7,8 @@ import { pathToFileURL } from "node:url";
 const ALL_RE = /^(?:toutes les fiches prêtes|all ready briefs)\b(?:\s*\((\d+)\))?/i;
 const BRIEF_RE = /docs\/projects\/.+?\.md/g;
 
+const LIST_MAX = 1800;
+
 const LABEL = { fr: (n) => `Toutes les fiches prêtes (${n})`, en: (n) => `All ready briefs (${n})` };
 const numbered = (briefs) => briefs.map((b, i) => `${i + 1}. ${b}`).join("\n") || "—";
 
@@ -17,6 +19,8 @@ const TEXTS = {
     unreadable: (m) => `les fiches prêtes n'ont pas pu être lues (${m}) : retirer l'option de toute la suite.`,
     wrong: (label, list) =>
       `l'option de toute la suite et la question doivent dire à l'humain les fiches qui partent, et elles seules. Option exacte : « ${label} » ; dans le texte de la question, cette liste, dans cet ordre :\n${list}`,
+    long: (n, max) =>
+      `la liste des fiches prêtes fait ${n} caractères, trop pour une question de l'outil (${max} au plus) : retirer l'option de toute la suite et proposer les fiches une par une, la suite se relance ensuite.`,
     notOffered: "l'option de toute la suite n'était pas proposée telle quelle dans le sondage : rien n'est lancé, l'état est inchangé.",
     mixed: (brief, label) =>
       `« ${brief} » est coché avec « ${label} » sans faire partie des fiches prêtes : rien n'est lancé, l'état est inchangé.`,
@@ -29,6 +33,8 @@ const TEXTS = {
     unreadable: (m) => `the ready briefs could not be read (${m}): remove the option for the whole series.`,
     wrong: (label, list) =>
       `the option for the whole series and the question must tell the human which briefs start, and only those. Exact option: « ${label} »; in the question's text, this list, in this order:\n${list}`,
+    long: (n, max) =>
+      `the list of ready briefs is ${n} characters long, too much for one question of the tool (${max} at most): remove the option for the whole series and offer the briefs one by one, the rest is started later.`,
     notOffered: "the option for the whole series was not offered as such in the poll: nothing started, the state is unchanged.",
     mixed: (brief, label) =>
       `« ${brief} » is ticked with « ${label} » without being one of the ready briefs: nothing started, the state is unchanged.`,
@@ -62,7 +68,10 @@ export async function allRefusal(input, poll, { root, lang }) {
   if (!ready.length) return T.refused + T.none;
   const shown = shownText(input, poll).match(BRIEF_RE) ?? [];
   if (offered.every((o) => matches(o, shown, ready))) return null;
-  return T.refused + T.wrong(LABEL[lang](ready.length), numbered(ready));
+  // Asking the agent for a list the tool refuses to show would send it round in circles (QUA-386).
+  const list = numbered(ready);
+  if (list.length > LIST_MAX) return T.refused + T.long(list.length, LIST_MAX);
+  return T.refused + T.wrong(LABEL[lang](ready.length), list);
 }
 
 /** The human's choices with « all ready briefs » replaced by those briefs, in order: `{ briefs }`, or `{ refusal }`. */

@@ -38,6 +38,27 @@ release renames this section to its version.
   state tell the agent to stop and explain to you what fails, what was tried and
   what is expected of you, instead of trying again. The check's verdict does not
   change. Stopping, and any other repeated failure, remain guidance to the agent.
+- The agent can no longer write a human attestation itself by mistake or as a
+  shortcut: an edit, or a shell command that names the folder of the
+  attestations, is refused, and drwil's hook says what to propose to you
+  instead. Your answer to the poll and `npx drwil attest` in your terminal write
+  it as before; reading, staging and committing stay allowed. This is not a
+  guarantee: a script that builds the path is not seen. Tried under Claude Code,
+  where the settings refuse an edit first, with their own message; delivered but
+  not tried under Copilot CLI and Gemini CLI, and on the shell only under Codex;
+  nothing under Cursor (`docs/ia-first/6-limits-and-tool-compatibility.md`).
+- The CI of a version pull request or tag lists the human attestations given,
+  renewed or removed since the last version: the contract in clear, the date,
+  what was to judge and what was tried. In the job summary on GitHub, in the job
+  output on GitLab. A display: it refuses nothing, needs no extra right, and
+  says so when the list cannot be established. Not seen yet on a real version
+  pull request.
+- When a workstream changes what a user goes through, the agent lists the
+  end-to-end tests on that path and decides, for each one, to keep, adapt,
+  complete or remove it, with the reason in the brief; a removal is yours to
+  decide. The brief model asks for it at scoping, the review before closing
+  checks it (`docs/recipes/add-an-e2e-test.md`). A project without end-to-end
+  tests has nothing to do. No check refuses a missing decision.
 
 ### Changed
 
@@ -79,9 +100,47 @@ release renames this section to its version.
   itself. The reviewer's agreement is a local file, a help and not a proof of
   identity: this replay is the real barrier. It starts once the update is
   merged into your main branch.
+- A weakening you accepted no longer sends every other change of the branch back
+  to you: the reviewer judges the rest, and its agreement names what it does not
+  cover. Only a « Modified contracts » bullet whose exact text you accepted
+  counts, by starting the workstream on the committed brief or by the
+  `drwil-accept` poll; a bullet the agent adds or changes afterwards opens
+  nothing. That poll now shows, besides the criteria, only the bullets on a
+  weakening or a changed contract of the branch, not accepted yet. The reviewer
+  is also given the bullets you accepted, so that a contract you agreed to
+  soften no longer makes it disagree. In a detour or a reopened workstream, any
+  weakening still asks for your yes at commit.
+- The `drwil-accept` poll no longer repeats the criteria you already accepted: it
+  counts them, and shows those that are new, changed or removed.
+- `pr-watch` no longer waits up to 30 minutes for a scheduled merge the forge
+  holds. A green pull request in that case now stops the follow-up with **exit
+  code 1** (before: 2, at the time limit) and says why, with the next step:
+  unresolved discussion thread with its file, missing approval, branch behind or
+  in conflict, required check missing, automatic merge disabled during the wait;
+  otherwise « held, cause not read », never a guess. A script that reads the
+  exit code: 1 no longer means only a red CI. A green pull request whose merge
+  is not scheduled still exits 0, and now says so. `pr-watch` schedules,
+  resolves and merges nothing. Tested with simulated forges only.
+- The documents that present the one-gesture release now say that it was not
+  tried for real on GitLab; its code and its tests stay.
 
 ### Fixed
 
+- Claude Code refuses to show a question over about 2,000 characters: a brief with
+  many criteria could not be accepted from the chat. The poll is now cut into up
+  to four questions, and nothing is recorded unless you accept them all. A poll
+  that cannot be cut (attestation, transition, verdict, release) is refused with
+  the terminal's command; a release with a long changelog is one of them.
+- Words written after a criterion's proof ("Writes are refused — `CTR-012`,
+  except in trial mode") were neither shown by the `drwil-accept` poll nor
+  compared with what you had accepted. They now are, as is text stuck under a
+  criterion or a bullet, or indented after a blank line. Filling in or changing
+  a contract ID still asks nothing. After the update, a workstream already
+  accepted with such an ending, or with a proof that does not end with a number
+  (`lint`), asks for your acceptance once more before its closing.
+- The shell guard no longer takes the JavaScript spread `...env` for a secrets
+  file: it asked for your yes for nothing, and the agent waited. A real `.env`
+  file still asks.
 - `docs/ia-first/7-scope-barrier.md` said that `drwil init` writes `scopeGate`
   as `warning`. A new install writes `blocking`, and already did.
 - `npx drwil doctor` no longer proposes a grouped line that would lose part of a

@@ -7,8 +7,9 @@
 
 Donner à ce lot, sujet par sujet, ce qui reste, ce qui se rattache ailleurs et ce qui sort, avec la raison à écrire au journal.
 
-**Depuis l'accord** : le n° 13 (fusion automatique perdue) est repris par `docs/projects/attestations-et-relecteur.md`, et les n° 59 et 60 par
-`docs/projects/installation-depot-vide.md`, à la demande du demandeur : ces trois lignes ne restent pas à part.
+**Depuis l'accord** : le n° 13 (fusion automatique perdue) a été traité par le chantier « attestations et relecteur », clos le 2026-12-31 (au
+journal), et les n° 59 et 60 sont repris par `docs/projects/installation-depot-vide.md`, à la demande du demandeur : ces trois lignes ne
+restent pas à part. Le n° 53 (accord après un affaiblissement accepté) a été traité par le même chantier, son intention est retirée.
 
 ## Existant
 

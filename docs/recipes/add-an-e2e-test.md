@@ -1,8 +1,11 @@
-# Recipe: add an end-to-end test without duplicating one
+# Recipe: end-to-end tests: add one without duplicating, revise those of a changed path
 
 Goal: every critical path is covered (`catalog:QUA-020`) by as few slow
 tests as possible. An end-to-end test is slow, and one that half repeats
-another slows down every CI run: look before you write.
+another slows down every CI run: look before you write. A path that changes:
+last section.
+
+## Add a test
 
 1. **Say the path in one line**: where it starts, what the user does, the
    result that must be seen, the rule it proves (contract ID, if any).
@@ -36,3 +39,26 @@ What is not done:
   contract ID a test carries, is found again in the one that stays;
 - removing or weakening an existing test to make room for the new one
   (QUA-019, no bypassing a check).
+
+## When a workstream changes a path
+
+At scoping, before any code:
+
+1. **List the end-to-end tests the changed path goes through** (steps 1 and 2
+   above). No end-to-end test in the project: say it in one line and go on.
+2. **Decide for each one** and write it, with its reason, in the brief
+   (« Changed paths and their end-to-end tests »; no brief: the pull request):
+
+   | Decision | When |
+   |---|---|
+   | Keep | The steps and the result it checks do not change |
+   | Adapt | The path stays, its steps or its result change |
+   | Complete | The path gains a result this test can check |
+   | Remove | Only if the path no longer exists, or if another test, **named**, checks the same thing |
+
+3. **A removal is the human's decision**, never yours: a « Modified contracts »
+   bullet names the test file and the reason. They accept it by starting the
+   workstream on that brief or, later, by answering the `drwil-accept` poll.
+
+Before closing, the review checks that the diff follows these decisions
+(`docs/recipes/review-before-closing.md`); the journal entry sums them up.

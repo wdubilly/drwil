@@ -4,6 +4,7 @@
 // a release published by hand cannot avoid. It attests nothing: the human answers the polls it proposes.
 //   refused <ID> --fact "<reason>"   the human refused: opens the intent that holds the release until it is removed, once corrected
 //                                    (the poll's hook opens it itself, `refusedAtPoll`)
+//   list                             shows in CI the attestations a version brings (QUA-382, release-attestations-list.mjs)
 //   ci                               refuses a version pull request (its branch on GitLab) or tag; needs `release.attestationsInCi`
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
@@ -14,6 +15,7 @@ import { readContracts } from "./contracts.mjs";
 import { fill } from "./create-release-texts.mjs";
 import { packageVersions, publicPackages } from "./create-release-version.mjs";
 import { gitRun } from "./release-gesture-files.mjs";
+import { attestationList, publish } from "./release-attestations-list.mjs";
 import { TEXTS } from "./release-attestations-texts.mjs";
 import { intentsDir } from "./state-limits.mjs";
 
@@ -124,6 +126,9 @@ function changesVersion(root, { branch, target }, T) {
   });
 }
 
+/** Whether this run publishes a version: its tag, or a pull request that changes one. */
+const publishes = (root, seen, T) => (seen.tag ? /^v\d+\.\d+\.\d+$/.test(seen.tag) : seen.branch && changesVersion(root, seen, T));
+
 /** The CI step: `{ code, message }`. The setting counts on either side of the pull request, the team mode only on both: the one that changes them is still judged. */
 export function ciStep(root, env = process.env) {
   const T = texts(root);
@@ -137,8 +142,7 @@ export function ciStep(root, env = process.env) {
       if (seen.target && !old) throw new Error(fill(T.noBase, seen.target));
       return { code: 0, message: T.team };
     }
-    const version = seen.tag ? /^v\d+\.\d+\.\d+$/.test(seen.tag) : seen.branch && changesVersion(root, seen, T);
-    if (!version) return { code: 0, message: T.ordinary };
+    if (!publishes(root, seen, T)) return { code: 0, message: T.ordinary };
     const name = seen.tag ?? seen.branch;
     const cause = dueBarrier(root);
     if (!cause) return { code: 0, message: fill(T.ok, name) };
@@ -148,8 +152,27 @@ export function ciStep(root, env = process.env) {
   }
 }
 
+/** The CI's list of the attestations of a version: always 0, a display refuses nothing; what could not be listed is said. */
+function list(root, env = process.env) {
+  const T = texts(root);
+  const seen = subject(env);
+  const version = seen.tag ?? seen.branch;
+  try {
+    if (!publishes(root, seen, T)) console.log(T.list.ordinary);
+    else
+      publish(
+        attestationList(root, { version, tag: seen.tag, registry: config(root).dirs?.contracts ?? "docs/contracts.md", T: T.list }),
+        env,
+      );
+  } catch (e) {
+    publish(fill(T.list.failed, version, e.message), env);
+  }
+  return 0;
+}
+
 /** The command line; returns the exit code. */
 function main(root, [command, id, flag, fact, ...rest]) {
+  if (command === "list" && !id) return list(root);
   let r = { code: 2, message: texts(root).usage };
   if (command === "ci" && !id) r = ciStep(root);
   else if (command === "refused" && flag === "--fact" && fact?.trim() && !rest.length) r = openRefusal(root, id, fact);

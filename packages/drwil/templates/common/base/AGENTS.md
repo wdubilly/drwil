@@ -27,7 +27,7 @@ lines in when it is scoped (`docs/recipes/adopt-the-kit.md`, step 0).
 - **Leave it cleaner**: fix a wrong doc or brief found in passing in a separate commit, and report it.
 - **Review remark**: verify it in the code before applying it; say so if it is wrong or out of scope.
 - **Limits during the workstream**: a limit within the scope is handled on the spot; outside it, the human chooses by a `drwil-limite` poll, at the end of BUILD and before VERIFY; only « Record as intent » makes it an intent brief in `docs/intentions/`, never a workstream brief (the closing refuses any other). Each question gives the limit's category on a fact: blocking (the workstream cannot succeed without it), related (same cause or defect) or peripheral (the rest); the human decides. With the reviewer installed (next rule), the poll only gets what it cannot settle; a peripheral limit is recorded without a question.
-- **Agreement without the human**: a change of the rules (contract, detour, reopening, blocking or related limit) passes if `node .githooks/weakening.mjs` names no weakening and the `drwil-reviewer` subagent agrees on the exact diff; weakening, disagreement, doubt or no reviewer: the human.
+- **Agreement without the human**: a change of the rules (contract, detour, reopening, blocking or related limit) passes if `node .githooks/weakening.mjs` names no weakening, except one whose exact bullet the human accepted (start, `drwil-accept` poll), and the `drwil-reviewer` subagent agrees on the exact diff; any other weakening, disagreement, doubt or no reviewer: the human; a detour or a reopening: any weakening.
 - **Closing in one gesture**: journal entry, then `node .githooks/close.mjs` (`--check` for the report alone).
 - **Detour**: a defect outside the brief's scope → `node .githooks/detour.mjs open`; a detour that changes the rules waits for that agreement, otherwise for the human's yes (terminal or chat poll).
 - **Defect revealed after the closing**: in CLOSING, a defect of the open PR → `node .githooks/state.mjs reopen`, never a rewritten history; a fix that changes the rules follows the detour's rule.
@@ -60,7 +60,7 @@ contract's detail when needed. Nothing else without a reason.
 |---|---|---|
 | an API route | `backend/AGENTS.md` (if present) | `docs/recipes/add-an-api-route.md` |
 | a screen | `frontend/AGENTS.md` (if present) | `docs/recipes/add-a-frontend-screen.md` |
-| an end-to-end test | the existing ones, listed by their runner | `docs/recipes/add-an-e2e-test.md` |
+| an end-to-end test, or a path that changes | the existing ones, listed by their runner | `docs/recipes/add-an-e2e-test.md` |
 | a large existing file | `node .githooks/glossary.mjs --contracts` | `docs/recipes/refactor-without-breaking.md` |
 | a defect to fix | `node .githooks/glossary.mjs --contract <ID>` | `docs/recipes/corriger-un-defaut.md` |
 | a human attestation awaited (`MANUAL`) | `node .githooks/glossary.mjs --contract <ID>` | `docs/recipes/attest-a-contract.md` |

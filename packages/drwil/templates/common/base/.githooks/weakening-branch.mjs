@@ -42,14 +42,22 @@ function acceptedTokens(root, base, head, cfg) {
   return new Set(bullets.filter((b) => b.by === "human").map((b) => b.token));
 }
 
+/** True if one of `tokens` (a Set, bullets' first words) designates the weakening: the only match, for the CI and for the reviewer. */
+export const designates = (tokens, { kind, file, detail }, cfg) =>
+  (NAMED.test(kind) && tokens.has(detail.split(" ")[0])) || (!BY_ID.test(kind) && withMirrors([file], cfg).some((p) => tokens.has(p)));
+
+/** Configuration of the revision `base`; {} when it cannot be read: `weakenings` names it. */
+export function configAt(root, base) {
+  try {
+    return JSON.parse(git(root, ["show", `${base}:.drwil/ia-first.json`]));
+  } catch {
+    return {};
+  }
+}
+
 /** Verdict of the branch `base`..`head`: `{ blocking, refused, accepted, notes }`, already worded; the setting is the one of `base`. */
 export function judge(root, base, head) {
-  let cfg = {};
-  try {
-    cfg = JSON.parse(git(root, ["show", `${base}:.drwil/ia-first.json`]));
-  } catch {
-    // Unreadable: `weakenings` names it.
-  }
+  const cfg = configAt(root, base);
   const T = accordTexts(cfg);
   const lang = cfg.lang === "en" ? "en" : "fr";
   const { weakened, toJudge } = weakenings(root, base, head);
@@ -57,8 +65,7 @@ export function judge(root, base, head) {
   const kit = trailers(root, `${base}..${head}`, KIT_TRAILER).length > 0;
   const judged = kit ? nonKitFiles(root, base, head, [...new Set(weakened.map((f) => f.file))]) : null;
   const human = acceptedTokens(root, base, head, cfg);
-  const accepted = ({ kind, file, detail }) =>
-    (NAMED.test(kind) && human.has(detail.split(" ")[0])) || (!BY_ID.test(kind) && withMirrors([file], cfg).some((p) => human.has(p)));
+  const accepted = (f) => designates(human, f, cfg);
   const left = judged ? weakened.filter((f) => judged.includes(f.file)) : weakened;
   const say = (template, list) => list.map((f) => fill(template, finding(f, lang)));
   return {

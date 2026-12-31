@@ -469,6 +469,17 @@ test("QUA-345 la commande cancel efface l'accord, et le dit quand il n'y en a pa
   assert.ok(readdirSync(join(p.racine, ".drwil")).includes("state.json"));
 });
 
+test("QUA-386 : une release au contenu trop long pour une question est refusée avec la voie du terminal ; Copilot CLI en lit encore la préparation", async () => {
+  const p = projet();
+  for (let i = 0; i < 25; i += 1) git(p.racine, "commit", "-q", "--allow-empty", "-m", `feat: une nouveauté ${i} ${"mot ".repeat(20)}`);
+  git(p.racine, "push", "-q", "origin", "master");
+  const sorties = [];
+  const erreurs = [];
+  assert.equal(await command(p.racine, ["poll"], { log: (m) => sorties.push(m), error: (m) => erreurs.push(m) }), 1);
+  assert.match(erreurs.join(), /trop long pour Claude Code : \d{4} caractères, 1800 au plus.*node \.githooks\/release-gesture\.mjs agree/);
+  assert.equal(JSON.parse(sorties.join()).questions[0].header, "drwil-release");
+});
+
 // La ligne de commande des tests ci-dessus joue une copie des scripts : ceux-ci jouent les originaux.
 test("QUA-344 les sous-commandes : poll montre le sondage ou la cause, run sans accord échoue, un argument de trop est refusé", async () => {
   const p = projet();

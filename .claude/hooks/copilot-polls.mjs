@@ -26,20 +26,24 @@ const HOOKS = {
 export const HEADERS = Object.keys(HOOKS);
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const SEP = " : ";
+// Le seul sondage préparé en plusieurs questions (QUA-386).
+const PARTS = "drwil-accept";
 
 /**
  * Le sondage préparé (forme Claude Code, une question à choix unique) en arguments de `ask_user` : la question puis,
  * après une ligne vide, une ligne « libellé : description » par option ; un champ nommé par l'en-tête, les libellés
- * en `enum`. Lève une erreur pour ce qui ne se lit pas sous Copilot CLI (choix multiple, en-tête inconnu).
+ * en `enum`. Les parties d'une acceptation se suivent dans le message : un seul choix vaut pour toutes, l'humain les a toutes
+ * sous les yeux. Lève une erreur pour ce qui ne se lit pas sous Copilot CLI (choix multiple, en-tête inconnu).
  */
 export function copilotArgs(poll) {
   const qs = Array.isArray(poll?.questions) ? poll.questions : [];
   const q = obj(qs[0]);
-  if (qs.length !== 1 || !HEADERS.includes(q.header)) throw new Error("une seule question préparée par drwil attendue");
+  const parts = q.header === PARTS && qs.every((x) => x?.header === PARTS);
+  if ((qs.length !== 1 && !parts) || !HEADERS.includes(q.header)) throw new Error("une seule question préparée par drwil attendue");
   if (q.multiSelect) throw new Error("choix multiple non lu sous Copilot CLI : un contrat par sondage");
   const options = Array.isArray(q.options) ? q.options : [];
   return {
-    message: [q.question, "", ...options.map((o) => `${o.label}${SEP}${o.description}`)].join("\n"),
+    message: [qs.map((x) => x.question).join("\n\n"), "", ...options.map((o) => `${o.label}${SEP}${o.description}`)].join("\n"),
     requestedSchema: { type: "object", properties: { [q.header]: { type: "string", title: q.header, enum: options.map((o) => o.label) } } },
   };
 }
@@ -50,7 +54,7 @@ function header(args) {
   return keys.find((k) => HEADERS.includes(k)) ?? HEADERS.find((h) => String(args.message ?? "").startsWith(`${h} `)) ?? null;
 }
 
-/** Arguments `ask_user` → question de Claude Code ; tout ajout devient un champ que le socle refuse, cause dite. */
+/** Arguments `ask_user` → questions de Claude Code ; tout ajout devient un champ que le socle refuse, cause dite. */
 function question(args, name) {
   const schema = obj(args.requestedSchema);
   const props = obj(schema.properties);
@@ -85,7 +89,8 @@ function question(args, name) {
       .filter((k) => !["type", "properties"].includes(k))
       .map((k) => [`requestedSchema.${k}`, schema[k]]),
   ]);
-  return { questions: [q, ...others], ...added };
+  const texts = name === PARTS ? q.question.split(/\n\n(?=drwil-accept )/) : [q.question];
+  return { questions: [...texts.map((text) => ({ ...q, question: text })), ...others], ...added };
 }
 
 /** L'événement natif de Copilot CLI en celui de Claude Code ; null s'il ne porte aucun sondage préparé. */
@@ -106,7 +111,9 @@ export function claudeEvent(input, phase) {
     session_id: e.sessionId,
     tool_use_id: first.id,
     tool_input,
-    ...(phase === "post" ? { tool_response: { answers: said ? { [tool_input.questions[0].question]: said[1] } : {} } } : {}),
+    ...(phase === "post"
+      ? { tool_response: { answers: said ? Object.fromEntries(polls[0].questions.map((q) => [q.question, said[1]])) : {} } }
+      : {}),
   };
 }
 

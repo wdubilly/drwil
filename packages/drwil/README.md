@@ -509,7 +509,9 @@ contract, its rule and automated results, then asks you to type the contract
 ID in an interactive terminal (no `--yes`; scripts and agents are refused).
 The attestation (contract, `ATTESTED`, timestamp, git `user.name` marked as
 declarative, redacted note, fingerprint, commit) goes to
-`.drwil/evidence/attestations/`, which is versioned. `verify` then reports
+`.drwil/evidence/attestations/`, which is versioned; the agent's own write
+there is refused by the hooks of the tools that have one, which stops a mistake
+or a shortcut, not a deliberate bypass. `verify` then reports
 the contract as `ATTESTED` — satisfied, but never shown as `PASS` — until the
 rule, the `Manual` field, the severity or an attested check changes, which
 makes the attestation stale; adding a check to the contract does not. An attested
@@ -799,7 +801,8 @@ them, with an **Origin** field.
 it publishes nothing, and a release is only made on explicit request. With
 `release.mode` set to `solo`, on GitHub or GitLab, one human answer given on
 the proposed version and its content leads, if everything passes, to the
-published release. If your
+published release. On GitLab this path is tested against a simulated forge
+and has not been tried for real. If your
 project has its own version of one of the module's files, `init` writes none
 of the module and says how to move to the kit's one. See
 `docs/recipes/create-a-release.md`.
