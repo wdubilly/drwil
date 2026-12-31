@@ -20,6 +20,8 @@ files:
   - docs/projects/journal.md
   - packages/drwil/CHANGELOG.md
   - .drwil/ia-first.json
+  - packages/drwil/templates/common/base/docs/recipes/adopt-the-kit.md
+  - docs/recipes/adopt-the-kit.md
 -->
 
 ## 1. Besoin
@@ -37,6 +39,12 @@ Deux défauts vus le 2026-11-29 sur un projet adoptant en 0.11.2, au groupement 
   `vitest run -t` au lanceur groupé n'est pas une équivalence reconnue (QUA-183, QUA-184). `doctor` ne le dit ni avant
   ni après la réécriture. Rapporté par la session du projet, non revérifié ici : 28 contrôles groupés, 10 contrats
   passés en `MANUAL`.
+
+Revérifié dans le code le 2026-12-31, au lot 1 : la cause du premier défaut tient (`packages/drwil/src/doctor-checks.ts`
+et `packages/drwil/src/doctor-fix.ts` inchangés depuis le cadrage), et les pertes « déduites » sont rejouées par les
+tests. Trois pertes de plus, même cause : un contrôle lancé dans un sous-dossier (`cwd`) recevait une ligne qui n'y
+trouve pas `.githooks/` ; un kit sans `.githooks/contract-tests.mjs`, une ligne qui lance un module absent ; `npm test`, une ligne qui saute les options du script
+`test`, ses `pretest` et `posttest` (ces deux derniers, `--fix` les perdait aussi).
 
 ## Critères d'acceptation
 
