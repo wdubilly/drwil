@@ -1,6 +1,6 @@
 # Projet : attestations gardées, relecteur utile après un accord humain, tests de bout en bout revus, fusion retenue expliquée
 
-**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; lot 1 réalisé.
+**Statut** : cadré le 2026-12-31 — contenu tranché par le demandeur le même jour ; lots 1 et 2 réalisés.
 **Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/accord-apres-affaiblissement-accepte.md`
@@ -283,11 +283,20 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : lot 1 fait et commité. La garde contre l'écriture d'une attestation (`QUA-379`, `QUA-380`, `QUA-381`) :
+- **Dernier état** (2026-12-31) : lots 1 et 2 faits et commités. Lot 1 : la garde contre l'écriture d'une attestation (`QUA-379`, `QUA-380`, `QUA-381`) :
   `.claude/hooks/attestation-guard.mjs` et `.claude/hooks/attestation-shell.mjs`, appelés par la garde shell et par le hook d'écriture.
   La liste des attestations d'une version en CI (`QUA-382`) : `.githooks/release-attestations-list.mjs`. `QUA-348` ne demande plus
   d'essai réel sur GitLab. La garde shell ne prend plus la décomposition JavaScript pour un fichier de secrets (oui du demandeur).
-- **Essayé en réel** (Claude Code 2.1.358, sessions non interactives, projets temporaires) : `Write`, `Edit` et huit commandes refusés ;
+- **Lot 2, le relecteur** (`QUA-383`, `QUA-384`) : `.githooks/weakening-accord-except.mjs` met de côté l'affaiblissement accepté,
+  `.githooks/state-acceptance-bullets.mjs` donne l'empreinte des puces. Critère de sortie tenu sur un vrai dépôt temporaire, par les tests
+  (lancement réel, réponse au sondage simulée) ; ni le sondage avec puces, ni le relecteur devant un affaiblissement mis de côté n'ont été
+  essayés en réel.
+- **À trancher par le demandeur** : « la barrière au commit ne change pas » (section 4, point 6) est lu au plus strict : dans un détour ou
+  un chantier rouvert, un affaiblissement déjà accepté y demande encore son oui, comme avant. L'assouplir serait une autre règle.
+- **Puces de cette fiche** : ce chantier a été lancé avant la règle, aucune n'est enregistrée comme acceptée. Sans effet tant que
+  `node .githooks/weakening-accord.mjs diff` ne nomme aucun affaiblissement (cas au lot 2) ; sinon, le sondage `drwil-accept` les montre
+  toutes (37, environ 8 700 caractères).
+- **Essayé en réel, lot 1** (Claude Code 2.1.358, sessions non interactives, projets temporaires) : `Write`, `Edit` et huit commandes refusés ;
   `cat`, `ls`, `git add`, `git diff`, `git commit`, `git log` permis.
 - **Non essayé en réel, critère de sortie du lot 1 resté ouvert sur ce point** : un sondage répondu par un humain et `drwil attest` dans un
   terminal, la garde installée. Un agent ne doit pas simuler ce geste ; les tests, eux, simulent la réponse. À faire par le demandeur :
@@ -298,4 +307,5 @@ Aucun.
 - **Attestations retombées par ce lot** : `QUA-063` (matrice de compatibilité) et `QUA-066` (réglage de Gemini), dues avant la release.
 - **Critères** : un critère ajouté après le lancement (`QUA-348`) ; la clôture demandera de les accepter de nouveau.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [IA] lot 2, le relecteur, dans un sous-agent neuf ; `.githooks/state.test.mjs` est déjà déclaré pour lui.
+- **Prochaine étape** : [IA] lot 3, la fusion retenue, dans un sous-agent neuf. Un test retiré ou renommé dans `.githooks/pr-watch.test.mjs`
+  serait nommé comme affaiblissement : en ajouter, ne pas en renommer.
