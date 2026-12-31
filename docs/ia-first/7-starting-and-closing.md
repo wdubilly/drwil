@@ -5,7 +5,8 @@ Section 7 of the "IA first" description, read on its own. The summary,
 
 Two human gestures per workstream: **start** and **merge the PR** — only one if the merge is
 authorised at start (below), and one for a whole **queue**: ticking several briefs in the start
-poll (multiple choice) queues them, with the merge decision; a tool that reads only a single
+poll (multiple choice) queues them, or the single option « All ready briefs (N) » queues every ready
+brief in the order of the index, whatever their number; a tool that reads only a single
 choice (Copilot CLI) builds the same queue by chained single-choice polls (`drwil-file`: one brief
 added per answer, then « Finish the queue »), each answer read by the hook, never filled in by the
 agent. The agent then runs them one after
@@ -28,7 +29,10 @@ queue.
     description, never by preselection); it is the **human's answer**, read by a tool hook
     (`.claude/hooks/prompt-hook.mjs` (if present)), that starts — never the
     model. The hook refuses a start poll that arrives with an answer already
-    filled or a default value. Checked on 2026-10-10 in Claude Code (an
+    filled or a default value. The option « All ready briefs (N) » is shown only if the
+    question lists those N briefs in order: the hook compares that list with the ready
+    briefs it reads itself, before the poll and again at the answer, and starts nothing
+    if they differ. Checked on 2026-10-10 in Claude Code (an
     answer pre-filled by the model is ignored by the tool) and in Copilot
     CLI, which fires the same hooks on its own poll.
   - **In a terminal** (any tool): `node .githooks/state.mjs start` lists the

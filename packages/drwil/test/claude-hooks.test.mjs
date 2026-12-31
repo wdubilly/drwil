@@ -2337,3 +2337,69 @@ test("QUA-277 : chaque outil à hook de session lance serve-welcome, Copilot CLI
   assert.ok(session(COPILOT, "sessionStart").some((c) => c.endsWith(".claude/hooks/serve-welcome.mjs copilot")));
   assert.equal(readFileSync(join(HOOKS, "serve-welcome.mjs"), "utf8").includes('"additionalContext":'), false);
 });
+
+test("QUA-375 : start-all : l'option de toute la suite se vérifie sur la liste relue par la gouvernance, avant l'affichage comme à la réponse", async () => {
+  const { allRefusal, expandAll } = await load("start-all.mjs");
+  const { startPoll } = await load("start-poll.mjs");
+  const fiche = (n) => `docs/projects/${n}.md`;
+  const racine = (pretes) =>
+    projet(
+      {},
+      {
+        ".githooks/briefs.mjs": `export const scopedBriefs = () => ${JSON.stringify(pretes.map(fiche))};\n`,
+        ".githooks/briefs-order.mjs": "export const readyBriefs = (root, briefs) => briefs;\n",
+      },
+    );
+  const pleine = racine(["b", "a"]);
+  const vide = racine([]);
+  const sans = projet();
+  try {
+    const entree = (question, options) => ({
+      tool_input: { questions: [{ header: "drwil-start", question, options: options.map((label) => ({ label })) }] },
+    });
+    const juger = (e, root, lang = "fr") => allRefusal(e, startPoll(e), { root, lang });
+    const lire = (choix, e, root, lang = "fr") => expandAll(choix, e, startPoll(e), { root, lang });
+    const [fr, en] = ["Toutes les fiches prêtes (2)", "All ready briefs (2)"];
+    const texte = `1. ${fiche("b")}\n2. ${fiche("a")}`;
+    const bon = entree(texte, [fr, fiche("b")]);
+    assert.equal(await juger(bon, pleine), null);
+    assert.equal(await juger(entree("Q", [fiche("b")]), sans), null, "sans l'option, rien n'est lu");
+    assert.match(
+      await juger(entree("Q", [fr]), pleine),
+      /« Toutes les fiches prêtes \(2\) »[\s\S]*1\. docs\/projects\/b\.md\n2\. docs\/projects\/a\.md$/,
+    );
+    assert.match(await juger(entree("Q", [en]), pleine, "en"), /start poll refused[\s\S]*« All ready briefs \(2\) »/);
+    assert.match(await juger(bon, vide), /aucune fiche n'est prête/);
+    assert.match(await juger(entree("Q", [en]), vide, "en"), /no brief is ready/);
+    assert.match(await juger(bon, sans), /n'ont pas pu être lues/, "une liste illisible n'est jamais proposée");
+    assert.match(await juger(entree("Q", [en]), sans, "en"), /could not be read/);
+
+    assert.deepEqual(await lire([fiche("a")], bon, sans), { briefs: [fiche("a")] });
+    assert.deepEqual(await lire([fr, fiche("a")], bon, pleine), { briefs: [fiche("b"), fiche("a")] });
+    assert.match((await lire([fr, fiche("c")], bon, pleine)).refusal, /« docs\/projects\/c\.md » est coché/);
+    assert.match((await lire([fr], bon, vide)).refusal, /a changé depuis l'affichage[\s\S]*Prêtes maintenant :\n—$/);
+    assert.match((await lire([fr], entree("Q", [fr]), pleine)).refusal, /a changé/);
+    const anglais = entree(texte, [en]);
+    assert.match((await lire([en], anglais, vide, "en")).refusal, /has changed since the poll was shown/);
+    assert.match((await lire([en, "x"], anglais, pleine, "en")).refusal, /« x » is ticked/);
+    assert.match((await lire([en], entree(texte, ["x"]), pleine, "en")).refusal, /was not offered/);
+    const copilote = { tool_input: { message: `drwil-start : ${texte}`, requestedSchema: { properties: { fiche: { enum: [fr] } } } } };
+    assert.equal(await juger(copilote, pleine), null);
+
+    // Le hook lui-même : refus avant l'affichage (code 2), refus à la réponse, montré à l'humain.
+    const avant = run("prompt-hook.mjs", {
+      hook_event_name: "PreToolUse",
+      tool_input: { questions: [...bon.tool_input.questions, { header: "drwil-worktree", question: "W" }] },
+    });
+    assert.equal(avant.status, 2);
+    assert.match(avant.stderr, /sondage de lancement refusé/);
+    const apres = run("prompt-hook.mjs", {
+      hook_event_name: "PostToolUse",
+      ...entree(texte, ["x"]),
+      tool_response: { answers: { [texte]: fr } },
+    });
+    assert.match(JSON.parse(apres.stdout).systemMessage, /^\[drwil\] ✗ .*pas proposée/);
+  } finally {
+    for (const d of [pleine, vide, sans]) rmSync(d, { recursive: true, force: true });
+  }
+});

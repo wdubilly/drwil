@@ -33,6 +33,15 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
      of the clicks (the hook sorts them), the first now, the next ones
      started by the agent after each closing; only ready briefs (maturity « ready », no open
      decision, acceptance criteria) can be queued, otherwise the whole start is refused.
+   - **The whole series** (at least two ready briefs; the only way beyond four under Claude Code): add
+     the option "All ready briefs (N)" ("Toutes les fiches prêtes (N)" in a French project) and write, in
+     the text of the question itself (Copilot CLI: in `message`, the option in the `enum` of `fiche`),
+     the numbered list of the N exact paths that would start, in the list's order: those with `ready` true,
+     `maturity` `ready` and acceptance criteria, and no other path. The hook reads the ready briefs itself:
+     a wrong N or list is refused before the poll is shown, with the exact option and list to copy; a list that
+     changed before the answer starts nothing and says so (ask the poll again). The answer starts the
+     first and queues the others; ticked with a brief outside the series, it is refused; with "New
+     worktree" it is refused like any queue, with "Parallel queue" `maxParallel` applies.
    - **A single scoped brief**: a question needs at least two options, so add a second one,
      label `Not now` (description: start nothing), never recommended; the hook reads it,
      starts nothing and says so.

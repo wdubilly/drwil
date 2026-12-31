@@ -8,6 +8,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { PassThrough, Readable } from "node:stream";
 import { undeclaredHooks } from "./base-checks.mjs";
+import { readyBriefs } from "./briefs-order.mjs";
 import { blockingGuarantee, briefIntent, intentsLeftBehind, lastReview, missingCriteria, staleIntents } from "./briefs.mjs";
 import {
   ACTIVITIES,
@@ -1544,6 +1545,29 @@ test("QUA-037 : un geste humain enregistre une file de fiches prêtes, sans marq
   assert.match(start(refus, A, { human: true, queue: [C] }).message, /« docs\/projects\/c\.md » ne peut pas entrer dans une file/);
   assert.equal(readState(refus).source, "missing", "rien n'est écrit");
   assert.equal(start(depotFile(), C, { human: true }).code, 0, "sans file, une fiche non prête se lance comme avant");
+});
+
+test("QUA-037 : toutes les fiches prêtes, dans l'ordre de l'index, forment une file ; ni sans critère, ni avec une décision ouverte, ni à affiner", () => {
+  const racine = depotFile();
+  writeFileSync(
+    join(racine, "docs/projects/pending.md"),
+    `# Index\n\n## Fiches cadrées\n\n${[C, B, A].map((f) => `- [ ] [P1] \`${f}\`\n`).join("")}`,
+  );
+  const commit = () => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qam", "x"], { cwd: racine });
+  spawnSync("git", ["add", "-A"], { cwd: racine });
+  commit();
+  const pretes = () => readyBriefs(racine, scopedBriefs(racine));
+  assert.deepEqual(pretes(), [B, A], "l'ordre de l'index, sans la fiche sans critère");
+  const [tete, ...suite] = pretes();
+  assert.equal(start(racine, tete, { human: true, queue: suite }).code, 0);
+  assert.deepEqual([readState(racine).state.active_brief, readState(racine).state.queue], [B, [A]]);
+  const texte = readFileSync(join(racine, B), "utf8");
+  writeFileSync(join(racine, B), `${texte}\n## Points à trancher\n\n- [décision] A ou B ?\n`);
+  commit();
+  assert.deepEqual(pretes(), [A]);
+  writeFileSync(join(racine, B), texte.replace("prêt", "à affiner"));
+  commit();
+  assert.deepEqual(pretes(), [A]);
 });
 
 test("QUA-037 : une file se construit par réponses à choix unique : une fiche ajoutée à chaque fois, rien n'est lancé avant « terminer »", () => {

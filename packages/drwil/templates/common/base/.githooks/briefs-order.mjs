@@ -1,5 +1,9 @@
 // Order in which the poll offers the scoped briefs: the realisation order of the index's "Fiches
-// cadrées" section (open items, top to bottom), then the briefs it does not cite.
+// cadrées" section (open items, top to bottom), then the briefs it does not cite. And which of them can
+// enter a queue (QUA-037, QUA-375), the only place that says it.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { acceptanceCriteria } from "./briefs-criteria.mjs";
 
 const MATURITY_RANK = { ready: 0, "in-progress": 1, unset: 1, refine: 2 };
 const SECTION_RE = /^##\s+(Fiches cadrées|Scoped briefs|Framed briefs)\b/i;
@@ -32,4 +36,14 @@ export function pollComparator(order) {
     MATURITY_RANK[a.maturity] - MATURITY_RANK[b.maturity] ||
     a.priority.localeCompare(b.priority) ||
     a.path.localeCompare(b.path);
+}
+
+/**
+ * Paths of the `briefs` (scopedBriefs, same order) that can enter a queue: maturity « ready », no open decision, and
+ * acceptance criteria. A queue runs without a human, so only what needs no decision.
+ */
+export function readyBriefs(root, briefs) {
+  return briefs
+    .filter((b) => b.ready && b.maturity === "ready" && acceptanceCriteria(readFileSync(join(root, b.path), "utf8")).length)
+    .map((b) => b.path);
 }

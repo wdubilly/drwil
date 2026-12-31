@@ -52,7 +52,7 @@ une application en demande davantage.
 - Elle finit par une suite ordonnée de fiches prêtes, chacune avec critères et périmètre, la première donnant une application qui
   démarre et son test de bout en bout — contrat à créer
 - Le sondage de lancement propose « Toutes les fiches prêtes (N) », dans l'ordre de l'index, au-delà de quatre ; une fiche non prête
-  n'y entre jamais, et seul l'humain répond — contrat à créer
+  n'y entre jamais, et seul l'humain répond — `QUA-375`
 - En file, trois échecs sur le même problème arrêtent l'agent, avec l'explication — contrat à créer
 
 ## Contrats modifiés
