@@ -104,6 +104,23 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-11-29) : cadré pendant le chantier `release-en-un-geste`, rien de codé.
+- **Dernier état** (2026-12-31) : lot 1 fait. `doctor` ne propose que la ligne que `--fix` écrirait (`groupedLine`,
+  `packages/drwil/src/doctor-fix.ts`, seule règle pour les deux) ; sinon le contrôle est nommé, à regrouper à la main en
+  gardant le reste. Tests vus en échec puis verts ; `doctor` sans `--fix` rejoué sur une copie d'un projet adoptant : ses
+  12 contrôles en sous-dossier et une commande enchaînée ajoutée, sans ligne ; une forme sûre ajoutée, avec sa ligne ;
+  configuration inchangée.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [humain] lancer le chantier, après la publication de la 0.11.3.
+- **Prochaine étape** : [IA] lot 2, dans un sous-agent neuf. À savoir :
+  - Le texte de `QUA-318` est à réécrire : il dit encore « donne sa forme groupée » et « reste signalée avec sa ligne »,
+    et sa source de vérité cite `groupedForm`, retirée (`groupedLine`, `safeGrouped` et `testScriptOf` la remplacent). Y
+    porter aussi les refus ajoutés, `--fix` compris : `pretest` ou `posttest`, saut de ligne ; et le module groupé absent.
+  - `QUA-318` et la recette d'adoption disent encore `"paths": ["**"]` pour un contrôle confié à la CI ; le code pose
+    les chemins calculés depuis QUA-303 (écart antérieur au chantier).
+  - Avertir avant réécriture : `groupedLine` donne la commande future ; comparer `covers` (`packages/drwil/src/fingerprint.ts`)
+    avant et après, sur les contrats qui citent le contrôle, jamais sur l'ID du filtre. Un contrôle à regrouper à la main
+    n'a pas de commande future : son attestation tombera aussi, à dire sans la calculer.
+  - `packages/drwil/src/doctor-fix.ts` a 143 lignes, `packages/drwil/src/doctor-checks.ts` 122 : les attestations vont dans
+    leur propre module, déjà au cadrage. La ligne du changelog reste à écrire.
+  - Limite connue : `-t "<ID>"` joue tout test dont le nom contient l'ID, la forme groupée ne juge que ceux dont le nom
+    commence par lui (QUA-316). Une ligne sûre peut donc laisser un test nommé autrement hors du verdict ; `--fix` le
+    faisait déjà.
