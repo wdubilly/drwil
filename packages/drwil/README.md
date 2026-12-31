@@ -353,10 +353,16 @@ npx drwil init --name "MyProject" --lang en
 
 A single command for every case:
 
-- **New project** (empty folder, no stack detected): scaffolds the kit
+- **New project** (empty folder or Git repository without any commit, no
+  stack detected): scaffolds the kit
   (`AGENTS.md`, `docs/contracts.md`, the map `docs/architecture.md`),
-  creates the Git repository on a working branch and enables the hooks —
-  without inventing layers. Then scope the project with your agent
+  creates the Git repository if there is none, commits the kit on
+  `workstream/kit-installation` and enables the hooks —
+  without inventing layers. It refuses before writing without a git
+  identity, or when a repository without any commit already holds code
+  (commit it first, the command is given). A repository an earlier version
+  left without a commit, every commit refused, is unblocked by running
+  `init` again. Then scope the project with your agent
   (`/drwil-adopt`: need, first version, stack, first business rules), and
   declare its layers once decided: `npx drwil init --layers api,web`
   creates each layer's `AGENTS.md`.

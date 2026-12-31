@@ -25,13 +25,16 @@ agent's.
    the requester launches in one answer. An interrupted session resumes there
    too: the layers it created do not make the project an existing one. Its first brief carries steps 1 to 5
    below: 100 % coverage and the e2e test (step 3 bis) from the start. On an
-   empty folder, `init` has already committed the kit itself, on the
+   empty folder, or in a git repository without any commit, `init` has already committed the kit itself, on the
    `workstream/kit-installation` branch it created, before enabling the
    hooks (`scopeGate` is `blocking`, so files outside any brief could not be
    committed afterwards): the first workstream starts on a clean tree. In
    an existing repository, it commits the installation on that same branch,
-   cut from the main branch, and an update on `workstream/kit-update`; only
-   without a git identity is the first commit yours.
+   cut from the main branch, and an update on `workstream/kit-update`.
+   Without a git identity, or with code not committed yet in a repository
+   without any commit, it refuses before writing and gives the command. Kit
+   installed but never committed, every commit refused: run `npx drwil init`
+   again, it commits the kit and names the files it leaves.
 1. **Re-read the detected stack** (`.drwil/ia-first.json`): layers, tools,
    CI. Correct it if `init` got it wrong. Then **build the map**
    `docs/architecture.md` from the real code (what the application does,

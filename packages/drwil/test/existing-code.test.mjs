@@ -5,11 +5,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { init, uninstall } from "../dist/index.js";
 
 // Un hook qui lance la suite transmet GIT_DIR, GIT_INDEX_FILE… : hérités, ils feraient agir les
 // projets de test sur le dépôt qui lance la suite.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+process.env.GIT_CONFIG_GLOBAL = fileURLToPath(new URL("./identite.gitconfig", import.meta.url));
 const env = { ...process.env, CI: "" };
 for (const nom of ["DRWIL_PUSH_TAGS_ONLY", "DRWIL_PUSH_NO_BRANCH", "DRWIL_HOOK"]) delete env[nom];
 
@@ -101,11 +103,11 @@ test("QUA-110 : un projet neuf n'a aucune fiche « code existant »", async () =
   assert.ok(!existsSync(join(neuf, BRIEF)), "dossier vide");
   assert.doesNotMatch(read(neuf, "docs/architecture.md"), /Code existant/);
 
-  // Du code présent mais jamais indexé suit le rappel de cadrage habituel.
+  // Du code présent mais jamais indexé suit le rappel de cadrage habituel (`git: false` : sinon `init` refuse, QUA-206).
   const nonIndexe = tmp();
   git(nonIndexe, "init", "-q");
   write(nonIndexe, "src/a.js", "// a\n");
-  await capture(() => init({ lang: "fr", targetDir: nonIndexe }));
+  await capture(() => init({ lang: "fr", targetDir: nonIndexe, git: false }));
   assert.ok(!existsSync(join(nonIndexe, BRIEF)), "code non indexé");
 });
 

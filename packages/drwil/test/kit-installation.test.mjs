@@ -255,6 +255,10 @@ function projetOutille() {
     mkdirSync(join(dir, f, ".."), { recursive: true });
     writeFileSync(join(dir, f), contenu);
   }
+  // Son code est commité : dans un dépôt sans commit, `init` refuserait de l'emporter avec le kit (QUA-206).
+  git(dir, "config", "core.autocrlf", "false");
+  git(dir, "add", "-A");
+  assert.equal(git(dir, "commit", "-q", "-m", "projet").status, 0);
   git(dir, "config", "core.hooksPath", ".husky/_");
   return { dir, fichiers };
 }
@@ -806,7 +810,7 @@ test("QUA-206 : init sur un dossier neuf commite le kit sur la branche d'install
     const relance = await capture(() => init({ lang: "en", targetDir: dir, name: "demo" }));
     assert.ok(!relance.some((l) => l.includes("Kit committed")), relance.join("\n"));
     assert.equal(git(dir, "rev-list", "--count", "HEAD").stdout.trim(), "2");
-    // Sans identité git : l'échec est dit, l'installation ne casse pas.
+    // Sans identité git : refus avant d'écrire, au lieu d'un kit installé que la barrière interdirait de commiter.
     for (const k of Object.keys(id)) delete process.env[k];
     const home = tmp();
     const sauve = {
@@ -829,18 +833,12 @@ test("QUA-206 : init sur un dossier neuf commite le kit sur la branche d'install
       GIT_CONFIG_VALUE_0: "true",
     });
     try {
-      const sans = [];
-      const warn = console.warn;
-      console.warn = (...a) => sans.push(a.join(" "));
-      try {
-        await capture(() => init({ lang: "en", targetDir: tmp(), name: "demo" }));
-      } finally {
-        console.warn = warn;
-      }
-      assert.ok(
-        sans.some((l) => l.includes("initial kit commit not made")),
-        sans.join("\n"),
+      const sans = tmp();
+      await assert.rejects(
+        capture(() => init({ lang: "en", targetDir: sans, name: "demo" })),
+        /Installation refused, nothing was changed: no git identity/,
       );
+      assert.deepEqual(readdirSync(sans), []);
     } finally {
       process.env.HOME = sauve.HOME;
       for (const [k, v] of [

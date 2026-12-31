@@ -111,7 +111,13 @@ export function derouler({ paquet, temp, lancer = lancerReel }) {
   if (version.status !== 0 || version.stdout.trim() !== info.version)
     return echec(`drwil --version : « ${sortie(version)} », attendu ${info.version}`);
 
-  const init = lancer(bin, ["init", "--name", "essai-tarball", "--ci", "github", "--tools", "claude"], { cwd: projet });
+  // `init` commite le kit et refuse sans identité git (QUA-206) : la CI n'en a pas.
+  const [nom, courriel] = ["essai", "essai@exemple.invalid"];
+  const identite = { GIT_AUTHOR_NAME: nom, GIT_AUTHOR_EMAIL: courriel, GIT_COMMITTER_NAME: nom, GIT_COMMITTER_EMAIL: courriel };
+  const init = lancer(bin, ["init", "--name", "essai-tarball", "--ci", "github", "--tools", "claude"], {
+    cwd: projet,
+    env: { ...process.env, ...identite },
+  });
   if (init.status !== 0) return echec(`drwil init a échoué (code ${init.status}) : ${sortie(init)}`);
   // Sans shell : le chemin de node peut contenir une espace (Windows), et ce n'est pas un script .cmd.
   const briefs = lireBriefs(lancer(process.execPath, [join(".githooks", "state.mjs"), "briefs", "--json"], { cwd: projet, shell: false }));

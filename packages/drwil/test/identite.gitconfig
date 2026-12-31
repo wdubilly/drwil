@@ -1,0 +1,4 @@
+# Réglage git global des tests qui installent le kit : `init` refuse sans identité (QUA-206), et la CI n'en a pas.
+[user]
+	name = Essai
+	email = essai@exemple.invalid

@@ -4,10 +4,12 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { init } from "../dist/index.js";
 import { releaseSetting } from "../dist/config-write.js";
 import { RELEASE_MODES } from "../dist/migration-table.js";
 
+process.env.GIT_CONFIG_GLOBAL = fileURLToPath(new URL("./identite.gitconfig", import.meta.url));
 const dossiers = [];
 after(() => {
   for (const d of dossiers) rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
