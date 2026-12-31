@@ -119,7 +119,7 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - Une fusion automatique non programmée, ou désactivée pendant l'attente, est dite avec la commande qui la relance ; `pr-watch` ne
   relance, ne résout et ne fusionne jamais rien lui-même — `QUA-100`
 - La release en un geste n'attend plus d'essai réel que sur GitHub ; sur GitLab, le code et ses tests restent, et les documents qui
-  l'annoncent disent « non essayé en réel » — `QUA-348`
+  l'annoncent disent « non essayé en réel » [humain] — `QUA-348`
 
 ## Contrats modifiés
 
@@ -204,6 +204,8 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   (validé par la preuve et le relecteur)
 - `.githooks/state.test.mjs` — lot 2 : cas ajoutés sur les puces acceptées au lancement et au sondage, aucun retiré (validé par la
   preuve et le relecteur)
+- `.githooks/release-verdict.test.mjs` — un cas ajouté : un verdict trop long pour le sondage est refusé (`QUA-386`) ; aucun retiré
+  (validé par la preuve et le relecteur)
 - `QUA-348` — ancien critère : « n'est tenu en réel qu'après un vrai passage sur un projet d'essai de chaque forge, GitHub et GitLab »
   — raison : le vrai passage n'est plus demandé que sur GitHub ; sur GitLab, le code, ses tests et la parité restent, dits « non essayé
   en réel ». « Pour GitLab, pas la peine de l'essai, mais essayons d'être compatible » (validé par le demandeur le 2026-12-31)
