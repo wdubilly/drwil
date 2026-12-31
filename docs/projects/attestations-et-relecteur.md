@@ -65,6 +65,19 @@ files:
   - packages/drwil/README.md
   - docs/recipes/create-a-release.md
   - packages/drwil/templates/common/base/docs/recipes/create-a-release.md
+  - packages/drwil/templates/common/base/.githooks/state-acceptance-poll.mjs
+  - packages/drwil/templates/common/base/.githooks/poll-size.mjs
+  - packages/drwil/templates/common/base/.githooks/state-polls.mjs
+  - packages/drwil/templates/common/base/.githooks/release-verdict-poll.mjs
+  - packages/drwil/templates/common/base/.githooks/release-gesture-agreement.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/prepared-poll.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/copilot-polls.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/start-all.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/limit-poll.mjs
+  - packages/drwil/src/cli-attest.ts
+  - .githooks/release-verdict.test.mjs
+  - .githooks/release-gesture-agreement.test.mjs
+  - packages/drwil/test/cadrage-complet.test.mjs
 -->
 
 (Un fichier du gabarit couvre sa copie installée. `.claude/hooks/bash-guard.mjs`, `.githooks/weakening-accord.mjs` et `.githooks/state-acceptance.mjs` sont à moins de
@@ -194,6 +207,26 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - `QUA-348` — ancien critère : « n'est tenu en réel qu'après un vrai passage sur un projet d'essai de chaque forge, GitHub et GitLab »
   — raison : le vrai passage n'est plus demandé que sur GitHub ; sur GitLab, le code, ses tests et la parité restent, dits « non essayé
   en réel ». « Pour GitLab, pas la peine de l'essai, mais essayons d'être compatible » (validé par le demandeur le 2026-12-31)
+- `QUA-175` — correction avant clôture : le sondage ne répète plus un critère dont le texte accepté se retrouve dans l'historique de la fiche,
+  il en dit le nombre et montre les critères retirés ; il se découpe en 4 questions au plus, toutes à accepter ; il montre aussi la puce d'un
+  contrat dont la branche change le texte — raison : l'outil a refusé la question de 2 165 caractères (validé par la preuve et le relecteur)
+- `QUA-174` — correction avant clôture : dit où se relit le texte accepté ; l'empreinte ne change pas (validé par la preuve et le relecteur)
+- `QUA-235` — ancien critère : un sondage préparé porte une seule question — raison : celui de l'acceptation en porte jusqu'à 4, toutes
+  préparées, toutes lues ; les autres restent à une (validé par la preuve et le relecteur)
+- `.claude/hooks/prepared-poll.mjs` — lit plusieurs questions quand le sondage le déclare ; aucun refus retiré (validé par la preuve et le
+  relecteur)
+- `.claude/hooks/accept-poll.mjs` — n'enregistre que si chaque question a reçu « Accepter » (validé par la preuve et le relecteur)
+- `.claude/hooks/copilot-polls.mjs` — sous Copilot CLI, les questions de l'acceptation restent un seul message à un choix, comme avant (validé
+  par la preuve et le relecteur)
+- `.claude/hooks/start-all.mjs` — refuse une liste de fiches trop longue pour une question, avec la voie de repli (validé par la preuve et le
+  relecteur)
+- `.claude/hooks/limit-poll.mjs` — refuse une question trop longue et le dit (validé par la preuve et le relecteur)
+- `.githooks/state-acceptance-poll.mjs` (si présent) — fichier neuf, découpe de `.githooks/state-acceptance.mjs` : ce que le sondage montre
+  (validé par la preuve et le relecteur)
+- `.githooks/poll-size.mjs` (si présent) — fichier neuf : la longueur qu'une question ne dépasse pas (validé par la preuve et le relecteur)
+- `.githooks/state-polls.mjs` — dit qu'un sondage est trop long pour Claude Code, avec la voie de repli (validé par la preuve et le relecteur)
+- `.githooks/release-verdict-poll.mjs` — même garde pour le verdict de recette (validé par la preuve et le relecteur)
+- `.githooks/release-gesture-agreement.mjs` — même garde pour l'accord de release (validé par la preuve et le relecteur)
 - `.drwil/ia-first.json` — un contrôle par contrat créé ; aucun retiré ni réduit (validé par le demandeur le 2026-12-31)
 
 ## 2. Hors périmètre
