@@ -17,8 +17,6 @@ files:
   - .githooks/repeated-failures.test.mjs
   - packages/drwil/templates/common/base/.githooks/state-texts.mjs
   - packages/drwil/templates/common/base/.githooks/state-context-texts.mjs
-  - packages/drwil/templates/common/base/.githooks/state-messages-fr.mjs
-  - packages/drwil/templates/common/base/.githooks/state-messages-en.mjs
   - .githooks/state.test.mjs
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
   - packages/drwil/templates/common/tools/claude/.claude/skills/adopt-the-kit/SKILL.md
@@ -26,6 +24,7 @@ files:
   - packages/drwil/test/kit-consignes.test.mjs
   - packages/drwil/test/cadrage-complet.test.mjs
   - .drwil/ia-first.json
+  - packages/drwil/templates/common/base/docs/ia-first/7-scope-barrier.md
   - packages/drwil/templates/common/base/docs/ia-first/7-starting-and-closing.md
   - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
   - packages/drwil/templates/common/base/docs/recipes/adopt-the-kit.md
@@ -64,14 +63,14 @@ une application en demande davantage.
 - `.githooks/state-texts.mjs` — textes du lancement de toute la suite (validé par le demandeur le 2026-12-30)
 - `.githooks/state-context-texts.mjs` — rappel de la file : arrêt après trois échecs sur le même problème (validé par le
   demandeur le 2026-12-30)
-- `.githooks/state-messages-fr.mjs` — messages du lancement de toutes les fiches prêtes (validé par le demandeur le 2026-12-30)
-- `.githooks/state-messages-en.mjs` — les mêmes messages, en anglais (validé par le demandeur le 2026-12-30)
 - `.githooks/state.test.mjs` — cas ajoutés sur ce lancement et cet arrêt ; aucun retiré (validé par le demandeur le 2026-12-30)
 - `.githooks/briefs.mjs` — la condition « peut entrer dans une file » se lit à un seul endroit, `.githooks/briefs-order.mjs`, inchangée
   (validé par la preuve et le relecteur)
 - `.githooks/engine.mjs` — chaque verdict de contrôle est compté pour l'arrêt après trois échecs ; aucun verdict ne change (validé par
   la preuve et le relecteur)
 - `.githooks/repeated-failures.mjs` — module neuf : compte les échecs de suite d'un même contrôle (validé par la preuve et le relecteur)
+- `docs/ia-first/7-scope-barrier.md` — phrase fausse corrigée : une installation neuve écrit `scopeGate` en `blocking`, pas en `warning` ;
+  la barrière ne change pas (validé par la preuve et le relecteur)
 
 ## 2. Hors périmètre
 
@@ -122,8 +121,9 @@ Aucun.
 - Relecture du diff de la branche, deux passes. Corrigé : `QUA-378` disait la première fiche seule à porter la carte et les contrôles ;
   la recette demandait l'accord sur la protection de branche après le dernier commit ; `docs/features.md` périmé. Écarté : un fichier
   de compte des échecs sans champ `checks` ferait échouer le compte, mais seul l'outil l'écrit, toujours avec ce champ.
-- Observations : les puces des deux fichiers `state-messages-*.mjs` n'ont pas servi (fichiers inchangés) ; aucun test ne prouve qu'un
-  agent pose les questions ni écrit de bonnes fiches, d'où l'essai.
+- Puces et chemins des deux fichiers `state-messages-*.mjs` retirés : la branche ne les change pas. Chemin ajouté :
+  `docs/ia-first/7-scope-barrier.md`, dont une phrase contredit ce que `init` écrit.
+- Aucun test ne prouve qu'un agent pose les questions ni écrit de bonnes fiches, d'où l'essai.
 
 **Avant la clôture** : jouer l'essai de sortie (un agent neuf, dossier vide, idée inventée ; `check-docs` sans erreur, toute la suite
 prête, sondage accepté par le hook) ; trois puces disent « validé par la preuve et le relecteur » : le relecteur doit lire le diff final.
