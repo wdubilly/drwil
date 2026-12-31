@@ -24,13 +24,19 @@ import { skipsHooks, split } from "./shell-split.mjs";
 // Also refused: `cat`, `less` or `more` of the contract registry or the journal, read whole (QUA-132,
 // the shell side of .claude/hooks/read-guard.mjs). Judged on the text of the command, like the rest:
 // `sed -n`, `grep`, `head` stay allowed, and a reading hidden behind a variable is not seen.
+//
+// Also refused: writing a human attestation (QUA-379, attestation-guard.mjs).
 
 // The folder holding this hook's .claude/, never the current folder (an agent's `cd`, QUA-044).
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-// Optional: without the read guard (a partial copy), this guard keeps its other refusals.
+// Optional: without one of these guards (a partial copy), this one keeps its other refusals.
 let readGuard = null;
+let attestationGuard = null;
 try {
   readGuard = await import("./read-guard.mjs");
+} catch {}
+try {
+  attestationGuard = await import("./attestation-guard.mjs");
 } catch {}
 
 // Left edge: no letter, no `$`, no `\` (a `\.env` regex is not a file).
@@ -140,6 +146,9 @@ function reason(command, T = texts()) {
   return found.length ? found.join(" ; ") : null;
 }
 
+const answer = (permissionDecision, permissionDecisionReason) =>
+  JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision, permissionDecisionReason } });
+
 /** JSON answer of the hook, or an empty string to let permissions decide. */
 function main(input) {
   let event;
@@ -151,35 +160,17 @@ function main(input) {
   if (typeof event !== "object" || event === null || event.tool_name !== "Bash") return "";
   const T = texts();
   const command = String(event.tool_input?.command ?? "");
-  if (skipsHooks(command))
-    return JSON.stringify({
-      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: T.refused },
-    });
-  if (waitsOnPgrep(command))
-    return JSON.stringify({
-      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: T.waiting },
-    });
+  if (skipsHooks(command)) return answer("deny", T.refused);
+  if (waitsOnPgrep(command)) return answer("deny", T.waiting);
+  const attested = attestationGuard?.shellRefusal(command, { cwd: event.cwd });
+  if (attested) return answer("deny", attested);
   let whole = null;
   try {
     whole = wholeRead(command);
   } catch {}
-  if (whole)
-    return JSON.stringify({
-      hookSpecificOutput: {
-        hookEventName: "PreToolUse",
-        permissionDecision: "deny",
-        permissionDecisionReason: readGuard.refusal(whole, ROOT),
-      },
-    });
+  if (whole) return answer("deny", readGuard.refusal(whole, ROOT));
   const found = reason(command, T);
-  if (found === null) return "";
-  return JSON.stringify({
-    hookSpecificOutput: {
-      hookEventName: "PreToolUse",
-      permissionDecision: "ask",
-      permissionDecisionReason: T.reason(found),
-    },
-  });
+  return found === null ? "" : answer("ask", T.reason(found));
 }
 
 export { reason, main, skipsHooks };

@@ -226,11 +226,10 @@ runs the workflow itself), then the tag and the release.
   back. After a merge, the version stays on the main branch without a tag:
   fix the cause (through a pull request if it is the code) and run it again.
   It never fixes code.
-- **On GitLab** (not tried for real: tested against a simulated `glab`
-  only) the path is the same, through `glab`: a merge request, its
-  pipeline, its merge through the API held to the commit tested, the push
-  pipelines of the main branch, then the tag and the release
-  (`.githooks/release-gesture-gitlab.mjs` (if present)). It needs merge
+- **On GitLab** (not tried for real, only with a simulated `glab`) the path is
+  the same: a merge request, its pipeline, its merge through the API held to the
+  commit tested, the push pipelines of the main branch, then the tag and the
+  release (`.githooks/release-gesture-gitlab.mjs` (if present)). It needs merge
   commits (fast-forward is refused before merging) and no `release.requiredOs`.
 - **Incomplete publication** (tag without its release, release left a
   draft or missing a file, or state unknown): exit code 3 and the catch-up

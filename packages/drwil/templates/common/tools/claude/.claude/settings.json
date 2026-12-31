@@ -192,6 +192,8 @@
       "Edit(**/.drwil/state.json)",
       "Write(**/.drwil/state.json)",
       "Bash(*.drwil/state.json*)",
+      "Edit(**/.drwil/evidence/attestations/**)",
+      "Write(**/.drwil/evidence/attestations/**)",
       "Bash(git -c *)",
       "Bash(git *--exec-path*)",
       "Bash(git *--ext-diff*)",

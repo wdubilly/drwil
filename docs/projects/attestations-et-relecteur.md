@@ -91,11 +91,11 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 ## Critères d'acceptation
 
 - Une écriture de l'agent dans le dossier des attestations est refusée avec sa raison, par l'outil d'édition comme par une commande qui
-  nomme ce dossier — contrat à créer
+  nomme ce dossier — `QUA-379`
 - Le sondage lu par le hook après la réponse humaine et `drwil attest` dans un terminal écrivent toujours une attestation ; lire,
-  indexer et commiter les attestations restent permis — contrat à créer
+  indexer et commiter les attestations restent permis — `QUA-380`
 - Pour chaque outil, la page de compatibilité dit si cette écriture est refusée, et dit que ce refus arrête l'erreur et le raccourci,
-  pas un contournement délibéré — contrat à créer
+  pas un contournement délibéré — `QUA-381`
 - La CI d'une PR de version liste les attestations données, renouvelées ou retirées depuis la dernière version : contrat en clair, date,
   ce qui était à juger et ce qui a été essayé, sans droit d'écriture de plus — contrat à créer
 - Le relecteur peut donner son accord sur une branche dont un affaiblissement a été accepté par une réponse de l'humain ; l'accord

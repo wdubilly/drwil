@@ -100,7 +100,11 @@ degree:
   of the files under **Covers**. It goes stale when any of them changes.
 - **Approval** (guaranteed as an act, not as a judgment): the attestation is
   written only from an interactive terminal, after the contract identifier is
-  typed again. An agent, a script or a redirected input cannot produce it.
+  typed again, or from the human's answer to the poll, read by the hook.
+  `drwil attest` refuses an agent, a script or a redirected input; the
+  agent's own write of the file is refused by the hooks of the tools that
+  have one (`docs/ia-first/6-limits-and-tool-compatibility.md`, "Writing an
+  attestation"), which stops the mistake and the shortcut, not a bypass.
   drwil does not judge whether the human looked well; the attestation file
   is versioned so the change review sees it.
 - **Identity** (not guaranteed): the author recorded comes from the git

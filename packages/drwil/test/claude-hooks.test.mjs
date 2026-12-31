@@ -2405,3 +2405,241 @@ test("QUA-375 : start-all : l'option de toute la suite se vérifie sur la liste 
     for (const d of [pleine, vide, sans]) rmSync(d, { recursive: true, force: true });
   }
 });
+
+const DOSSIER = ".drwil/evidence/attestations";
+const FAUSSE = `${DOSSIER}/QUA-001-2026-12-31.json`;
+
+test("QUA-379 : chaque écriture d'une attestation par une commande qui nomme le dossier est refusée, avec sa raison", async () => {
+  const g = await load("bash-guard.mjs");
+  const refus = [
+    `echo '{}' > ${FAUSSE}`,
+    `echo '{}' >> "./${FAUSSE}"`,
+    `echo '{}'>|${FAUSSE}`,
+    `node faux.mjs &> ${FAUSSE}`,
+    `node faux.mjs 2> ${FAUSSE}`,
+    `cat <<'FIN' > ${FAUSSE}\n{}\nFIN`,
+    `cat > ${FAUSSE} <<-FIN\n\t{}\n\tFIN\nls`,
+    `echo '{}' | tee ${FAUSSE}`,
+    `echo '{}' | sudo tee -a ${FAUSSE} >/dev/null`,
+    `cp /tmp/faux.json ${DOSSIER}/`,
+    `cp -t ${DOSSIER} /tmp/faux.json`,
+    `cp --target-directory=${DOSSIER} /tmp/faux.json`,
+    `mv ${FAUSSE} /tmp/`,
+    `mv /tmp/faux.json ${DOSSIER}`,
+    `rm ${FAUSSE}`,
+    `rm -rf .drwil/evidence`,
+    `rm .drwil/evidence/attest*/QUA-001*.json`,
+    `sed -i 's/a/b/' ${FAUSSE}`,
+    `sed --in-place=.bak s/a/b/ ${FAUSSE}`,
+    `perl -pi -e 's/a/b/' ${FAUSSE}`,
+    `touch ${FAUSSE}`,
+    `cd ${DOSSIER} && echo '{}' > QUA-001.json`,
+    `cd .drwil && cd evidence; rm attestations/QUA-001.json`,
+    `(cd ${DOSSIER}; touch QUA-001.json)`,
+    `D=${DOSSIER}; rm "$D/QUA-001.json"`,
+    `export D=${DOSSIER} && rm \${D}/QUA-001.json`,
+    `for f in ${DOSSIER}/*.json; do rm "$f"; done`,
+    `rm "$PWD/${FAUSSE}"`,
+    `rm "$(git rev-parse --show-toplevel)/${FAUSSE}"`,
+    `rm \`pwd\`/${FAUSSE}`,
+    `bash -c "rm ${FAUSSE}"`,
+    `bash <<'FIN'\nrm ${FAUSSE}\nFIN`,
+    `sh <<< "rm ${FAUSSE}"`,
+    `eval "rm ${FAUSSE}"`,
+    `echo "$(rm ${FAUSSE})"`,
+    `echo "\`rm ${FAUSSE}\`"`,
+    `node .githooks/wait-command.mjs rm ${FAUSSE}`,
+    `node .githooks/wait-command.mjs --wait 5 "ls && rm ${FAUSSE}"`,
+    `find ${DOSSIER} -name '*.json' -delete`,
+    `find .drwil/evidence -name '*.json' -exec rm {} \\;`,
+    `ls ${DOSSIER}/*.json | xargs rm`,
+    `ls ${DOSSIER} | grep QUA | xargs -I {} rm {}`,
+    `git rm ${FAUSSE}`,
+    `git mv ${FAUSSE} docs/`,
+    `git checkout HEAD~1 -- ${FAUSSE}`,
+    `git -C .drwil/evidence restore attestations`,
+    `git -c a.b=c clean -fd ${DOSSIER}`,
+    `node -e "require('fs').writeFileSync('${FAUSSE}', '{}')"`,
+    `python3 - <<'FIN'\nopen("${FAUSSE}", "w")\nFIN`,
+    `node --input-type=module -e "rmSync(join('.drwil', 'evidence', 'attestations', 'x'))"`,
+    `npx prettier --write ${FAUSSE}`,
+    `ls \\\n  && rm ${FAUSSE} # ménage`,
+    `if true; then rm ${FAUSSE}; fi`,
+    `cat 0<>${FAUSSE}`,
+  ];
+  for (const command of refus) {
+    const sortie = g.main(JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: { command } }));
+    assert.ok(sortie, `laissée passer : ${command}`);
+    const { permissionDecision, permissionDecisionReason } = JSON.parse(sortie).hookSpecificOutput;
+    assert.equal(permissionDecision, "deny", command);
+    assert.match(permissionDecisionReason, /QUA-379.*seul l'humain atteste.*attest-poll/s, command);
+  }
+});
+
+test("QUA-380 : lire, chercher, indexer et commiter les attestations, citer leur chemin ou écrire dans un autre projet restent permis", async () => {
+  const g = await load("bash-guard.mjs");
+  const permis = [
+    `ls -la ${DOSSIER}`,
+    `cat ${FAUSSE}`,
+    `cat < ${FAUSSE}`,
+    `cat ${FAUSSE} > /tmp/copie.json 2>&1`,
+    `cp ${FAUSSE} /tmp/copie.json`,
+    `cp ${FAUSSE} /tmp/copie.json && rm /tmp/copie.json`,
+    `grep -rn "actor" ${DOSSIER} | sort > /tmp/liste`,
+    `sed -n 1,20p ${FAUSSE}`,
+    `jq .note ${DOSSIER}/*.json`,
+    `find ${DOSSIER} -name '*.json'`,
+    `find ${DOSSIER} -name '*.json' -exec cat {} +`,
+    `ls ${DOSSIER} | xargs echo`,
+    `ls ${DOSSIER}; ls docs | xargs rm`,
+    `git add ${DOSSIER}/ && git commit -m "Attestations : ${FAUSSE}, jamais rm ${FAUSSE}"`,
+    `git commit -m "$(cat <<'FIN'\nL'agent n'écrit pas (rm ${FAUSSE}\nFIN\n)"`,
+    `git commit -F - <<'FIN'\nrm ${FAUSSE}\nFIN`,
+    `git diff HEAD -- ${DOSSIER}`,
+    `git show HEAD:${FAUSSE}`,
+    `git log --oneline -- ${DOSSIER}`,
+    `git status --short ${DOSSIER}`,
+    `git restore --staged ${FAUSSE}`,
+    `cat > docs/a.md <<'FIN'\nrm ${FAUSSE}\n> ${FAUSSE}\nFIN`,
+    `echo "voir ${DOSSIER}/" >> docs/a.md`,
+    `sed -i 's#ici#${DOSSIER}/#' docs/a.md`,
+    `python3 - <<'FIN'\nopen("docs/a.md", "w").write("voir \`${DOSSIER}/\` : l'humain")\nFIN`,
+    `node -e "console.log(readFileSync('${FAUSSE}', 'utf8')); process.stdout.write('x')"`,
+    `node -e "writeFileSync('/tmp/essai/${FAUSSE}', '')"`,
+    `gh pr create --body "voir ${FAUSSE}"`,
+    `npx drwil attest-poll QUA-001 --tried "lu ${FAUSSE}"`,
+    `npx drwil attest QUA-001`,
+    `node --test packages/drwil/test/claude-hooks.test.mjs`,
+    `node .githooks/wait-command.mjs git commit -F /tmp/m.txt`,
+    `rm -rf /tmp/essai/${DOSSIER}`,
+    `cd /tmp/essai && rm ${FAUSSE}`,
+    `cd "$(mktemp -d)" && touch ${FAUSSE}`,
+    `cd && touch ${FAUSSE}`,
+    `(cd ${DOSSIER} && ls); rm brouillon.json`,
+    `D=$(mktemp -d); rm "$D/${FAUSSE}"`,
+    `rm -rf dist * .drwil/evidence/verify-*.json`,
+    `rm ${DOSSIER}-ancien/x.json`,
+    `echo a#b && echo "\\"cité\\"" # rm ${FAUSSE}`,
+    `case x in a) ls;; esac`,
+    `bash script.sh`,
+    `for f in; do ls; done`,
+    "echo 'non fermé",
+    "cat <<FIN",
+    "echo fin\\",
+    "ls | tee >(cat) || true |& cat",
+    "sleep 1 &",
+    `cd && cd .drwil && rm evidence/attestations/x && rm /tmp/x`,
+    `cd && git -C .drwil rm evidence/attestations/x`,
+    "cp",
+    "git -C",
+    "bash -c",
+    "echo x >",
+    "cat <<",
+    'echo "\\',
+    "",
+  ];
+  for (const command of permis)
+    assert.equal(g.main(JSON.stringify({ tool_name: "Bash", tool_input: { command } })), "", `refusée à tort : ${command}`);
+});
+
+test("QUA-379 : l'édition est refusée quel que soit le réglage scopeReminder, sous Claude Code, Copilot CLI et Gemini CLI ; une autre preuve ou un autre projet, non", async () => {
+  const { remind } = await load("scope-reminder.mjs");
+  const dir = projet();
+  cpSync(GITHOOKS, join(dir, ".githooks"), { recursive: true });
+  mkdirSync(join(dir, ".drwil"), { recursive: true });
+  const editer = (fichier, evenement = "PreToolUse", tool_name = "Write", cle = "file_path") =>
+    remind(JSON.stringify({ hook_event_name: evenement, tool_name, tool_input: { [cle]: join(dir, fichier) } }), dir);
+  for (const [lang, scopeReminder, raison] of [
+    ["fr", "off", /seul l'humain atteste/],
+    ["fr", "warning", /seul l'humain atteste/],
+    ["en", "blocking", /only the human attests/],
+  ]) {
+    writeFileSync(join(dir, ".drwil/ia-first.json"), JSON.stringify({ lang, scopeReminder }));
+    for (const outil of ["Write", "Edit", "MultiEdit"]) {
+      const { permissionDecision, permissionDecisionReason } = JSON.parse(await editer(FAUSSE, "PreToolUse", outil)).hookSpecificOutput;
+      assert.equal(permissionDecision, "deny");
+      assert.match(permissionDecisionReason, raison);
+    }
+    assert.equal(JSON.parse(await editer(FAUSSE, "PreToolUse", "Write", "path")).hookSpecificOutput.permissionDecision, "deny");
+    const gemini = JSON.parse(await editer(FAUSSE, "BeforeTool", "write_file"));
+    assert.equal(gemini.decision, "deny");
+    assert.match(gemini.reason, raison);
+  }
+  assert.equal(await editer(".drwil/evidence/autre.json"), "");
+  assert.equal(await editer(join("..", "ailleurs", FAUSSE)), "");
+  assert.equal(await editer(FAUSSE, "PostToolUse"), "", "après coup, plus rien à refuser");
+});
+
+test("QUA-379 : le dossier courant de l'outil compte, un chemin absolu est jugé d'après le projet, par un lien aussi", async () => {
+  const { shellRefusal } = await load("attestation-guard.mjs");
+  const root = projet();
+  const lien = join(projet(), "lien");
+  symlinkSync(root, lien, "junction");
+  const refuse = (command, place) => shellRefusal(command, { root, ...place }) !== null;
+  assert.ok(refuse("rm QUA-001.json", { cwd: join(root, DOSSIER) }));
+  assert.ok(refuse(`rm ${FAUSSE}`, { cwd: lien }));
+  assert.ok(refuse(`rm "${join(root, FAUSSE)}"`, { cwd: "/tmp" }));
+  assert.ok(refuse(`rm "${join(lien, FAUSSE)}"`, { cwd: "/tmp" }));
+  assert.ok(shellRefusal(`rm "${join(root, FAUSSE)}"`, { root: lien }) !== null, "projet ouvert par un lien, chemin réel");
+  assert.ok(!refuse(`rm ${FAUSSE}`, { cwd: projet() }), "un autre projet");
+  assert.equal(shellRefusal("(".repeat(100000), { root }), null, "une lecture impossible ne casse pas l'outil");
+});
+
+test("QUA-379 : la garde lancée seule répond dans la forme de chaque outil : Codex, Gemini CLI ; elle se tait pour le reste", async () => {
+  const { main } = await load("attestation-guard.mjs");
+  const evenement = (tool_name, hook_event_name, command) => JSON.stringify({ tool_name, hook_event_name, tool_input: { command } });
+  const codex = run("attestation-guard.mjs", JSON.parse(evenement("Bash", "PreToolUse", `rm ${FAUSSE}`)));
+  assert.equal(JSON.parse(codex.stdout).hookSpecificOutput.permissionDecision, "deny");
+  const gemini = JSON.parse(main(evenement("run_shell_command", "BeforeTool", `rm ${FAUSSE}`)));
+  assert.equal(gemini.decision, "deny");
+  assert.match(gemini.reason, /QUA-379/);
+  assert.equal(run("attestation-guard.mjs", JSON.parse(evenement("Bash", "PreToolUse", "ls"))).stdout, "");
+  for (const rien of ["pas du json", "null", evenement("Read", "PreToolUse", `rm ${FAUSSE}`), '{"tool_name":"Bash"}'])
+    assert.equal(main(rien), "", rien);
+  const lire = (f) => JSON.parse(readFileSync(new URL(`../templates/common/tools/${f}`, import.meta.url), "utf8")).hooks;
+  const garde = (hooks, outil) =>
+    hooks.filter((h) => new RegExp(h.matcher).test(outil)).some((h) => /attestation-guard\.mjs/.test(h.hooks[0].command));
+  assert.ok(garde(lire("codex/.codex/hooks.json").PreToolUse, "Bash"));
+  assert.ok(garde(lire("gemini/.gemini/settings.json").BeforeTool, "run_shell_command"));
+});
+
+test("QUA-379 : sans le fichier de la garde (copie partielle), les autres refus tiennent", async () => {
+  const dir = projet({ lang: "fr", layers: ["src"] });
+  mkdirSync(join(dir, ".claude/hooks"), { recursive: true });
+  for (const f of ["bash-guard.mjs", "shell-split.mjs", "scope-reminder.mjs"]) copyFileSync(join(HOOKS, f), join(dir, ".claude/hooks", f));
+  cpSync(GITHOOKS, join(dir, ".githooks"), { recursive: true });
+  const lancer = (script, entree) =>
+    spawnSync(process.execPath, [join(dir, ".claude/hooks", script)], { cwd: dir, input: JSON.stringify(entree), encoding: "utf8" }).stdout;
+  assert.match(lancer("bash-guard.mjs", { tool_name: "Bash", tool_input: { command: `cat .env; rm ${FAUSSE}` } }), /"ask"/);
+  const ecrire = (f) => ({ hook_event_name: "PreToolUse", tool_name: "Write", tool_input: { file_path: join(dir, f) } });
+  assert.match(lancer("scope-reminder.mjs", ecrire("src/a.ts")), /QUA-016/);
+});
+
+test("QUA-380 : le sondage lu par le hook et drwil attest écrivent encore une attestation, la garde installée", async () => {
+  const p = await projetAttestation();
+  assert.ok(existsSync(join(p.dir, ".claude/hooks/attestation-guard.mjs")));
+  const reglages = JSON.parse(readFileSync(join(p.dir, ".claude/settings.json"), "utf8"));
+  for (const outil of ["Edit", "Write"]) assert.ok(reglages.permissions.deny.includes(`${outil}(**/${DOSSIER}/**)`));
+  const pre = await p.prepare();
+  await p.hook(pre);
+  const reponse = { [pre.tool_input.questions[0].question]: pre.tool_input.questions[0].options[0].label };
+  await p.hook({ ...pre, hook_event_name: "PostToolUse", tool_response: { ...pre.tool_input, answers: reponse } });
+  assert.equal(readdirSync(join(p.dir, DOSSIER)).filter((f) => f.startsWith("APP-009")).length, 1);
+  const { attest } = await import("../dist/index.js");
+  const r = await attest({ targetDir: p.dir, id: "APP-009", renew: true, confirm: async () => true });
+  assert.equal(r.code, 0, r.message);
+  assert.equal(readdirSync(join(p.dir, DOSSIER)).filter((f) => f.startsWith("APP-009")).length, 2);
+});
+
+test("QUA-381 : la page de compatibilité dit, pour chaque outil, si l'écriture d'une attestation est refusée, et ce que ce refus n'arrête pas", () => {
+  const page = readFileSync(new URL("../templates/common/base/docs/ia-first/6-limits-and-tool-compatibility.md", import.meta.url), "utf8");
+  const partie = page.split(/^## /m).find((s) => s.startsWith("Writing an attestation"));
+  assert.ok(partie, "section absente");
+  const ligne = (outil) => partie.split("\n").find((l) => l.startsWith(`| ${outil} |`)) ?? "";
+  assert.match(ligne("Claude Code"), /refused[^|]*\|[^|]*refused/);
+  for (const outil of ["Copilot CLI", "Gemini CLI"]) assert.match(ligne(outil), /not tested/, outil);
+  assert.match(ligne("Codex"), /not held[^|]*\|[^|]*not tested/);
+  assert.match(ligne("Cursor"), /not held[^|]*\|[^|]*not held/);
+  assert.match(partie, /stops the mistake and the shortcut, not a deliberate\s+bypass/);
+  assert.doesNotMatch(partie, /impossible|guarantee/i);
+});

@@ -12,6 +12,17 @@
             "timeout": 600
           }
         ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.claude/hooks/attestation-guard.mjs\"",
+            "commandWindows": "powershell -NoProfile -Command \"& node (Join-Path (git rev-parse --show-toplevel) '.claude/hooks/attestation-guard.mjs'); exit $LASTEXITCODE\"",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "PostToolUse": [

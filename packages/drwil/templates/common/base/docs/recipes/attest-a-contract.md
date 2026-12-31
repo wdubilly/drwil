@@ -33,7 +33,8 @@ other clone, session or CI sees it.
    checks and writes one attestation per attested contract, each bound to its
    own proof; a contract whose proof changed during the question is refused
    alone, the others are kept. You never answer, never call the hook, never
-   write in `.drwil/evidence/attestations/` (if present).
+   write in `.drwil/evidence/attestations/` (if present): the hooks refuse it
+   where the tool has one (`docs/ia-first/6-limits-and-tool-compatibility.md`).
 5. Run `npx drwil verify --agent` again. Declined, unanswered, expired
    (one hour) or refused: prepare a new poll, never reuse the old JSON.
 

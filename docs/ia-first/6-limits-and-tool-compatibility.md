@@ -234,6 +234,38 @@ only: **no real interactive trial** of these six polls yet; whether Copilot CLI
 shows the `[drwil]` line given after the answer (`additionalContext`) is to be
 seen in that trial.
 
+## Writing an attestation
+
+An attestation is written by `drwil attest` in the human's terminal or by the
+hook that reads their answer to the poll. The agent's own write into
+`.drwil/evidence/attestations/` (if present) is refused as follows. "Not tested" means that
+only fictitious events were played: no session of that tool has shown it.
+Claude Code was tried by the agent in non-interactive sessions of throwaway projects
+(2026-12-31, version 2.1.358): `Write`, `Edit` and eight shell commands
+refused (redirection, `tee`, `cp`, `mv`, `rm`, `sed -i`, `cd` then a
+redirection, `git rm`); `cat`, `ls`, `git add` and `git commit` allowed. The
+other forms are covered by tests only. Its settings answer an edit first, with
+their own message ("denied by your permission settings"), which does not give
+drwil's reason; the hook gives it when a project removed these settings.
+
+| Tool | Edit tools | Shell command that names the folder |
+|---|---|---|
+| Claude Code | refused, by the settings and by the write hook | refused, by the shell guard |
+| Copilot CLI | same write hook, which it already reads; not tested | same shell guard; not tested |
+| Gemini CLI | same write hook; not tested | guard declared on `run_shell_command`; not tested |
+| Codex | not held: no write hook is delivered (`apply_patch`) | guard declared on `Bash`; not tested |
+| Cursor | not held: an instruction only | not held: an instruction only |
+
+This refusal stops the mistake and the shortcut, not a deliberate bypass. It
+reads the text of the command: redirections, the usual writing commands (`rm`,
+`cp`, `mv`, `tee`, `sed -i`, `git rm`, `git checkout`, `find -delete`…), code
+given inline to `node` or `python`, a `cd` into the folder, a simple variable.
+It does not see a script that builds the path, a program the agent runs, a
+folder whose start it cannot know (`$(mktemp -d)/…`), PowerShell commands, or
+another terminal. Reading, indexing and committing attestations stay allowed;
+what remains is the review of the pull request, helped by the list the CI of a
+version shows (`docs/recipes/attest-a-contract.md`, section 3).
+
 ## Limits poll parity
 
 The limits poll (`drwil-limite`) is read by the hook under every tool, with

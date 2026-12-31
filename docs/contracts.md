@@ -3734,3 +3734,33 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `packages/drwil/test/cadrage-complet.test.mjs`
 **Origine** : du-cadrage-au-lancement-unique — « Elle finit par une suite ordonnée de fiches prêtes, chacune avec critères et périmètre, la première donnant une application qui démarre et son test de bout en bout »
 **Raison** : Sans suite de fiches, le demandeur devait cadrer puis lancer chaque morceau de l'application un par un.
+
+## QUA-379 — L'agent ne peut pas écrire lui-même une attestation humaine : l'édition et la commande qui nomme le dossier sont refusées
+**Règle** : Livré à tout projet. Une écriture de l'agent dans `.drwil/evidence/attestations/` est refusée (`deny`) avec sa raison et le geste à proposer : par l'outil d'édition, quel que soit le réglage `scopeReminder` (hook d'écriture, et deux refus `Edit` et `Write` des permissions de Claude Code) ; par une commande shell qui nomme le dossier : redirection, `rm`, `mv`, `tee`, `touch`, `cp` et `ln` vers lui, `sed -i`, `git rm`, `git mv`, `git checkout`, `git restore`, `git clean`, `find -delete`, `xargs`, code donné en ligne à `node` ou `python`, y compris après un `cd` dans le dossier, dans un `sh -c`, un sous-shell, derrière une variable simple ou `node .githooks/wait-command.mjs`. Supprimer ou déplacer un dossier qui le contient est refusé de même. Ce refus arrête l'erreur et le raccourci, pas un contournement délibéré : un script qui construit le chemin, un programme lancé par l'agent, un chemin au début inconnu, PowerShell ou un autre terminal ne sont pas vus. Une lecture impossible de la commande la laisse passer. Sous Claude Code, les permissions répondent à une édition avant le hook, avec leur propre message (« denied by your permission settings »), sans la raison de drwil : le hook ne la donne que si ces deux refus sont retirés du réglage.
+**Périmètre** : `.claude/hooks/attestation-guard.mjs`, `.claude/hooks/attestation-shell.mjs`, `.claude/hooks/bash-guard.mjs`, `.claude/hooks/scope-reminder.mjs`, `.claude/settings.json`, `packages/drwil/templates/common/tools/gemini/.gemini/settings.json`, `packages/drwil/templates/common/tools/codex/.codex/hooks.json` ; livrés dans le gabarit.
+**Source de vérité** : `.claude/hooks/attestation-guard.mjs` (`shellRefusal`, `editRefusal`).
+**Preuve** : tests qui donnent aux hooks livrés les événements de l'outil : chaque forme d'écriture refusée, par l'édition et par le shell, en français et en anglais ; dossier courant de l'outil, lien symbolique, forme de réponse de Gemini CLI et de Codex, copie partielle. Essai du 2026-12-31 mené par l'agent, Claude Code 2.1.358 en sessions non interactives sur des projets temporaires : `Write`, `Edit` et huit commandes refusés (redirection, `tee`, `cp`, `mv`, `rm`, `sed -i`, `cd` puis redirection, `git rm`) ; les autres formes n'ont que leurs tests. Hors Claude Code, événements fictifs seulement.
+**Contrôle** : `tests-qua-379`
+**Tests** : `packages/drwil/test/claude-hooks.test.mjs`
+**Origine** : attestations-et-relecteur — « Une écriture de l'agent dans le dossier des attestations est refusée avec sa raison, par l'outil d'édition comme par une commande qui nomme ce dossier »
+**Raison** : Une attestation est un fichier que l'agent pouvait écrire comme un autre : rien ne distinguait un raccourci d'un jugement humain.
+
+## QUA-380 — Le refus d'écrire une attestation ne gêne ni le geste humain, ni la lecture, ni le commit
+**Règle** : Livré à tout projet. Le hook qui lit la réponse humaine au sondage et `drwil attest` dans un terminal écrivent toujours une attestation : ils ne passent pas par les outils de l'agent. Restent permis à l'agent : lire, chercher, copier ailleurs, `git add`, `git commit`, `git diff`, `git show`, `git log`, `git status`, `git restore --staged` ; citer le chemin dans un message de commit, un document ou un texte écrit par heredoc ; écrire dans un autre projet, par un chemin absolu ou après un `cd`.
+**Périmètre** : `.claude/hooks/attestation-guard.mjs`, `.claude/hooks/attestation-shell.mjs` ; livrés dans le gabarit.
+**Source de vérité** : `.claude/hooks/attestation-guard.mjs` (`shellRefusal`).
+**Preuve** : tests : chaque commande permise passe sans décision du hook ; dans un projet installé avec la garde, une réponse au sondage puis `attest` écrivent chacun leur fichier ; réponse et confirmation y sont simulées. Non essayé en réel, garde installée : un sondage répondu par un humain, et `drwil attest` dans un terminal. Essai du 2026-12-31 mené par l'agent sous Claude Code : `cat`, `ls`, `git add`, `git diff`, `git commit` et `git log` permis. Limite : un code en ligne qui lit le dossier et écrit ailleurs est refusé aussi ; le lire par l'outil de lecture ou par `cat`.
+**Contrôle** : `tests-qua-380`
+**Tests** : `packages/drwil/test/claude-hooks.test.mjs`
+**Origine** : attestations-et-relecteur — « Le sondage lu par le hook après la réponse humaine et `drwil attest` dans un terminal écrivent toujours une attestation ; lire, indexer et commiter les attestations restent permis »
+**Raison** : Une garde qui refuse le travail ordinaire finit contournée ou retirée.
+
+## QUA-381 — La page de compatibilité dit, outil par outil, si l'écriture d'une attestation est refusée, et ce que ce refus n'arrête pas
+**Règle** : Livré à tout projet. La section « Writing an attestation » de `docs/ia-first/6-limits-and-tool-compatibility.md` donne pour chaque outil (Claude Code, Copilot CLI, Gemini CLI, Codex, Cursor) ce que valent le refus d'édition et le refus shell : « refused », « not tested » quand seuls des événements fictifs l'ont montré, « not held » quand rien n'est livré. Elle dit que ce refus arrête l'erreur et le raccourci, pas un contournement délibéré, et nomme ce qu'il ne voit pas.
+**Périmètre** : `docs/ia-first/6-limits-and-tool-compatibility.md` ; livré dans le gabarit.
+**Source de vérité** : `packages/drwil/templates/common/base/docs/ia-first/6-limits-and-tool-compatibility.md` (section « Writing an attestation »).
+**Preuve** : test qui lit la section : une ligne par outil, jamais « tenu » pour un outil non essayé, la limite dite sans « impossible » ni « garanti ».
+**Contrôle** : `tests-qua-381`
+**Tests** : `packages/drwil/test/claude-hooks.test.mjs`
+**Origine** : attestations-et-relecteur — « Pour chaque outil, la page de compatibilité dit si cette écriture est refusée, et dit que ce refus arrête l'erreur et le raccourci, pas un contournement délibéré »
+**Raison** : Un refus annoncé pour tous les outils quand il n'est éprouvé que sur un seul ferait croire à une garantie.

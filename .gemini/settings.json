@@ -47,6 +47,17 @@
         ]
       },
       {
+        "matcher": "^run_shell_command$",
+        "hooks": [
+          {
+            "name": "drwil-attestation-guard",
+            "type": "command",
+            "command": "sh \"$GEMINI_PROJECT_DIR/.gemini/hooks/drwil-node.sh\" 2 \"$GEMINI_PROJECT_DIR/.claude/hooks/attestation-guard.mjs\"",
+            "timeout": 10000
+          }
+        ]
+      },
+      {
         "matcher": "^ask_user$",
         "hooks": [
           {
