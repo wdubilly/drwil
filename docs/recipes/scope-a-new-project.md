@@ -25,7 +25,7 @@ recommendation first with its reason. Do not ask what the idea already says.
 | Business rules | each rule with an example and a case to refuse |
 | Accounts and roles | who signs in and how, who sees or changes what |
 | Personal data | which, why, kept how long, how deleted; none, if possible |
-| Hosting | where it runs, who operates it, GitHub or GitLab |
+| Hosting | where it runs, who operates it; GitHub or GitLab, its main branch protected or not |
 | Load | users at once, volume, acceptable downtime |
 | Budget | per month, paid services allowed or not |
 
@@ -48,9 +48,10 @@ défaut » in French). An answer is written `- YYYY-MM-DD, requester: …`.
    choices that hold for the whole application, and steps 1 to 5 of
    `docs/recipes/adopt-the-kit.md`: `AGENTS.md` (« The project in 5 lines »),
    each layer's one, the README, `docs/architecture.md`, `docs/features.md`,
-   the checks, the contracts, then `npx drwil guarantees`. That command waits
-   for this brief: run earlier, it writes blocking briefs and the start poll
-   offers nothing else. Its `scope` lists all these files; `APP-001`, the
+   the checks, the contracts, then `npx drwil guarantees` (`--protect` if the
+   requester agreed, noted in « Decisions »). That command waits for this
+   brief: run earlier, it writes blocking briefs and the start poll offers
+   nothing else. The brief's `scope` lists all these files; `APP-001`, the
    example it replaces, goes under « Modified contracts ».
 3. **Next briefs**: one result the requester can try each, one to three lots,
    needing only what the briefs before it deliver. Every business rule is a
@@ -83,7 +84,5 @@ défaut » in French). An answer is written `- YYYY-MM-DD, requester: …`.
    everything goes through a pull or merge request
    (`docs/recipes/working-with-branches.md`). Without a forge, the series
    stops after its first brief: each one is merged before the next starts.
-   Ask here for the agreement to `npx drwil guarantees --protect`, run by the
-   first brief, and note it in its « Decisions ».
 4. Open the start poll (`/drwil-start`) with « All ready briefs (N) »
    (« Toutes les fiches prêtes (N) »). The requester alone answers it.

@@ -110,9 +110,20 @@ Aucun.
 - Chemins ajoutés au périmètre : lecture et refus du sondage (hook), condition d'entrée en file lue à un seul endroit, moteur et module
   du compte, registre, carte et mécanique du kit.
 
-**Pour le lot 2** : écrire la recette et la skill de cadrage ; ses fiches doivent être `prêt`, sans [décision] ouverte, avec critères et
-bloc scope commités, et citées dans « Fiches cadrées » de l'index : c'est cet ordre que l'option lance. Tests neufs dans
-`packages/drwil/test/cadrage-complet.test.mjs`, jamais dans un fichier kit-<thème> (inventaire figé, `QUA-315`). Le critère de sortie
-se vérifie avec l'option du lot 1. Changelog dans ce lot.
+**Lot 2 réalisé, essai de sortie à jouer** (2026-12-31).
 
-**Avant la clôture** : trois puces disent « validé par la preuve et le relecteur » ; le relecteur doit encore lire le diff final.
+- Recette neuve `docs/recipes/scope-a-new-project.md` (celle de l'adoption est à son plafond, son étape 0 y renvoie) et skill
+  `adopt-the-kit` : questions et choix par défaut (`QUA-377`), suite de fiches prêtes (`QUA-378`). Tests dans
+  `packages/drwil/test/cadrage-complet.test.mjs`, dont une suite de cinq fiches jouée dans un projet installé, hooks actifs.
+- Trouvé en jouant l'ancienne étape 0 : `AGENTS.md`, le README et la carte ne se commitent pas en SCOPING (barrière), et
+  `drwil guarantees` lancé pendant le cadrage écrit des fiches bloquantes qui retirent la suite du sondage. Les deux passent dans la
+  première fiche.
+- Chemins ajoutés au périmètre : la recette neuve (découpe au plafond), `docs/features.md` (décrit l'adoption d'un dossier vide).
+- Relecture du diff de la branche, deux passes. Corrigé : `QUA-378` disait la première fiche seule à porter la carte et les contrôles ;
+  la recette demandait l'accord sur la protection de branche après le dernier commit ; `docs/features.md` périmé. Écarté : un fichier
+  de compte des échecs sans champ `checks` ferait échouer le compte, mais seul l'outil l'écrit, toujours avec ce champ.
+- Observations : les puces des deux fichiers `state-messages-*.mjs` n'ont pas servi (fichiers inchangés) ; aucun test ne prouve qu'un
+  agent pose les questions ni écrit de bonnes fiches, d'où l'essai.
+
+**Avant la clôture** : jouer l'essai de sortie (un agent neuf, dossier vide, idée inventée ; `check-docs` sans erreur, toute la suite
+prête, sondage accepté par le hook) ; trois puces disent « validé par la preuve et le relecteur » : le relecteur doit lire le diff final.

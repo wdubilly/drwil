@@ -17,6 +17,25 @@ release renames this section to its version.
   meets too. `team` mode is left to its acceptance sheet, when the main branch
   is in that mode too. Absent by default: an update changes nothing in your CI's
   verdict.
+- A scoping session for a new project (`/drwil-adopt`, recipe
+  `docs/recipes/scope-a-new-project.md`): every question is asked before any
+  code (users, first version, business rules, accounts and roles, personal
+  data, hosting, load, budget), in grouped polls with a recommendation. A point
+  you leave unanswered gets a default choice, written, dated and shown to you.
+  The session ends with an ordered series of ready briefs, the first one giving
+  an application that starts, with its end-to-end test. You read the series
+  again, then launch it: your yes is your agreement to its criteria. An existing
+  project is adopted as before. This is guidance: no check proves that the agent
+  asked every question.
+- The start poll can offer « All ready briefs (N) », beyond the four options a
+  poll shows: one answer starts the first ready brief and queues the others, in
+  the order of the index. The question lists them; if that list is wrong, or
+  changed before you answer, nothing starts and the message says why. Claude
+  Code and Copilot CLI.
+- When the same check fails three passes in a row on a brief, its output and the
+  state tell the agent to stop and explain to you what fails, what was tried and
+  what is expected of you, instead of trying again. The check's verdict does not
+  change. Stopping, and any other repeated failure, remain guidance to the agent.
 
 ### Changed
 
