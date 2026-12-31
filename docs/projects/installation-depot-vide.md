@@ -45,6 +45,13 @@ files:
   - docs/architecture.md
   - docs/contracts.md
   - .drwil/ia-first.json
+  - outils/tester-tarball.mjs
+  - packages/drwil/test/identite.gitconfig
+  - packages/drwil/test/kit-commun.mjs
+  - packages/drwil/test/config-write.test.mjs
+  - packages/drwil/test/cycle.test.mjs
+  - packages/drwil/test/existing-code.test.mjs
+  - packages/drwil/test/protection.test.mjs
 -->
 
 (Un fichier du gabarit couvre sa copie installée. `packages/drwil/src/kit-install.ts` a 194 lignes et `.githooks/run-checks.mjs` 197, pour
@@ -155,6 +162,8 @@ un audit lui-même ; ni `init`, ni `drwil guarantees`, ni la recette de cadrage 
 - `.githooks/check-dependencies.test.mjs` (à créer) — ses tests (validé par le demandeur le 2026-12-31)
 - `QUA-377` — ancien critère : les questions du cadrage ne citent pas l'audit des dépendances — raison : la première fiche le prévoit ; aucune
   question retirée (validé par le demandeur le 2026-12-31)
+- `outils/tester-tarball.mjs` — donne une identité git à l'`init` qu'il joue : la CI n'en a pas, et `init` refuse désormais sans elle ;
+  aucune vérification retirée (validé par la preuve et le relecteur le 2026-12-31)
 
 ## 2. Hors périmètre
 
