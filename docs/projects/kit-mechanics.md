@@ -43,6 +43,8 @@ files:
   - .githooks/briefs.mjs
   - .githooks/pr-watch.mjs
   - .githooks/pr-watch-main.mjs
+  - .githooks/pr-watch-held.mjs
+  - .githooks/pr-watch-texts.mjs
   - .githooks/merge-auto.mjs
   - .githooks/merge-auto-forge.mjs
   - .githooks/forge-rest.mjs

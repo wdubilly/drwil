@@ -198,7 +198,8 @@ est tenu, outil par outil, avec sa date d'essai.
 
 - Tableau de bord HTML statique de l'avancement (`/drwil-progress`).
 - Suivi de la CI d'une PR (`.githooks/pr-watch.mjs`) : verte, fusionnée ou
-  rouge avec le contrôle en échec.
+  rouge avec le contrôle en échec ; une fusion programmée que la forge retient,
+  avec sa cause quand elle se lit et le geste suivant.
 
 ## Vérifié en conditions réelles
 

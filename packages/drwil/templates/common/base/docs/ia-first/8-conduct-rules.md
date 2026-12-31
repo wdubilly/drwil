@@ -198,7 +198,12 @@ read at every request. The full text of each rule is here, read by section
   and says « green », « merged » or « red » with the failing check. A red
   CI is fixed at its cause, never bypassed (QUA-019), the contract against
   bypassing a check; without `gh` reachable, the follow-up is « not run », never « green »
-  (QUA-013, a check that did not run is not a passed check).
+  (QUA-013, a check that did not run is not a passed check). A green PR
+  whose scheduled merge the forge holds: it stops waiting and says why
+  (unresolved thread with its file, missing approval, branch behind or in
+  conflict, required check missing, merge no longer scheduled), otherwise
+  « held, cause not read », never a guess, with the next step; it
+  schedules, resolves and merges nothing itself.
 - **Mandatory guarantees**: once the stack is known (`/drwil-adopt`),
   `npx drwil guarantees` wires 100 % test coverage per layer and requires
   an e2e test of the critical paths, a protected forge with a CI and a

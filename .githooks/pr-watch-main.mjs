@@ -129,14 +129,17 @@ export function keepView(glab) {
 }
 
 /**
- * A green PR `s` whose automatic merge the forge shows scheduled (GitLab: in `view`, the MR already read): `git`, its head
- * looked up by `inMain` (`mergedInMain`), and `s` turned merged on the merge commit when found there; else `git` null.
+ * A green PR `s` whose automatic merge the forge shows scheduled (GitLab: in `view`, the MR already read), or that was `scheduled`
+ * at an earlier look: `git`, its head looked up by `inMain` (`mergedInMain`), and `s` turned merged on the merge commit when found
+ * there; else `git` null. `off`: the forge says it is not scheduled, never deduced from a reading that failed.
  */
-export function scheduledMerge(s, { gitlab, view, gh, inMain }) {
+export function scheduledMerge(s, { gitlab, view, gh, inMain, scheduled }) {
   const auto = gitlab ? normalizeMr(view) : gh(["pr", "view", String(s.number), "--json", "autoMergeRequest"]);
-  if (!auto?.autoMergeRequest) return { s, git: null };
+  const on = Boolean(auto?.autoMergeRequest);
+  const off = !on && (gitlab ? view?.merge_when_pipeline_succeeds === false : auto?.autoMergeRequest === null);
+  if (!on && !scheduled) return { s, git: null, off };
   const git = inMain(s.head);
-  return { git, s: git.state === "merged" ? { ...s, state: "merged", ci: s.state, mergeCommit: git.sha } : s };
+  return { git, off, s: git.state === "merged" ? { ...s, state: "merged", ci: s.state, mergeCommit: git.sha } : s };
 }
 
 /** Forge of the `origin` remote, by the rule of `drwil guarantees` (`forgeOf`): "github", "other", or null without a remote. */

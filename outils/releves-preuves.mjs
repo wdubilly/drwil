@@ -18,6 +18,7 @@ const ENTREES = ["release-gesture.mjs", "create-release.mjs"];
 /** Modules atteints par leurs imports, mais dont les appels ne servent pas au geste : chacun avec sa raison. */
 export const HORS_GESTE = {
   "close-branches.mjs": "suppression des branches fusionnées, au lancement d'un chantier",
+  "pr-watch-held.mjs": "ce qui retient une fusion programmée : le geste fusionne lui-même, il n'en programme aucune",
   "recette-note.mjs": "PR de la note de recette, à la promotion d'une candidate",
   "release-attestations-list.mjs": "liste des attestations d'une version, écrite par la CI seule",
   "state-reopen.mjs": "réouverture d'un chantier en CLOSING",

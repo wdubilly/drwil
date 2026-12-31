@@ -22,6 +22,8 @@ function faux(vues) {
     appels.push(args.join(" "));
     // La liste des runs est une autre question que les vues de la PR : sans réponse ici (illisible), elle n'en consomme aucune.
     if (args[0] === "run" && args.includes("--commit")) return null;
+    // De même pour ce qui retient une fusion programmée.
+    if (args[0] === "api") return null;
     return vues.length > 1 ? vues.shift() : vues[0];
   };
   return { gh, appels };
@@ -36,7 +38,7 @@ function routeur({ vues, runs = [[{ databaseId: 9, status: "completed", conclusi
   const suivant = (liste) => (liste.length > 1 ? liste.shift() : liste[0]);
   const gh = (args) => {
     appels.push(args.join(" "));
-    return suivant({ pr: vues, run: runs, issue: issues }[args[0]]);
+    return suivant({ pr: vues, run: runs, issue: issues, api: [null] }[args[0]]);
   };
   return { gh, appels };
 }
@@ -795,7 +797,14 @@ test("QUA-100 forge en retard (état ouvert, commit déjà dans la branche princ
       return { state: "open" };
     },
   });
-  assert.deepEqual([r2.code, r2.message, interroge], [0, "[pr-watch] PR #7 : CI verte (1 contrôle(s)).", false]);
+  assert.deepEqual(
+    [r2.code, r2.message, interroge],
+    [
+      0,
+      "[pr-watch] PR #7 : CI verte (1 contrôle(s)).\n[pr-watch] fusion automatique non programmée : elle ne se fera pas seule. La programmer : node .githooks/merge-auto.mjs 7",
+      false,
+    ],
+  );
   // La forge dit fusionnée avant git : fusionnée par la forge, comme avant.
   const r3 = await watch({
     pr: "7",
@@ -1056,4 +1065,277 @@ test("QUA-100 appel à la forge en échec : la dernière ligne de son erreur est
     "[pr-watch] gh en échec : spawnSync gh ETIMEDOUT",
     "[pr-watch] gh en échec : code 1",
   ]);
+});
+
+// --- La fusion retenue par la forge (QUA-100) ---
+
+const VERTE = run("checks", "COMPLETED", "SUCCESS");
+const regle = (type, parameters) => ({ type, parameters });
+const RELECTURE = (n, fils = true) =>
+  regle("pull_request", { required_approving_review_count: n, required_review_thread_resolution: fils });
+const EXIGE = (...noms) => regle("required_status_checks", { required_status_checks: noms.map((context) => ({ context })) });
+/**
+ * gh simulé d'une PR verte à la fusion programmée (`auto`, réponses successives, la dernière se répète), lue par question : l'état
+ * REST, les règles de la branche cible, GraphQL (refusé par défaut, comme en session cloud), la route des fils, les relectures.
+ */
+function forge({
+  etat = "blocked",
+  regles = [RELECTURE(0)],
+  graphql = null,
+  fils = null,
+  avis = null,
+  auto = [{}],
+  rollup = [VERTE],
+} = {}) {
+  const appels = [];
+  const gh = (args) => {
+    const appel = args.join(" ");
+    appels.push(appel);
+    if (args[0] === "pr") {
+      if (args.at(-1) === "autoMergeRequest") {
+        const lu = auto.length > 1 ? auto.shift() : auto[0];
+        return lu === "muette" ? null : { autoMergeRequest: lu };
+      }
+      if (args.at(-1) === "statusCheckRollup") return rollup && { statusCheckRollup: rollup };
+      return { ...ouverte(VERTE), headRefOid: SHA, headRefName: "workstream/x" };
+    }
+    if (args[1] === "graphql") return graphql;
+    if (appel.includes("/rules/branches/")) return regles;
+    if (appel.endsWith("/ccr/review_threads")) return fils;
+    if (appel.includes("/reviews")) return avis;
+    return etat && { mergeable_state: etat, base: { ref: "release/1.x" } };
+  };
+  return { gh, appels };
+}
+const anglais = () => {
+  const en = tmp();
+  mkdirSync(join(en, ".drwil"));
+  writeFileSync(join(en, ".drwil", "ia-first.json"), JSON.stringify({ lang: "en" }));
+  return texts(en);
+};
+/** Suit la PR simulée, jamais vue fusionnée ; rend le verdict, la durée simulée et les appels. */
+async function suivreRetenue(options, { T = texts(tmp()), ...reste } = {}) {
+  const f = forge(options);
+  const h = horloge();
+  const r = await watch({ pr: "7", gh: f.gh, T, localHead: () => null, inMain: () => ({ state: "open" }), ...h, ...reste });
+  return { ...r, ecoule: h.ecoule(), appels: f.appels };
+}
+const fil = (resolved, path, line) => ({ resolved, outdated: false, path, line, comment_ids: [1] });
+const DEUX_MINUTES = 120_000;
+
+test("QUA-100 fusion retenue : la PR #514 rejouée : CI verte, fusion programmée, un fil non résolu, dit au premier tour avec son fichier", async () => {
+  const fils = [fil(false, "packages/drwil/test/claude-hooks.test.mjs", 2349), fil(true, "a.mjs", 1), fil(false, "b.mjs", null)];
+  const r = await suivreRetenue({ fils });
+  assert.equal(r.code, 1);
+  assert.equal(r.ecoule, 0, "dit au premier tour, sans attendre");
+  const lignes = r.message.split("\n");
+  assert.equal(lignes[0], "[pr-watch] PR #7 : CI verte, mais la fusion ne se fait pas :");
+  assert.match(
+    lignes[1],
+    /^ {2}- fil de discussion non résolu \(packages\/drwil\/test\/claude-hooks\.test\.mjs:2349, b\.mjs\)\. .*résoudre le fil/,
+  );
+  assert.match(lignes[2], /rien n'a été relancé, résolu ni fusionné.*node \.githooks\/pr-watch\.mjs 7$/);
+  assert.equal(lignes.length, 3);
+  assert.ok(r.appels.includes("api repos/{owner}/{repo}/rules/branches/release%2F1.x?per_page=100"));
+  // Il ne fait que lire : aucune écriture ne part vers la forge.
+  for (const a of r.appels) assert.doesNotMatch(a, /--method|-X|merge |resolve$|auto_merge|mutation/);
+  const en = await suivreRetenue({ fils }, { T: anglais(), ci: ["e2e"] });
+  assert.match(en.message, /^\[pr-watch\] PR #7: CI green, but the merge does not happen:\n {2}- unresolved discussion thread \(packages/);
+  assert.match(en.message, /nothing was scheduled, resolved or merged.* Checks left to CI played by this CI: e2e\.$/);
+});
+
+test("QUA-100 fusion retenue : hors session cloud, les fils, la décision et la protection de branche se lisent par GraphQL", async () => {
+  const graphql = (pr) => ({ data: { repository: { pullRequest: pr } } });
+  const nodes = [
+    { isResolved: false, path: "src/a.ts", line: 3 },
+    { isResolved: true, path: "src/b.ts", line: 4 },
+  ];
+  const ancienne = { branchProtectionRule: { requiresConversationResolution: true, requiredStatusCheckContexts: ["checks", "e2e"] } };
+  let r = await suivreRetenue({
+    regles: [],
+    graphql: graphql({ reviewThreads: { nodes }, reviewDecision: "REVIEW_REQUIRED", baseRef: ancienne }),
+  });
+  assert.equal(r.code, 1);
+  assert.match(r.message, /- fil de discussion non résolu \(src\/a\.ts:3\)\.[^\n]*\n {2}- approbation manquante\. /);
+  assert.ok(!r.appels.some((a) => a.includes("ccr/")), "la route de la session cloud n'est pas demandée");
+  assert.ok(r.appels.some((a) => /^api graphql -f query=query.* -F owner=\{owner\} -F repo=\{repo\} -F number=7$/s.test(a)));
+  r = await suivreRetenue({ graphql: graphql({ reviewDecision: "CHANGES_REQUESTED" }) });
+  assert.match(r.message, /- approbation manquante\./);
+  // Approuvée, sans fil, mais un contrôle exigé par l'ancienne protection n'a jamais été inscrit.
+  r = await suivreRetenue({
+    regles: null,
+    graphql: graphql({ reviewDecision: "APPROVED", reviewThreads: { nodes: [] }, baseRef: ancienne }),
+  });
+  assert.match(r.message, /- contrôle exigé absent \(e2e\)\. /);
+  assert.equal(r.ecoule, DEUX_MINUTES);
+});
+
+test("QUA-100 fusion retenue : approbation manquante, branche en retard ou en conflit, contrôle exigé absent, chacun avec son geste", async () => {
+  const un = (state, login = "a") => ({ state, user: { login } });
+  for (const [cas, options, dit, attente] of [
+    ["aucune relecture", { regles: [RELECTURE(1)], avis: [] }, /approbation manquante\. Demander la relecture/, 0],
+    [
+      "un avis commenté",
+      { regles: [RELECTURE(1)], avis: [un("APPROVED"), un("CHANGES_REQUESTED"), un("COMMENTED")] },
+      /approbation manquante/,
+      0,
+    ],
+    ["une sur deux", { regles: [RELECTURE(2)], avis: [un("APPROVED"), un("APPROVED")] }, /approbation manquante/, 0],
+    ["en retard", { etat: "behind" }, /branche en retard.*node \.githooks\/merge-auto\.mjs 7/, 0],
+    ["en conflit", { etat: "dirty" }, /branche en conflit.*Résoudre le conflit/, 0],
+    [
+      "contrôle absent",
+      { regles: [EXIGE("checks", "kit-tests (ubuntu)")] },
+      /contrôle exigé absent \(kit-tests \(ubuntu\)\)/,
+      DEUX_MINUTES,
+    ],
+  ]) {
+    const r = await suivreRetenue(options);
+    assert.equal(r.code, 1, cas);
+    assert.match(r.message, dit, cas);
+    assert.equal(r.message.split("\n").length, 3, `${cas} : une seule cause`);
+    assert.equal(r.ecoule, attente, cas);
+  }
+});
+
+test("QUA-100 fusion retenue : ce qui ne se lit pas n'est pas une cause : « cause non lue » après deux minutes, jamais une supposition", async () => {
+  const { user, ...sansAuteur } = { state: "APPROVED", user: null };
+  for (const [cas, options, etat] of [
+    ["forge muette", { etat: null, regles: null }, ""],
+    ["fil non résolu qu'aucune règle n'exige de résoudre", { regles: [RELECTURE(0, false)], fils: [fil(false, "a.mjs", 1)] }, " (blocked)"],
+    ["règles illisibles", { regles: { message: "Not Found" }, fils: [fil(false, "a.mjs", 1)] }, " (blocked)"],
+    ["fils tous résolus", { fils: [fil(true, "a.mjs", 1)] }, " (blocked)"],
+    ["relectures illisibles", { regles: [RELECTURE(1)] }, " (blocked)"],
+    ["relectures lues en partie", { regles: [RELECTURE(1)], avis: Array(100).fill({ state: "COMMENTED" }) }, " (blocked)"],
+    ["relecture d'un compte supprimé", { regles: [RELECTURE(1)], avis: [sansAuteur, { ...sansAuteur, user }] }, " (blocked)"],
+    ["contrôles illisibles", { regles: [EXIGE("checks", "e2e")], rollup: null }, " (blocked)"],
+    ["règles sans paramètres", { regles: [regle("pull_request"), regle("required_status_checks")] }, " (blocked)"],
+    [
+      "contrôle exigé sauté ou statut : présent",
+      { regles: [EXIGE("x", "ci/ext")], rollup: [run("x", "COMPLETED", "SKIPPED"), { context: "ci/ext" }] },
+      " (blocked)",
+    ],
+    ["la forge dit pouvoir fusionner", { etat: "clean", fils: [fil(false, "a.mjs", 1)] }, " (clean)"],
+  ]) {
+    const r = await suivreRetenue(options);
+    assert.equal(r.code, 1, cas);
+    assert.equal(r.ecoule, DEUX_MINUTES, `${cas} : l'instant normal entre la CI verte et la fusion est laissé`);
+    assert.ok(r.message.includes(`\n  - retenue, cause non lue${etat}. Ouvrir la page`), `${cas} : ${r.message}`);
+    assert.equal(r.message.split("\n").length, 3, cas);
+  }
+  assert.match((await suivreRetenue({ etat: null }, { T: anglais() })).message, /- held, cause not read\. Open the page/);
+  // GraphQL refusé une fois n'est pas redemandé à chaque tour.
+  const { appels } = await suivreRetenue({});
+  assert.equal(appels.filter((a) => a.startsWith("api graphql")).length, 1);
+  assert.ok(appels.filter((a) => a.endsWith("ccr/review_threads")).length > 1);
+});
+
+test("QUA-100 fusion retenue : la fusion faite entre-temps est vue ; une CI repartie remet le délai à zéro ; une file de fusion s'attend", async () => {
+  const reponses = [{ state: "open" }, { state: "open" }, { state: "merged", sha: FUSION }];
+  const f = forge();
+  const gh = (args) => (["run", "issue"].includes(args[0]) ? routeur({}).gh(args) : f.gh(args));
+  const r = await suivreRetenue({}, { gh, root: tmp(), inMain: () => reponses.shift() });
+  assert.equal(r.code, 0);
+  assert.match(r.message, /^\[pr-watch\] PR #7 fusionnée\./);
+  assert.equal(r.ecoule, 30_000);
+  // Verte, puis de nouveau en cours au bout d'une minute : les deux minutes repartent de la nouvelle verte.
+  const h = horloge();
+  const g = forge();
+  const relancee = (args) => {
+    const vue = g.gh(args);
+    return vue?.statusCheckRollup && h.now() === 60_000 ? { ...vue, statusCheckRollup: [run("checks", "IN_PROGRESS")] } : vue;
+  };
+  const apres = await watch({ pr: "7", gh: relancee, T: texts(tmp()), localHead: () => null, inMain: () => ({ state: "open" }), ...h });
+  assert.match(apres.message, /cause non lue/);
+  assert.equal(h.ecoule(), 75_000 + DEUX_MINUTES);
+  const file = await suivreRetenue({ regles: [regle("merge_queue", {})], fils: [fil(false, "a.mjs", 1)] }, { timeout: 5 });
+  assert.equal(file.code, 2);
+  assert.match(file.message, /délai de 5 min dépassé.*fusion programmée pas encore vue/);
+});
+
+test("QUA-100 fusion automatique non programmée : « verte » le dit avec la commande ; désactivée pendant l'attente : dit, et le suivi s'arrête", async () => {
+  let r = await suivreRetenue({ auto: [null] });
+  assert.equal(r.code, 0);
+  assert.equal(
+    r.message,
+    "[pr-watch] PR #7 : CI verte (1 contrôle(s)).\n[pr-watch] fusion automatique non programmée : elle ne se fera pas seule. La programmer : node .githooks/merge-auto.mjs 7",
+  );
+  r = await suivreRetenue({ auto: [null] }, { T: anglais() });
+  assert.match(r.message, /\n\[pr-watch\] automatic merge not scheduled: .*Schedule it: node \.githooks\/merge-auto\.mjs 7$/);
+  r = await suivreRetenue({ auto: ["muette"] });
+  assert.deepEqual([r.code, r.message], [0, "[pr-watch] PR #7 : CI verte (1 contrôle(s))."], "programmation non lue : rien n'est affirmé");
+  // Vue programmée, puis plus : dit au deuxième regard qui le confirme, avec ce qui la retient aussi.
+  r = await suivreRetenue({ auto: [{}, null] });
+  assert.equal(r.code, 1);
+  assert.equal(r.ecoule, 30_000);
+  assert.match(
+    r.message,
+    /\n {2}- la fusion automatique n'est plus programmée : désactivée pendant l'attente\. La relancer : node \.githooks\/merge-auto\.mjs 7\n/,
+  );
+  assert.doesNotMatch(r.message, /non lue/);
+  r = await suivreRetenue({ auto: [{}, null] }, { T: anglais(), timeout: 0.25 });
+  assert.match(
+    r.message,
+    /- the automatic merge is no longer scheduled: disabled during the wait\. Schedule it again: /,
+    "au délai, un seul regard",
+  );
+  // Une lecture manquée, ou un regard isolé, ne disent pas une fusion désactivée.
+  r = await suivreRetenue({ auto: [{}, null, {}, "muette", {}] });
+  assert.match(r.message, /cause non lue/);
+  assert.equal(r.ecoule, DEUX_MINUTES);
+});
+
+test("QUA-100 GitLab, fusion retenue : la cause que nomme la MR, le fichier du fil, sinon « cause non lue » ; non programmée, puis désactivée", async () => {
+  const jobs = [job("checks", "success")];
+  const lire = async (extra, { discussions = null, T = texts(tmp()), vues } = {}) => {
+    const appels = [];
+    const vue = (e) => mr("success", { merge_when_pipeline_succeeds: true, ...e });
+    const suite = (vues ?? [extra]).map(vue);
+    const glab = (args) => {
+      appels.push(args.join(" "));
+      if (args[0] === "mr") return suite.length > 1 ? suite.shift() : suite[0];
+      return args[1].includes("/discussions") ? discussions : jobs;
+    };
+    const h = horloge();
+    const r = await watch({ forge: "gitlab", pr: "7", glab, T, localHead: () => null, inMain: () => ({ state: "open" }), ...h });
+    return { ...r, ecoule: h.ecoule(), appels };
+  };
+  const note = (resolved, position) => ({ resolvable: true, resolved, position });
+  const discussions = [
+    { notes: [note(false, { new_path: "src/a.ts", new_line: 8 }), note(false, { new_path: "src/a.ts", new_line: 8 })] },
+    { notes: [note(true, { new_path: "src/b.ts", new_line: 1 }), { resolvable: false }, note(false, null)] },
+    {},
+  ];
+  let r = await lire({ detailed_merge_status: "discussions_not_resolved" }, { discussions });
+  assert.equal(r.code, 1);
+  assert.equal(r.ecoule, 0);
+  assert.match(
+    r.message,
+    /^\[pr-watch\] MR !7 : CI verte, mais la fusion ne se fait pas :\n {2}- fil de discussion non résolu \(src\/a\.ts:8\)\. /,
+  );
+  assert.ok(r.appels.includes("api projects/:id/merge_requests/7/discussions?per_page=100"));
+  for (const [statut, dit, attente] of [
+    ["discussions_not_resolved", /- fil de discussion non résolu\. /, 0],
+    ["not_approved", /- approbation manquante/, 0],
+    ["requested_changes", /- approbation manquante/, 0],
+    ["need_rebase", /- branche en retard/, 0],
+    ["conflict", /- branche en conflit/, 0],
+    ["ci_must_pass", /- contrôle exigé absent \(ci_must_pass\)/, DEUX_MINUTES],
+    ["status_checks_must_pass", /- contrôle exigé absent \(status_checks_must_pass\)/, DEUX_MINUTES],
+    ["mergeable", /- retenue, cause non lue \(mergeable\)/, DEUX_MINUTES],
+    [undefined, /- retenue, cause non lue\. /, DEUX_MINUTES],
+  ]) {
+    r = await lire({ detailed_merge_status: statut });
+    assert.equal(r.code, 1, statut);
+    assert.match(r.message, dit);
+    assert.equal(r.ecoule, attente, statut);
+  }
+  r = await lire({ detailed_merge_status: "not_approved" }, { T: anglais() });
+  assert.match(r.message, /^\[pr-watch\] MR !7: CI green, but the merge does not happen:\n {2}- missing approval\. /);
+  r = await lire({ merge_when_pipeline_succeeds: false });
+  assert.equal(r.code, 0);
+  assert.match(r.message, /\n\[pr-watch\] fusion automatique non programmée : .*merge-auto\.mjs 7$/);
+  r = await lire(null, { vues: [{}, { merge_when_pipeline_succeeds: false }] });
+  assert.equal(r.code, 1);
+  assert.match(r.message, /- la fusion automatique n'est plus programmée/);
 });
