@@ -379,6 +379,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
   `init` — `docs/intentions/adoption-et-init.md`.
 - [ ] [décision] Suites de l'essai de la séance de cadrage : niveau HIGH de toute fiche d'un projet neuf, passages propres
   à un outil dans la recette d'adoption, aperçu d'`init` — `docs/intentions/suites-de-la-seance-de-cadrage.md`.
+- [ ] [décision] `drwil doctor` annonce toute attestation que `--fix` ferait tomber, pas seulement par groupement —
+  `docs/intentions/doctor-annonce-toutes-les-attestations.md`.
 - [ ] [décision] (0.13.0) Une documentation qui reste juste : renvois, citations,
   index, doc visiteur — `docs/intentions/coherence-de-la-doc.md`.
 - [ ] [décision] (0.12.0) Un écart déclaré entre le gabarit et sa copie ne couvre que

@@ -118,23 +118,26 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : lot 1 fait. `doctor` ne propose que la ligne que `--fix` écrirait (`groupedLine`,
-  `packages/drwil/src/doctor-fix.ts`, seule règle pour les deux) ; sinon le contrôle est nommé, à regrouper à la main en
-  gardant le reste. Tests vus en échec puis verts ; `doctor` sans `--fix` rejoué sur une copie d'un projet adoptant : ses
-  12 contrôles en sous-dossier et une commande enchaînée ajoutée, sans ligne ; une forme sûre ajoutée, avec sa ligne ;
-  configuration inchangée.
+- **Dernier état** (2026-12-31) : lots 1 et 2 faits.
+  - Lot 1 : `doctor` ne propose que la ligne que `--fix` écrirait (`groupedLine`), sinon le contrôle est à regrouper à la
+    main en gardant le reste.
+  - Lot 2 : `packages/drwil/src/doctor-attestations.ts` nomme les attestations valides que grouper ferait tomber, puis
+    celles que `--fix` a fait tomber, jugées par `covers` ; `packages/drwil/src/doctor-test-names.ts` refuse la ligne quand
+    l'ID est écrit ailleurs qu'en tête d'un nom de test. Tests vus en échec puis verts.
+- **Essai** (projet neuf jetable, vrai Vitest) : attestations valides `APP-001` et `APP-009` (contrat d'un autre ID)
+  annoncées sans `--fix`, configuration inchangée ; `APP-002` déjà obsolète et `APP-003` absente non nommées ; `--fix`
+  groupe trois contrôles et nomme `APP-001` et `APP-009`, que `verify` rend `MANUAL` ; `APP-004` (« cas de APP-004 ») et
+  `APP-005` (commande enchaînée) laissés à la main, toujours attestés ; un second `--fix` n'écrit rien et ne nomme
+  aucune attestation tombée ; 5 attestations avant et après.
+- **Relecture du diff** : première passe, corrigés : `MAJOR` un texte du module livré (« test(s) ») faisait refuser toute
+  ligne sur un projet neuf ; `MAJOR` un dossier illisible aurait fait échouer `doctor` ; `MINOR` les fichiers de tests lus
+  deux fois ; `MINOR` un contrat sans contrôle ni champ Manuel, attestable, était oublié ; `MINOR` « rien n'est écrit
+  sans `--fix` » affiché aussi avec `--fix`. Seconde passe : rien de neuf.
+- **Limites restantes** :
+  - Lié, dit dans `QUA-318` : un nom de test composé sans que l'ID soit écrit dans un fichier de tests (importé, ou
+    assemblé) n'est pas vu ; fait : le texte lu ne porte pas l'ID, seul un lancement le montrerait.
+  - Périphérique, `docs/intentions/doctor-annonce-toutes-les-attestations.md` : sans `--fix`, seul le groupement est
+    annoncé ; une attestation que feraient tomber les `paths` ou le découpage de l'e2e n'est nommée qu'après `--fix` ;
+    fait : la section 2 met les autres points de `doctor` hors périmètre.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [IA] lot 2, dans un sous-agent neuf. À savoir :
-  - Le texte de `QUA-318` est à réécrire : il dit encore « donne sa forme groupée » et « reste signalée avec sa ligne »,
-    et sa source de vérité cite `groupedForm`, retirée (`groupedLine`, `safeGrouped` et `testScriptOf` la remplacent). Y
-    porter aussi les refus ajoutés, `--fix` compris : `pretest` ou `posttest`, saut de ligne ; et le module groupé absent.
-  - `QUA-318` et la recette d'adoption disent encore `"paths": ["**"]` pour un contrôle confié à la CI ; le code pose
-    les chemins calculés depuis QUA-303 (écart antérieur au chantier).
-  - Avertir avant réécriture : `groupedLine` donne la commande future ; comparer `covers` (`packages/drwil/src/fingerprint.ts`)
-    avant et après, sur les contrats qui citent le contrôle, jamais sur l'ID du filtre. Un contrôle à regrouper à la main
-    n'a pas de commande future : son attestation tombera aussi, à dire sans la calculer.
-  - `packages/drwil/src/doctor-fix.ts` a 143 lignes, `packages/drwil/src/doctor-checks.ts` 119 : les attestations vont dans
-    leur propre module, déjà au cadrage. La ligne du changelog reste à écrire.
-  - Limite connue : `-t "<ID>"` joue tout test dont le nom contient l'ID, la forme groupée ne juge que ceux dont le nom
-    commence par lui (QUA-316). Une ligne sûre peut donc laisser un test nommé autrement hors du verdict ; `--fix` le
-    faisait déjà.
+- **Prochaine étape** : la session principale lance le relecteur sur ce diff exact, puis `lot next`, VERIFY et clôture.
