@@ -5907,6 +5907,46 @@
       "degradable": false
     },
     {
+      "id": "tests-qua-339",
+      "name": "tests de QUA-339, relevé des noms, conditions et déclencheurs des jobs de CI",
+      "run": "node .githooks/contract-tests.mjs QUA-339 outils/releves-preuves.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/releves-preuves.mjs",
+        "outils/releves-preuves.test.mjs",
+        "outils/releve-controles-ci.json",
+        ".github/workflows/ia-first.yml",
+        "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml",
+        ".githooks/*.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-348",
+      "name": "tests de QUA-348, relevé des appels aux forges du geste de release",
+      "run": "node .githooks/contract-tests.mjs QUA-348 outils/releves-preuves.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/releves-preuves.mjs",
+        "outils/releves-preuves.test.mjs",
+        "outils/releve-appels-forges.json",
+        ".githooks/*.mjs",
+        ".github/workflows/ia-first.yml",
+        "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
       "id": "tests-qua-374",
       "name": "tests de QUA-374, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
       "run": "node .githooks/contract-tests.mjs QUA-374 outils/tri-preuves-humaines.test.mjs",

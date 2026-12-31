@@ -1,0 +1,91 @@
+{
+  ".github/workflows/ia-first.yml": {
+    "on": [
+      "push",
+      "pull_request",
+      "workflow_dispatch"
+    ],
+    "jobs": {
+      "plan": {
+        "name": null,
+        "if": "needs.matrice-os.outputs.saute != 'true'",
+        "needs": "matrice-os",
+        "matrix": null
+      },
+      "shards": {
+        "name": "shard ${{ matrix.index }}/${{ matrix.total }}",
+        "if": "needs.plan.outputs.count != '0'",
+        "needs": "plan",
+        "matrix": "${{ fromJSON(needs.plan.outputs.matrix) }}"
+      },
+      "checks": {
+        "name": "${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))) && 'checks' || 'checks (push)' }}",
+        "if": "always() && needs.matrice-os.outputs.saute != 'true'",
+        "needs": [
+          "matrice-os",
+          "plan",
+          "shards"
+        ],
+        "matrix": null
+      },
+      "matrice-os": {
+        "name": null,
+        "if": null,
+        "needs": null,
+        "matrix": null
+      },
+      "kit-tests": {
+        "name": "kit-tests (${{ matrix.os }})${{ github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref != format('refs/heads/{0}', github.event.repository.default_branch)) && ' (push)' || '' }}",
+        "if": null,
+        "needs": "matrice-os",
+        "matrix": {
+          "include": "${{ fromJSON(needs.matrice-os.outputs.matrice) }}"
+        }
+      },
+      "alert-if-ci-broken": {
+        "name": null,
+        "if": "always() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && (needs.checks.result == 'failure' || needs.kit-tests.result == 'failure')",
+        "needs": [
+          "checks",
+          "kit-tests"
+        ],
+        "matrix": null
+      }
+    }
+  },
+  "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml": {
+    "on": [
+      "push",
+      "pull_request"
+    ],
+    "jobs": {
+      "plan": {
+        "name": null,
+        "if": null,
+        "needs": null,
+        "matrix": null
+      },
+      "shards": {
+        "name": "shard ${{ matrix.index }}/${{ matrix.total }}",
+        "if": "needs.plan.outputs.skip != 'true' && needs.plan.outputs.count != '0'",
+        "needs": "plan",
+        "matrix": "${{ fromJSON(needs.plan.outputs.matrix) }}"
+      },
+      "checks": {
+        "name": "${{ (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch))) && 'checks' || 'checks (push)' }}",
+        "if": "always()",
+        "needs": [
+          "plan",
+          "shards"
+        ],
+        "matrix": null
+      },
+      "alert-if-ci-broken": {
+        "name": null,
+        "if": "always() && github.event_name == 'push' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && needs.checks.result == 'failure'",
+        "needs": "checks",
+        "matrix": null
+      }
+    }
+  }
+}

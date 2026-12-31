@@ -1,0 +1,94 @@
+{
+  "acceptance-sheet-ci.mjs": [
+    "--workflow … --status success",
+    "api repos/{owner}/{repo}/actions/runs/…/jobs",
+    "run list --commit … --json databaseId --limit 50 …"
+  ],
+  "close-checks.mjs": [
+    "api projects/:id/pipelines/…/jobs?per_page=100",
+    "mr view (…|) --output json"
+  ],
+  "create-release-version.mjs": [
+    "push origin …",
+    "release create … … --name … --notes-file … --no-update",
+    "release create … … --title … --notes-file …"
+  ],
+  "create-release.mjs": [
+    "release create … … … --prerelease --title … --notes-file …"
+  ],
+  "forge-rest.mjs": [
+    "--json",
+    "--json --state --limit --head",
+    "--json --state --search",
+    "--method … …/pulls/…/… …",
+    "DELETE ccr/auto_merge",
+    "PUT ccr/auto_merge -f merge_method=merge",
+    "PUT update-branch",
+    "all",
+    "api …",
+    "closed",
+    "…/actions/runs?head_sha=…",
+    "…/commits/…/check-runs",
+    "…/commits/…/status",
+    "…/issues?state=open",
+    "…/pulls/…",
+    "…/pulls?state=closed",
+    "…/pulls?state=…&head={owner}:…",
+    "……per_page=100&page=…"
+  ],
+  "merge-auto-forge.mjs": [
+    "mr merge … --auto-merge --yes",
+    "mr rebase …",
+    "mr view (…|) --output json",
+    "pr merge … --auto --merge",
+    "pr update-branch …",
+    "pr view (…|) --json number,state,mergeStateStatus,autoMergeRequest,headRefName",
+    "pr view (…|) --json number,state,statusCheckRollup,mergeCommit,headRefOid,headRefName"
+  ],
+  "pr-checks-early.mjs": [
+    "run list --commit … --json databaseId,event,status --limit 100"
+  ],
+  "pr-watch-main.mjs": [
+    "fetch --quiet origin …",
+    "issue list --state open --search … in:title --json number,title",
+    "pr view … --json autoMergeRequest",
+    "run list --commit … --workflow … --event push --json databaseId,status,conclusion,url"
+  ],
+  "release-gesture-agreement.mjs": [
+    "ls-remote --tags origin refs/tags/…"
+  ],
+  "release-gesture-files.mjs": [
+    "ls-remote --heads origin"
+  ],
+  "release-gesture-forge.mjs": [
+    "issue list --state open --search … in:title --json number,title",
+    "ls-remote origin refs/heads/…",
+    "pr close …",
+    "pr create --base … --head … --title … --body …",
+    "pr merge … --merge --match-head-commit …",
+    "pr view … --json state,mergeCommit",
+    "release view … --json tagName,isDraft,assets,url",
+    "run list --commit … --json databaseId,status,conclusion,event,workflowName --limit 100",
+    "workflow run … --ref …"
+  ],
+  "release-gesture-gitlab.mjs": [
+    "/issues?state=opened&in=title&search=…&per_page=100",
+    "/pipelines?sha=…&per_page=100",
+    "/releases/…",
+    "api --method PUT projects/:id/merge_requests/…/merge -f sha=…",
+    "api projects/:id…",
+    "mr close …",
+    "mr create --source-branch … --target-branch … --title … --description … --yes",
+    "mr view … --output json"
+  ],
+  "release-gesture-plan.mjs": [
+    "fetch -q --tags origin …",
+    "pr list --limit 1 --json number",
+    "repos/{owner}/{repo}"
+  ],
+  "release-gesture.mjs": [
+    "fetch -q origin …",
+    "ls-remote --tags origin refs/tags/…",
+    "push -q origin …"
+  ]
+}

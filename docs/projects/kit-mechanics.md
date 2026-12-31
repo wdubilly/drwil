@@ -244,7 +244,7 @@ QUA-215 et QUA-216 ; ne pas les recopier ici). Claude Code (`.claude/settings.js
 (`packages/drwil/templates/common/tools/copilot/.github/hooks/drwil.json`, champs `bash` et `powershell`) portent le test dans la commande. Gemini n'a qu'un champ
 `command` lu par deux langages : hors Windows, `init` écrit des commandes qui passent par le lanceur
 `.gemini/hooks/drwil-node.sh` (copie du gabarit, choix de la forme dans `packages/drwil/src/render-gemini.ts`) ; sous
-Windows la commande reste `node` seul. Côté visiteur : `INSTALL.md` (QUA-218).
+Windows la commande reste `node` seul. Côté visiteur : `INSTALL.md` (QUA-041).
 
 ## 4. Cache de verdicts de la CI GitHub
 

@@ -152,7 +152,37 @@ réel : utiles avant de publier, pas avant chaque fusion.
 - `.githooks/promote-release.mjs` — une candidate n'est plus promue tant qu'une attestation est due, mode `team` excepté comme pour la
   release (validé par le demandeur le 2026-12-31)
 - `.githooks/promote-release.test.mjs` — cas ajoutés sur ce refus ; aucun retiré (validé par le demandeur le 2026-12-31)
-- `QUA-019` — ancien critère : « Preuve : humaine » — raison : un test s'y ajoute, la part humaine et les fichiers couverts restent
+- `QUA-019` — ancien critère : « Preuve : humaine » — raison : un test le remplace, la part humaine et les fichiers couverts sont retirés
+  (validé par le demandeur le 2026-12-31)
+- `SEC-001` — ancien critère : les droits d'accès sont décidés par le backend, attesté à la main — raison : retiré, sans objet : drwil n'a pas de backend
+  (validé par le demandeur le 2026-12-31)
+- `QUA-122` — ancien critère : la mesure du job `checks` est relue et attestée — raison : retiré, mesure historique d'un chantier clos
+  (validé par le demandeur le 2026-12-31)
+- `QUA-151` — ancien critère : cinq passes sous charge, attestées — raison : retiré, essai ponctuel ; la cause est tenue par `QUA-150`
+  (validé par le demandeur le 2026-12-31)
+- `QUA-186` — ancien critère : les attestations tombées sont redonnées en une séance — raison : retiré, séance passée ; règle tenue par `QUA-370` et `QUA-371`
+  (validé par le demandeur le 2026-12-31)
+- `QUA-218` — ancien critère : la section d'`INSTALL.md` sur `node` et fnm est relue et attestée — raison : retiré, doublon de `QUA-041`, qui couvre désormais `INSTALL.md`
+  (validé par le demandeur le 2026-12-31)
+- `QUA-332` — ancien critère : une mise à jour réelle, puis un commit qui reprend les verdicts, attestés — raison : retiré, son dernier point passe à `QUA-326`
+  (validé par le demandeur le 2026-12-31)
+- `QUA-015` — ancien critère : justesse du contenu des fiches, attestée — raison : part humaine retirée : le demandeur la juge au lancement
+  (validé par le demandeur le 2026-12-31)
+- `QUA-048` — ancien critère : un essai réel d'une clôture, attesté — raison : part humaine retirée : chaque clôture est cet essai
+  (validé par le demandeur le 2026-12-31)
+- `QUA-060` — ancien critère : le banc lancé sur le poste, attesté — raison : part humaine retirée, doublon de `QUA-063`
+  (validé par le demandeur le 2026-12-31)
+- `QUA-067` — ancien critère : la ligne Gemini de la matrice, attestée — raison : part humaine retirée, doublon de `QUA-063`
+  (validé par le demandeur le 2026-12-31)
+- `QUA-041` — ancien critère : seuls les deux README étaient couverts — raison : `INSTALL.md` l'est aussi, et le jugement demandé le nomme
+  (validé par le demandeur le 2026-12-31)
+- `QUA-236` — ancien critère : les phrases du sondage n'étaient pas couvertes — raison : `packages/drwil/src/attest-texts.ts` l'est
+  (validé par le demandeur le 2026-12-31)
+- `QUA-326` — ancien critère : l'essai s'arrêtait à la mise à jour — raison : il reprend le dernier point de `QUA-332`
+  (validé par le demandeur le 2026-12-31)
+- `QUA-339` — ancien critère : l'attestation couvre les deux workflows entiers — raison : elle couvre le relevé des noms, conditions et déclencheurs
+  (validé par le demandeur le 2026-12-31)
+- `QUA-348` — ancien critère : l'attestation couvre six scripts entiers — raison : elle couvre le relevé des appels aux forges
   (validé par le demandeur le 2026-12-31)
 - `QUA-371` — créé par ce chantier puis resserré : une fois tout attesté, un verdict `MANUAL` ne laisse plus passer la release (correction
   validée par le demandeur le 2026-12-31)

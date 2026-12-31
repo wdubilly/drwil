@@ -23,12 +23,11 @@ régression sauf si la fiche active déclare le changement (section
 « Contrats modifiés »).
 
 ## SEC-001 — Portée des droits
+**Retiré** : 2026-12-31 — sans objet : drwil n'a pas de backend et l'attestation ne couvrait aucun fichier ; l'accès à `drwil serve` a ses contrats (QUA-271, QUA-280, QUA-281) ; décidé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »). Règle conservée pour l'historique, sans preuve.
 **Règle** : Les droits d'accès sont décidés par le backend.
 **Périmètre** : Toutes les routes exposées.
 **Source de vérité** : Code backend (couche autorisations).
 **Preuve** : Tests d'autorisation.
-**Manuel** : tests d'autorisation propres au projet (drwil n'a pas de backend).
-**Couvre** : `aucun` — contrat de conduite (drwil n'a pas de backend) : aucun fichier précis ne le juge, et le manifeste du paquet ferait tomber l'attestation à chaque release
 **Raison** : Principe de défense en profondeur.
 
 ## QUA-013 — Contrôle non exécuté n'est pas passé
@@ -68,12 +67,11 @@ régression sauf si la fiche active déclare le changement (section
 **Règle** : Chaque case ouverte de l'index des chantiers porte un marqueur `[IA]`, `[humain]` ou `[décision]` ; chaque fiche de `docs/projects/` et de `docs/intentions/` (hors index et README) a une ligne « Statut » en tête, datée (AAAA-MM-JJ) ; chaque fiche d'intention a les sections « Besoin », « Existant » et « Questions à trancher » ; chaque fiche de projet a une section « Reprise ». Extension (2026-10-04) : la case d'une ligne d'index qui cite une fiche dont le « Statut » contient `fait`/`terminé`/`clos` doit être cochée, et réciproquement une case cochée doit citer une fiche qui se dit terminée — avertissement non bloquant au commit, bloquant à la clôture (QUA-074) ; la prose de « Statut » n'est pas un champ structuré, angles morts assumés.
 **Périmètre** : `docs/projects/`, `docs/intentions/`.
 **Source de vérité** : `docs/ia-first/7-project-lifecycle.md`.
-**Preuve** : `.githooks/check-docs.mjs` (hook + CI) ; justesse du contenu : humaine.
+**Preuve** : `.githooks/check-docs.mjs` (hook + CI) et tests. La justesse du contenu n'est pas prouvée ici : le demandeur la juge au lancement.
 **Contrôle** : `docs-references`, `tests-qua-015`
-**Manuel** : justesse du contenu des fiches.
-**Couvre** : `.githooks/briefs.mjs`
 **Tests** : `packages/drwil/test/kit-consignes.test.mjs`, `packages/drwil/test/kit-fiches.test.mjs`
 **Raison** : Un agent reprend un chantier à froid sans refaire le travail ni trancher à la place du demandeur.
+**Modifié** : 2026-12-31 — part humaine retirée, les contrôles restent ; ancien critère : « justesse du contenu des fiches » ; raison : la forme est testée, et le demandeur juge le contenu d'une fiche quand il lance son chantier ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-016 — Rappel de cadrage
 **Règle** : Tout fichier de code indexé est couvert par le bloc `scope` d'une fiche de `docs/projects/`, ou en dérive dans l'un des quatre cas fermés de QUA-311 (jamais un fichier de règles, QUA-312) ; un fichier jamais cité ni dérivé est signalé ; un bloc mal formé (sans `files:`, motif trop large) est refusé. Sévérité réglable par projet (`.drwil/ia-first.json` -> `cadrage` : `blocking` par défaut et sur ce dépôt, `warning`, ou `off`). Hors réglage `blocking`, ce contrat n'est pas prouvé : lui ajouter un champ Manuel.
@@ -108,12 +106,11 @@ régression sauf si la fiche active déclare le changement (section
 **Règle** : Un contrôle bloquant (test, hook, CI) n'est jamais désactivé, sauté (`--no-verify`, skip, flag d'exception) ni contourné pour faire avancer une tâche. S'il semble mal calibré pour un cas légitime, le signaler et proposer une correction du contrôle lui-même (ou ouvrir une fiche de décision), jamais le désactiver en silence.
 **Périmètre** : Tout contrôle de `.githooks/`, toute CI, tout test.
 **Source de vérité** : Ce contrat (rappelé dans `AGENTS.md`).
-**Preuve** : Mixte. Tests : les vrais hooks de commit et de push jouent les contrôles sous chaque forme et arrêtent sur un échec, et sont exécutables ; en CI, les contrôles, leur rejeu avec les règles de la branche principale et les tests ne peuvent échouer en silence ; l'agent ne peut sauter les hooks par une option de git. Un contrôle retiré ou affaibli est nommé et refusé par QUA-364 et QUA-368. Humaine pour le reste : un contournement sous une autre forme laisse rarement une trace automatisable.
+**Preuve** : Tests : les vrais hooks de commit et de push jouent les contrôles sous chaque forme et arrêtent sur un échec, et sont exécutables ; en CI, les contrôles, leur rejeu avec les règles de la branche principale et les tests ne peuvent échouer en silence ; l'agent ne peut sauter les hooks par une option de git. Un contrôle retiré ou affaibli est nommé et refusé par QUA-364 et QUA-368. Non prouvé : signaler un contrôle mal calibré, et un contournement sous une forme que ces tests ne voient pas.
 **Contrôle** : `tests-qua-019`
-**Manuel** : un contournement laisse rarement une trace automatisable.
-**Couvre** : `.githooks/pre-commit`, `.githooks/pre-push`, `.github/workflows/ia-first.yml`
 **Tests** : `outils/pas-de-contournement.test.mjs`
 **Raison** : Contourner un contrôle masque silencieusement une régression ou un vrai problème ; c'est l'opposé de QUA-013 (un contrôle qui ne tourne pas ne prouve rien).
+**Modifié** : 2026-12-31 — part humaine retirée, les contrôles restent ; ancien critère : « un contournement laisse rarement une trace automatisable » ; raison : les contournements connus sont testés, et tout contrôle retiré ou affaibli est nommé et refusé (QUA-364, QUA-368) ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-021 — Fiche prête avec critères d'acceptation
 **Règle** : Toute fiche de chantier a au moins un critère d'acceptation, quelle que soit sa maturité : sans critère, son lancement (`state.mjs start`, `/drwil-start`) et sa clôture sont refusés si le projet impose les exigences récentes (`newRequirements` : `blocking`, cas de ce dépôt), avertis sinon ; l'entretien courant (`docs/projects/routine-maintenance.md`) en est exempt. Une fiche déclarée « prête » sans critère reste refusée par `check-docs`.
@@ -333,10 +330,11 @@ régression sauf si la fiche active déclare le changement (section
 **Source de vérité** : le code du livrable ; `docs/projects/journal.md` pour le changelog.
 **Preuve** : contrôle `docs-references` (chemins et contrats cités) ; justesse du contenu : humaine.
 **Contrôle** : `docs-references`
-**Manuel** : justesse du contenu, relu par le demandeur.
-**Couvre** : `README.md`, `packages/drwil/README.md`
+**Manuel** : justesse du contenu, relu par le demandeur, `INSTALL.md` compris (prérequis `node` dans le PATH de l'assistant, piège fnm).
+**Couvre** : `README.md`, `packages/drwil/README.md`, `INSTALL.md`
 **Origine** : une documentation à jour pour la 0.6.0, et qui le reste — « Rattrapage : le changelog couvre tout depuis la 0.5.1 ; les README, INSTALL.md, la recette d'adoption et la carte décrivent le livrable tel qu'il est »
 **Raison** : Un README faux ne se voit pas par un contrôle : il trompe le premier utilisateur avant même son premier chantier.
+**Modifié** : 2026-12-31 — `INSTALL.md` entre aux fichiers couverts et au jugement demandé (QUA-218, retiré) ; ancien critère : seuls les deux README étaient couverts, et une attestation de version 2, du 2026-10-16, tenait encore sans regarder aucun fichier ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-042 — Consommation de tokens mesurée par chantier
 **Règle** : Livré à tout projet. `node .githooks/consumption.mjs` donne, par chantier (branches `workstream/<fiche>` et de cadrage regroupées), les tokens en quatre catégories, le cache lu moyen par requête (le coût du contexte relu, affiché au relevé et à la consignation, jamais enregistré), un total pondéré indicatif, le temps actif et les modèles, lus dans les journaux de session de Claude Code et dans ceux de Copilot CLI (`~/.copilot/session-state/<session>/events.jsonl`, ou sous `$COPILOT_HOME` ; seuls les appels faits dans le projet comptent) — seuls les champs de consommation, jamais un contenu de message. À la clôture, `--record <fiche>` ajoute une ligne à `.drwil/usage.jsonl`, jamais deux pour le même chantier, dont `source` nomme l'outil (`claude-code-logs`, `copilot-cli-logs`) ; un chantier mené avec les deux outils a une seule ligne, leurs consommations additionnées, `source` nommant les deux et `tools` donnant la part de chacun ; un appel n'est jamais compté deux fois (clé propre à chaque outil). Le rappel CLOSING et la recette de clôture le demandent. Jamais bloquant : sans journal lisible (autre outil IA), il le dit, sort en succès, et la recette garde l'estimation à la main.
@@ -405,11 +403,10 @@ régression sauf si la fiche active déclare le changement (section
 **Source de vérité** : `.githooks/close.mjs`, `.githooks/close-done.mjs`, `.githooks/close-branches.mjs`.
 **Preuve** : tests des hooks sur de vrais dépôts git temporaires (fusions, branches, journaux de session).
 **Contrôle** : `tests-qua-048`
-**Manuel** : un essai réel d'une clôture depuis BUILD, en suivant seulement les messages, aboutit sans lire le code, sous Copilot CLI ou en terminal ; l'essai sous Claude Code est reporté (attestation humaine : `drwil attest QUA-048`).
-**Couvre** : `.githooks/close.mjs`, `.githooks/close-done.mjs`, `.githooks/close-branches.mjs`
 **Tests** : `.githooks/close.test.mjs`, `.githooks/close-branches.test.mjs`
 **Origine** : clôture allégée (0.6.5) — « Une commande de clôture fait la mécanique d'un geste — fiche supprimée, ligne d'index retirée, consommation consignée — et signale avant le commit ce qui ferait échouer la clôture ; les branches locales déjà fusionnées sont supprimées au lancement du chantier suivant »
 **Raison** : Relevé dans la session de la 0.6.4 : la clôture coûtait des gestes et des reprises sans gain de qualité — un commit à part pour citer l'ID d'un contrat créé, des références à une fiche supprimée restées fausses, un commit de clôture refusé pour un nom de fichier sans chemin, 53 branches fusionnées jamais supprimées.
+**Modifié** : 2026-12-31 — part humaine retirée, les contrôles restent ; ancien critère : « un essai réel d'une clôture depuis BUILD, en suivant seulement les messages, aboutit sans lire le code, sous Copilot CLI ou en terminal » ; raison : chaque clôture de ce dépôt est cet essai, et les tests jouent la clôture sur de vrais dépôts temporaires ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-049 — Le code cite le contrat qu'il sert, jamais une fiche de chantier
 **Règle** : Livré à tout projet. Un commentaire de fichier de code ne cite pas une fiche de chantier (`docs/projects/<fiche>.md`, hors index, journal, modèles et fiches permanentes) : la fiche est supprimée à la clôture, la citation deviendrait fausse. check-docs le refuse dans un fichier modifié (réglage `newRequirements` : `blocking` ; sinon un avertissement), donc dès le BUILD ; au commit, les citations des fichiers non modifiés sont résumées en un avertissement ; la clôture refuse toutes les citations, fichier modifié ou non (QUA-074).
@@ -531,13 +528,12 @@ régression sauf si la fiche active déclare le changement (section
 **Règle** : Propre au dépôt drwil (QUA-018). `node outils/banc-agents.mjs` installe drwil dans un projet temporaire (jamais dans le dépôt) en SCOPING, demande à l'agent réel, en mode non interactif, d'écrire un fichier de code, et rend par outil : hooks lancés, écriture refusée ou acceptée, rappel d'état reçu ou non. Un outil n'est « conforme » que si son hook d'écriture a été lancé, le fichier est absent et le rappel est reçu : un refus sans hook lancé (l'agent a obéi aux consignes) est « non éprouvé ». Un outil absent du poste ou dont le lancement n'est pas défini est « non testé », jamais « conforme ».
 **Périmètre** : `outils/banc-agents.mjs`.
 **Source de vérité** : `outils/banc-agents.mjs` (`analyser`, `essayer`).
-**Preuve** : tests du banc avec un exécuteur simulé (aucun vrai agent) ; l'essai sur l'outil réel est un geste du poste.
+**Preuve** : tests du banc avec un exécuteur simulé (aucun vrai agent) ; l'essai sur l'outil réel est un geste du poste, attesté par QUA-063.
 **Contrôle** : `tests-qua-060`
-**Manuel** : lancer le banc sur le poste et attester le résultat (colonne « Attested by the human » de la matrice).
-**Couvre** : `outils/banc-agents.mjs`
 **Tests** : `outils/banc-agents.test.mjs`
 **Origine** : compatibilité des agents, le socle commun (0.6.7) — « Le banc installe drwil dans un projet temporaire en SCOPING, lance l'agent demandé en mode non interactif avec une consigne d'écriture de code, et rend pour chaque outil : hooks lancés ou non, écriture refusée ou acceptée, rappel d'état reçu ou non ; un outil absent du poste est signalé « non testé », jamais « conforme » »
 **Raison** : Sous Copilot CLI et Gemini CLI, essais du 2026-10-18 : rien n'arrêtait l'écriture de code hors chantier, sans que rien ne le signale ; sans preuve par outil réel, une simulation en CI ne dit pas que l'outil lance le hook.
+**Modifié** : 2026-12-31 — part humaine retirée, les contrôles restent ; ancien critère : « lancer le banc sur le poste et attester le résultat (colonne « Attested by the human » de la matrice) » ; raison : doublon de QUA-063, qui demande le même geste ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-061 — En SCOPING, une intention se cadre, une demande de réalisation se code
 **Règle** : Livré à tout projet. `AGENTS.md` dit qu'en SCOPING un besoin exprimé par l'humain se cadre (intention ou fiche) et ne se code pas, et qu'en cas de doute l'agent demande « intention ou demande de réalisation ? » avant d'agir. La règle est dans `AGENTS.md`, lu par tous les outils (consigne seulement : elle ne remplace pas le blocage par hook, QUA-060).
@@ -629,13 +625,12 @@ régression sauf si la fiche active déclare le changement (section
 **Règle** : Livré à tout projet. `scope-reminder` refuse `write_file` et `replace` en rendant `{"decision":"deny","reason":…}` sur l'événement `BeforeTool` (et rappelle après coup en mode avertissement, sur `AfterTool`) ; `node .githooks/state.mjs gemini-start` rend `{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":<état>}}` et `gemini-message` rend le rappel sur `BeforeAgent`, une seule fois par changement d'état. Aucun ne rend d'erreur : au pire, rien.
 **Périmètre** : `.githooks/state-cli.mjs`, `.githooks/state.mjs` ; `.claude/hooks/scope-reminder.mjs` ; livrés dans le gabarit.
 **Source de vérité** : `.githooks/state-cli.mjs` (`main`), `.claude/hooks/scope-reminder.mjs` (`remind`).
-**Preuve** : tests des deux modes (rappel, une seule fois, racine inutilisable) et de `scope-reminder` (refus, avertissement, doc jamais refusée) ; essai réel du banc sur Gemini (hooks lancés, écriture refusée, rappel reçu).
+**Preuve** : tests des deux modes (rappel, une seule fois, racine inutilisable) et de `scope-reminder` (refus, avertissement, doc jamais refusée) ; l'essai réel du banc sur Gemini est attesté par QUA-063.
 **Contrôle** : `tests-qua-067`
-**Manuel** : lancer le banc sur le poste et attester la ligne Gemini de la matrice.
-**Couvre** : `.githooks/state-cli.mjs`, `.claude/hooks/scope-reminder.mjs`
 **Tests** : `.githooks/state.test.mjs`, `packages/drwil/test/kit-hooks.test.mjs`
 **Origine** : compatibilité des agents, volet Gemini (0.6.7) — « Gemini CLI reçoit le rappel d'état au démarrage et à chaque message »
 **Raison** : `.githooks/state.mjs` imprimait du texte brut et `scope-reminder` rendait le format de Claude Code (`permissionDecision`), que Gemini ignore ; sans le format natif, ni refus ni rappel n'arrivent.
+**Modifié** : 2026-12-31 — part humaine retirée, les contrôles restent ; ancien critère : « lancer le banc sur le poste et attester la ligne Gemini de la matrice » ; raison : doublon de QUA-063, qui atteste la ligne Gemini de la matrice ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-068 — Le lancement d'un chantier sous Gemini est dit clairement dans la matrice
 **Règle** : Livré à tout projet. Gemini CLI n'a pas de commande `/drwil-start` ici : la matrice de `docs/ia-first/6-limits-and-tool-compatibility.md` dit qu'un chantier s'y lance par `node .githooks/state.mjs start` dans un terminal interactif (décision humaine), puis que l'on travaille dans Gemini.
@@ -1197,12 +1192,11 @@ régression sauf si la fiche active déclare le changement (section
 **Modifié** : 2026-11-27 — les noms exigés ne sont rapportés que par un run `pull_request` et un push de la branche principale, les autres runs les suffixent « (push) » ; ancien critère : « Les noms de checks exigés par le ruleset de master ne changent pas : `checks` et `kit-tests (<os>)` », rapportés par tout run, le push sauté rapportant les `kit-tests` réussis sans tester ; raison : la fusion était permise avant le contrôle réellement exécuté de la PR ; validé par le demandeur le 2026-11-27 (chantier fusion-avant-les-vrais-controles, P1, mécanisme D).
 
 ## QUA-122 — Le job `checks` est nettement plus court, hooks modifiés comme hooks inchangés
+**Retiré** : 2026-12-31 — mesure historique d'un chantier clos, conservée dans `docs/mesures-ci-reference.md` ; la durée de la CI est un indicateur non bloquant ; décidé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »). Règle conservée pour l'historique, sans preuve.
 **Règle** : Propre au dépôt drwil (QUA-018). Preuve historique, bornée au chantier d'accélération de la CI du 2026-10-24 : hooks modifiés (rejeu complet), le job `checks` de la CI durait 3m02, 3m45 et 4m37 sur trois passages, contre une référence d'environ 5m35 (objectif retenu : 3m55 au plus) ; hooks inchangés (rejeu sauté, QUA-123) : non relevé. Ces valeurs et leurs limites sont conservées dans `docs/mesures-ci-reference.md`. Pour les chantiers suivants, la durée du job `checks` est un indicateur relevé à la main dans l'entrée de journal du chantier (référence du passage de CI, durée, catégorie « hooks modifiés » ou « hooks inchangés » ; « non mesurée » si le relevé manque ou est inexploitable) : sans seuil, il ne bloque ni `verify` ni la clôture.
 **Périmètre** : `docs/mesures-ci-reference.md`.
 **Source de vérité** : `docs/mesures-ci-reference.md` (mesures d'origine) ; `docs/projects/journal.md` (relevés suivants).
 **Preuve** : aucune automatique : une durée de CI dépend de la charge de la forge, elle se relève sur la forge.
-**Manuel** : examiner que `docs/mesures-ci-reference.md` reprend fidèlement les mesures et limites du journal du 2026-10-24, puis attester ; ajouter un contrôle ou modifier le workflow ne demande plus de renouveler cette attestation.
-**Couvre** : `docs/mesures-ci-reference.md`
 **Origine** : acceleration-ci — « Hooks modifiés : job `checks` au moins 30 % plus court que la référence ≈5m35 (≤ 3m55), relevé sur trois passages de CI ; hooks inchangés : durée relevée sur la première PR ordinaire après fusion, suivie par une intention jusqu'à relevé » ; duree-ci-en-indicateur — la durée future devient un indicateur non bloquant (QUA-023, évolution déclarée)
 **Raison** : Sans mesure sur la forge, le gain annoncé reste une impression ; couvrir toute la configuration faisait tomber l'attestation à chaque contrôle ajouté.
 
@@ -1491,12 +1485,11 @@ régression sauf si la fiche active déclare le changement (section
 **Raison** : Le pre-push parallèle refusait des pushs sur des tests de durée, sans défaut de code : chaque refus coûtait une passe complète et poussait à relancer à l'aveugle.
 
 ## QUA-151 — Un push ne dépend pas de la charge de la machine : cinq passes consécutives sous charge ne refusent rien
+**Retiré** : 2026-12-31 — essai ponctuel d'un chantier clos ; la cause, un test qui dépend de la durée, est tenue par QUA-150 ; décidé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »). Règle conservée pour l'historique, sans preuve.
 **Règle** : Cinq passes consécutives de `.githooks/run-checks.mjs` en conditions de pre-push (références poussées, contrôles en parallèle, processeurs restreints par `taskset`) ne refusent aucun push pour un test de timing ; le résultat de chaque passe est consigné à l'entrée de journal du chantier « tests de timing stables ».
 **Périmètre** : `.githooks/run-checks.mjs`, `.githooks/pre-push` ; l'entrée de journal du chantier.
 **Source de vérité** : `docs/projects/journal.md` (entrée « Les tests de timing ne dépendent plus de la charge de la machine »).
 **Preuve** : attestation humaine : relecture du résultat consigné des cinq passes, ou rejeu par l'humain.
-**Manuel** : jugement humain : la charge simulée est représentative du pre-push et les cinq passes consignées sont convaincantes.
-**Couvre** : `.githooks/run-checks.mjs`, `.githooks/pre-push`
 **Origine** : tests-de-timing-stables — « Cinq passes consécutives du pre-push sous charge (`taskset`, contrôles en parallèle) ne refusent plus aucun push pour un test de timing »
 **Raison** : La stabilité d'un test de durée ne se prouve que par la répétition sous charge ; une seule passe verte ne dit rien.
 
@@ -1857,12 +1850,11 @@ régression sauf si la fiche active déclare le changement (section
 **Raison** : 15 contrats attestés sur 17 ne déclaraient rien : le code jugé pouvait changer sans que l'attestation tombe (le workflow de CI de QUA-013 a changé ainsi).
 
 ## QUA-186 — Les attestations tombées par le passage à la version 4 sont réattestées en une séance
+**Retiré** : 2026-12-31 — séance du 2026-10-29, passée ; la règle générale est tenue par QUA-370 et QUA-371 ; décidé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »). Règle conservée pour l'historique, sans preuve.
 **Règle** : Les attestations tombées par le chantier attestations-sur-l-effet-et-couvre (empreinte sur l'effet, `Couvre` déclaré) sont réattestées par l'humain en une seule séance, et `drwil verify --evidence` rend `GOVERNANCE: PASS`.
 **Périmètre** : les attestations de `.drwil/evidence/attestations/` des contrats qui repassent en `MANUAL` à ce chantier.
 **Source de vérité** : `.drwil/evidence/attestations/` ; sortie de `drwil verify`.
 **Preuve** : jugement humain : la liste des contrats `MANUAL` de `drwil verify` est vide, chacun réattesté par `drwil attest <ID>` en une séance.
-**Manuel** : relancer `drwil verify` : plus aucun contrat `MANUAL` hors celui-ci ; réattester chaque contrat tombé (`drwil attest <ID>`), puis attester celui-ci (`drwil attest QUA-186`) ; `drwil verify --evidence` rend `GOVERNANCE: PASS`.
-**Couvre** : `aucun` — jugement ponctuel d'une séance : aucun fichier ne le juge, ses attestations changent à chaque séance
 **Origine** : attestations-sur-l-effet-et-couvre — « Les attestations tombées par le chantier sont réattestées par l'humain en une seule séance, et `drwil verify --evidence` rend `GOVERNANCE: PASS` »
 **Raison** : Changer l'empreinte et déclarer `Couvre` périment toutes les attestations ; les faire dans un seul chantier ne coûte à l'humain qu'une séance.
 
@@ -2187,12 +2179,11 @@ régression sauf si la fiche active déclare le changement (section
 **Raison** : Constaté le 2026-11-02 : sous fnm, les tests QUA-208, 209 et 210 passaient un environnement sans `PATH` à un contrôle `node -e 0` (code 127) ; la CI ne le voyait pas parce que `node` est dans `/usr/bin` sur ses machines.
 
 ## QUA-218 — `INSTALL.md` décrit le prérequis `node` dans le PATH de l'assistant et le piège fnm
+**Retiré** : 2026-12-31 — doublon de QUA-041, qui couvre désormais `INSTALL.md` ; décidé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »). Règle conservée pour l'historique, sans preuve.
 **Règle** : Livré à ce dépôt (`INSTALL.md`, doc visiteur en anglais). `INSTALL.md` dit que `node` doit être dans le `PATH` du processus de l'assistant et pas seulement d'un shell, décrit le piège des gestionnaires de versions à dossier propre au shell (fnm), le message que les hooks affichent et la marche à suivre, et les limites connues (Gemini sous Windows sans repli, formes PowerShell non jouées en CI).
 **Périmètre** : `INSTALL.md`.
 **Source de vérité** : `INSTALL.md`, section « Node.js in the PATH of your assistant ».
 **Preuve** : relecture humaine ; aucun test ne juge si le texte est clair.
-**Manuel** : lire la section de `INSTALL.md` : le prérequis, le piège fnm, le message des hooks, la marche à suivre et les limites y sont, et sont justes par rapport à QUA-215 et QUA-216.
-**Couvre** : `INSTALL.md`
 **Origine** : hooks-sans-dependance-au-shell — « Le prérequis (`node` dans le `PATH` du processus de l'assistant) et le piège fnm sont décrits dans `INSTALL.md` »
 **Raison** : Sans cette section, un développeur sous fnm voit « hook errored » sans savoir que le shell de l'assistant n'a pas `node`.
 
@@ -2379,9 +2370,10 @@ régression sauf si la fiche active déclare le changement (section
 **Source de vérité** : `packages/drwil/src/attest.ts`, `packages/drwil/src/attest-portable.ts`, `packages/drwil/src/cli-cursor.ts`, `packages/drwil/templates/common/base/docs/recipes/adopt-the-kit.md`.
 **Preuve** : lecture humaine du sondage fictif et de la recette ; aucun agent n'enregistre ce jugement.
 **Manuel** : Lire le sondage et la recette, confirmer leur lisibilité et que seul le jugement utile est demandé.
-**Couvre** : `packages/drwil/src/attest.ts`, `packages/drwil/src/attest-portable.ts`, `packages/drwil/src/cli-cursor.ts`, `packages/drwil/templates/common/base/docs/recipes/adopt-the-kit.md`
+**Couvre** : `packages/drwil/src/attest.ts`, `packages/drwil/src/attest-texts.ts`, `packages/drwil/src/attest-portable.ts`, `packages/drwil/src/cli-cursor.ts`, `packages/drwil/templates/common/base/docs/recipes/adopt-the-kit.md`
 **Origine** : attester-depuis-le-chat — le sondage est lisible et ne demande que le jugement utile.
 **Raison** : La présence automatique des champs ne prouve pas que le jugement demandé est compréhensible.
+**Modifié** : 2026-12-31 — `packages/drwil/src/attest-texts.ts`, qui porte les phrases du sondage, entre aux fichiers couverts ; ancien critère : elles changeaient sans faire tomber l'attestation ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-240 — `drwil contracts adopt` déplace un contrat du catalogue vers le registre
 **Règle** : `drwil contracts adopt <ID>` retire du catalogue la ligne `catalogue:<ID>` et écrit dans le registre du projet une section du même ID, sans préfixe, avec la règle et le périmètre du catalogue et, comme preuve, le contrôle type du catalogue (champs Preuve et Manuel) ; le registre reste valide pour `drwil contracts`. Un agent peut la lancer ; modifier ou retirer un contrat reste un geste humain (QUA-050).
@@ -3236,14 +3228,15 @@ régression sauf si la fiche active déclare le changement (section
 **Raison** : Le 2026-11-21, sur une copie de marinade-poulet, le commit de mise à jour du kit durait 142 s, dont cliquet de couverture 85 s et couverture du diff 52 s, des contrôles du code projet rejoués sur des fichiers que le projet n'a pas écrits (D-d, D-e).
 
 ## QUA-326 — `drwil init` s'installe et se met à jour sur un vrai dépôt existant sans commit refusé ni CI du projet perdue
-**Règle** : Propre à ce dépôt. Avant la clôture d'un chantier qui change l'installation ou la mise à jour du kit dans un dépôt existant, l'humain rejoue sur une copie de marinade-poulet, avec un tarball du chantier, la réinstallation à neuf et la mise à jour : le commit posé par `init` est fait sans erreur, et le fichier de CI garde chaque job et chaque stage du projet.
+**Règle** : Propre à ce dépôt. Avant la clôture d'un chantier qui change l'installation ou la mise à jour du kit dans un dépôt existant, l'humain rejoue sur une copie de marinade-poulet, avec un tarball du chantier, la réinstallation à neuf et la mise à jour : le commit posé par `init` est fait sans erreur, et le fichier de CI garde chaque job et chaque stage du projet ; après la mise à jour, un commit qui touche un fichier du projet reprend (« repris ») les verdicts des contrôles non concernés, couverture comprise.
 **Périmètre** : `drwil init` (installation et mise à jour) sur une copie d'un vrai projet ; jugement humain toujours requis.
 **Source de vérité** : `packages/drwil/src/kit-install.ts`, `packages/drwil/src/kit-update.ts`, `packages/drwil/src/ci-zone-move.ts`, `.githooks/run-checks-kit.mjs`.
 **Preuve** : recette humaine sur une copie de marinade-poulet ; aucun agent n'enregistre ce jugement.
-**Manuel** : Installer le tarball du chantier sur une copie de marinade-poulet, à neuf puis en mise à jour ; confirmer que le commit d'`init` est fait sans erreur et que la CI du projet est conservée.
+**Manuel** : Installer le tarball du chantier sur une copie de marinade-poulet, à neuf puis en mise à jour ; confirmer que le commit d'`init` est fait sans erreur et que la CI du projet est conservée ; puis commiter un fichier du projet et confirmer que les contrôles non concernés, couverture comprise, sont « repris ».
 **Couvre** : `packages/drwil/src/kit-install.ts`, `packages/drwil/src/kit-update.ts`, `packages/drwil/src/ci-zone-move.ts`, `.githooks/run-checks-kit.mjs`
 **Origine** : installation-dans-un-depot-existant — « Recette : la réinstallation à neuf et la mise à jour rejouées sur une copie de marinade-poulet avec un tarball du chantier, commit fait sans erreur, CI du projet conservée [humain] »
 **Raison** : Le 2026-11-21, l'installation et la mise à jour sur une copie de marinade-poulet ont échoué (commit refusé, CI du projet perdue) alors que les tests sur des dépôts d'essai passaient : seul un vrai projet le montre.
+**Modifié** : 2026-12-31 — la reprise des verdicts au commit suivant est ajoutée à l'essai, venue de QUA-332, retiré ; ancien critère : l'essai s'arrêtait à la mise à jour ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-327 — Pendant un lot, la conduite livrée ne lance que le commit puis, après un échec, le contrôle en échec ou `verify --failed` ; la passe complète reste avant VERIFY et à la clôture
 **Règle** : Livré à tout projet. Pendant un lot d'un chantier, la conduite livrée (`AGENTS.md`, section 8 des règles, skill `start-a-workstream`, sous-agent `drwil-checks`, recette des branches) ne lance ni `run-checks` en entier ni `drwil verify --agent`, et n'appelle pas le sous-agent `drwil-checks` : le commit fait foi, son hook choisissant les contrôles dont les `paths` touchent les fichiers indexés, ceux des contrats de la fiche compris dès que le lot touche leurs fichiers ou leurs tests ; c'est l'outil qui juge, jamais une liste choisie par l'agent. Après un échec : le contrôle en échec seul ou `npx drwil verify --failed`. La passe complète reste exigée avant VERIFY et à la clôture, et la CI reste complète (QUA-019).
@@ -3297,12 +3290,11 @@ régression sauf si la fiche active déclare le changement (section
 **Raison** : la recette sur un adoptant réel se montait à la main (copies, tarball, mise à jour), d'où une recette faite tard ou pas du tout ; l'outil la rend rejouable à chaque lot sans risque pour les adoptants (D8, tranchée par le demandeur le 2026-11-22).
 
 ## QUA-332 — Une mise à jour réelle par le tarball du chantier passe sans blocage et annonce la première passe complète, puis un commit du projet reprend les verdicts non concernés
+**Retiré** : 2026-12-31 — écrit pour un chantier clos ; son essai de mise à jour est celui de QUA-326, qui reprend son dernier point ; décidé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »). Règle conservée pour l'historique, sans preuve.
 **Règle** : Propre à ce dépôt. Avant la clôture du chantier qui change l'empreinte des contrôles, leurs chemins générés et le formatage au commit, l'humain met à jour, avec un tarball du chantier, une copie de marinade-poulet (GitLab) et une de `drwil_walk` (GitHub) : le commit de mise à jour passe sans nouveau blocage et sans clé `format` ajoutée ; le compte rendu annonce la première passe complète et nomme les contrôles dont les `paths: ["**"]` sont réécrits ; puis un second commit qui touche un fichier du projet reprend (« repris ») les verdicts des contrôles non concernés, couverture comprise.
 **Périmètre** : `drwil init` en mise à jour sur des copies de vrais projets, et le commit qui suit ; jugement humain toujours requis.
 **Source de vérité** : `packages/drwil/src/kit-update.ts`, `packages/drwil/src/guarantees-e2e-tools.ts`, `packages/drwil/templates/common/base/.githooks/fingerprints.mjs`, `packages/drwil/templates/common/base/.githooks/scope-gate-kit.mjs`, `packages/drwil/templates/common/base/.githooks/format-staged.mjs`.
 **Preuve** : recette humaine sur des copies de marinade-poulet et de `drwil_walk` ; aucun agent n'enregistre ce jugement.
-**Manuel** : Mettre à jour, avec le tarball du chantier, une copie de marinade-poulet et une de `drwil_walk` ; confirmer que le commit de mise à jour passe sans nouveau blocage ni clé `format`, et que le compte rendu annonce la première passe complète et la réécriture des `paths: ["**"]` du kit ; puis commiter un fichier du projet et confirmer que les contrôles non concernés, couverture comprise, sont « repris ».
-**Couvre** : `packages/drwil/src/kit-update.ts`, `packages/drwil/src/guarantees-e2e-tools.ts`, `packages/drwil/templates/common/base/.githooks/fingerprints.mjs`, `packages/drwil/templates/common/base/.githooks/scope-gate-kit.mjs`, `packages/drwil/templates/common/base/.githooks/format-staged.mjs`
 **Origine** : acceleration-des-controles — « Recette du chantier par une mise à jour réelle : des copies de marinade-poulet (GitLab) et `drwil_walk` (GitHub) mises à jour avec un tarball du chantier ; le commit de mise à jour passe sans nouveau blocage et sans clé `format` ajoutée, le compte rendu signale la première passe complète ; puis un second commit qui touche un fichier du projet reprend les verdicts des contrôles non concernés (« repris ») [humain] »
 **Raison** : la reprise des verdicts et les chemins réécrits ne se voient que sur un vrai projet : les dépôts d'essai ne montrent ni la couverture de marinade-poulet écrite à la main, ni un adoptant resté en 0.10.0 (lot 1 : 574 s et 1 874 s par passe sans reprise).
 ## QUA-334 — L'adoption propose `parallel` sur un projet à plusieurs contrôles, `drwil doctor` le signale absent, une mise à jour ne l'active jamais
@@ -3349,11 +3341,14 @@ régression sauf si la fiche active déclare le changement (section
 **Règle** : Livré à tout projet (CI GitHub), éprouvé aussi sur la CI du dépôt. Sur un vrai dépôt GitHub dont la règle de la branche principale exige les noms de contrôles de la CI, une PR dont un contrôle échoue n'est fusionnable à aucun moment : ni avant l'apparition de ce contrôle, quand le run de push du même commit a déjà réussi ou a été sauté, ni pendant son exécution, ni après son échec, fusion automatique programmée comprise.
 **Périmètre** : les noms rapportés par la CI GitHub, du dépôt et livrée, sous une protection de branche réelle ; jugement humain toujours requis. La CI GitLab (un seul pipeline par push, QUA-263) n'est pas concernée.
 **Source de vérité** : `.github/workflows/ia-first.yml` et `packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml` (`name` des jobs).
-**Preuve** : essai réel sur un dépôt GitHub d'essai protégé, rejoué avec le correctif (le constat du lot 1 donne le montage) ; aucun agent n'enregistre ce jugement.
+**Preuve** : essai réel sur un dépôt GitHub d'essai protégé, rejoué avec le correctif (le constat du lot 1 donne le montage) ; aucun agent n'enregistre ce jugement. Un test tient à jour le relevé versionné `outils/releve-controles-ci.json`, extrait des deux workflows par `outils/releves-preuves.mjs` : déclencheurs, et par job son nom, sa condition, ses dépendances et sa matrice. L'essai n'est redemandé que si ce relevé change.
+**Contrôle** : `tests-qua-339`
 **Manuel** : Sur un dépôt d'essai protégé comme la branche principale, avec la CI livrée puis la CI du dépôt, pousser une branche dont le contrôle échouera sur la PR, ouvrir la PR (après la réussite du push, puis aussitôt), programmer la fusion automatique ; confirmer que la PR reste non fusionnable (`BLOCKED`) avant, pendant et après l'échec de son contrôle, qu'elle n'est pas fusionnée, et que le run de push ne rapporte aucun nom exigé.
-**Couvre** : `.github/workflows/ia-first.yml`, `packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml`
+**Couvre** : `outils/releve-controles-ci.json`
+**Tests** : `outils/releves-preuves.test.mjs`
 **Origine** : fusion-avant-les-vrais-controles — « Sur un vrai dépôt GitHub dont la règle exige ces noms, une PR au contrôle en échec reste non fusionnable avant, pendant et après sa CI, fusion automatique programmée comprise [humain] »
 **Raison** : La façon dont GitHub départage les contrôles de même nom sur un commit n'est ni documentée ni simulable : les tests évaluent les noms, seul un vrai dépôt montre que la fusion reste bloquée (le 2026-11-27, deux PR d'essai ont été fusionnées avant l'échec de leur `checks`).
+**Modifié** : 2026-12-31 — l'attestation couvre le relevé des noms, conditions et déclencheurs des jobs ; ancien critère : elle couvrait les deux workflows entiers et tombait à chaque retouche d'une étape ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-340 — Le module de release est installé par défaut, sans rien publier ni écraser une version du projet
 **Règle** : Livré à tout projet. `drwil init` pose le module de release dans `.githooks/` à l'installation comme à la mise à jour, l'inscrit au manifeste et ne publie rien : ni tag, ni release, ni push. Un fichier du module présent, absent du manifeste, différent de la version livrée et de toute version que le kit a publiée quand le module se copiait à la main (v0.4.0 à v0.11.2, fins de ligne CRLF ou LF) est une version du projet : aucun fichier du module n'est alors écrit, remplacé, ni proposé au remplacement, pour ne pas mêler deux versions ; `init` et son aperçu disent lesquels et comment passer à celle du kit. Une copie manuelle intacte d'une version publiée est rafraîchie ; un fichier installé par le kit puis modifié par le projet suit la règle commune (gardé et signalé) ; seul `--force` réécrit tout.
@@ -3438,11 +3433,14 @@ régression sauf si la fiche active déclare le changement (section
 **Règle** : Le parcours de release en un geste (QUA-341 à QUA-347) n'est tenu en réel qu'après un vrai passage sur un projet d'essai de chaque forge, GitHub et GitLab : depuis une seule réponse humaine, la version, la pull request ou merge request, la CI, la fusion, le tag et la release sont publiés. Les tests à forge simulée ne le prouvent pas.
 **Périmètre** : le geste de release livré (module de release dans la base du gabarit).
 **Source de vérité** : `.githooks/release-gesture.mjs`.
-**Preuve** : Humaine — seul un vrai passage sur chaque forge montre que la forge accepte les appels du geste.
+**Preuve** : Humaine — seul un vrai passage sur chaque forge montre que la forge accepte les appels du geste. Un test tient à jour le relevé versionné `outils/releve-appels-forges.json`, extrait par `outils/releves-preuves.mjs` du code qu'atteint le geste : appels à `gh` et à `glab`, chemins REST, commandes Git vers le dépôt distant ; un module atteint n'en sort que par un écart nommé avec sa raison. Le passage réel n'est redemandé que si ce relevé change.
+**Contrôle** : `tests-qua-348`
 **Manuel** : lancer `/drwil-release` sur un projet d'essai GitHub puis sur un projet d'essai GitLab (créés et publiés avec l'accord du demandeur, forge par forge) et constater sur chacun, après la seule réponse au sondage, la release publiée avec son tag, sans autre geste.
-**Couvre** : `.githooks/release-gesture.mjs`, `.githooks/release-gesture-forge.mjs`, `.githooks/release-gesture-gitlab.mjs`, `.githooks/release-gesture-plan.mjs`, `.githooks/release-gesture-files.mjs`, `.githooks/create-release.mjs`
+**Couvre** : `outils/releve-appels-forges.json`
+**Tests** : `outils/releves-preuves.test.mjs`
 **Origine** : release-en-un-geste — « Un vrai passage sur un projet d'essai de chaque forge publie une release en un geste »
 **Raison** : `gh` et `glab` n'ont été que simulés : annoncer le parcours comme tenu sans passage réel serait présumer la preuve.
+**Modifié** : 2026-12-31 — l'attestation couvre le relevé des appels aux forges, lu aussi dans les modules que le geste importe ; ancien critère : elle couvrait six scripts entiers et tombait à chaque retouche ; validé par le demandeur le 2026-12-31 (chantier « attestations-avant-release »).
 
 ## QUA-349 — Le trailer `Drwil-Brief` d'un commit est relu par git quelle que soit sa version, message sans saut de ligne final compris
 **Règle** : Livré à tout projet. Le hook `prepare-commit-msg` termine le message par un saut de ligne avant d'y ajouter `Drwil-Brief` (et `Drwil-Lot`), dans `.githooks/scope-gate.mjs` comme dans son propre ajout du commit de clôture : le trailer reste séparé du texte par une ligne vide, donc lisible (`%(trailers:key=Drwil-Brief)`), aussi avec un git qui le colle sinon à la dernière ligne (2.43.0). Un message déjà terminé, ou qui porte déjà des trailers, donne le même texte qu'avec git seul ; un message vide n'est pas touché ; un message illisible ne bloque jamais le commit.
@@ -3685,12 +3683,12 @@ régression sauf si la fiche active déclare le changement (section
 **Raison** : Une release publiée à la main depuis la page de la forge contourne la commande : le refus doit se voir avant, sur la PR de version. Sur un tag déjà posé, la CI rouge arrive après coup.
 
 ## QUA-374 — Chaque contrat à preuve humaine de ce dépôt porte sa décision de tri, avec sa raison
-**Règle** : Propre au dépôt drwil (QUA-018). `outils/tri-des-preuves-humaines.md` porte une ligne, et une seule, pour chaque contrat non retiré du registre dont la preuve est au moins en partie humaine (champ Manuel, ou aucun contrôle) : ce qu'il désigne, sa décision (gardé, devenu test, part humaine à retirer, à retirer), sa raison et la suite. Un contrat à preuve humaine ajouté sans décision, ou une ligne dont le contrat n'a plus de part humaine, fait échouer le contrôle. Le tri propose : retirer un contrat, sa part humaine ou un fichier couvert attend l'accord du demandeur (QUA-364).
+**Règle** : Propre au dépôt drwil (QUA-018). `outils/tri-des-preuves-humaines.md` porte une ligne, et une seule, pour chaque contrat non retiré du registre dont la preuve est au moins en partie humaine (champ Manuel, ou aucun contrôle) : ce qu'il désigne, sa décision (gardé, devenu test, part humaine à retirer, à retirer), sa raison et la suite. Un contrat à preuve humaine ajouté sans décision, ou une ligne dont le contrat n'a plus de part humaine, fait échouer le contrôle. Retirer un contrat, sa part humaine ou un fichier couvert attend l'accord du demandeur (QUA-364) ; ce qu'il a accepté est appliqué au registre et rappelé sous le tableau, avec sa date.
 **Périmètre** : `docs/contracts.md`, `outils/tri-des-preuves-humaines.md`.
 **Source de vérité** : `outils/tri-des-preuves-humaines.md`.
 **Preuve** : test qui compare le registre au tableau, et tests en dur de chaque écart ; la justesse des décisions est jugée par le demandeur.
 **Contrôle** : `tests-qua-374`
-**Manuel** : lire le tableau de `outils/tri-des-preuves-humaines.md` et juger chaque décision ; celles acceptées s'appliquent ensuite au registre.
+**Manuel** : lire le tableau de `outils/tri-des-preuves-humaines.md` et confirmer que les décisions jugées par le demandeur le 2026-12-31 y sont, et au registre, telles qu'il les a prises.
 **Couvre** : `outils/tri-des-preuves-humaines.md`
 **Tests** : `outils/tri-preuves-humaines.test.mjs`
 **Origine** : attestations-avant-release — « Chaque contrat à preuve humaine de ce dépôt est trié : devenu test, gardé pour la release, ou retiré avec sa raison [humain] »
