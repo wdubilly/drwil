@@ -1,6 +1,6 @@
 // What an acceptance fingerprints in a brief (split from state-acceptance.mjs, the only writer): its criteria (QUA-174), and the
 // bullets of « Modified contracts » that say the human's yes, whose exact text must have been accepted before the reviewer may leave
-// a weakening aside (QUA-384).
+// a weakening aside (QUA-384). Its messages are here too.
 import { createHash } from "node:crypto";
 import { git } from "./scope-gate-merge.mjs";
 import { declaredBullets } from "./weakening-bullets.mjs";
@@ -50,3 +50,44 @@ export const humanBullets = (text) =>
 
 /** Prints of these bullets in the committed `brief`: what a start accepts, never a bullet written in the folder just before it. */
 export const committedPrints = (root, brief) => humanBullets(git(root, ["show", `HEAD:${brief}`]) ?? "").map((b) => b.print);
+
+/** Messages of the acceptance, in French and in English. */
+export const ACCEPTANCE_TEXTS = {
+  fr: {
+    notTerminal:
+      "acceptation refusée : seul un terminal interactif, tenu par l'humain, enregistre ici l'acceptation des critères ; depuis le chat, préparer le sondage (`node .githooks/state.mjs poll accept`) et le poser tel quel : seule la réponse de l'humain l'enregistre",
+    noBrief: "acceptation impossible : aucun chantier actif (`node .githooks/state.mjs`)",
+    noCriteria: (b) => `acceptation impossible : ${b} n'a aucun critère d'acceptation`,
+    unreadable: (why) =>
+      `acceptation impossible : affaiblissements de la branche illisibles, les puces à accepter ne sont pas connues (${why})`,
+    show: (b) => `Critères de ${b} :`,
+    confirm: "Taper ACCEPT pour accepter ces critères tels quels : ",
+    notConfirmed: "acceptation non confirmée : rien n'est enregistré",
+    done: (b, f, n) => `critères de ${b} acceptés (empreinte ${f})${n ? `, et ${n} puce(s) « Contrats modifiés »` : ""}`,
+    ask: "Accepter ces critères tels quels ?",
+    bullets: "Puces « Contrats modifiés » qui acceptent un affaiblissement de la branche, acceptées aussi, au mot près :",
+    askBoth: "Accepter ces critères et ces puces tels quels ?",
+    options: [
+      { label: "Accepter", description: "Ce qui est ci-dessus est accepté tel quel ; la clôture comparera les critères." },
+      { label: "Ne pas accepter", description: "Rien n'est enregistré ; le texte est à revoir." },
+    ],
+  },
+  en: {
+    notTerminal:
+      "acceptance refused: only an interactive terminal, held by the human, records the acceptance of the criteria here; from the chat, prepare the poll (`node .githooks/state.mjs poll accept`) and ask it as is: only the human's answer records it",
+    noBrief: "acceptance impossible: no active workstream (`node .githooks/state.mjs`)",
+    noCriteria: (b) => `acceptance impossible: ${b} has no acceptance criteria`,
+    unreadable: (why) => `acceptance impossible: the branch's weakenings cannot be read, the bullets to accept are not known (${why})`,
+    show: (b) => `Criteria of ${b}:`,
+    confirm: "Type ACCEPT to accept these criteria as they are: ",
+    notConfirmed: "acceptance not confirmed: nothing is recorded",
+    done: (b, f, n) => `criteria of ${b} accepted (fingerprint ${f})${n ? `, and ${n} "Modified contracts" bullet(s)` : ""}`,
+    ask: "Accept these criteria as they are?",
+    bullets: '"Modified contracts" bullets that accept a weakening of the branch, accepted too, word for word:',
+    askBoth: "Accept these criteria and these bullets as they are?",
+    options: [
+      { label: "Accept", description: "What is above is accepted as it is; the closing will compare the criteria." },
+      { label: "Do not accept", description: "Nothing is recorded; the text is to be reviewed." },
+    ],
+  },
+};

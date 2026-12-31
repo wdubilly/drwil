@@ -2570,6 +2570,20 @@ test("QUA-175 : le sondage drwil-accept se prépare sans rien écrire ; il ne s'
 const PUCE_HUMAINE = "- `x` — raison\n  sur deux lignes (validé par le demandeur le 2026-12-31)";
 const avecPuces = (...puces) => CRITERES().replace("## 6. Increments", `## Contrats modifiés\n\n${puces.join("\n")}\n\n## 6. Increments`);
 const PUCE_AGENT = "- `y` — autre (validé par la preuve et le relecteur)";
+/** Scripts du paquet, indexés : en retirer un de la branche principale est l'affaiblissement que nomme une puce à son nom. */
+const scripts = ({ racine, git }, ...noms) => {
+  writeFileSync(join(racine, "package.json"), JSON.stringify({ scripts: Object.fromEntries(noms.map((n) => [n, `node ${n}`])) }));
+  git("add", "package.json");
+};
+/** Dépôt lancé par l'humain dont la branche principale a les scripts `x` et `z` ; `x` est ensuite retiré. */
+function depotAffaibli(options) {
+  const d = depotCriteres(options);
+  scripts(d, "x", "z");
+  d.git("commit", "-qm", "scripts");
+  assert.equal(start(d.racine, FICHE, { human: true }).code, 0);
+  scripts(d, "z");
+  return d;
+}
 
 test("QUA-174 : le lancement humain enregistre aussi l'empreinte des puces de l'humain, celles de la fiche commitée, pour la fiche et la file", () => {
   const { racine, git } = depotCriteres({ texte: avecPuces(PUCE_HUMAINE, PUCE_AGENT) });
@@ -2588,8 +2602,7 @@ test("QUA-174 : le lancement humain enregistre aussi l'empreinte des puces de l'
 });
 
 test("QUA-175 : le sondage drwil-accept montre les puces de l'humain au mot près et n'enregistre que celles qu'il a montrées ; le terminal n'en ajoute aucune", async () => {
-  const { racine } = depotCriteres();
-  start(racine, FICHE, { human: true });
+  const { racine } = depotAffaibli();
   assert.equal(accepte(racine)[FICHE].bullets, undefined);
   writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE, PUCE_AGENT));
   const terminal = await avecTerminal(["ACCEPT"], () => capturer(() => main(["accept"], racine)));
@@ -2611,14 +2624,75 @@ test("QUA-175 : le sondage drwil-accept montre les puces de l'humain au mot prè
   assert.equal(donnees.length, 1);
   await avecTerminal(["ACCEPT"], () => capturer(() => main(["accept"], racine)));
   assert.deepEqual(accepte(racine)[FICHE].bullets, donnees, "accepter les critères au terminal garde les puces déjà acceptées");
-  const en = depotCriteres({ lang: "en", texte: avecPuces(PUCE_HUMAINE) }).racine;
-  start(en, FICHE, { human: true });
+  const en = depotAffaibli({ lang: "en" }).racine;
+  writeFileSync(join(en, FICHE), avecPuces(PUCE_HUMAINE));
   const anglais = acceptancePoll(en);
   assert.match(
     anglais.poll.questions[0].question,
     /word for word:\n- `x` — raison[\s\S]*Accept these criteria and these bullets as they are\?$/,
   );
   assert.match(acceptFromPoll(en, anglais.data), /, and 1 "Modified contracts" bullet\(s\)$/);
+});
+
+test("QUA-175 : le sondage drwil-accept ne montre et n'accepte que les puces d'un affaiblissement nommé aujourd'hui, pas encore acceptées", () => {
+  const d = depotAffaibli();
+  const { racine } = d;
+  const autre = PUCE_HUMAINE.replace("`x`", "`z`");
+  const lue = () => acceptancePoll(racine).poll.questions[0].question;
+  writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE, autre));
+  assert.ok(lue().includes(PUCE_HUMAINE));
+  assert.doesNotMatch(lue(), /`z`/, "rien n'est affaibli de ce que dit cette puce");
+  // Un affaiblissement de plus, ou de moins, entre la question et la réponse : la liste n'est plus celle montrée.
+  const { data } = acceptancePoll(racine);
+  for (const noms of [[], ["x", "z"], ["x"]]) {
+    scripts(d, ...noms);
+    assert.equal(acceptFromPoll(racine, data), null, noms.join());
+  }
+  assert.equal(accepte(racine)[FICHE].bullets, undefined);
+  scripts(d, "z");
+  assert.match(acceptFromPoll(racine, data), /, et 1 puce/);
+  const [premiere, ...reste] = accepte(racine)[FICHE].bullets;
+  assert.deepEqual(reste, [], "la puce non montrée n'est pas acceptée");
+  assert.equal(acceptFromPoll(racine, data), null, "déjà acceptée : la liste a changé");
+  // Plus rien à accepter : les critères seuls, et ce qui était accepté le reste.
+  assert.doesNotMatch(lue(), /puce|raison/i);
+  assert.match(lue(), /\n\nAccepter ces critères tels quels \?$/);
+  assert.doesNotMatch(acceptFromPoll(racine, acceptancePoll(racine).data), /puce/);
+  assert.deepEqual(accepte(racine)[FICHE].bullets, [premiere]);
+  scripts(d);
+  assert.ok(lue().includes(autre) && !lue().includes(PUCE_HUMAINE), "seule la puce nouvelle est montrée");
+  assert.match(acceptFromPoll(racine, acceptancePoll(racine).data), /, et 1 puce/);
+  assert.equal(accepte(racine)[FICHE].bullets.length, 2, "la réponse s'ajoute aux puces déjà acceptées");
+});
+
+test("QUA-175 : affaiblissements illisibles : ni sondage, ni acceptation tant qu'une puce de l'humain attend — en anglais aussi", () => {
+  for (const [lang, dit] of [
+    ["fr", /^acceptation impossible : .*illisibles.*aucune branche principale/],
+    ["en", /^acceptance impossible: .*cannot be read.*no main branch/],
+  ]) {
+    const { racine, git } = depotAffaibli({ lang });
+    writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE));
+    const { data } = acceptancePoll(racine);
+    const avant = accepte(racine);
+    for (const b of git("branch", "--format=%(refname:short)").stdout.trim().split("\n")) git("branch", "-M", b, `autre-${b}`);
+    assert.match(acceptancePoll(racine).message, dit);
+    assert.equal(acceptFromPoll(racine, data), null);
+    assert.deepEqual(accepte(racine), avant);
+    // Aucune puce de l'humain à accepter : rien à lire, les critères se soumettent comme avant.
+    writeFileSync(join(racine, FICHE), avecPuces(PUCE_AGENT));
+    assert.equal(acceptancePoll(racine).code, 0);
+  }
+  // Une lecture en échec, rangée parmi les affaiblissements, n'est pas une liste sûre.
+  for (const [lang, dit] of [
+    ["fr", /illisibles.*package\.json : lecture impossible/],
+    ["en", /cannot be read.*package\.json : /],
+  ]) {
+    const { racine, git } = depotAffaibli({ lang });
+    writeFileSync(join(racine, FICHE), avecPuces(PUCE_HUMAINE));
+    writeFileSync(join(racine, "package.json"), "{");
+    git("add", "package.json");
+    assert.match(acceptancePoll(racine).message, dit);
+  }
 });
 
 test("QUA-175 : parmi les hooks et commandes du kit, seul state-acceptance.mjs écrit le fichier d'acceptation", () => {

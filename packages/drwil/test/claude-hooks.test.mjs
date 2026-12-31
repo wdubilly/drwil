@@ -726,6 +726,16 @@ test("QUA-235 : sondage drwil-accept (QUA-175) — refusé, cause dite, comme ce
     await hook(post(base));
     assert.match(last(), /préparation expirée/);
     // Une puce que dit accepter l'humain, changée pendant la question, vaut des critères changés ; telle que montrée, elle s'enregistre.
+    // Elle n'est montrée que si elle désigne un affaiblissement : ici, le script `x` retiré depuis la branche principale.
+    writeFileSync(join(dir, "package.json"), '{"scripts":{"x":"node x"}}');
+    for (const args of [
+      ["init", "-q", "-b", "main"],
+      ["add", "package.json"],
+      ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"],
+    ])
+      assert.equal(spawnSync("git", args, { cwd: dir }).status, 0);
+    writeFileSync(join(dir, "package.json"), "{}");
+    assert.equal(spawnSync("git", ["add", "package.json"], { cwd: dir }).status, 0);
     const puce = "\n## Contrats modifiés\n\n- `x` — raison (validé par le demandeur le 2026-12-31)\n";
     writeFileSync(join(dir, FICHE_ACCEPT), CRITERES_ACCEPT + puce);
     const montree = prepare();

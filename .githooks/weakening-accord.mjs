@@ -6,17 +6,16 @@
 //   record <verdict> --digest <digest> --fact <fact>  the reviewer's verdict, on the digest it read
 //   limit <intent> --category <word> --fact <fact>    a limit outside the scope, settled without the poll
 // The register is a local file the main agent could write: a help, not a proof of identity.
-import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { config } from "./briefs.mjs";
-import { git, reference } from "./scope-gate-merge.mjs";
+import { git } from "./scope-gate-merge.mjs";
+import { acceptedPrints } from "./state-acceptance.mjs";
 import { intentPath } from "./state-limits.mjs";
 import { LIMIT_CATEGORIES } from "./state-limits-texts.mjs";
 import { fill } from "./state-messages.mjs";
 import { readState } from "./state-validate.mjs";
-import { setAside } from "./weakening-accord-except.mjs";
+import { readDiff, setAside } from "./weakening-accord-except.mjs";
 import { accordTexts, journalText } from "./weakening-accord-texts.mjs";
 import { declaredBullets } from "./weakening-bullets.mjs";
 import { addEntry, hasReviewer, readRegister, settledAlone } from "./weakening-register.mjs";
@@ -26,30 +25,15 @@ const texts = (root) => accordTexts(config(root));
 const LANG = (root) => (config(root).lang === "en" ? "en" : "fr");
 const short = (digest) => digest.slice(0, 12);
 
-/** The diff from the main branch to `rev` (the index by default): `{ base, tree, digest, files }`; throws when it cannot be read. */
-function readDiff(root, rev) {
-  const run = (...args) => {
-    const r = spawnSync("git", args, { cwd: root, maxBuffer: 256 * 1024 * 1024 });
-    if (r.status !== 0) throw new Error(`git ${args[0]} : ${String(r.stderr).trim()}`);
-    return r.stdout;
-  };
-  const base = reference(root, process.env);
-  if (!base) throw new Error(texts(root).noMain);
-  const tree = String(rev ? run("rev-parse", "--verify", `${rev}^{tree}`) : run("write-tree")).trim();
-  // Path, modes and content of both sides of each changed file: any byte changed changes it.
-  const raw = run("diff-tree", "-r", "-z", "--raw", "--no-renames", base, tree);
-  const files = String(raw)
-    .split("\0")
-    .filter((_, i) => i % 2);
-  return { base, tree, digest: createHash("sha256").update(raw).digest("hex"), files };
-}
-
 /** One line, without backticks: quoted as is in the journal, whose backticked paths are checked. */
 const oneLine = (text) => text.replaceAll("`", "").replace(/\s+/g, " ").trim();
 const named = (root, list) => list.map((f) => finding(f, LANG(root))).join(" ; ");
 
 /** The weakenings of `diff` sorted by `setAside`, for the active brief. */
-const sort = (root, diff) => setAside(root, diff, weakenings(root, diff.base, diff.tree).weakened, readState(root).state.active_brief);
+function sort(root, diff) {
+  const brief = readState(root).state.active_brief;
+  return setAside(root, diff, weakenings(root, diff.base, diff.tree).weakened, { brief, prints: acceptedPrints(root, brief) });
+}
 /** The refusal naming the weakenings `left` to the human, and what lets the rest be reviewed. */
 const leftToHuman = (root, left) => `${fill(texts(root).weakened, named(root, left))}${texts(root).leaveAside}`;
 

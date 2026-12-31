@@ -5,54 +5,20 @@
 // the chat, prepared by `node .githooks/state.mjs poll accept` and read by the hook, QUA-175). The record is local, in
 // the evidence folder outside git, like the state: it holds a fingerprint, never the criteria. The start and the poll also
 // record the « Modified contracts » bullets that say the human's yes (QUA-384); the terminal's `accept`, which does not show
-// them, leaves those already accepted as they are.
+// them, leaves those already accepted as they are. The poll shows, and accepts, only those that count: they designate a weakening the
+// branch has now and their exact text is not accepted yet; one it does not show keeps its state.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { acceptanceCriteria, config } from "./briefs.mjs";
-import { committedPrints, criteriaFingerprint, humanBullets } from "./state-acceptance-bullets.mjs";
+import { ACCEPTANCE_TEXTS, committedPrints, criteriaFingerprint } from "./state-acceptance-bullets.mjs";
 import { readState } from "./state-validate.mjs";
+import { bulletsToAccept } from "./weakening-accord-except.mjs";
 
 export { criteriaFingerprint };
 
 const FILE = [".drwil", "evidence", "acceptance.json"];
 
-const TEXTS = {
-  fr: {
-    notTerminal:
-      "acceptation refusée : seul un terminal interactif, tenu par l'humain, enregistre ici l'acceptation des critères ; depuis le chat, préparer le sondage (`node .githooks/state.mjs poll accept`) et le poser tel quel : seule la réponse de l'humain l'enregistre",
-    noBrief: "acceptation impossible : aucun chantier actif (`node .githooks/state.mjs`)",
-    noCriteria: (b) => `acceptation impossible : ${b} n'a aucun critère d'acceptation`,
-    show: (b) => `Critères de ${b} :`,
-    confirm: "Taper ACCEPT pour accepter ces critères tels quels : ",
-    notConfirmed: "acceptation non confirmée : rien n'est enregistré",
-    done: (b, f, n) => `critères de ${b} acceptés (empreinte ${f})${n ? `, et ${n} puce(s) « Contrats modifiés »` : ""}`,
-    ask: "Accepter ces critères tels quels ?",
-    bullets: "Puces « Contrats modifiés » qui disent ton oui, acceptées aussi, au mot près :",
-    askBoth: "Accepter ces critères et ces puces tels quels ?",
-    options: [
-      { label: "Accepter", description: "Ce qui est ci-dessus est accepté tel quel ; la clôture comparera les critères." },
-      { label: "Ne pas accepter", description: "Rien n'est enregistré ; le texte est à revoir." },
-    ],
-  },
-  en: {
-    notTerminal:
-      "acceptance refused: only an interactive terminal, held by the human, records the acceptance of the criteria here; from the chat, prepare the poll (`node .githooks/state.mjs poll accept`) and ask it as is: only the human's answer records it",
-    noBrief: "acceptance impossible: no active workstream (`node .githooks/state.mjs`)",
-    noCriteria: (b) => `acceptance impossible: ${b} has no acceptance criteria`,
-    show: (b) => `Criteria of ${b}:`,
-    confirm: "Type ACCEPT to accept these criteria as they are: ",
-    notConfirmed: "acceptance not confirmed: nothing is recorded",
-    done: (b, f, n) => `criteria of ${b} accepted (fingerprint ${f})${n ? `, and ${n} "Modified contracts" bullet(s)` : ""}`,
-    ask: "Accept these criteria as they are?",
-    bullets: '"Modified contracts" bullets that say your yes, accepted too, word for word:',
-    askBoth: "Accept these criteria and these bullets as they are?",
-    options: [
-      { label: "Accept", description: "What is above is accepted as it is; the closing will compare the criteria." },
-      { label: "Do not accept", description: "Nothing is recorded; the text is to be reviewed." },
-    ],
-  },
-};
-const texts = (root) => TEXTS[config(root).lang === "en" ? "en" : "fr"];
+const texts = (root) => ACCEPTANCE_TEXTS[config(root).lang === "en" ? "en" : "fr"];
 
 function readAll(root) {
   try {
@@ -123,10 +89,21 @@ function activeCriteria(root, T) {
   if (!labels.length) return { message: T.noCriteria(brief) };
   return {
     brief,
-    bullets: humanBullets(text),
+    text,
     print: criteriaFingerprint(text),
     shown: [T.show(brief), ...labels.map((c) => `- ${c.text}`)],
   };
+}
+
+/** What the poll shows: `activeCriteria` and the `bullets` to accept with them; `message` too when those cannot be known. */
+function pollContent(root, T) {
+  const c = activeCriteria(root, T);
+  if (c.message) return c;
+  try {
+    return { ...c, bullets: bulletsToAccept(root, c.text, acceptedPrints(root, c.brief)) };
+  } catch (e) {
+    return { message: T.unreadable(e.message) };
+  }
 }
 
 /**
@@ -135,7 +112,7 @@ function activeCriteria(root, T) {
  */
 export function acceptancePoll(root) {
   const T = texts(root);
-  const c = activeCriteria(root, T);
+  const c = pollContent(root, T);
   if (c.message) return { code: 1, message: c.message };
   const bullets = c.bullets.length ? ["", T.bullets, ...c.bullets.map((b) => b.text)] : [];
   const question = [`drwil-accept ${c.brief}`, ...c.shown, ...bullets, "", bullets.length ? T.askBoth : T.ask].join("\n");
@@ -146,15 +123,17 @@ export function acceptancePoll(root) {
 
 /**
  * Records the acceptance the human gave by answering the poll, called by the hook only (QUA-175): the brief must
- * still be the active one, its criteria and its human bullets those of the poll. Done message, or null (nothing recorded).
+ * still be the active one, its criteria and the bullets to accept, read again, those of the poll. Done message, or null
+ * (nothing recorded). Bullets accepted before stay accepted.
  */
 export function acceptFromPoll(root, data) {
   const T = texts(root);
-  const c = activeCriteria(root, T);
+  const c = pollContent(root, T);
   if (c.message || c.brief !== data?.brief || c.print !== data.fingerprint) return null;
   const prints = c.bullets.map((b) => b.print);
   if (JSON.stringify(prints) !== JSON.stringify(data.bullets)) return null;
-  return T.done(c.brief, recordAcceptance(root, c.brief, new Date(), prints).fingerprint, prints.length);
+  const all = [...acceptedPrints(root, c.brief), ...prints];
+  return T.done(c.brief, recordAcceptance(root, c.brief, new Date(), all).fingerprint, prints.length);
 }
 
 /** `accept` command: records the acceptance of the active brief's criteria, from an interactive terminal only. Exit code. */

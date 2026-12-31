@@ -106,7 +106,8 @@ read at every request. The full text of each rule is here, read by section
   check, its name or its file for the rest) and the human accepted the
   exact text of that bullet, by starting the workstream on the committed
   brief or by the `drwil-accept` poll (`node .githooks/state.mjs poll
-  accept`), which shows these bullets.
+  accept`), which shows and accepts only the bullets that designate a
+  weakening of the branch and are not accepted yet, never one it hides.
   A bullet added or changed by one byte afterwards counts for nothing until
   the human answers again; a failed reading, a registry or a configuration
   removed is never set aside. The reviewer gets each weakening set aside

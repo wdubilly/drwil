@@ -553,3 +553,18 @@ test("QUA-384 : la file garde pour chaque fiche ses puces acceptées au lancemen
     assert.equal(lancer(racine, "diff").code, 1);
   }
 });
+
+test("QUA-384 : le sondage ne montre que la puce qui manque à l'accord ; ni celle d'un registre retiré, ni celle déjà acceptée au lancement", () => {
+  const essai = `- \`${ESSAI}\` — cas doublé ${HUMAIN}\n`;
+  const registreRetire = `- \`docs/contracts.md\` — registre ${HUMAIN}\n`;
+  const racine = lance(ACCEPTEE);
+  const texte = chantier(ACCEPTEE + essai + registreRetire + PUCES_RESTE);
+  commiter(racine, { ...MOINS, [ESSAI]: TEST_MOINS, "docs/contracts.md": null, [CHANTIER]: texte });
+  const { question } = acceptancePoll(racine).poll.questions[0];
+  assert.match(question, /cas doublé/);
+  assert.doesNotMatch(question, /l'étape de CI|registre|refuse davantage/);
+  assert.match(accepter(racine), /1 puce/);
+  assert.equal(enregistrer(racine).code, 1, "un registre retiré ne se met jamais de côté");
+  commiter(racine, { "docs/contracts.md": CONTRATS });
+  assert.equal(enregistrer(racine).code, 0, "les deux acceptées, au lancement et au sondage, comptent ensemble");
+});

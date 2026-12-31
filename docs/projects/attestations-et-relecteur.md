@@ -238,8 +238,9 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
   1. Un affaiblissement est mis de côté si, et seulement si, une puce « validé par le demandeur » de la fiche active le désigne, avec la
      correspondance déjà utilisée en CI, et si le texte exact de cette puce a été accepté par l'humain.
   2. Cette acceptation est l'empreinte de la puce, enregistrée avec celle des critères par les deux seules réponses déjà lues par
-     l'outil : le lancement du chantier sur la fiche commitée, ou le sondage `drwil-accept`, qui affiche alors les puces. Une puce ajoutée
-     ou retouchée ensuite ne compte plus tant que l'humain n'a pas répondu.
+     l'outil : le lancement du chantier sur la fiche commitée, ou le sondage `drwil-accept`. Ce sondage n'affiche et n'accepte que les
+     puces qui désignent un affaiblissement nommé aujourd'hui sur la branche et dont le texte exact n'est pas déjà accepté ; une puce non
+     affichée garde son état d'avant. Une puce ajoutée ou retouchée ensuite ne compte plus tant que l'humain n'a pas répondu.
   3. Une lecture impossible, un registre ou une configuration retirés ne sont jamais mis de côté.
   4. Le relecteur reçoit chaque affaiblissement mis de côté avec le texte de sa puce ; s'il va plus loin que la puce, il rend un
      désaccord.
@@ -293,9 +294,9 @@ Aucun.
   essayés en réel.
 - **À trancher par le demandeur** : « la barrière au commit ne change pas » (section 4, point 6) est lu au plus strict : dans un détour ou
   un chantier rouvert, un affaiblissement déjà accepté y demande encore son oui, comme avant. L'assouplir serait une autre règle.
-- **Puces de cette fiche** : ce chantier a été lancé avant la règle, aucune n'est enregistrée comme acceptée. Sans effet tant que
-  `node .githooks/weakening-accord.mjs diff` ne nomme aucun affaiblissement (cas au lot 2) ; sinon, le sondage `drwil-accept` les montre
-  toutes (37, environ 8 700 caractères).
+- **Puces de cette fiche** : ce chantier a été lancé avant la règle, aucune n'est enregistrée comme acceptée. Le sondage
+  `drwil-accept` ne montre et n'accepte que celles qui désignent un affaiblissement de la branche : aucune à ce jour, il ne pose que les
+  critères (2 165 caractères, contre 8 751 avec les 37 puces). Jamais posé en réel sous cette forme.
 - **Essayé en réel, lot 1** (Claude Code 2.1.358, sessions non interactives, projets temporaires) : `Write`, `Edit` et huit commandes refusés ;
   `cat`, `ls`, `git add`, `git diff`, `git commit`, `git log` permis.
 - **Non essayé en réel, critère de sortie du lot 1 resté ouvert sur ce point** : un sondage répondu par un humain et `drwil attest` dans un
