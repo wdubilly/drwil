@@ -19,6 +19,7 @@ const ENTREES = ["release-gesture.mjs", "create-release.mjs"];
 export const HORS_GESTE = {
   "close-branches.mjs": "suppression des branches fusionnées, au lancement d'un chantier",
   "recette-note.mjs": "PR de la note de recette, à la promotion d'une candidate",
+  "release-attestations-list.mjs": "liste des attestations d'une version, écrite par la CI seule",
   "state-reopen.mjs": "réouverture d'un chantier en CLOSING",
   "worktree.mjs": "copie de travail d'un chantier, à son lancement",
 };

@@ -98,7 +98,7 @@ Quatre défauts relevés pendant les trois premiers chantiers de la 0.12.0, à c
 - Pour chaque outil, la page de compatibilité dit si cette écriture est refusée, et dit que ce refus arrête l'erreur et le raccourci,
   pas un contournement délibéré — `QUA-381`
 - La CI d'une PR de version liste les attestations données, renouvelées ou retirées depuis la dernière version : contrat en clair, date,
-  ce qui était à juger et ce qui a été essayé, sans droit d'écriture de plus — contrat à créer
+  ce qui était à juger et ce qui a été essayé, sans droit d'écriture de plus — `QUA-382`
 - Le relecteur peut donner son accord sur une branche dont un affaiblissement a été accepté par une réponse de l'humain ; l'accord
   nomme ce qu'il ne couvre pas — contrat à créer
 - Une puce d'acceptation écrite ou modifiée par l'agent, sans réponse de l'humain lue par l'outil, n'ouvre aucun accord — contrat à créer

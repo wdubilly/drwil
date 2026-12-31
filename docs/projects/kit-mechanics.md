@@ -193,6 +193,7 @@ files:
   - .githooks/dashboard.mjs
   - .githooks/create-release.mjs
   - .githooks/release-attestations.mjs
+  - .githooks/release-attestations-list.mjs
   - .githooks/release-attestations-texts.mjs
   - .githooks/release-attestations.test.mjs
   - .githooks/release-review.mjs

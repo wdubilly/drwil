@@ -6091,6 +6091,21 @@
       ],
       "needsBuild": true,
       "degradable": false
+    },
+    {
+      "id": "tests-qua-382",
+      "name": "tests de QUA-382, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-382 .githooks/release-attestations.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/**",
+        ".github/workflows/ia-first.yml",
+        "packages/drwil/templates/common/ci/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",

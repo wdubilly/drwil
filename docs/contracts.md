@@ -3764,3 +3764,13 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `packages/drwil/test/claude-hooks.test.mjs`
 **Origine** : attestations-et-relecteur — « Pour chaque outil, la page de compatibilité dit si cette écriture est refusée, et dit que ce refus arrête l'erreur et le raccourci, pas un contournement délibéré »
 **Raison** : Un refus annoncé pour tous les outils quand il n'est éprouvé que sur un seul ferait croire à une garantie.
+
+## QUA-382 — La CI d'une version liste ses attestations humaines, données, renouvelées ou retirées depuis la dernière version
+**Règle** : Livré à tout projet, GitHub et GitLab. Dans le job `checks`, avant le refus de QUA-373 (une attestation due barre la version), `node .githooks/release-attestations.mjs list` écrit, pour une PR ou un tag de version, les attestations commitées depuis le dernier tag de version finale : données, renouvelées, retirées ou réécrites sous le même nom ; pour chacune le contrat en clair, la date, ce qui était à juger et ce qui a été essayé. GitHub : résumé du job, même si une étape a échoué, et sortie ; GitLab, sans résumé : sortie du job, si les étapes d'avant ont réussi. Le réglage `release.attestationsInCi` n'y change rien. C'est un affichage : il ne refuse rien, ne demande aucun droit d'écriture, ne dit pas si une attestation est encore valable. Une liste impossible à établir (historique tronqué, tags absents du clone, base illisible) le dit avec sa cause, jamais « aucune » ; une attestation illisible y figure comme telle. Une PR ordinaire n'a pas de liste.
+**Périmètre** : `.githooks/release-attestations-list.mjs`, `.githooks/release-attestations.mjs`, `.github/workflows/ia-first.yml`, `packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml`, `packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml` ; livrés dans le gabarit.
+**Source de vérité** : `.githooks/release-attestations-list.mjs` (`attestationList`).
+**Preuve** : tests qui jouent l'étape sur un dépôt temporaire avec les variables de chaque forge : tag, attestation neuve, renouvelée, retirée, réécrite, illisible ; sans tag, tags absents du clone, clone superficiel ; place de l'étape et droits lus dans les trois fichiers de CI ; en français et en anglais. Jamais vue sur une vraie PR de version.
+**Contrôle** : `tests-qua-382`
+**Tests** : `.githooks/release-attestations.test.mjs`
+**Origine** : attestations-et-relecteur — « La CI d'une PR de version liste les attestations données, renouvelées ou retirées depuis la dernière version : contrat en clair, date, ce qui était à juger et ce qui a été essayé, sans droit d'écriture de plus »
+**Raison** : La PR de version ne montrait pas ce qui avait été attesté : seule une lecture fichier par fichier le disait.

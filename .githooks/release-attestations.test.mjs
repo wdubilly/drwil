@@ -1,4 +1,4 @@
-// QUA-371, QUA-372, QUA-373 : les attestations dues barrent la release, en local et en CI. Le `drwil` du projet d'essai est
+// QUA-371, QUA-372, QUA-373 : les attestations dues barrent la release, en local et en CI. QUA-382 : la CI les liste. Le `drwil` du projet d'essai est
 // factice (réponses de `due` et de `verify` lues dans un fichier) ; le vrai est éprouvé par attestations-dues.test.mjs.
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse } from "yaml";
 import { dueBarrier, openRefusal, refusedAtPoll, refusedAttestations } from "./release-attestations.mjs";
 
@@ -343,4 +343,138 @@ test("QUA-373 : les trois CI jouent l'étape après les contrôles, dans le job 
     true,
     "exigé dans ce dépôt",
   );
+});
+
+const ATTESTATIONS = ".drwil/evidence/attestations";
+const LISTE = "node .githooks/release-attestations.mjs list";
+function deposer(p, contract, jour, note = `essai du ${jour}`) {
+  const texte = JSON.stringify({ contract, attestedAt: `${jour}T10:00:00.000Z`, note });
+  ecrire(p.racine, `${ATTESTATIONS}/${contract}-${jour}T10-00-00-000Z.json`, texte);
+}
+const lister = (cwd, env) => spawnSync(process.execPath, [SCRIPT, "list"], { cwd, encoding: "utf8", env: { ...process.env, ...env } });
+
+/** Une version étiquetée v1.0.0 avec deux attestations, puis la branche qui monte à 1.1.0 ; `liste(env)` joue l'étape. */
+function depotListe(options) {
+  const p = depotCi(options);
+  deposer(p, "QUA-001", "2026-01-01");
+  deposer(p, "SEC-006", "2026-01-02");
+  p.commit();
+  git(p.racine, "tag", "v1.0.0");
+  git(p.racine, "update-ref", "refs/remotes/origin/main", "HEAD");
+  p.monter();
+  const resume = join(p.racine, "resume.md");
+  const liste = (env) => {
+    rmSync(resume, { force: true });
+    const r = lister(p.racine, { GITHUB_STEP_SUMMARY: resume, ...env });
+    return { status: r.status, sortie: r.stdout + r.stderr, resume: existsSync(resume) ? readFileSync(resume, "utf8") : null };
+  };
+  return { ...p, liste };
+}
+
+test("QUA-382 : la CI d'une version liste les attestations données, renouvelées ou retirées depuis le dernier tag, en clair, sur GitHub et GitLab", () => {
+  const p = depotListe();
+  ecrire(p.racine, "docs/contracts.md", `${REGISTRE}\n## QUA-004 — neuf\n**Règle** : r.\n**Manuel** : lire l'écran\n`);
+  deposer(p, "QUA-004", "2026-02-03", "lu\n::error:: sur <!-- mobile");
+  deposer(p, "QUA-001", "2026-02-02");
+  rmSync(join(p.racine, `${ATTESTATIONS}/SEC-006-2026-01-02T10-00-00-000Z.json`));
+  p.commit();
+  const gitlab = { GITHUB_STEP_SUMMARY: "" };
+  for (const [nom, env, version] of [
+    ["PR", PR, "travail"],
+    ["branche GitLab", { ...BRANCHE, ...gitlab }, "travail"],
+    ["tag GitLab", { CI_COMMIT_TAG: "v1.1.0", CI_DEFAULT_BRANCH: "main", ...gitlab }, "v1.1.0"],
+  ]) {
+    const { status, sortie, resume } = p.liste(env);
+    assert.equal(status, 0, sortie);
+    assert.ok(sortie.startsWith(`## Attestations humaines de ${version}, depuis v1.0.0\n`), `${nom} : ${sortie}`);
+    for (const partie of [
+      "### Données (1)\n\n- QUA-004 — neuf, le 2026-02-03\n  - à juger : lire l'écran\n  - essayé : lu ::error:: sur <!-- mobile\n",
+      "### Renouvelées (1)\n\n- QUA-001 — humain, le 2026-02-02\n  - à juger : relire\n  - essayé : essai du 2026-02-02\n",
+      "### Retirées (1)\n\n- SEC-006 — ",
+      "Affichage seul",
+    ])
+      assert.ok(sortie.includes(partie), `${nom} : ${partie}\n${sortie}`);
+    assert.doesNotMatch(sortie, /Réécrites|2026-01-01/);
+    if (nom === "PR") assert.match(resume, /sur &lt;!-- mobile/, "le résumé neutralise le HTML");
+    else assert.equal(resume, null, "pas de résumé sur GitLab : la sortie du job");
+  }
+  // Le tag que ce run publie n'est pas son propre point de comparaison ; une candidate non plus.
+  git(p.racine, "tag", "v1.1.0-rc.1");
+  git(p.racine, "tag", "v1.1.0");
+  assert.match(p.liste({ GITHUB_REF: "refs/tags/v1.1.0" }).sortie, /de v1\.1\.0, depuis v1\.0\.0/);
+});
+
+test("QUA-382 : fichier réécrit sous le même nom, illisible, sans essai noté ou d'un contrat disparu : listé et dit, jamais omis ; en anglais aussi", () => {
+  const p = depotListe({ lang: "en", dirs: { contracts: "regles.md" } });
+  deposer(p, "QUA-001", "2026-01-01", "réécrit");
+  ecrire(p.racine, `${ATTESTATIONS}/QUA-005-2026-02-01T10-00-00-000Z.json`, "pas du json");
+  ecrire(p.racine, `${ATTESTATIONS}/libre.json`, "{}");
+  deposer(p, "QUA-999", "2026-02-04", "");
+  deposer(p, "QUA-999", "2026-02-05", "");
+  // Le registre de la version précédente nomme encore un contrat retiré depuis.
+  rmSync(join(p.racine, "regles.md"));
+  p.commit();
+  const { sortie } = p.liste(PR);
+  assert.match(sortie, /### Rewritten under the same name \(1\)\n\n- QUA-001 — humain, on 2026-01-01\n.*relire\n.*tried: réécrit\n/);
+  assert.match(sortie, /- QUA-005 — .+, on 2026-02-01\n.*\n {2}- tried: unreadable file\n/);
+  assert.match(
+    sortie,
+    /- QUA-999 — contract absent from the registry, on 2026-02-04\n.*not said by the registry\n {2}- tried: nothing noted\n/,
+  );
+  assert.match(sortie, /### Renewed \(1\)\n\n- QUA-999 .*2026-02-05/);
+  assert.match(sortie, /- libre — .*, on \?\n/);
+});
+
+test("QUA-382 : une liste impossible à établir le dit avec sa cause, jamais « aucune », et ne refuse rien", () => {
+  const p = depotListe();
+  git(p.racine, "tag", "-d", "v1.0.0");
+  const impossible = (env, cause) => {
+    const r = p.liste(env);
+    assert.equal(r.status, 0, r.sortie);
+    assert.match(r.sortie, cause);
+    assert.match(r.sortie, /non établie/);
+    assert.doesNotMatch(r.sortie, /aucune attestation/i);
+    assert.match(r.resume, /non établie/, "dit aussi dans le résumé");
+  };
+  impossible(PR, /ls-remote/);
+  impossible({ ...PR, GITHUB_BASE_REF: "absente" }, /origin\/absente/);
+  // Une forge qui a des versions que ce clone n'a pas, puis une vraie première version.
+  const origine = mkdtempSync(join(tmpdir(), "drwil-origine-"));
+  dossiers.push(origine);
+  git(origine, "init", "-q", "--bare");
+  git(p.racine, "remote", "add", "origin", origine);
+  git(p.racine, "push", "-q", "origin", "HEAD:refs/tags/v0.9.0", "HEAD:refs/heads/travail");
+  impossible(PR, /v0\.9\.0/);
+  git(p.racine, "push", "-q", "origin", ":refs/tags/v0.9.0");
+  assert.match(p.liste(PR).sortie, /première version[\s\S]*### Données \(2\)/);
+  git(origine, "clone", "-q", "--depth", "1", "--branch", "travail", pathToFileURL(origine).href, "court");
+  const court = lister(join(origine, "court"), { GITHUB_REF: "refs/tags/v1.1.0", GITHUB_STEP_SUMMARY: "" });
+  assert.equal(court.status, 0);
+  assert.match(court.stdout, /non établie : .*historique/);
+});
+
+test("QUA-382 : sans changement, la liste dit « aucune » ; une PR ordinaire n'a pas de liste ; le réglage des attestations n'y change rien", () => {
+  const p = depotListe({ release: undefined });
+  assert.match(p.liste(PR).sortie, /Aucune attestation donnée, renouvelée ni retirée/);
+  const ordinaire = p.liste({ GITHUB_REF: "refs/heads/main" });
+  assert.equal(ordinaire.status, 0);
+  assert.match(ordinaire.sortie, /ni PR de version ni tag de version/);
+  assert.equal(ordinaire.resume, null);
+});
+
+test("QUA-382 : les trois CI jouent la liste avant le refus, même après un échec sur GitHub, sans droit d'écriture ; ignorée si le module n'est pas installé", () => {
+  const lire = (f) => parse(readFileSync(join(RACINE, f), "utf8"));
+  const REFUS = "node .githooks/release-attestations.mjs ci";
+  for (const f of [".github/workflows/ia-first.yml", "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml"]) {
+    const ci = lire(f);
+    const { steps, permissions } = ci.jobs.checks;
+    const i = steps.findIndex((e) => e.run?.includes(LISTE));
+    assert.ok(i > 0 && i < steps.findIndex((e) => e.run?.includes(REFUS)), f);
+    assert.match(steps[i].if, /always\(\).*hashFiles\('\.githooks\/release-attestations-list\.mjs'\) != ''/, f);
+    assert.ok(!Object.values({ ...ci.permissions, ...permissions }).includes("write"), `${f} : aucun droit d'écriture`);
+  }
+  const { script } = lire("packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml").checks;
+  const i = script.findIndex((l) => l.includes(LISTE));
+  assert.equal(script[i], `[ ! -f .githooks/release-attestations-list.mjs ] || ${LISTE}`);
+  assert.ok(i < script.findIndex((l) => l.includes(REFUS)));
 });

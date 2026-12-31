@@ -140,6 +140,7 @@ files:
   - .githooks/release-gesture-texts.mjs
   - .githooks/scope-gate-release.mjs
   - .githooks/release-attestations.mjs
+  - .githooks/release-attestations-list.mjs
   - .githooks/release-attestations-texts.mjs
   - .githooks/release-review.mjs
   - .githooks/acceptance-sheet.mjs

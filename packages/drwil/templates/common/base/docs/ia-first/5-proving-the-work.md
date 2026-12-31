@@ -106,7 +106,8 @@ degree:
   have one (`docs/ia-first/6-limits-and-tool-compatibility.md`, "Writing an
   attestation"), which stops the mistake and the shortcut, not a bypass.
   drwil does not judge whether the human looked well; the attestation file
-  is versioned so the change review sees it.
+  is versioned so the change review sees it, and the CI of a version lists
+  the attestations given, renewed or removed since the last one.
 - **Identity** (not guaranteed): the author recorded comes from the git
   configuration of the machine, which is declarative; anyone can set any
   name. Only the review of the attestation commit (who pushed it, who

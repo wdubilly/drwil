@@ -96,3 +96,9 @@ Absent by default, an update never adds it. The CI needs drwil in
 `node_modules`: install the dependencies in the `setup` zone of the CI file,
 otherwise a version is refused with that cause. It only sees committed
 attestations.
+
+Whatever that setting, the same job first **lists the attestations** of a version pull
+request or tag: given, renewed or removed since the last version tag, with the
+contract in clear, the date, what was to judge and what was tried. Read it in the
+summary of the `checks` job on GitHub, in its output on GitLab. It is a display:
+it refuses nothing, and says so when the list could not be established.

@@ -254,6 +254,10 @@ jobs:
       - run: node .github/scripts/verifier-ruleset.mjs
         env:
           GH_TOKEN: ${{ github.token }}
+      # QUA-382 : sur une PR ou un tag de version, les attestations données depuis la dernière version, dans le résumé du job ; affichage seul.
+      - name: Lister les attestations d'une version
+        if: always() && hashFiles('.githooks/release-attestations-list.mjs') != '' && (github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/'))
+        run: node .githooks/release-attestations.mjs list
       # QUA-373 : sur une PR ou un tag de version, refus tant qu'une attestation humaine est due ; une PR ordinaire n'est jamais refusée.
       # Lue par le drwil de ce commit, donc construit d'abord. Une release publiée à la main depuis la page GitHub ne l'évite pas.
       - name: Refuser une version tant qu'une attestation est due
