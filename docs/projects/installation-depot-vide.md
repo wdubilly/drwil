@@ -231,6 +231,15 @@ Aucun point ouvert pour réaliser.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : cadré et reproduit, rien de codé.
+- **Dernier état** (2026-12-31) : lot 1 fait. `packages/drwil/src/kit-install-first.ts` prépare et fait le premier commit d'un dépôt ;
+  `QUA-206` et son contrôle suivent. Critère de sortie joué avec le paquet construit de la branche et le paquet public v0.11.4 :
+  dépôts vides, README, clone d'un distant vide, sans identité, parcours npm, `init` interactif, code à commiter d'abord, dépôts
+  bloqués débloqués, premier chantier commité, commit sur `main` refusé.
+- **Limites du lot 1** : code d'abord commité sur une branche principale qui n'est ni `main` ni `master` et sans `origin/HEAD` :
+  `init` ne la trouve pas et laisse le kit non commité, comme avant.
+- **À faire avant la clôture** : le relecteur `drwil-reviewer` n'a pas encore jugé la puce de `outils/tester-tarball.mjs` ni les tests
+  modifiés ; la ligne du changelog vient au dernier lot.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [humain] lancer le chantier.
+- **Prochaine étape** : [IA] lot 2, l'avertissement. Un test qui installe dans un dossier neuf prend l'identité de
+  `packages/drwil/test/identite.gitconfig` (déjà réglée par `packages/drwil/test/kit-commun.mjs`) ; `packages/drwil/src/index.ts` a changé de place pour la
+  fin d'`init` : l'avertissement s'affiche après le commit du kit.
