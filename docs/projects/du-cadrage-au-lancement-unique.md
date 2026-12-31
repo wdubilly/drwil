@@ -7,7 +7,6 @@
 
 <!-- scope
 files:
-  - packages/drwil/templates/common/tools/claude/.claude/hooks/start-poll.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/start-all.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/prompt-hook.mjs
   - packages/drwil/templates/common/base/.githooks/briefs-order.mjs
@@ -21,7 +20,6 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/skills/start-a-workstream/SKILL.md
   - packages/drwil/templates/common/tools/claude/.claude/skills/adopt-the-kit/SKILL.md
   - packages/drwil/test/claude-hooks.test.mjs
-  - packages/drwil/test/kit-consignes.test.mjs
   - packages/drwil/test/cadrage-complet.test.mjs
   - .drwil/ia-first.json
   - packages/drwil/templates/common/base/docs/ia-first/7-scope-barrier.md
@@ -109,7 +107,7 @@ Aucun.
 - Chemins ajoutés au périmètre : lecture et refus du sondage (hook), condition d'entrée en file lue à un seul endroit, moteur et module
   du compte, registre, carte et mécanique du kit.
 
-**Lot 2 réalisé, essai de sortie à jouer** (2026-12-31).
+**Lot 2 réalisé, essai de sortie joué et ses retours traités** (2026-12-31).
 
 - Recette neuve `docs/recipes/scope-a-new-project.md` (celle de l'adoption est à son plafond, son étape 0 y renvoie) et skill
   `adopt-the-kit` : questions et choix par défaut (`QUA-377`), suite de fiches prêtes (`QUA-378`). Tests dans
@@ -121,9 +119,27 @@ Aucun.
 - Relecture du diff de la branche, deux passes. Corrigé : `QUA-378` disait la première fiche seule à porter la carte et les contrôles ;
   la recette demandait l'accord sur la protection de branche après le dernier commit ; `docs/features.md` périmé. Écarté : un fichier
   de compte des échecs sans champ `checks` ferait échouer le compte, mais seul l'outil l'écrit, toujours avec ce champ.
-- Puces et chemins des deux fichiers `state-messages-*.mjs` retirés : la branche ne les change pas. Chemin ajouté :
+- Retirés, la branche ne les change pas : puces et chemins des deux fichiers `state-messages-*.mjs`, chemins de
+  `.claude/hooks/start-poll.mjs` et de `packages/drwil/test/kit-consignes.test.mjs`. Chemin ajouté :
   `docs/ia-first/7-scope-barrier.md`, dont une phrase contredit ce que `init` écrit.
 - Aucun test ne prouve qu'un agent pose les questions ni écrit de bonnes fiches, d'où l'essai.
 
-**Avant la clôture** : jouer l'essai de sortie (un agent neuf, dossier vide, idée inventée ; `check-docs` sans erreur, toute la suite
-prête, sondage accepté par le hook) ; trois puces disent « validé par la preuve et le relecteur » : le relecteur doit lire le diff final.
+**Essai de sortie** (2026-12-31), joué par la session principale : agent neuf, dossier vierge, idée inventée (prêt d'outils entre
+voisins), demandeur fictif joué par la session principale.
+
+- Résultat : 16 questions en 4 groupes avec recommandation, avant tout écrit ; deux points laissés sans réponse ont reçu un choix par
+  défaut écrit et montré ; 7 fiches prêtes et 5 intentions commitées, `check-docs` 0 erreur, sondage accepté par le hook avec
+  « Toutes les fiches prêtes (7) ». Limite : questions posées en texte, pas par un vrai sondage.
+- Corrigé dans la recette et la skill : limite d'un dépôt GitHub privé gratuit et voies possibles ; second tour (technologies, règles
+  facultatives) et « d'accord d'avance » ; cas nouveaux qu'ouvre une réponse ; reprise d'une séance interrompue ; titres français lus par
+  les outils ; forme de « contrat à créer » ; date d'un contrat modifié, après le oui du demandeur ; place des intentions ; première
+  fiche réduite au plus court chemin réel, les garanties obligatoires y restant. L'essai n'a pas été rejoué sur la recette corrigée.
+- Non prouvé : la protection de branche absente d'un dépôt privé gratuit est ce que disent déjà le README du paquet et la CI livrée ; la
+  documentation de GitHub n'était pas joignable. La fusion automatique et l'offre de GitLab sont écrites « à vérifier selon l'abonnement ».
+- Noté hors cadre, périphérique : `docs/intentions/suites-de-la-seance-de-cadrage.md`.
+- Le commit 01dd1b0e contenait un test en échec, corrigé par 31671cb5. Voulu par `QUA-035` : un commit de documentation seule ne rejoue pas
+  les contrôles du projet, le push et la CI les rejouent. Le changelog et la recette du gabarit sont du Markdown : jouer
+  `packages/drwil/test/cadrage-complet.test.mjs` à la main après toute retouche de la recette.
+
+**Avant la clôture** : le relecteur lit le diff final (quatre puces disent « validé par la preuve et le relecteur »), puis `lot next`, passe
+complète, VERIFY.
