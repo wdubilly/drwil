@@ -1,6 +1,6 @@
 # Projet : ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert
 
-**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; rien de réalisé.
+**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; lot 1 réalisé.
 **Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/menage-du-kit.md` (pistes 4 à 6)
@@ -262,7 +262,13 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2027-01-01) : chantier lancé ; lot 5 ajouté au cadrage, rien de codé.
+- **Dernier état** (2027-01-01) : lot 5 ajouté au cadrage ; lot 1 fait (QUA-391, QUA-392). Essai réel sur une copie de ce dépôt, hooks
+  lancés à la main (le garde-fou refuse de les activer dans une copie) : commit de clôture type 1,5 s, contre 393 s avec le code d'avant ;
+  recette trop longue d'une ligne avec du code, refusée en 1,8 s, 368 contrôles dits non exécutés ; envoi suivant 449 s, tout joué sauf
+  les cinq contrôles confiés à la CI, dits tels. Les 367 contrôles d'avant sont inchangés, `first` à part.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [IA] lot 1. Les quatre critères du lot 5 et ses puces « validé par le demandeur » attendent le sondage
+- **À savoir** : un commit de documentation seule ne joue toujours pas `taille-kit` (QUA-035), l'envoi le dit alors en premier ;
+  `taille-fichiers` n'est pas déclaré « d'abord » : l'ajouter est nommé affaiblissement, donc demande l'accord du demandeur.
+- **Prochaine étape** : [IA] lot 2. La ligne du changelog s'écrit au dernier lot. Les puces de `QUA-035` et des quatre contrôles déclarés
+  « d'abord » attendent aussi le sondage ci-dessous : l'acceptation du lancement ne les a pas enregistrées. Les quatre critères du lot 5 et ses puces « validé par le demandeur » attendent le sondage
   d'acceptation (`node .githooks/state.mjs poll accept`), posé par la session principale.
