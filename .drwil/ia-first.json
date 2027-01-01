@@ -6373,6 +6373,46 @@
         ".drwil/ia-first.json"
       ],
       "degradable": false
+    },
+    {
+      "id": "tests-qua-400",
+      "name": "tests de QUA-400, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-400 outils/assembler-hooks.test.mjs outils/verifier-hooks-assembles.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "packages/drwil/templates/common/base/.githooks/**",
+        "outils/assembler-hooks*.mjs",
+        "outils/verifier-hooks-assembles*.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "hooks-assembles",
+      "runAt": [
+        "ci"
+      ],
+      "name": "hooks assemblés identiques à leurs sources, tests des hooks rejoués sur l'assemblé (QUA-400)",
+      "run": "npm run build --workspace packages/drwil && node outils/verifier-hooks-assembles.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/**",
+        ".claude/**",
+        ".github/**",
+        "docs/**",
+        "packages/**",
+        "outils/**",
+        "AGENTS.md",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "readsChecks": true,
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",

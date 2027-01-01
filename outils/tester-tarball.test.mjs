@@ -26,6 +26,8 @@ const LIVRES = [
   "bin/drwil.js",
   "dist/index.js",
   "dist/index.d.ts.map",
+  "dist/hooks/delivered/drwil.mjs",
+  "dist/hooks/named/engine.mjs",
   "serve/page.html",
   "templates/common/a",
 ];
@@ -99,7 +101,7 @@ test("QUA-248 : derouler : pack, contenu, installation, --version, init (CI GitH
   const r = derouler({ paquet: "p", temp: dossier(), lancer });
   assert.deepEqual(r, {
     statut: "ok",
-    message: "tarball drwil-0.3.0.tgz : 9 fichier(s) attendus, installé, --version, init, briefs et verify OK",
+    message: "tarball drwil-0.3.0.tgz : 11 fichier(s) attendus, installé, --version, init, briefs et verify OK",
   });
   assert.deepEqual(appels, ["pack", "install", "version", "init", "briefs", "verify"]);
 });

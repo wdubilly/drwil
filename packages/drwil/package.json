@@ -23,7 +23,7 @@
     }
   },
   "scripts": {
-    "build": "tsc --build",
+    "build": "tsc --build && node ../../outils/assembler-hooks.mjs templates/common/base/.githooks dist/hooks",
     "typecheck": "tsc --noEmit",
     "test": "tsc --build && node --test",
     "test:coverage": "tsc --build && c8 --check-coverage --lines 98 --branches 90 --functions 98 --all --include=dist/**/*.js --include=bin/*.js --reporter=text node --test",

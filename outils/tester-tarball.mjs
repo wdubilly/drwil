@@ -19,6 +19,8 @@ export const ATTENDUS = [
   /^package\.json$/,
   /^bin\/drwil\.js$/,
   /^dist\/[^/]+\.(js|d\.ts)(\.map)?$/,
+  // Les hooks assemblés par `npm run build` (QUA-400) ; git en livre aussi sans extension (`pre-commit`).
+  /^dist\/hooks\/(delivered|named)\/[\w-]+(\.mjs)?$/,
   /^serve\/page\.html$/,
   /^templates\/common\/.+$/,
   /^CHANGELOG\.md$/,

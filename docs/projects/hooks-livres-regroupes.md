@@ -131,7 +131,7 @@ fichiers. Essayé de bout en bout.
 - Chaque commande citée par les consignes, les réglages, la CI livrée et la configuration garde son nom, son code de sortie et sa sortie
   — contrat à créer
 - Le code reste découpé et testé dans ce dépôt ; un fichier livré qui ne correspond pas à ses sources est refusé, et les tests des
-  sources passent aussi sur le fichier commun — contrat à créer
+  sources passent aussi sur le fichier commun — `QUA-400`
 - Une mise à jour depuis le paquet public 0.11.4 retire les anciens fichiers du kit et aucun fichier du projet ; un ancien fichier
   modifié par le projet est gardé, et `init` puis `drwil doctor` disent qu'il ne sert plus — contrat à créer
 - Un module du kit qu'un contrôle, un script ou un hook du projet appelle par son nom marche encore après la mise à jour —

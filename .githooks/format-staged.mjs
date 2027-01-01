@@ -9,8 +9,9 @@
 // Optional "check" (a command that checks the files it is given, exit 0 when all are formatted): the staged files whose
 // working copy equals the index are checked in one call (npx costs ~0.2 s per launch); any doubt, one by one through "stdin".
 import { spawn, spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { availableParallelism } from "node:os";
+import { fileURLToPath } from "node:url";
 import { matchPaths } from "./glob.mjs";
 
 const TEXTS = {
@@ -155,7 +156,7 @@ export async function checkStaged(cfg) {
   };
 }
 
-if (process.argv[1]?.endsWith("format-staged.mjs")) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   let cfg = {};
   try {
     cfg = JSON.parse(readFileSync(".drwil/ia-first.json", "utf8"));

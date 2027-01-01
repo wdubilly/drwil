@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { pythonInputs, run, severities } from "./check-dependencies.mjs";
+import { itself, pythonInputs, run, severities } from "./check-dependencies.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./check-dependencies.mjs", import.meta.url));
 let dossiers = [];
@@ -342,4 +342,9 @@ test("QUA-389 : en ligne de commande, la lecture des gravités sans réseau rend
     env: { ...env, no_proxy: "" },
   });
   assert.deepEqual([r.status, r.stdout.trim()], [0, "{}"], r.stderr);
+});
+
+test("QUA-389 : l'audit se relance par son fichier, ou par le fichier commun des hooks et son nom quand il y est assemblé", () => {
+  assert.deepEqual(itself(join("p", ".githooks", "check-dependencies.mjs")), [join("p", ".githooks", "check-dependencies.mjs")]);
+  assert.deepEqual(itself(join("p", ".githooks", "drwil.mjs")), [join("p", ".githooks", "drwil.mjs"), "check-dependencies"]);
 });

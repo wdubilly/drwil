@@ -1,0 +1,200 @@
+import { afterEach, test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { assembler, ecrire } from "./assembler-hooks.mjs";
+import { ecarts, juger, principal } from "./verifier-hooks-assembles.mjs";
+
+const SCRIPT = fileURLToPath(new URL("./verifier-hooks-assembles.mjs", import.meta.url));
+const GABARIT = "packages/drwil/templates/common/base/.githooks";
+const SOURCES = fileURLToPath(new URL(`../${GABARIT}`, import.meta.url));
+const SORTIE = "packages/drwil/dist/hooks";
+let dossiers = [];
+afterEach(() => {
+  for (const d of dossiers) rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  dossiers = [];
+});
+const dossier = () => {
+  const d = realpathSync(mkdtempSync(join(tmpdir(), "drwil-verifier-assembles-")));
+  dossiers.push(d);
+  return d;
+};
+
+/** Un dépôt réduit : les vraies sources au gabarit et en place, leur assemblage, et les `tests` donnés. */
+function depot(tests = {}) {
+  const racine = dossier();
+  spawnSync("git", ["init", "-q"], { cwd: racine });
+  writeFileSync(join(racine, ".gitignore"), "dist\n");
+  cpSync(SOURCES, join(racine, GABARIT), { recursive: true });
+  cpSync(SOURCES, join(racine, ".githooks"), { recursive: true });
+  for (const [f, texte] of Object.entries(tests)) writeFileSync(join(racine, ".githooks", f), texte);
+  ecrire(assembler(SOURCES), join(racine, SORTIE));
+  return racine;
+}
+const lancer = (args, cwd) => {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(DRWIL_|GIT_|CI$|NODE_TEST_CONTEXT$)/.test(k)));
+  // Une passe en échec garde les dossiers temporaires de ses contrôles : dans le dossier du test, effacé avec lui.
+  for (const t of ["TMPDIR", "TEMP", "TMP"]) env[t] = cwd ?? tmpdir();
+  const { status, stdout, stderr } = spawnSync(process.execPath, args, { cwd, env, encoding: "utf8" });
+  return { status, stdout, stderr };
+};
+
+test("QUA-400 : une source changée sans réassembler est refusée, section et ligne nommées ; réassemblée, elle passe", () => {
+  const racine = depot();
+  const controle = () => lancer([SCRIPT, "--sans-tests", racine]);
+  assert.deepEqual(controle(), {
+    status: 0,
+    stdout: "✓ hooks assemblés : identiques à l'assemblage de leurs sources, deux fois de suite\n",
+    stderr: "",
+  });
+  appendFileSync(join(racine, GABARIT, "glob.mjs"), "// Une ligne de plus.\n");
+  const refus = controle();
+  assert.equal(refus.status, 1);
+  assert.match(
+    refus.stderr,
+    /^✗ delivered\/drwil\.mjs:\d+ \(section glob\.mjs\) : ne correspond pas à ses sources ; réassembler : npm run build/,
+  );
+  ecrire(assembler(join(racine, GABARIT)), join(racine, SORTIE));
+  assert.equal(controle().status, 0);
+});
+
+test("QUA-400 : un octet changé, ajouté ou retiré dans l'assemblé, un fichier absent ou en trop sont refusés", () => {
+  const racine = depot();
+  const [sources, sortie] = [join(racine, GABARIT), join(racine, SORTIE)];
+  const commun = join(sortie, "delivered", "drwil.mjs");
+  const texte = readFileSync(commun, "utf8");
+  const trouve = (neuf) => {
+    writeFileSync(commun, neuf);
+    return ecarts(sources, sortie);
+  };
+  assert.match(trouve(texte.replace("process.exitCode = 2", "process.exitCode = 0"))[0], /^delivered\/drwil\.mjs:\d+ \(section /);
+  assert.match(trouve(`${texte}\n`)[0], /^delivered\/drwil\.mjs:\d+ : ne correspond pas/);
+  assert.match(trouve(texte.slice(0, -1))[0], /^delivered\/drwil\.mjs:\d+ /);
+  assert.match(trouve(texte.replace("#!/usr/bin/env node", "#!/usr/bin/env -S node"))[0], /^delivered\/drwil\.mjs:1 : ne correspond pas/);
+  assert.deepEqual(trouve(texte), []);
+  rmSync(join(sortie, "delivered", "state.mjs"));
+  writeFileSync(join(sortie, "named", "intrus.mjs"), "");
+  assert.deepEqual(
+    ecarts(sources, sortie).map((p) => p.split(" ; ")[0]),
+    ["delivered/state.mjs : absent", "named/intrus.mjs : aucune source ne le rend"],
+  );
+  rmSync(sortie, { recursive: true });
+  assert.match(ecarts(sources, sortie)[0], /delivered absent : réassembler/);
+});
+
+test("QUA-400 : deux assemblages qui diffèrent sont refusés, même si l'un est celui du paquet", () => {
+  const racine = depot();
+  let fois = 0;
+  const instable = (sources) => {
+    const rendu = assembler(sources);
+    if (fois++) rendu.delivered.set("state.mjs", "autre\n");
+    return rendu;
+  };
+  assert.deepEqual(ecarts(join(racine, GABARIT), join(racine, SORTIE), instable), [
+    "delivered/state.mjs : deux assemblages des mêmes sources diffèrent",
+  ]);
+});
+
+const PASSE = `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { matchPaths } from "./glob.mjs";
+test("un test du comportement", () => assert.equal(matchPaths(["a/**"])("a/b"), true));
+test("les sources sont remplacées", () => assert.equal(existsSync(new URL("./drwil.mjs", import.meta.url)), true));
+`;
+const LIT = `import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+test("un test du texte", () => assert.match(readFileSync(new URL("./glob.mjs", import.meta.url), "utf8"), /function matchPaths|matchPaths =/, "texte perdu"));
+`;
+
+test("QUA-400 : les tests des sources sont joués sur l'assemblé ; un test en échec est refusé, sauf exception nommée avec sa cause", (t) => {
+  const dit = [];
+  for (const sortie of ["log", "error"]) t.mock.method(console, sortie, (l) => dit.push(l));
+  const jouer = (racine, exceptions) => {
+    dit.length = 0;
+    return [principal(racine, { exceptions }), dit.at(-1)];
+  };
+  const racine = depot({ "a.test.mjs": PASSE });
+  assert.deepEqual(jouer(racine, []), [0, "✓ tests des sources sur l'assemblé : 2 réussis, 0 sautés, 0 exception(s) nommée(s)"]);
+  writeFileSync(join(racine, ".githooks", "b.test.mjs"), LIT);
+  const [code, message] = jouer(racine, []);
+  assert.equal(code, 1);
+  assert.match(message, /^✗ \.githooks\/b\.test\.mjs : ✖ un test du texte\n✗ ✖ failing tests/);
+  const exception = { fichier: ".githooks/b.test.mjs", test: "un test du texte", cause: "texte perdu" };
+  assert.deepEqual(jouer(racine, [exception]), [0, "✓ tests des sources sur l'assemblé : 2 réussis, 0 sautés, 1 exception(s) nommée(s)"]);
+  assert.match(jouer(racine, [{ ...exception, cause: "autre cause" }])[1], /échec sans sa cause connue : autre cause/);
+});
+
+test("QUA-400 : un fichier de tests cassé ou qui ne joue rien, et une exception devenue inutile, sont refusés", () => {
+  const copie = dossier();
+  const fichier = (f) => join(copie, ".githooks", f);
+  const resultats = {
+    tests: [{ file: fichier("a.test.mjs"), title: "a", state: "passed" }],
+    broken: [{ file: fichier("b.test.mjs"), tests: 0 }],
+    sortie: "",
+  };
+  const exceptions = [{ fichier: ".githooks/a.test.mjs", test: "a", cause: "x" }];
+  assert.deepEqual(juger(resultats, ["a.test.mjs", "b.test.mjs"], copie, exceptions).problemes, [
+    ".githooks/b.test.mjs : fichier de tests en erreur, pas un test",
+    ".githooks/b.test.mjs : aucun test joué",
+    ".githooks/a.test.mjs : exception à retirer, le test passe ou n'existe plus — a",
+  ]);
+});
+
+test("QUA-400 : avec les seuls fichiers livrés, le moteur lance ses contrôles internes par le fichier commun : mêmes verdicts et même code", () => {
+  const livres = join(dossier(), "hooks");
+  ecrire(assembler(SOURCES), livres);
+  // La même passe, hooks en fichiers puis assemblés, sur un projet dont la doc cite un chemin absent.
+  const passe = (hooks) => {
+    const projet = dossier();
+    cpSync(hooks, join(projet, ".githooks"), { recursive: true });
+    mkdirSync(join(projet, ".drwil"));
+    writeFileSync(
+      join(projet, ".drwil", "ia-first.json"),
+      '{ "lang": "fr", "codePrefixes": ["src"], "ciFiles": [".gitlab-ci.yml"], "checks": [] }\n',
+    );
+    writeFileSync(join(projet, ".gitlab-ci.yml"), "autre:\n  script:\n    - node --version\n");
+    writeFileSync(join(projet, "AGENTS.md"), "# Consignes\n\nVoir `src/absent.mjs`.\n");
+    const { status, stderr } = lancer([join(projet, ".githooks", "run-checks.mjs")], projet);
+    const detail = readFileSync(join(projet, ".drwil", "evidence", "run-checks.log"), "utf8");
+    // Le résumé et la suite ne portent que des durées et l'ordre qu'elles donnent.
+    return { status, stderr, detail: detail.split("[ia-first] contrôles exécutés")[0].replace(/(durée : ).*/g, "$1…") };
+  };
+  const [sources, assembles] = [passe(SOURCES), passe(join(livres, "delivered"))];
+  assert.equal(sources.status, 1);
+  // Les quatre contrôles lancés par leur chemin ont jugé, chacun par sa propre sortie.
+  for (const juge of [/introuvable `src\/absent\.mjs`/, /^contract-tests : /m, /^carte d'architecture : /m, /job CI « checks » absent/])
+    assert.match(sources.detail, juge);
+  assert.deepEqual(assembles, sources);
+});
+
+test("QUA-400 : assemblée, la barrière lit toujours le dépôt où les hooks sont installés, pas le dossier courant", async () => {
+  const racine = dossier();
+  ecrire(assembler(SOURCES), join(racine, "sortie"));
+  cpSync(join(racine, "sortie", "delivered"), join(racine, ".githooks"), { recursive: true });
+  const git = (...args) => assert.equal(spawnSync("git", args, { cwd: racine }).status, 0, args.join(" "));
+  git("init", "-q", "-b", "main");
+  git("config", "user.email", "t@example.invalid");
+  git("config", "user.name", "T");
+  mkdirSync(join(racine, "src"));
+  writeFileSync(join(racine, "src", "livre.js"), "a\n");
+  git("add", "src");
+  git("commit", "-q", "-m", "base");
+  const { load } = await import(pathToFileURL(join(racine, ".githooks", "drwil.mjs")).href);
+  const { outsideBriefs } = await load("scope.mjs");
+  assert.deepEqual(outsideBriefs(["src/livre.js", "src/neuf.js"], new Map(), { codePrefixes: ["src"] }), ["src/neuf.js"]);
+});
+
+test("QUA-400 : assemblé, l'audit des dépendances se relance par le fichier commun et son nom pour lire les gravités", () => {
+  const livres = dossier();
+  ecrire(assembler(SOURCES), livres);
+  const commun = join(livres, "delivered", "drwil.mjs");
+  assert.deepEqual(lancer([commun, "check-dependencies", "--severities"], livres), { status: 0, stdout: "{}\n", stderr: "" });
+  const sansCible = [lancer([commun, "check-dependencies"], livres), lancer([join(SOURCES, "check-dependencies.mjs")], livres)];
+  assert.equal(sansCible[0].status, 1);
+  assert.deepEqual(sansCible[0], sansCible[1]);
+});

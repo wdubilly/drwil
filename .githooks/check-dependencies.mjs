@@ -9,13 +9,14 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { TEXTS } from "./check-dependencies-texts.mjs";
 
 const LEVELS = ["low", "moderate", "high", "critical"];
 const BLOCKING = ["critical", "high", "unknown"];
-const SELF = fileURLToPath(import.meta.url);
+/** What starts this audit again: its file, or the file the hooks are assembled in (`drwil.mjs`) and its name there. */
+export const itself = (file = fileURLToPath(import.meta.url)) => (basename(file) === "drwil.mjs" ? [file, "check-dependencies"] : [file]);
 // Offline: no connection was ever made. An answer, even a refusal (403 of a proxy, unknown certificate, cut connection), is not it.
 const NPM_OFFLINE =
   /^network timeout at: |^request to \S+ failed, reason: .*\b(ECONNREFUSED|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|ETIMEDOUT)\b/;
@@ -120,7 +121,7 @@ const launch = (command, args, options) =>
 
 // A process of its own: Node only reads the proxy variables at start.
 const severitiesApart = (exec) => (ids) =>
-  parse(exec(process.execPath, [SELF, "--severities", ...ids], { env: { ...process.env, NODE_USE_ENV_PROXY: "1" } }).stdout) ?? {};
+  parse(exec(process.execPath, [...itself(), "--severities", ...ids], { env: { ...process.env, NODE_USE_ENV_PROXY: "1" } }).stdout) ?? {};
 
 function auditPython(folder, T, exec) {
   const runs = pythonInputs(folder);
@@ -168,7 +169,7 @@ export function run(targets, { env = process.env, lang = "fr", exec = launch } =
 }
 
 // Run from the command line (not imported by a test): real paths compared, a symlinked folder must not pass without auditing.
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(SELF)) {
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2);
   if (args[0] === "--severities") severities(args.slice(1)).then((found) => console.log(JSON.stringify(found)));
   else {

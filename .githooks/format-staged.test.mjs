@@ -3,7 +3,7 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,10 +28,9 @@ const FORMAT = { stdin: "node fmt.cjs {file}", write: "npx fmt --write", paths: 
 function depot(reglages = {}) {
   const racine = mkdtempSync(join(tmpdir(), "drwil-format-"));
   dossiers.push(racine);
-  mkdirSync(join(racine, ".githooks"));
   mkdirSync(join(racine, ".drwil"));
   mkdirSync(join(racine, "src"));
-  for (const f of ["pre-commit", "format-staged.mjs", "glob.mjs"]) copyFileSync(join(ICI, f), join(racine, ".githooks", f));
+  cpSync(ICI, join(racine, ".githooks"), { recursive: true, filter: (f) => !/\.test\.mjs$|prepare-commit-msg$/.test(f) });
   writeFileSync(
     join(racine, ".githooks/run-checks.mjs"),
     'import { writeFileSync } from "node:fs";\nwriteFileSync("checks-lances", "oui");\n',
@@ -192,7 +191,7 @@ test("QUA-328 : une clé `check` qui n'est pas une chaîne rend la clé format i
 
 // ---- Le module du dépôt lui-même, en processus (les tests ci-dessus lancent une copie dans un dépôt temporaire :
 // ils prouvent le vrai hook, mais la couverture ne voit que ce module-ci). Importer le module n'exécute pas son point
-// d'entrée : il ne se lance que si le script lancé s'appelle format-staged.mjs.
+// d'entrée : il ne se lance que si le script lancé est ce fichier, chemins réels comparés (QUA-044).
 
 /** Joue `fn` avec le dépôt temporaire pour dossier courant, puis rétablit le dossier courant. */
 async function dans(dir, fn) {
@@ -347,4 +346,19 @@ test("QUA-329 : lancé comme script (point d'entrée), le module du dépôt lit 
   assert.equal(ok.stderr, "");
   rmSync(join(dir, ".drwil/ia-first.json"));
   assert.equal(lancer().status, 0, "configuration illisible : formatage inactif");
+});
+
+test("QUA-328 : lancé par un lien symbolique d'un autre nom, le module juge quand même ; importé par un script du même nom, il ne se lance pas", {
+  skip: process.platform === "win32" && "liens symboliques non garantis sous Windows",
+}, () => {
+  const dir = depot({ format: FORMAT });
+  indexer(dir, { "src/a.js": "const a = 1;   \n" });
+  const lancer = (script) => spawnSync(process.execPath, [join(dir, script)], { cwd: dir, encoding: "utf8", env: ENV });
+  symlinkSync(join(ICI, "format-staged.mjs"), join(dir, "lien.mjs"));
+  const refus = lancer("lien.mjs");
+  assert.equal(refus.status, 1, refus.stderr);
+  assert.match(refus.stderr, /src\/a\.js/);
+  writeFileSync(join(dir, "mon-format-staged.mjs"), 'import "./.githooks/format-staged.mjs";\n');
+  const importe = lancer("mon-format-staged.mjs");
+  assert.deepEqual([importe.status, importe.stderr], [0, ""]);
 });
