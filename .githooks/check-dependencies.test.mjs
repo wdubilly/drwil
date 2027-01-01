@@ -309,6 +309,26 @@ test("QUA-013 : en ligne de commande, sans npm : échec dit en clair, dans la la
   assert.match(lancer().stderr, /^✗ dependency audit \(npm, \.\): not run/);
 });
 
+test("QUA-013 : en ligne de commande, npm réel et registre injoignable : avertissement au commit, refus à l'envoi", () => {
+  const dependencies = { minimist: "1.2.8" };
+  const packages = { "": { name: "demo", dependencies }, "node_modules/minimist": { version: "1.2.8" } };
+  const dir = dossier({
+    "package.json": JSON.stringify({ name: "demo", dependencies }),
+    "package-lock.json": JSON.stringify({ name: "demo", lockfileVersion: 3, packages }),
+  });
+  // Un port fermé ; `offline` compris, qui ferait répondre à npm « aucune faille » sans rien demander.
+  const env = { ...process.env, npm_config_registry: "http://127.0.0.1:9", npm_config_fetch_retries: "0", npm_config_offline: "true" };
+  delete env.CI;
+  const lancer = (DRWIL_HOOK) =>
+    spawnSync(process.execPath, [SCRIPT, "npm:."], { cwd: dir, encoding: "utf8", env: { ...env, DRWIL_HOOK } });
+  const commit = lancer("pre-commit");
+  assert.deepEqual([commit.status, commit.stderr], [0, ""]);
+  assert.match(commit.stdout, /^\[ia-first-warning\] audit .* non exécuté : registre injoignable/);
+  const envoi = lancer("pre-push");
+  assert.deepEqual([envoi.status, envoi.stdout], [1, ""]);
+  assert.match(envoi.stderr, /^✗ audit .* non exécuté : registre injoignable/);
+});
+
 test("QUA-389 : en ligne de commande, la lecture des gravités sans réseau rend une liste vide, jamais une faille rassurante", () => {
   const env = {
     ...process.env,
