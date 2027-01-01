@@ -100,7 +100,8 @@ release renames this section to its version.
   `.claude/settings.json`, your line `Bash(git push:*)` stays under `ask` after
   the update, and every push is asked until you remove it.
 - The end of a workstream has one written order (`docs/ia-first.md`, section 7,
-  « Order of the end »): one full pass, the closing proof right after it, which
+  « Order of the end »): one full pass that replays everything
+  (`run-checks.mjs --tout-rejouer`), the closing proof right after it, which
   reuses its verdicts instead of playing every test again, then only the changes
   of activity. Guidance to the agent: another order is not refused, it costs a
   second pass.

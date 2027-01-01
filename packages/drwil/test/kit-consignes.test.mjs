@@ -515,7 +515,7 @@ test("QUA-129 : sous-agent drwil-checks livré avec Claude Code pour les contrô
   const dir = tmp();
   await quiet(() => init({ lang: "fr", targetDir: dir, tools: "claude", git: false }));
   const agent = read(dir, ".claude/agents/drwil-checks.md").replace(/\s+/g, " ");
-  assert.match(agent, /Run `node \.githooks\/run-checks\.mjs` from the project root/);
+  assert.match(agent, /Run `node \.githooks\/run-checks\.mjs --tout-rejouer` from the project root/);
   assert.match(agent, /Run `npx drwil verify --agent`/);
   assert.match(agent, /report their verdict/);
   const consigne =

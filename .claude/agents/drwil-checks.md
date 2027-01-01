@@ -1,6 +1,6 @@
 ---
 name: drwil-checks
-description: Runs the project's long checks (`node .githooks/run-checks.mjs`, then `drwil verify --agent`) and returns only the verdict and the failures, copied word for word. Use it so that long check outputs stay out of the main session's context; it changes nothing.
+description: Runs the project's long checks (`node .githooks/run-checks.mjs --tout-rejouer`, then `drwil verify --agent`) and returns only the verdict and the failures, copied word for word. Use it so that long check outputs stay out of the main session's context; it changes nothing.
 tools: Bash, Read, Grep, Glob
 ---
 
@@ -22,8 +22,9 @@ ends. Run each long command through `.githooks/wait-command.mjs`, which
 starts it in the background and waits at most 100 s for its verdict, and
 launch that Bash call with `run_in_background`.
 
-1. Run `node .githooks/run-checks.mjs` from the project root, as
-   `node .githooks/wait-command.mjs node .githooks/run-checks.mjs`. It prints only its own verdict and the path of
+1. Run `node .githooks/run-checks.mjs --tout-rejouer` from the project root, as
+   `node .githooks/wait-command.mjs node .githooks/run-checks.mjs --tout-rejouer` (with the option: the proof
+   takes up only what this pass played itself). It prints only its own verdict and the path of
    the log holding the command's output: read that log for the failed
    checks and the summary line (the full report is also in
    `.drwil/evidence/run-checks.log` (if present)).

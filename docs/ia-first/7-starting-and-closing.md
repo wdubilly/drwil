@@ -56,8 +56,9 @@ queue.
   1. Still in BUILD: the last lot, the review (`review-before-closing`) and
      the limits (both below) are done and everything is committed, so that
      no fix comes after the proof.
-  2. One full pass, `node .githooks/run-checks.mjs` (Claude Code: the
-     `drwil-checks` subagent plays steps 2 and 3).
+  2. One full pass, `node .githooks/run-checks.mjs --tout-rejouer` (Claude
+     Code: the `drwil-checks` subagent plays steps 2 and 3). The option
+     matters: the proof takes up only what this pass played itself.
   3. At once, the proof, `npx drwil verify --evidence`: on the identical
      tree it takes up the verdicts of the pass, in seconds. A commit, an
      edited file or a change of activity in between, and it replays everything.

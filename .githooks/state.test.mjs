@@ -3923,7 +3923,7 @@ test("QUA-393 : la fin d'un chantier a un seul ordre, écrit à un seul endroit 
   const gabarit = "packages/drwil/templates/common/";
   const suite = [
     "`review-before-closing`",
-    "`node .githooks/run-checks.mjs`",
+    "`node .githooks/run-checks.mjs --tout-rejouer`",
     "`npx drwil verify --evidence`",
     "`node .githooks/state.mjs poll accept`",
     "`drwil-reviewer`",
@@ -3949,6 +3949,9 @@ test("QUA-393 : la fin d'un chantier a un seul ordre, écrit à un seul endroit 
     );
     assert.match(ordre, /one full pass/i);
     assert.match(ordre, /before any change of activity/);
+    // Sans l'option, la passe reprend d'anciens verdicts, que la preuve rejoue (QUA-140).
+    assert.match(ordre, /the proof takes up only what this pass played itself/);
+    assert.doesNotMatch(ordre, /run-checks\.mjs(?! --tout-rejouer)/, `${base}passe sans l'option`);
     // Les autres consignes y renvoient, sans redonner la suite.
     const renvois = [
       `${base}AGENTS.md`,
@@ -3965,8 +3968,9 @@ test("QUA-393 : la fin d'un chantier a un seul ordre, écrit à un seul endroit 
     const agent = lire(`${claude}.claude/agents/drwil-checks.md`);
     assert.match(
       agent,
-      /1\. Run `node \.githooks\/run-checks\.mjs`.* 2\. Run `npx drwil verify --agent` .* with `--evidence`, at once, on the same tree/,
+      /1\. Run `node \.githooks\/run-checks\.mjs --tout-rejouer`.* 2\. Run `npx drwil verify --agent` .* with `--evidence`, at once, on the same tree/,
     );
+    assert.doesNotMatch(agent, /run-checks\.mjs(?! --tout-rejouer)/, `${claude}passe sans l'option`);
     assert.match(agent, /before any change of activity/);
   }
 });
