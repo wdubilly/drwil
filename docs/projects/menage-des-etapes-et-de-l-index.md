@@ -32,6 +32,19 @@ files:
   - docs/contracts.md
   - .drwil/ia-first.json
   - packages/drwil/CHANGELOG.md
+  - packages/drwil/templates/common/base/docs/ia-first/6-limits-and-tool-compatibility.md
+  - outils/banc-agents.test.mjs
+  - outils/tri-des-preuves-humaines.md
+  - docs/features.md
+  - packages/drwil/templates/common/base/.githooks/briefs-criteria.mjs
+  - .githooks/close.test.mjs
+  - .githooks/acceptance-sheet.test.mjs
+  - .githooks/weakening-accord.test.mjs
+  - packages/drwil/templates/common/base/.githooks/run-checks-lock.mjs
+  - packages/drwil/templates/common/base/.githooks/contract-tests.mjs
+  - .githooks/contract-tests.test.mjs
+  - packages/drwil/src/verify-checks.ts
+  - packages/drwil/test/kit-verify-reprise.test.mjs
 -->
 
 (Un fichier du gabarit couvre sa copie installée. L'index, le journal, les fiches et les intentions retirées sont de la documentation :
@@ -81,6 +94,14 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
 - L'agent envoie une branche de chantier ou de cadrage sans attendre une autorisation ; un envoi forcé, vers la branche principale, d'un
   tag ou d'une suppression la demande toujours — `QUA-204`
 - L'index ne garde que les sujets que le demandeur a gardés ; chaque sujet retiré a sa raison au journal [humain] — contrat à créer
+- Les contrats sur Copilot CLI et Gemini CLI ne demandent plus d'essai réel à l'humain ; la matrice dit « non essayé en réel » de ce qui
+  ne l'a pas été, et chaque essai fait garde sa date — `QUA-063`
+- La preuve de clôture et la feuille de recette montrent chaque critère en entier, noms de code compris ; une acceptation déjà donnée
+  reste valable — contrat à créer
+- Les règles qui demandent que rien ne soit affaibli nomment la même exception partout : l'affaiblissement dont l'humain a accepté la
+  puce exacte — `QUA-383`
+- Deux passes de contrôles lancées en même temps dans le même dossier ne se font pas échouer : la seconde attend, ou s'arrête aussitôt en
+  le disant, et ne détruit aucun fichier de la première — contrat à créer
 
 ## Contrats modifiés
 
@@ -112,6 +133,34 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
 - `miroirs-gabarit` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
 - `tests-contrats` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
 - `lint` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
+- `.githooks/state.test.mjs` — tests du nouvel ordre de fin de chantier et du critère montré en entier ; aucun test retiré
+  (validé par la preuve et le relecteur le 2027-01-01)
+- `QUA-063` — ancien critère : « Manuel : l'attestation de chaque ligne par l'humain (colonne « Attested by the human »), après un essai
+  du banc sur son poste » — raison : part humaine retirée ; la matrice et son test restent, elle dit « non essayé en réel » de ce qui ne
+  l'a pas été, et les essais faits gardent leur date (validé par le demandeur le 2026-12-31)
+- `QUA-064` — ancien critère : « Manuel : un `/drwil-start` tapé dans Copilot CLI interactif lance un chantier » — raison : même
+  décision ; code et test d'installation gardés (validé par le demandeur le 2026-12-31)
+- `QUA-066` — ancien critère : « Manuel : approuver le dossier dans une session Gemini CLI interactive » — raison : même décision ; code
+  et test d'installation gardés (validé par le demandeur le 2026-12-31)
+- `QUA-069` — ancien critère : « Un essai sous Copilot CLI réel, fait par l'humain, enchaîne deux fiches prêtes lancées d'un seul
+  sondage » — raison : même décision ; ce contrat n'est que cet essai et n'a aucun contrôle : il est retiré (champ « Retiré »), son texte
+  condensé au journal, et la matrice dit l'enchaînement « non essayé en réel » (validé par le demandeur le 2026-12-31)
+- `QUA-023` — ancien critère : « elle ne vaut que si rien n'est affaibli (QUA-364) » — raison : accordé à QUA-365 et QUA-383, sauf
+  l'affaiblissement dont l'humain a accepté la puce exacte ; aucun code changé (validé par la preuve et le relecteur le 2027-01-01)
+- `QUA-253` — ancien critère : « une limite bloquante ou liée se traite dans le chantier si rien n'est affaibli (QUA-364) » — raison :
+  même exception ; aucun code changé (validé par la preuve et le relecteur le 2027-01-01)
+- `.githooks/briefs-criteria.mjs` — le libellé d'un critère garde tous ses mots ; seule la preuve en fin de critère en est ôtée ; la
+  preuve lue et l'empreinte d'acceptation ne changent pas (validé par la preuve et le relecteur le 2027-01-01)
+- `.githooks/close.test.mjs` — test du critère entier dans la preuve de clôture ; aucun test retiré (validé par la preuve et le
+  relecteur le 2027-01-01)
+- `.githooks/acceptance-sheet.test.mjs` — le même dans la feuille de recette ; aucun test retiré (validé par la preuve et le relecteur
+  le 2027-01-01)
+- `.githooks/weakening-accord.test.mjs` — un test de QUA-383 lit l'exception dans les deux règles ; aucun test retiré (validé par la
+  preuve et le relecteur le 2027-01-01)
+- `.githooks/run-checks-lock.mjs` (si présent) — fichier neuf : une seule passe à la fois par dossier (validé par la preuve et le
+  relecteur le 2027-01-01)
+- `.githooks/contract-tests.mjs` — n'efface plus les fichiers d'une passe encore en cours (validé par la preuve et le relecteur le
+  2027-01-01)
 
 ## 2. Hors périmètre
 
@@ -136,6 +185,8 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
   sujets » (index) ; puis trois sujets gardés sont repris ailleurs : le 13 par le chantier
   « attestations et relecteur », clos le 2026-12-31 (au journal), les 59 et 60 par le chantier « installation dans un dépôt vide »,
   clos le 2027-01-01 (au journal), leurs deux intentions retirées.
+- 2026-12-31, demandeur, dans le chat, sur les autres outils que Claude Code : « oui, retire ces essais mais reste compatible ». Repris
+  par le lot 5 pour QUA-063 et QUA-066, et du même genre QUA-064 et QUA-069.
 
 ### Étapes retirées (acceptées le 2026-12-31)
 
@@ -192,9 +243,23 @@ Aucun.
   prêtes » ne lance que la suite. Critère de sortie : `node .githooks/check-docs.mjs` sans erreur, et la liste des fiches prêtes ne
   contient que la suite en cours.
 - **Lot 4 — jugement** [humain] : le demandeur confirme que l'index est celui qu'il a choisi (attestation due avant la release).
+- **Lot 5 — ce qui reste à accorder** [IA] : tests en échec d'abord, puis quatre points indépendants.
+  (a) Essais des autres outils : part humaine retirée de QUA-063, QUA-064 et QUA-066 ; QUA-069 retiré par le champ « Retiré » (jamais
+  effacé du registre : des preuves de clôture le citent) ; matrice, tableau de tri (`outils/tri-des-preuves-humaines.md`, lu par le test de
+  QUA-374) et `docs/features.md` accordés ; code et tests automatiques gardés.
+  (b) Critère entier : `acceptanceCriteria` ôte du libellé le dernier nom de code, même au milieu d'une phrase (« par `foo` et la suite »
+  devient « par et la suite »). L'empreinte d'acceptation est calculée ailleurs (`.githooks/state-acceptance-bullets.mjs`) : elle ne doit
+  pas changer, un test compare une acceptation d'avant.
+  (c) QUA-023 et QUA-253 accordés à QUA-365 et QUA-383.
+  (d) Passes simultanées, constaté le 2027-01-01 : `.githooks/run-checks.mjs` efface `.drwil/evidence/passe` (si présent) en finissant, et
+  `.githooks/contract-tests.mjs` les dossiers des autres passes en démarrant ; l'autre passe perd ses fichiers (ENOENT). Vaut aussi pour
+  `drwil verify`, qui joue par le même moteur. Un verrou laissé par une passe tuée ne bloque pas la suivante.
+  Critère de sortie : les tests des quatre points passent ; en réel, deux passes lancées ensemble sur une copie de ce dépôt ne perdent
+  aucun fichier ; `node .githooks/state.mjs poll accept` ne dit modifié aucun critère accepté avant ce lot et resté identique.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : cadré et mesuré, rien de codé.
+- **Dernier état** (2027-01-01) : chantier lancé ; lot 5 ajouté au cadrage, rien de codé.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [humain] lancer le chantier.
+- **Prochaine étape** : [IA] lot 1. Les quatre critères du lot 5 et ses puces « validé par le demandeur » attendent le sondage
+  d'acceptation (`node .githooks/state.mjs poll accept`), posé par la session principale.
