@@ -1,7 +1,7 @@
 # Preuve de clôture — menage-des-etapes-et-de-l-index
 
 **Clos le** : 2027-01-01
-**Commit vérifié** : `010fc28195` — verdict `drwil verify` : MANUAL — à attester avant la release, pas encore prouvé : `QUA-041`, `QUA-092`, `QUA-150`, `QUA-236`, `QUA-326`, `QUA-339`, `QUA-348`, `QUA-357`, `QUA-374`, `QUA-394`
+**Commit vérifié** : `3b43409420` — verdict `drwil verify` : MANUAL — à attester avant la release, pas encore prouvé : `QUA-041`, `QUA-092`, `QUA-150`, `QUA-236`, `QUA-326`, `QUA-339`, `QUA-348`, `QUA-357`, `QUA-374`, `QUA-394`
 **Critères acceptés** : empreinte `sha256:f5123cc4e012cdf0`, acceptés par l'humain au lancement le 2027-01-01
 
 critères de ce chantier, et ce qui les prouve aujourd'hui encore (rejoués par `drwil verify` après la clôture) :
