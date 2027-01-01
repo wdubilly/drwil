@@ -21,6 +21,7 @@ files:
   - packages/drwil/templates/common/base/.githooks/run-checks-texts.mjs
   - .githooks/run-checks.test.mjs
   - packages/drwil/templates/common/base/.githooks/check-dependencies.mjs
+  - packages/drwil/templates/common/base/.githooks/check-dependencies-texts.mjs
   - .githooks/check-dependencies.test.mjs
   - outils/audit-dependances.mjs
   - outils/audit-dependances.test.mjs
