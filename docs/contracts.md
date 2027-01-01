@@ -3905,3 +3905,13 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `outils/index-des-chantiers.test.mjs`
 **Origine** : menage-des-etapes-et-de-l-index — « L'index ne garde que les sujets que le demandeur a gardés ; chaque sujet retiré a sa raison au journal [humain] »
 **Raison** : L'index comptait 115 sujets ouverts et 17 fiches prêtes, dont d'anciennes : un seul lancement groupé les aurait toutes prises.
+
+## QUA-395 — La preuve de clôture et la feuille de recette montrent chaque critère en entier, noms de code compris
+**Règle** : Livré à tout projet. Le libellé d'un critère d'acceptation, montré par la preuve de clôture, la feuille de recette d'une version et le tableau des critères de `drwil verify`, garde tous ses mots, noms de code compris. Seule la preuve qui termine le critère en sort : le dernier identifiant entre accents graves, quand rien d'autre que des preuves ne le sépare d'un tiret long, ou, pour un identifiant de contrat, de deux-points ou d'un tiret. La preuve lue reste ce dernier identifiant, où qu'il soit dans la phrase. L'empreinte d'acceptation (QUA-174) est calculée ailleurs et ne change pas : une acceptation déjà donnée reste valable.
+**Périmètre** : `.githooks/briefs-criteria.mjs`, lu par `.githooks/closure-proof.mjs`, `.githooks/acceptance-sheet-works.mjs` et `packages/drwil/src/criteria.ts` ; livré dans le gabarit.
+**Source de vérité** : `.githooks/briefs-criteria.mjs` (`acceptanceCriteria`).
+**Preuve** : tests en dur de chaque forme (nom de code au milieu, en fin sans tiret, entre parenthèses, suivi de mots, plusieurs preuves, preuve seule) ; clôture d'un dépôt temporaire dont l'acceptation porte l'empreinte d'avant ; feuille de recette.
+**Contrôle** : `tests-qua-395`
+**Tests** : `.githooks/state.test.mjs`, `.githooks/close.test.mjs`, `.githooks/acceptance-sheet.test.mjs`
+**Origine** : menage-des-etapes-et-de-l-index — « La preuve de clôture et la feuille de recette montrent chaque critère en entier, noms de code compris ; une acceptation déjà donnée reste valable »
+**Raison** : Le dernier nom de code disparaissait même au milieu d'une phrase : « par `foo` et la suite » devenait « par et la suite » dans la preuve gardée.

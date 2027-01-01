@@ -868,6 +868,27 @@ test("critères d'acceptation : liste structurée (lien, humain), ignore les aut
   ]);
 });
 
+test("QUA-395 : le libellé d'un critère garde chaque nom de code de sa phrase ; seule la preuve qui le termine en sort, et la preuve lue ne change pas", () => {
+  const lire = (critere) => acceptanceCriteria(`## Critères d'acceptation\n\n- ${critere}\n`);
+  for (const [critere, text, link] of [
+    ["Le total passe par `foo` et la suite", "Le total passe par foo et la suite", "foo"],
+    ["Le tri suit `src/a.ts` puis `trier` [humain]", "Le tri suit src/a.ts puis trier", "trier"],
+    ["Conforme à `QUA-012`", "Conforme à QUA-012", "QUA-012"],
+    ["La version est lue (`QUA-012`)", "La version est lue (QUA-012)", "QUA-012"],
+    ["Un cas — `QUA-012`, sauf en CI", "Un cas — QUA-012, sauf en CI", "QUA-012"],
+    ["Deux modes — `a` et `b` restent", "Deux modes — a et b restent", "b"],
+    ["Un cas `foo` — contrat à créer", "Un cas foo — contrat à créer", "foo"],
+    ["Un `init` neuf passe — `QUA-012`.", "Un init neuf passe", "QUA-012"],
+    ["Totaux justes — `tests-front`", "Totaux justes", "tests-front"],
+    ["Totaux justes : `QUA-012`", "Totaux justes", "QUA-012"],
+    ["Le message nomme le fichier : `a.mjs`", "Le message nomme le fichier : a.mjs", "a.mjs"],
+    ["Deux preuves — `QUA-011`, `QUA-012`", "Deux preuves — QUA-011", "QUA-012"],
+    ["Deux preuves — `QUA-011` et `QUA-012`", "Deux preuves — QUA-011", "QUA-012"],
+  ])
+    assert.deepEqual(lire(critere), [{ text, link, human: critere.includes("[humain]") }], critere);
+  assert.deepEqual(lire("`QUA-012`"), [], "une preuve seule n'est pas un critère");
+});
+
 test("QUA-174 : la classification des critères ignore les marques citées en code et conserve leur libellé", () => {
   for (const marque of ["[humain]", "[human]", "[HUMAIN]", "[HUMAN]"]) {
     for (const delimiteur of ["`", "``"]) {
