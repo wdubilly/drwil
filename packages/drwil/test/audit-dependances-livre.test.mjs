@@ -166,6 +166,22 @@ test("QUA-390 : un audit déjà déclaré par le projet n'est ni doublé ni remp
       [audit],
     );
   }
+  // Le mot « audit » ailleurs dans une commande n'est pas un audit des dépendances : l'audit reste proposé, puis posé.
+  for (const [run, reconnu] of [
+    ["npm --prefix web audit", true],
+    ["npm run deps:audit -- --json", true],
+    ["npm ci && npm audit; echo fini", true],
+    ["npx audit-ci --high", true],
+    ["npx vitest run -t audit", false],
+    ["npm test -- test/audit.test.js", false],
+    ["npm run audit:a11y", false],
+  ]) {
+    const dir = await projet(NODE);
+    declarer(dir, { id: "autre", run });
+    assert.equal((await point(dir)).point === undefined, reconnu, run);
+    poser(dir);
+    assert.equal(audits(dir).length, reconnu ? 0 : 1, run);
+  }
   // Une commande que rien ne reconnaît, mais que SEC-006 cite.
   const dir = await projet(NODE);
   declarer(dir, { id: "securite", run: "make securite" });

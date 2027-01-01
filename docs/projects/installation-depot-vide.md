@@ -138,15 +138,15 @@ outils/audit-dependances.mjs, qui n'est pas livré.
   les fichiers du kit sont commités sous les hooks, les autres restent dans l'arbre et sont nommés — `QUA-206`
 - Un commit ou un envoi direct sur la branche principale reste refusé, premier commit compris — `QUA-017`
 - Tant qu'un projet n'a aucun contrôle à lui et que les garanties ne sont pas encore imposées, `init`, `drwil doctor` et `drwil verify`
-  disent que rien ne teste son code et quoi faire, sans changer leur code de sortie ni leur verdict — contrat à créer
+  disent que rien ne teste son code et quoi faire, sans changer leur code de sortie ni leur verdict — `QUA-387`
 - Une passe de contrôles compte cet avertissement dans son résumé et l'écrit dans son détail, sans échouer, en CI non plus ; une liste
-  de contrôles vide garde sa règle actuelle, échec en CI compris — contrat à créer
+  de contrôles vide garde sa règle actuelle, échec en CI compris — `QUA-388`
 - Un projet Node ou Python reçoit un audit de ses dépendances quand `drwil guarantees` pose ses contrôles : une faille grave ou critique
-  bloque, une faille moyenne ou faible est affichée ; `SEC-006` y cite alors ce contrôle au lieu de son champ « Manuel » — contrat à créer
+  bloque, une faille moyenne ou faible est affichée ; `SEC-006` y cite alors ce contrôle au lieu de son champ « Manuel » — `QUA-389`
 - Un audit qui ne peut pas tourner (outil absent, verrou absent, registre injoignable, sortie illisible) est dit « non exécuté », jamais
   réussi : il refuse en CI, et n'empêche pas un commit hors ligne — `QUA-013`
 - Un projet déjà installé, ou d'une autre pile, reçoit une proposition de `drwil doctor`, jamais un contrôle ajouté en silence ; un audit déjà
-  déclaré par le projet n'est ni doublé ni remplacé — contrat à créer
+  déclaré par le projet n'est ni doublé ni remplacé — `QUA-390`
 - La recette de cadrage d'un projet neuf prévoit cet audit dans la première fiche et conseille les alertes Dependabot, qui voient une faille
   découverte après coup — `QUA-377`
 
@@ -176,6 +176,10 @@ outils/audit-dependances.mjs, qui n'est pas livré.
   « n'empêche pas un commit hors ligne » (validé par la preuve et le relecteur le 2027-01-01)
 - `QUA-013` — ancien critère : sa preuve ne couvre pas l'audit des dépendances — raison : les tests de l'audit « non exécuté » s'ajoutent à
   ceux du contrat ; aucune règle ni aucun test retiré (validé par la preuve et le relecteur le 2027-01-01)
+- `outils/audit-dependances.mjs` (si présent) — retiré : ce dépôt joue l'outil livré, `.githooks/check-dependencies.mjs`, même seuil et
+  même lecture de `npm audit` (à faire accepter par le demandeur : retrait nommé par `.githooks/weakening.mjs`)
+- `outils/audit-dependances.test.mjs` (si présent) — retiré avec l'outil : ses cinq cas sont repris dans
+  `.githooks/check-dependencies.test.mjs` (à faire accepter par le demandeur : retrait nommé par `.githooks/weakening.mjs`)
 
 ## 2. Hors périmètre
 
@@ -243,7 +247,7 @@ Aucun point ouvert pour réaliser.
 
 ## 7. Reprise
 
-- **Dernier état** (2027-01-01) : lots 1 et 2 faits.
+- **Dernier état** (2027-01-01) : lots 1 et 2 faits ; lot 3 réalisé, commité et relu, pas encore passé (`lot next`).
   - Lot 1 : `packages/drwil/src/kit-install-first.ts` fait le premier commit d'un dépôt (`QUA-206`). Critère de sortie joué avec le
     paquet de la branche et le paquet public v0.11.4.
   - Lot 2 : `packages/drwil/src/own-checks.ts` porte la liste des contrôles du kit et l'avertissement d'`init`, `doctor` et `verify`
@@ -254,17 +258,29 @@ Aucun point ouvert pour réaliser.
   - Limite liée du lot 1, reproduite puis corrigée : code déjà commité sur une branche d'un autre nom (`trunk`), sans `origin/HEAD` :
     le kit part de la branche en cours (`packages/drwil/src/kit-update-branch.ts`, `startingBranch`) ; un arbre sale y est désormais
     refusé, comme sur `main` : le test de `packages/drwil/test/existing-code.test.mjs` commite donc ses fichiers avant `init`.
+  - Lot 3 : `.githooks/check-dependencies.mjs` est l'audit livré (`QUA-389`, `QUA-013`), `packages/drwil/src/guarantees-dependencies.ts`
+    le pose, le fait citer par `SEC-006` et le propose dans `doctor` (`QUA-390`) ; ce dépôt le joue, l'ancien outil est retiré. Critère
+    de sortie joué avec le paquet de la branche et les registres réels : minimist 0.0.8 (critique) refusé au commit et en CI avec son nom,
+    1.2.8 accepté ; hors ligne, « non exécuté », refusé en CI, averti au commit ; pip-audit absent, présent, jinja2 2.10 refusé, 3.1.6
+    accepté ; projet en v0.11.4 mis à jour : rien d'ajouté, `doctor` propose.
+- **Relecture avant clôture** : trois passes, deux constats `MINOR` corrigés : le mot « audit » dans une commande de test passait pour un
+  audit des dépendances ; `npm audit;` enchaîné n'était pas reconnu. En essai réel, un reste de npm dans le dossier temporaire,
+  signalé à chaque passe, corrigé. Troisième passe : rien.
 - **Limites restantes** :
   - la mise à jour d'un projet équipé dont la branche principale porte un autre nom, sans `origin/HEAD`, reste dans l'arbre, non
-    commitée : règle écrite de `QUA-237`, non touchée ; `git remote set-head origin -a` la règle quand il y a un distant ;
+    commitée : reproduite, non corrigée. `QUA-237` et un de ses tests l'écrivent ainsi : dans un clone qui ne voit qu'une branche de
+    travail, rien ne dit que la branche en cours est la principale, et la mise à jour partirait du travail en cours.
+    `git remote set-head origin -a` la règle quand il y a un distant ;
+  - la gravité d'une faille Python n'a pas pu être lue en réel : `api.osv.dev` est bloqué ici. Essayé : elle est alors comptée comme
+    grave. Une faille Python moyenne n'est prouvée que par des sorties enregistrées ;
+  - les commandes d'audit proposées aux autres piles ne sont pas jouées ;
   - le refus du travail direct sur la branche principale ne connaît que `main` et `master` (`QUA-017`) ;
   - un contrôle du projet qui ne teste rien (un lint seul) fait taire l'avertissement.
-- **À faire avant la clôture** : le relecteur `drwil-reviewer` n'a pas encore jugé les puces de `outils/tester-tarball.mjs` et de la
-  branche d'un autre nom (`QUA-206`), ni les tests modifiés ; écrire les ID `QUA-387` et `QUA-388` à la fin de leurs critères ; la
-  ligne du changelog vient au dernier lot.
+- **À faire avant la clôture** :
+  - [humain] le oui du demandeur au retrait de l'ancien outil et de son test, que `.githooks/weakening.mjs` nomme : les deux dernières
+    puces « Contrats modifiés » l'attendent, et la CI refuse la branche sans lui ;
+  - le relecteur `drwil-reviewer` n'a encore jugé aucune puce « validé par la preuve et le relecteur », ni les tests modifiés ;
+  - la puce de `.githooks/check-dependencies.mjs`, acceptée au lancement, a perdu les accents graves autour du chemin de l'ancien
+    outil, que le contrôle de la documentation refuse une fois le fichier retiré ; aucun mot changé.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [IA] lot 3, l'audit des dépendances. Son contrôle ne teste pas le code : ajouter son ID à `KIT_CHECKS` de
-  `packages/drwil/src/own-checks.ts` et à la copie de `.githooks/run-checks-texts.mjs` (un test les compare), sans quoi il ferait
-  taire l'avertissement ; mais `init` déclare tout ce que contient cette liste (`packages/drwil/src/config-write.ts`) : séparer
-  d'abord « posé par `init` » et « ne teste pas le code », l'audit ne s'ajoutant jamais en silence. `.githooks/run-checks.mjs` a 199
-  lignes, plafond 200.
+- **Prochaine étape** : le relecteur et le oui du demandeur, puis `node .githooks/state.mjs lot next`, vérifier et clore.

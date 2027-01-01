@@ -59,6 +59,26 @@ release renames this section to its version.
   decide. The brief model asks for it at scoping, the review before closing
   checks it (`docs/recipes/add-an-e2e-test.md`). A project without end-to-end
   tests has nothing to do. No check refuses a missing decision.
+- A dependency audit for npm and Python projects (`SEC-006`, which shipped
+  without a check). `npx drwil guarantees` declares it (`npm audit`,
+  `pip-audit`) and has `SEC-006` cite it: a high or critical flaw blocks the
+  commit, the push and the CI, a moderate or low one is shown. An audit that
+  could not run (no network, tool or lock file missing) is « not run », never
+  passed: it fails at push and in the CI, and only warns at commit. For Python,
+  install `pip-audit` on each machine and in the CI; the severity is read on
+  api.osv.dev by the public id of the flaw, and one that cannot be read counts
+  as high.
+- `npx drwil doctor` proposes that audit to a project already installed, with
+  the exact lines to add, and names the audit command of other stacks (pnpm,
+  Yarn, Bun, Go, Rust, PHP, Ruby, .NET, Java, Gradle, Dart). An update adds
+  nothing by itself, and an audit you already declare is neither doubled nor
+  replaced. The scoping recipe of a new project plans the audit in the first
+  brief and advises the Dependabot alerts.
+- `init`, `npx drwil doctor`, `npx drwil verify` and each pass of the checks now
+  say when nothing tests the project's code, and what to do. A warning only: no
+  exit code nor verdict changes. It stops once a check of the project is
+  declared (a dependency audit does not count), or once the mandatory
+  guarantees are enforced.
 
 ### Changed
 
@@ -123,9 +143,21 @@ release renames this section to its version.
   resolves and merges nothing. Tested with simulated forges only.
 - The documents that present the one-gesture release now say that it was not
   tried for real on GitLab; its code and its tests stay.
+- `npx drwil init` refuses before writing anything when git has no identity, also
+  in a new folder, and gives the commands to run. Before, it installed the kit and
+  left a commit the hooks then refused.
 
 ### Fixed
 
+- `npx drwil init` in a Git repository without any commit (`git init`, or the
+  clone of an empty remote) left the kit uncommitted, and the first commit was
+  refused. It now commits the kit on `workstream/kit-installation`. A repository
+  already blocked this way is unblocked by running `npx drwil init` again. Code
+  not committed yet is never taken into that commit: `init` refuses and gives the
+  command to run first.
+- A first installation in a repository whose main branch is neither `main` nor
+  `master` is now committed too, on a branch cut from the current one. The update
+  of such a project still needs `git remote set-head origin -a` first.
 - Claude Code refuses to show a question over about 2,000 characters: a brief with
   many criteria could not be accepted from the chat. The poll is now cut into up
   to four questions, and nothing is recorded unless you accept them all. A poll

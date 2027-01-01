@@ -43,14 +43,16 @@ const TEXTS = {
   },
 };
 
+// `npm audit`, `npm --prefix web audit`, `npm run deps:audit`; not a test, nor a script, that only has the word in its name.
+const auditOf = (manager: string) => new RegExp(`\\b${manager}(?:\\s+(?!--\\s|-t\\s|test\\b)\\S+)*?\\s+(?:\\S+:)?audit(?:[\\s;&|)]|$)`);
 /** Audit commands of the stacks without a delivered one, and what recognizes them in a declared check. */
 const OTHERS: Record<string, { command: string; known: RegExp }> = {
-  pnpm: { command: "pnpm audit --audit-level high", known: /\bpnpm\b.*\baudit\b/ },
-  Yarn: { command: "yarn npm audit --severity high", known: /\byarn\b.*\baudit\b/ },
-  Bun: { command: "bun audit --audit-level=high", known: /\bbun\b.*\baudit\b/ },
+  pnpm: { command: "pnpm audit --audit-level high", known: auditOf("pnpm") },
+  Yarn: { command: "yarn npm audit --severity high", known: auditOf("yarn") },
+  Bun: { command: "bun audit --audit-level=high", known: auditOf("bun") },
   Go: { command: "govulncheck ./...", known: /govulncheck/ },
   Rust: { command: "cargo audit", known: /\bcargo[ -](audit|deny)\b/ },
-  PHP: { command: "composer audit", known: /\bcomposer\b.*\baudit\b/ },
+  PHP: { command: "composer audit", known: auditOf("composer") },
   Ruby: { command: "bundle exec bundler-audit check --update", known: /\bbundler?[ -]audit\b/ },
   ".NET": { command: "dotnet restore -p:NuGetAuditLevel=high -warnaserror:NU1903,NU1904", known: /NuGetAudit|--vulnerable/ },
   "Java/Maven": { command: "mvn org.owasp:dependency-check-maven:check -DfailBuildOnCVSS=7", known: /dependency-check/ },
@@ -58,7 +60,8 @@ const OTHERS: Record<string, { command: string; known: RegExp }> = {
   Dart: { command: "osv-scanner scan source -L pubspec.lock", known: /osv-scanner/ },
 };
 const KINDS: Record<string, "npm" | "python" | undefined> = { "Node.js": "npm", Python: "python" };
-const KNOWN = { npm: /\b(npm|npx)\b.*\baudit\b|\baudit-ci\b/, python: /\bpip-audit\b|\bpip_audit\b|\bsafety (check|scan)\b/ };
+const NPM = auditOf("npm");
+const KNOWN = { npm: { test: (r: string) => NPM.test(r) || /\baudit-ci\b/.test(r) }, python: /\bpip[-_]audit\b|\bsafety (check|scan)\b/ };
 // Scanners that read every stack.
 const GENERAL = /osv-scanner|\btrivy\b|\bgrype\b|\bsnyk\b|dependency-check/;
 
