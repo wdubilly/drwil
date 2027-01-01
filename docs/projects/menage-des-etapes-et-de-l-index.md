@@ -55,6 +55,7 @@ files:
   - outils/index-des-chantiers.test.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/bash-guard.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/push-guard.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/attestation-shell.mjs
   - packages/drwil/test/claude-hooks.test.mjs
   - packages/drwil/templates/common/base/docs/ia-first/7-scoping-reminder.md
 -->
@@ -202,6 +203,8 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
   `cadrage/` ; ses refus et ses autres demandes ne changent pas (validé par la preuve et le relecteur le 2027-01-01)
 - `.claude/hooks/push-guard.mjs` (si présent) — fichier neuf : reconnaît un envoi dans une commande (validé par la preuve et le relecteur
   le 2027-01-01)
+- `.claude/hooks/attestation-shell.mjs` — lit les chaînes `$'…'` et `$"…"` comme le shell : mal fermées, elles cachaient la suite de la
+  commande à la garde des attestations (validé par la preuve et le relecteur le 2027-01-01)
 - `packages/drwil/test/claude-hooks.test.mjs` — tests de cette demande ; aucun test retiré (validé par la preuve et le relecteur le
   2027-01-01)
 - `docs/ia-first/7-scoping-reminder.md` — la garde décrite demande aussi ces envois (validé par la preuve et le relecteur le 2027-01-01)
