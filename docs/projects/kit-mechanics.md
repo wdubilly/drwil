@@ -124,6 +124,7 @@ files:
   - .githooks/state-hooks.mjs
   - .githooks/engine-branch.mjs
   - .githooks/engine-launch.mjs
+  - .githooks/engine-order.mjs
   - .githooks/engine-pass.mjs
   - .githooks/engine-runat.mjs
   - .githooks/engine-selftest.mjs

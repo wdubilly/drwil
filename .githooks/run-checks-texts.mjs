@@ -12,6 +12,10 @@ export const TEXTS = {
       'Rien ne teste encore le code de ce projet : drwil n\'y joue que ses propres contrôles. Quoi faire : déclarer la commande de tests dans `.drwil/ia-first.json` → `checks`, par exemple `{ "id": "tests", "name": "tests", "run": "npm test" }` ; ou, une fois la pile choisie, lancer `npx drwil guarantees`, qui pose les contrôles de couverture.',
     notRun: "non exécuté :",
     failed: "échec :",
+    heldBack: (name, by) => `${name} (non démarré : échec de ${by.map((b) => `« ${b} »`).join(", ")})`,
+    heldBackAll: (n, by, f) =>
+      `${n} contrôle(s), non démarré(s) : échec de ${by.map((b) => `« ${b} »`).join(", ")}, à jouer d'abord ; corriger puis relancer, tout sera joué — liste : ${f}`,
+    heldBackSummary: (n) => `${n} non exécuté(s), non démarré(s)`,
     ok: (n, f) => `contrôles exécutés : OK (${n} avertissement(s), non exécutés compris — détail : ${f})`,
     ko: (k, n, f) => `contrôles exécutés : ${k} en échec, ${n} avertissement(s) — détail : ${f}`,
     leak: (name, n) => `${name} laisse ${n} élément(s) dans son dossier temporaire : le supprimer à la source`,
@@ -38,6 +42,10 @@ export const TEXTS = {
       'Nothing tests this project\'s code yet: drwil only runs its own checks here. What to do: declare the test command in `.drwil/ia-first.json` → `checks`, for example `{ "id": "tests", "name": "tests", "run": "npm test" }`; or, once the stack is chosen, run `npx drwil guarantees`, which sets the coverage checks.',
     notRun: "not run:",
     failed: "failed:",
+    heldBack: (name, by) => `${name} (not started: ${by.map((b) => `"${b}"`).join(", ")} failed)`,
+    heldBackAll: (n, by, f) =>
+      `${n} check(s), not started: ${by.map((b) => `"${b}"`).join(", ")}, to run first, failed; fix it and run again, everything will run — list: ${f}`,
+    heldBackSummary: (n) => `${n} not run, not started`,
     ok: (n, f) => `checks run: OK (${n} warning(s), not run included — detail: ${f})`,
     ko: (k, n, f) => `checks run: ${k} failed, ${n} warning(s) — detail: ${f}`,
     leak: (name, n) => `${name} leaves ${n} item(s) in its temporary folder: remove them at the source`,

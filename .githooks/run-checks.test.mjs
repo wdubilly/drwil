@@ -329,6 +329,141 @@ test("QUA-119 : avec `parallel`, rapport dans l'ordre de la liste, sorties group
   assert.doesNotMatch(r.stdout, /✗ échec : Lent/);
 });
 
+test("QUA-391 : un commit de clôture ne joue pas les tests des hooks et les dit non exécutés ; l'envoi qui suit les joue", () => {
+  const cloture = {
+    ".drwil/ia-first.json": JSON.stringify({ checks: [{ id: "projet", run: "node -e 0", paths: ["src/**"] }] }),
+    ".githooks/x.test.mjs":
+      "import { test } from 'node:test';\nimport { writeFileSync } from 'node:fs';\ntest('t', () => writeFileSync('joue', ''));\n",
+    ".gitignore": "joue\n.drwil/evidence/\n",
+    "docs/projects/journal.md": "# J\n",
+    ".drwil/usage.jsonl": "{}\n",
+  };
+  const r = lancer(cloture, { indexer: ["docs", ".drwil/usage.jsonl"], env: { DRWIL_HOOK: "pre-commit" } });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.detail, /^\[ia-first\] ⚠ non exécuté : tests des contrôles.*aucun fichier indexé sous ses chemins/m);
+  assert.ok(!existsSync(join(r.racine, "joue")), "les tests des hooks n'ont pas tourné");
+  passe(r.racine, { env: { DRWIL_PUSH_REFS: "refs/heads/travail" } });
+  assert.ok(existsSync(join(r.racine, "joue")), "l'envoi les joue");
+});
+
+// Un contrôle court déclaré « d'abord », placé après les longs dans la configuration : seul `first` décide de l'ordre.
+const marque = (nom, code = 0) => `node -e "require('fs').appendFileSync('ordre.log','${nom} ');process.exit(${code})"`;
+const ordre = (racine) => (existsSync(join(racine, "ordre.log")) ? readFileSync(join(racine, "ordre.log"), "utf8").trim().split(" ") : []);
+const courtEtLongs = (code, { parallel = false, court = {}, lang } = {}) => ({
+  ".drwil/ia-first.json": JSON.stringify({
+    parallel,
+    lang,
+    checks: [
+      { id: "long", name: "Long", run: marque("long") },
+      { id: "court", name: "Court", run: marque("court", code), first: true, ...court },
+      { id: "autre", name: "Autre", run: marque("autre") },
+    ],
+  }),
+});
+const AU_COMMIT = { env: { DRWIL_HOOK: "pre-commit" } };
+
+test("QUA-392 : un contrôle déclaré « d'abord » en échec refuse la passe aussitôt ; rien d'autre ne démarre, et chacun est dit non exécuté, en série comme en parallèle", () => {
+  for (const parallel of [false, true])
+    for (const env of [AU_COMMIT.env, {}]) {
+      const r = lancer(courtEtLongs(1, { parallel }), { env });
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.deepEqual(ordre(r.racine), ["court"], "aucun contrôle long n'a démarré");
+      assert.match(r.stdout, /^\[ia-first\] ✗ échec : Court$/m);
+      assert.match(r.stdout, /^\[ia-first\] ✗ non exécuté : \d+ contrôle\(s\), non démarré\(s\).*« Court »/m);
+      assert.match(r.stdout.trim().split("\n").at(-1), /1 en échec.*\d+ non exécuté\(s\)/, "le résumé seul le dit aussi");
+      for (const nom of ["Long", "Autre"]) {
+        assert.match(r.detail, new RegExp(`^\\[ia-first\\] non exécuté : ${nom} \\(non démarré : échec de « Court »\\)$`, "m"));
+        assert.doesNotMatch(r.stdout, new RegExp(`: ${nom}\\b`), "un par un dans le détail seulement");
+      }
+      assert.doesNotMatch(r.stdout, /OK/);
+    }
+});
+
+test("QUA-392 : le contrôle « d'abord » réussi, tout est joué comme avant, dans le rapport de l'ordre déclaré", () => {
+  for (const parallel of [false, true]) {
+    const r = lancer(courtEtLongs(0, { parallel }), AU_COMMIT);
+    assert.equal(r.status, 0, r.stdout + r.stderr);
+    assert.equal(ordre(r.racine)[0], "court");
+    assert.deepEqual(ordre(r.racine).sort(), ["autre", "court", "long"]);
+    assert.doesNotMatch(r.stdout, /non démarré|non exécuté\(s\)/);
+    const annonces = [...r.detail.matchAll(/^\[ia-first\] (Long|Court|Autre)…$/gm)].map((m) => m[1]);
+    assert.deepEqual(annonces, ["Long", "Court", "Autre"]);
+  }
+});
+
+test("QUA-392 : un contrôle « d'abord » non exécuté (rien d'indexé sous ses chemins) n'arrête rien et reste dit non exécuté", () => {
+  const r = lancer(courtEtLongs(1, { court: { paths: ["src/**"] } }), AU_COMMIT);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.deepEqual(ordre(r.racine), ["long", "autre"]);
+  assert.match(r.detail, /^\[ia-first\] ⚠ non exécuté : Court \(aucun fichier indexé/m);
+});
+
+test("QUA-392 : sans contrôle « d'abord » (absent, ou valeur autre que true), l'ordre déclaré et tous les échecs, comme avant", () => {
+  for (const first of [undefined, false, "oui"]) {
+    const r = lancer(courtEtLongs(1, { court: { first } }), AU_COMMIT);
+    assert.equal(r.status, 1);
+    assert.deepEqual(ordre(r.racine), ["long", "court", "autre"], String(first));
+    assert.doesNotMatch(r.stdout, /non démarré/);
+  }
+});
+
+test("QUA-392 : en CI, un contrôle « d'abord » en échec n'arrête rien : chaque contrôle est joué, dans l'ordre déclaré (QUA-013)", () => {
+  const r = lancer(courtEtLongs(1), { env: { CI: "1" } });
+  assert.equal(r.status, 1);
+  assert.deepEqual(ordre(r.racine), ["long", "court", "autre"]);
+  assert.doesNotMatch(r.stdout, /non démarré/);
+  const parallele = lancer(courtEtLongs(1, { parallel: true }), { env: { CI: "1" } });
+  assert.deepEqual(ordre(parallele.racine).sort(), ["autre", "court", "long"]);
+});
+
+test("QUA-392 : une passe arrêtée ne laisse aucun verdict pour ce qui n'a pas démarré, garde les verdicts repris, et tout se joue à la suivante ; en anglais aussi", () => {
+  const config = (code, lang) => {
+    const c = JSON.parse(courtEtLongs(code, { lang })[".drwil/ia-first.json"]);
+    for (const k of c.checks) k.paths = [`${k.id}/**`];
+    return JSON.stringify(c);
+  };
+  const fichiers = { "long/a": "1\n", "court/a": "1\n", "autre/a": "1\n", ".gitignore": "ordre.log\n.drwil/evidence/\n" };
+  const { racine } = lancer({ ".drwil/ia-first.json": config(0), ...fichiers }, { valider: true });
+  assert.equal(ordre(racine).length, 3);
+  // Le court et « autre » changent, « long » non : son verdict est repris, celui d'« autre » n'existe plus.
+  writeFileSync(join(racine, ".drwil/ia-first.json"), config(1));
+  writeFileSync(join(racine, "autre/a"), "2\n");
+  const arretee = passe(racine);
+  assert.equal(arretee.status, 1);
+  assert.equal(ordre(racine).length, 4, "seul le court est joué");
+  assert.match(arretee.detail, /^\[ia-first\] Long : repris/m);
+  assert.deepEqual([consigne(racine).checks.long.status, consigne(racine).checks.autre], ["ok", undefined]);
+  writeFileSync(join(racine, ".drwil/ia-first.json"), config(0, "en"));
+  const suivante = passe(racine);
+  assert.deepEqual(ordre(racine).slice(4).sort().slice(0, 2), ["autre", "court"], "rien n'est tenu pour joué");
+  assert.doesNotMatch(suivante.stdout, /not started/);
+  writeFileSync(join(racine, ".drwil/ia-first.json"), config(1, "en"));
+  const anglais = passe(racine);
+  assert.match(anglais.stdout, /^\[ia-first\] ✗ not run: \d+ check\(s\), not started.*"Court"/m);
+  assert.match(anglais.stdout.trim().split("\n").at(-1), /1 failed.*\d+ not run/);
+});
+
+test("QUA-392 : dans une passe arrêtée, un contrôle confié à la CI reste dit « confié à la CI », et tous les contrôles « d'abord » en échec sont nommés", () => {
+  const config = JSON.parse(courtEtLongs(1)[".drwil/ia-first.json"]);
+  config.ciFiles = [".github/workflows/ci.yml"];
+  config.checks[2].first = true;
+  config.checks[2].run = marque("autre", 1);
+  config.checks.push({ id: "ci", name: "EnCI", run: marque("ci"), runAt: ["ci"] });
+  const r = lancer({ ".drwil/ia-first.json": JSON.stringify(config) }, AU_COMMIT);
+  assert.equal(r.status, 1);
+  assert.deepEqual(ordre(r.racine), ["court", "autre"], "les deux « d'abord » sont joués, rien d'autre");
+  assert.match(r.detail, /^\[ia-first\] non exécuté : Long \(non démarré : échec de « Court », « Autre »\)$/m);
+  assert.doesNotMatch(r.detail, /EnCI \(non démarré/);
+  assert.match(r.stdout, /confié.*EnCI/);
+});
+
+test("QUA-392 : dans ce dépôt, les quatre contrôles courts sont déclarés « d'abord », sans compilation ni réservation", () => {
+  const config = JSON.parse(readFileSync(join(dirname(SCRIPT), "..", ".drwil", "ia-first.json"), "utf8"));
+  const dabord = config.checks.filter((c) => c.first !== undefined);
+  assert.deepEqual(dabord.map((c) => c.id).sort(), ["lint", "miroirs-gabarit", "taille-kit", "tests-contrats"]);
+  for (const c of dabord) assert.deepEqual([c.first, c.needsBuild, c.runAt], [true, undefined, undefined], c.id);
+});
+
 test("QUA-121 : le workflow saute le push d'une branche à PR ouverte, jamais master, et garde noms exigés et alerte", () => {
   const wf = readFileSync(join(dirname(SCRIPT), "..", ".github", "workflows", "ia-first.yml"), "utf8");
   const job = (nom) => wf.split(/^ {2}(?=[\w-]+:$)/m).find((b) => b.startsWith(`${nom}:`)) ?? "";

@@ -1,12 +1,9 @@
 #!/usr/bin/env node
-// Git adapter of the check engine (.githooks/engine.mjs), run at commit time (pre-commit),
-// at push time (pre-push) and in CI. It implements no check: it runs them through the engine
-// shared with `drwil verify` and lays out the output for a human who commits.
-// QUA-013: a check that did not run is not a passed check.
-// Each check therefore ends "failed", "OK" or "not run", never hidden.
-// QUA-126, QUA-127: the output shows the failed checks only, then one summary line counting the warnings;
-// the full report (each check, its output, every warning) goes to a file — an agent reads the outputs
-// again at each request, a passed check's output is only context to pay for.
+// Git adapter of the check engine (.githooks/engine.mjs), run at commit time (pre-commit), at push time (pre-push) and in CI. It implements
+// no check: it runs them through the engine shared with `drwil verify` and lays out the output for a human who commits.
+// QUA-013: a check that did not run is not a passed check. Each check therefore ends "failed", "OK" or "not run", never hidden.
+// QUA-126, QUA-127: the output shows the failed checks only, then one summary line counting the warnings; the full report (each check, its
+// output, every warning) goes to a file — an agent reads the outputs again at each request, a passed check's output is only context to pay for.
 // QUA-140: a pass outside any hook leaves each check's verdict (ok / fail) with the fingerprint of the tree, for `drwil verify` to reuse.
 // QUA-141: outside any hook and CI (in CI, only when a pull request asks for it, QUA-250), a check "ok" whose own fingerprint (its declaration and the files of its `paths`) is the one of the
 // last pass is not replayed (`--tout-rejouer` / `--replay-all` replays everything); its verdict keeps its own fingerprint only.
@@ -15,7 +12,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { intentsLeftBehind, staleIntents } from "./briefs.mjs";
-import { checks, projectRoot, startParallel, treeFingerprint } from "./engine.mjs";
+import { checks, projectRoot, treeFingerprint } from "./engine.mjs";
+import { startPass } from "./engine-order.mjs";
 import { ciTexts, WITH_CI_CHECKS } from "./engine-runat.mjs";
 import { annotate, glossary } from "./glossary.mjs";
 import { kitDeferral, stagedFiles } from "./run-checks-kit.mjs";
@@ -72,25 +70,23 @@ const replayAll = process.argv.some((a) => a === "--tout-rejouer" || a === "--re
 const { prePush, controls, reuseActive, keptFrom } = loadReuse(list, { hooked, atCommit, replayAll });
 // A check left to CI is never reused here: an "ok" left by the option would count it as passed (QUA-013, QUA-208).
 const reused = new Set([...keptFrom.keys()].filter((id) => !list.find((c) => c.id === id)?.ciPending));
-// Checks with a `runAsync` (setting `parallel`) are all started up front; their result is read
-// here in the list order, so the report and the verdict are those of a sequential run.
-const started = startParallel(list.filter((c) => !reused.has(c.id)));
+// The results are read here in the list order, whatever the order they started in (engine-order.mjs): the report is that of a sequential
+// run. QUA-392: a check held back because a `first` one failed did not run, and is said so.
+const toPlay = list.filter((c) => !reused.has(c.id));
+const pass = await startPass(toPlay, { ci: Boolean(process.env.CI) });
 const leaks = [];
 const timings = [];
 // A check (a test of the package…) reports a non-blocking warning by printing a line "[ia-first-warning] <text>": counted in the summary.
 const flagged = [];
 for (const c of list) {
-  let r;
   if (reused.has(c.id)) {
     const { v, name } = keptFrom.get(c.id);
     verdicts[c.id] = v;
     report.push(`[ia-first] ${c.name} : ${T.reused(v.ranAt, name)}`);
     continue;
   }
-  if (started.has(c.id)) {
-    r = await started.get(c.id);
-    if (r.launched) announce(c.name);
-  } else r = c.run({ beforeRun: announce, stdio: "pipe", maxBuffer: 1 << 30 });
+  const r = await pass.result(c, announce);
+  if (!r) continue;
   if (r.status === "ok" || r.status === "fail")
     verdicts[c.id] = {
       status: r.status,
@@ -113,6 +109,8 @@ for (const c of list) {
     outputs.set(failures.at(-1), r.output);
   } else if (r.status === "not-run") unrun(`${c.name} (${r.detail})`, r.configured);
 }
+const heldBack = pass.heldBack.length;
+report.push(...pass.heldBack.map((name) => `[ia-first] ${T.notRun} ${T.heldBack(name, pass.failed)}`));
 if (shard?.index) writeShardVerdicts({ root, list, verdicts, shard });
 const end = list.finish();
 // The results shared inside the pass (see DRWIL_PASS_ID in the engine) are of no use after it.
@@ -165,8 +163,9 @@ for (const c of failures) {
   if (cut) shown.push(T.tail(cut, DETAIL));
   shown.push(...lines.slice(cut).map((l) => `    ${l}`));
 }
+if (heldBack) shown.push(label(`[ia-first] ✗ ${T.notRun} ${T.heldBackAll(heldBack, pass.failed, DETAIL)}`));
 // QUA-126: the three slowest checks of the pass, to see where the time goes without opening the detail.
-// Never empty: the checks of the base (docs, contracts, architecture) always run.
+// Never empty: the checks of the base (docs, contracts, architecture) always run, or the one that held them back did.
 const slowest = timings.toSorted((a, b) => b.ms - a.ms);
 const slowestSummary = ` — ${T.slowestSummary} ${slowest
   .slice(0, 3)
@@ -177,7 +176,7 @@ const reuseSummary = reused.size ? ` — ${T.reuseSummary(reused.size, timings.l
 const CT = ciTexts(lang);
 const pendingCi = list.filter((c) => c.ciPending).map((c) => c.name);
 const ciSummary = `${pendingCi.length ? ` — ${CT.pending(pendingCi)}` : ""}${withCiChecks ? ` — ${CT.option(list.filter((c) => c.ciPlayed).map((c) => c.name))}` : ""}`;
-const summary = `[ia-first] ${failures.length ? T.ko(failures.length, warnings.length, DETAIL) : T.ok(warnings.length, DETAIL)}${ciSummary}${reuseSummary}${slowestSummary}${end.kept ? ` — ${T.keptTmp(end.kept)}` : ""}`;
+const summary = `[ia-first] ${failures.length ? T.ko(failures.length, warnings.length, DETAIL) : T.ok(warnings.length, DETAIL)}${heldBack ? ` — ${T.heldBackSummary(heldBack)}` : ""}${ciSummary}${reuseSummary}${slowestSummary}${end.kept ? ` — ${T.keptTmp(end.kept)}` : ""}`;
 // Never at the cost of the verdict: a report that cannot be written changes nothing to the exit code.
 try {
   mkdirSync(".drwil/evidence", { recursive: true });

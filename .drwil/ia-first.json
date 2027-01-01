@@ -1457,6 +1457,7 @@
       "id": "miroirs-gabarit",
       "name": "dépôt et gabarit identiques, écarts déclarés (QUA-018)",
       "run": "node .githooks/contract-tests.mjs --all outils/verifier-miroirs.test.mjs && node outils/verifier-miroirs.mjs",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
@@ -1512,6 +1513,7 @@
       "id": "lint",
       "name": "lint et formatage du code (Biome, avertissements bloquants)",
       "run": "npm run lint",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         "**/*.js",
@@ -1527,6 +1529,7 @@
       "id": "tests-contrats",
       "name": "tests rattachés aux contrats, cohérence dans les deux sens (non-régression)",
       "run": "node outils/verifier-tests-contrats.mjs",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         "docs/contracts.md",
@@ -2708,6 +2711,7 @@
       "id": "taille-kit",
       "name": "taille des fichiers du kit : plafonds par sorte, bloquant sur le gabarit (QUA-157)",
       "run": "node .githooks/check-kit-size.mjs",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         "packages/drwil/templates/**",
@@ -6269,6 +6273,22 @@
       ],
       "degradable": false,
       "needsBuild": true
+    },
+    {
+      "id": "tests-qua-391",
+      "name": "tests de QUA-391, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-391 .githooks/engine.test.mjs .githooks/run-checks.test.mjs",
+      "ciJob": "checks",
+      "paths": [".githooks/contract-tests.mjs", ".githooks/contract-tests-reporters.mjs", ".githooks/**", ".drwil/ia-first.json"],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-392",
+      "name": "tests de QUA-392, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-392 .githooks/run-checks.test.mjs",
+      "ciJob": "checks",
+      "paths": [".githooks/contract-tests.mjs", ".githooks/contract-tests-reporters.mjs", ".githooks/**", ".drwil/ia-first.json"],
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",

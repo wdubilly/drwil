@@ -5,7 +5,7 @@
 // "not-applicable": excluded by design in this context (e.g. QUA-017 in CI).
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { availableParallelism, homedir } from "node:os";
+import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { matchPaths } from "./glob.mjs";
@@ -20,6 +20,7 @@ import { texts } from "./engine-texts.mjs";
 import { counted } from "./repeated-failures.mjs";
 import { checkScope } from "./scope-gate.mjs";
 import { normalize } from "./scope.mjs";
+export { startParallel } from "./engine-order.mjs";
 export { controlFingerprints, texts, treeFingerprint };
 /** Project root for run-checks.mjs (`scriptUrl`: its import.meta.url): the parent of `.githooks/`; `DRWIL_ROOT` replaces it, for its tests only. */
 export function projectRoot(scriptUrl, env = process.env) {
@@ -80,7 +81,7 @@ export function checks(root, { cfg = {}, env = process.env, staged = null, whole
     return { status: r.status, message: r.message, detail: r.detail, configured: r.configured, output };
   });
   add("main-branch", T.branch, () => mainBranchVerdict(root, env, T));
-  const selfTests = () => selfTestPlan(root, { full, docsOnly, T });
+  const selfTests = () => selfTestPlan(root, { full, docsOnly, staged, T });
   add(
     "checks-self-test",
     T.selfTests,
@@ -131,6 +132,8 @@ export function checks(root, { cfg = {}, env = process.env, staged = null, whole
       // QUA-141: what the check declares, for its own fingerprint (a project check only).
       declaration: JSON.stringify([c, c.needsBuild ? cfg.build : null]),
       paths: Array.isArray(c.paths) && c.paths.length ? c.paths : null,
+      // QUA-392: a short check the others wait for (engine-order.mjs).
+      first: c.first === true,
       // Left to CI in this context: never run nor reused here, announced as such by each output (QUA-208, QUA-260).
       ...(reserved?.ciPending ? { ciPending: true } : {}),
       ...(withCiChecks && ciOnly(c) && !reserved ? { ciPlayed: true } : {}),
@@ -163,31 +166,4 @@ export function checks(root, { cfg = {}, env = process.env, staged = null, whole
   list.fingerprints = () => controlFingerprints(root, list);
   list.finish = finish;
   return list;
-}
-
-/**
- * Starts the `runAsync` of the checks that have one, in list order, at most `limit` at a time (by default half the cores, two at
- * least: the suites a check launches are parallel themselves): returns a Map id → Promise of the result. The caller reads them in
- * the list order, so the report is the one of a sequential run.
- */
-export function startParallel(list, limit = Math.max(2, availableParallelism() >> 1)) {
-  const waiting = new Map();
-  const pending = list.filter((c) => c.runAsync);
-  for (const c of pending) waiting.set(c.id, Promise.withResolvers());
-  let active = 0;
-  const next = () => {
-    while (active < Math.max(1, limit) && pending.length) {
-      const c = pending.shift();
-      const { resolve, reject } = waiting.get(c.id);
-      active++;
-      c.runAsync()
-        .then(resolve, reject)
-        .finally(() => {
-          active--;
-          next();
-        });
-    }
-  };
-  next();
-  return new Map([...waiting].map(([id, d]) => [id, d.promise]));
 }

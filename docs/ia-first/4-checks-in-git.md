@@ -75,6 +75,12 @@ declared order, as a sequential pass would. A check that cannot share the
 machine (a fixed port, a shared database…) sets `parallel: false` and keeps
 running alone; an update never turns the setting on.
 
+A short check that often fails (a file size, a linter) can set `first: true`:
+`.githooks/run-checks.mjs` plays it before every other one, at commit, at push and
+by hand. If it fails, nothing else starts: the pass is refused at once and
+says how many checks were "not run"; if it passes, or does not run, everything is played as
+usual. In CI and in `drwil verify` the setting has no effect: every check is played.
+
 The `format` setting checks the formatting before each commit
 (`.githooks/format-staged.mjs`, run by `.githooks/pre-commit`):
 `{ "stdin": "<command printing {file} formatted from stdin>", "write":
