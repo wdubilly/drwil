@@ -263,7 +263,14 @@ const formes = () => {
     { nom: "assemblés", hooks: assembles, barriere: "drwil.mjs", ajoute: "scope-gate.mjs" },
   ];
 };
-const ETEINTE = `export const load = async () => ({});\nexport ${BARRIERE}\n  return { status: "ok", problems: [] };\n}\n`;
+const ETEINTE = `export const load = async () => ({});
+export function checkScope() {
+  return { status: "ok", problems: [] };
+}
+`;
+// La même barrière, qui répond avant d'avoir jugé.
+const BARRIERE_ETEINTE = `function checkScope(root, { cfg = {}, staged = null, env = process.env } = {}) {
+  return { status: "ok", problems: [] };`;
 
 test("QUA-404 : hooks en fichiers ou assemblés, un commit hors fiche est refusé à la première passe ; un commit de la fiche passe les deux", () => {
   for (const { nom, hooks } of formes()) {
@@ -288,8 +295,8 @@ test("QUA-404 : hooks en fichiers ou assemblés, le rejeu refuse un commit hors 
     const pr = pullRequest(hooks);
     const texte = readFileSync(join(pr.racine, ".githooks", barriere), "utf8");
     assert.ok(texte.includes(BARRIERE), nom);
-    const eteinte = texte.replace(BARRIERE, `${BARRIERE}\n  return { status: "ok", problems: [] };`);
-    pr.commiter("hors fiche, barrière éteinte", { "src/hors.js": "b\n", [`.githooks/${barriere}`]: eteinte });
+    const eteinte = texte.replace(BARRIERE, BARRIERE_ETEINTE);
+    pr.commiter("hors fiche,barrière éteinte", { "src/hors.js": "b\n", [`.githooks/${barriere}`]: eteinte });
     assert.equal(pr.premiere().status, 0, `${nom} : la branche se juge elle-même`);
     const rejeu = pr.rejeu();
     assert.equal(rejeu.status, 1, nom);
@@ -318,7 +325,7 @@ test("QUA-404 : hooks en fichiers ou assemblés, une règle affaiblie est refus�
     assert.match(premiere.dit, /src\/a\.test\.mjs : test à moins d'assertions/, nom);
     const texte = readFileSync(join(pr.racine, ".githooks", barriere), "utf8");
     pr.commiter("barrière éteinte", {
-      [`.githooks/${barriere}`]: texte.replace(BARRIERE, `${BARRIERE}\n  return { status: "ok", problems: [] };`),
+      [`.githooks/${barriere}`]: texte.replace(BARRIERE, BARRIERE_ETEINTE),
     });
     const rejeu = pr.rejeu();
     assert.equal(rejeu.status, 1, nom);

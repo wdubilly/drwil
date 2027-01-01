@@ -273,40 +273,6 @@ test("QUA-113 : l'agrégation passe par le rejeu avec les hooks de la base ; une
   assert.deepEqual(sans.args(), ["branche:--shard 1/2"]);
 });
 
-test("QUA-404 : l'empreinte d'une tranche vient du moteur que la branche principale fait tourner, en fichiers ou dans le fichier commun", () => {
-  const moteur = (dit) =>
-    `const empreintes = new Map([["e2e", ${JSON.stringify(dit)}]]);\nexport const checks = () => ({ fingerprints: () => empreintes });\n`;
-  const commun = `${moteur("section")}// ════════ engine.mjs ════════
-// ════════ entry ════════
-const $commands = ["run-checks.mjs"];
-export const load = async (nom) => (nom === "engine.mjs" ? { checks } : {});
-`;
-  const lanceur = 'import { load } from "./drwil.mjs";\n';
-  const separes = { ".githooks/run-checks.mjs": "// en fichiers\n", ".githooks/engine.mjs": moteur("fichier") };
-  const assembles = { ".githooks/run-checks.mjs": lanceur, ".githooks/drwil.mjs": commun };
-  // La branche ajoute la forme que la branche principale n'a pas : ce qu'elle ajoute ne change pas qui calcule.
-  for (const [base, branche, attendu] of [
-    [separes, { ".githooks/drwil.mjs": commun }, "fichier"],
-    [assembles, { ".githooks/engine.mjs": moteur("fichier") }, "section"],
-  ]) {
-    const racine = tmp();
-    const git = (...a) => assert.equal(spawnSync("git", a, { cwd: racine }).status, 0);
-    git("init", "-q", "-b", "main");
-    git("config", "user.name", "t");
-    git("config", "user.email", "t@t");
-    for (const [message, fichiers] of [
-      ["base", base],
-      ["pr", branche],
-    ]) {
-      for (const [f, texte] of Object.entries(fichiers)) ecrire(racine, f, texte);
-      git("add", "-A");
-      git("commit", "-qm", message);
-      if (message === "base") git("checkout", "-q", "-b", "pr");
-    }
-    assert.equal(baseFingerprint(racine, { ref: "main", cfg: {}, id: "e2e" }), attendu);
-  }
-});
-
 // Reprise d'une PR à l'autre (QUA-250, D3 et D4) : le verdict du contrôle découpé est repris à la passe suivante de la même PR,
 // sinon rejoué ; le plan de la CI ne joue alors aucune tranche.
 const PR = ".drwil/evidence/pr-verdicts";
@@ -516,4 +482,43 @@ test("QUA-291 : --pr-previous télécharge les verdicts du run précédent de la
   assert.equal(rien.status, 0);
   assert.equal(rien.stdout, "");
   assert.match(rien.stderr, /No previous verdict/);
+});
+
+// Deux moteurs réduits, chacun disant d'où il vient en guise d'empreinte.
+const MOTEUR = `const empreintes = new Map([["e2e", "fichier"]]);
+export const checks = () => ({ fingerprints: () => empreintes });
+`;
+const COMMUN = `const empreintes = new Map([["e2e", "section"]]);
+// ════════ engine.mjs ════════
+const checks = () => ({ fingerprints: () => empreintes });
+// ════════ entry ════════
+const $commands = ["run-checks.mjs"];
+export const load = async (nom) => (nom === "engine.mjs" ? { checks } : {});
+`;
+
+test("QUA-404 : l'empreinte d'une tranche vient du moteur que la branche principale fait tourner, en fichiers ou dans le fichier commun", () => {
+  const lanceur = 'import { load } from "./drwil.mjs";\n';
+  const separes = { ".githooks/run-checks.mjs": "// en fichiers\n", ".githooks/engine.mjs": MOTEUR };
+  const assembles = { ".githooks/run-checks.mjs": lanceur, ".githooks/drwil.mjs": COMMUN };
+  // La branche ajoute la forme que la branche principale n'a pas : ce qu'elle ajoute ne change pas qui calcule.
+  for (const [base, branche, attendu] of [
+    [separes, { ".githooks/drwil.mjs": COMMUN }, "fichier"],
+    [assembles, { ".githooks/engine.mjs": MOTEUR }, "section"],
+  ]) {
+    const racine = tmp();
+    const git = (...a) => assert.equal(spawnSync("git", a, { cwd: racine }).status, 0);
+    git("init", "-q", "-b", "main");
+    git("config", "user.name", "t");
+    git("config", "user.email", "t@t");
+    for (const [message, fichiers] of [
+      ["base", base],
+      ["pr", branche],
+    ]) {
+      for (const [f, texte] of Object.entries(fichiers)) ecrire(racine, f, texte);
+      git("add", "-A");
+      git("commit", "-qm", message);
+      if (message === "base") git("checkout", "-q", "-b", "pr");
+    }
+    assert.equal(baseFingerprint(racine, { ref: "main", cfg: {}, id: "e2e" }), attendu);
+  }
 });
