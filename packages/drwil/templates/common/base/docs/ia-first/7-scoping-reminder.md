@@ -27,9 +27,11 @@ the files this project touches.
   at install.
 - **Shell command guard** (Claude Code, PreToolUse hook
   `.claude/hooks/bash-guard.mjs`, if present): asks for approval on a
-  secrets file or a pipe into a shell within a Bash command, the person
-  decides; refuses outright skipping the git hooks and `cat`, `less` or
-  `more` of the contract registry or the journal.
+  secrets file, a pipe into a shell or any push but the plain one of a
+  `workstream/` or `cadrage/` branch within a Bash command, the person
+  decides; refuses outright skipping the git hooks, `cat`, `less` or
+  `more` of the contract registry or the journal, and that plain push when
+  it is not alone, with the command to run again (section 8).
 - **Targeted reading** (Claude Code, PreToolUse hook on Read, read-guard in
   `.claude/hooks/`, if present): reading `docs/contracts.md` or
   `docs/projects/journal.md` whole, without a range, is refused before it

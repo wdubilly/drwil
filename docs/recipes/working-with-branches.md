@@ -64,7 +64,7 @@ request, instead of direct commits on the main branch.
 - A scoping (brief, intention) is committed on its own branch and goes through
   a pull request like the rest: `/drwil-start` offers a brief only once that
   PR is merged, since it reads the briefs of the main branch.
-- Once the scoping is pushed and its PR open, the agent puts it in
+- Once the scoping is pushed (`git push -u origin cadrage/<name>`, alone in its command: section 8, « Sending a branch ») and its PR open, the agent puts it in
   automatic merge, without a poll (skill `scope-a-workstream`,
   `/drwil-scope`): `node .githooks/merge-auto.mjs <number>`, which refuses
   the PR of any other branch than the current one, then follows it with

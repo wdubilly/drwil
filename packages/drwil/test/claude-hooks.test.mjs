@@ -1884,6 +1884,187 @@ test("QUA-337 bash-guard : refuse une boucle while/until sur pgrep et renvoie à
   assert.match(JSON.parse(en).hookSpecificOutput.permissionDecisionReason, /wait-command\.mjs/);
 });
 
+const SAUT = `--no-${"verify"}`;
+const reponseBash = (g) => (command) => {
+  const out = g.main(JSON.stringify({ tool_name: "Bash", tool_input: { command } }));
+  return out ? JSON.parse(out).hookSpecificOutput : { permissionDecision: "" };
+};
+
+test("QUA-204 bash-guard : tout envoi d'une autre forme que l'envoi simple d'une branche de chantier ou de cadrage est demandé, où qu'il soit", async () => {
+  const reponse = reponseBash(await load("bash-guard.mjs"));
+  const decision = (c) => reponse(c).permissionDecision;
+  const simples = ["workstream/x", "cadrage/ma-forme.2"].flatMap((b) => [`git push origin ${b}`, `git push -u origin ${b}`]);
+  for (const c of [...simples, " git push origin workstream/x \n"]) assert.equal(decision(c), "", c);
+  const demandes = [
+    // Autre branche, autre dépôt distant, forcé, étiquette, suppression, plusieurs références, option de plus.
+    "git push",
+    "git push origin",
+    "git push origin trunk",
+    "git push origin detour/x",
+    "git push origin feature/workstream/x",
+    "git push origin workstream/x/y",
+    "git push origin workstream/",
+    "git push autre workstream/x",
+    "git push https://exemple.test/x.git workstream/x",
+    "git push -qf origin workstream/x",
+    "git push --force-with-lease origin workstream/x",
+    "git push origin +workstream/x",
+    "git push origin workstream/x:main",
+    "git push origin :workstream/x",
+    "git push origin workstream/x --delete",
+    "git push origin workstream/x workstream/y",
+    "git push origin v1.2.0",
+    "git push -o ci.skip origin workstream/x",
+    "git push origin workstream/$X",
+    "git push origin workstream/x{,:main}",
+    // Un envoi simple à côté d'un autre : la demande l'emporte sur la correction.
+    "git push origin workstream/x; git push origin main",
+    "git push origin workstream/x\ngit push origin main",
+    "git push origin workstream/x & git push -f",
+    "node .githooks/wait-command.mjs git push origin trunk",
+    'node .githooks/wait-command.mjs "git push origin trunk"',
+    // Écrit autrement : options globales, chemin, guillemets, coupure, variable, autre programme d'envoi.
+    "git -C . push origin workstream/x",
+    "git --git-dir .git --no-pager push origin trunk",
+    "/usr/bin/git push origin trunk",
+    "git.exe push origin trunk",
+    "g'i't pu\"sh\" origin trunk",
+    "git \\\n push origin trunk",
+    `git\${IFS}push\${IFS}origin`,
+    "{git,push,origin,trunk}",
+    "G=git; $G push origin trunk",
+    "$'\\x67it' push origin trunk",
+    "git $ENVOI origin trunk",
+    "git $(echo push) origin trunk",
+    "git p[u]sh origin trunk",
+    "git send-pack origin trunk",
+    "/usr/lib/git-core/git-push origin trunk",
+    // Dans un sous-shell, une substitution, un autre shell, un script, un alias ou une commande qui en lance une autre.
+    "(git push origin trunk)",
+    "if true; then git push origin trunk; fi",
+    "echo $(git push origin trunk)",
+    "bash -c 'git push origin trunk'",
+    `bash -c "sh -c 'git push origin trunk'"`,
+    "bash <<'FIN'\ngit push origin trunk\nFIN",
+    "cat <<FIN\n$(git push origin trunk)\nFIN",
+    "echo 'git push origin trunk' | xargs -I{} sh -c {}",
+    "cat <<'FIN' | tee f | ssh hote\ngit push origin trunk\nFIN",
+    "sudo -u git git push origin trunk",
+    "find . -name x | xargs git push origin",
+    `node -e 'require("child_process").spawnSync("git",["push"])'`,
+    "GIT_EDITOR='git push origin trunk' git commit",
+    'X="git push origin trunk"; $X',
+    "alias g='git push'; g origin trunk",
+    "git config alias.p 'push --force'",
+    "git submodule foreach git push origin workstream/x",
+    "git submodule foreach 'git push origin trunk'",
+    "git rebase --exec 'git push origin trunk' main",
+    'git commit -m "$(git push origin trunk)"',
+    'git commit -m "voir `git push`"',
+  ];
+  for (const c of demandes) assert.equal(decision(c), "ask", c);
+  const cites = [
+    "git status",
+    "git stash push -m x",
+    "git -C . log --oneline",
+    "git config push.default simple",
+    "git submodule update",
+    "git checkout -b workstream/push",
+    "git commit -m 'un git push origin main se demande'",
+    "node .githooks/wait-command.mjs git commit -F /tmp/push.txt",
+    "git commit -m \"$(cat <<'FIN'\nUn `git push origin main` se demande\nFIN\n)\"",
+    "git commit -F - <<'FIN'\nun git push origin main se demande\nFIN",
+    "cat > note.md <<'FIN'\nun git push origin main se demande\nFIN",
+    "git log --grep 'git push'",
+    "grep -rn 'git push origin main' docs | sort | head -5",
+    "rg 'git push' docs",
+    "echo git push",
+    "node outils/push.mjs docs/git/push.md",
+    "npm run build # git push",
+    "",
+  ];
+  for (const c of cites) assert.equal(decision(c), "", c);
+  // Un refus reste un refus, et une autre demande garde sa raison à côté de celle-ci.
+  assert.equal(decision(`git push ${SAUT} origin trunk`), "deny");
+  assert.match(reponse("cat .env; git push origin trunk").permissionDecisionReason, /fichier \.env.* ; .*QUA-204/);
+  assert.match(reponse("git push").permissionDecisionReason, /^garde-fou : accord demandé — envoi .*QUA-204/);
+});
+
+test("QUA-204 bash-guard : un envoi simple entouré d'autre chose est refusé avec la commande exacte à relancer, sans rien demander à l'humain", async () => {
+  const reponse = reponseBash(await load("bash-guard.mjs"));
+  const corriges = [
+    "cd /tmp/depot && git push -u origin workstream/x",
+    "git push -u origin workstream/x 2>&1",
+    "git push -u origin workstream/x 2>&1 | tail -3",
+    "git push -u origin workstream/x; echo $?",
+    "git push -u origin workstream/x && gh pr create --fill",
+    "git add -A && git commit -m 'x' && git push -u origin workstream/x",
+    "timeout 600 git push -u origin workstream/x",
+    "GIT_SSH_COMMAND=x git push -u origin workstream/x",
+    'git push -u origin "workstream/x"',
+    "git push  -u origin workstream/x",
+    "node .githooks/wait-command.mjs git push -u origin workstream/x",
+    'node .githooks/wait-command.mjs "git push -u origin workstream/x"',
+    "bash -c 'git push -u origin workstream/x'",
+    "cat .env; git push -u origin workstream/x; git push -u origin workstream/x",
+  ];
+  for (const c of corriges) {
+    const { permissionDecision, permissionDecisionReason } = reponse(c);
+    assert.equal(permissionDecision, "deny", c);
+    assert.match(permissionDecisionReason, /^garde-fou : refusé \(QUA-204\).* : `git push -u origin workstream\/x`\. /, c);
+  }
+  // La commande donnée passe ; deux envois simples sont donnés l'un après l'autre.
+  assert.equal(reponse("git push -u origin workstream/x").permissionDecision, "");
+  const deux = reponse("git push origin workstream/x && git push origin cadrage/y").permissionDecisionReason;
+  assert.match(deux, /`git push origin workstream\/x`, `git push origin cadrage\/y`\./);
+});
+
+test("QUA-204 bash-guard : une commande trop imbriquée ou une copie partielle de la garde n'ouvre aucun envoi", async () => {
+  // Trop imbriquée pour être lue : demandée si elle parle d'envoi, sinon laissée aux règles.
+  const { judgePush } = await load("push-guard.mjs");
+  const profond = (texte) => Array.from({ length: 6 }).reduce((t) => `bash -c ${JSON.stringify(t)}`, texte);
+  assert.deepEqual(judgePush(profond("git push")), { ask: true });
+  assert.equal(judgePush(profond("git log -3")), null);
+  assert.deepEqual(judgePush(`${"$(".repeat(50000)}git push`), { ask: true }, "pile dépassée");
+  assert.equal(judgePush(`${"$(".repeat(50000)}ls`), null);
+  // Sans les fichiers de lecture (copie partielle), tout ce qui parle d'envoi est demandé, l'envoi simple compris.
+  const dir = projet({ lang: "en" });
+  const casse = "data:text/javascript,export const guardedFiles = () => { throw new Error(); }";
+  // Un chargeur de modules qui change ce que la garde importe.
+  const chargeur = (nom, geste) => {
+    const source = `export async function resolve(s, c, n) { ${geste} return n(s, c); }`;
+    const fichier = join(dir, nom);
+    const module = JSON.stringify(`data:text/javascript,${encodeURIComponent(source)}`);
+    writeFileSync(fichier, `import { register } from "node:module";\nregister(${module});\n`);
+    return pathToFileURL(fichier).href;
+  };
+  const sans = chargeur("sans.mjs", "if (/(push|read|attestation)-guard/.test(s)) throw new Error(s);");
+  const abime = chargeur("abime.mjs", `if (/read-guard/.test(s)) return { url: ${JSON.stringify(casse)}, shortCircuit: true };`);
+  const lancer = (command, ...options) =>
+    spawnSync(process.execPath, [...options, join(HOOKS, "bash-guard.mjs")], {
+      cwd: dir,
+      input: JSON.stringify({ tool_name: "Bash", tool_input: { command } }),
+      encoding: "utf8",
+    }).stdout;
+  const partielle = (command) => lancer(command, "--import", sans);
+  assert.match(partielle("git push origin workstream/x"), /"ask".*approval requested — push .*QUA-204/);
+  assert.equal(partielle("git status"), "");
+  assert.match(lancer("cat x; git push origin trunk", "--import", abime), /"ask"/, "une autre lecture en erreur n'ouvre pas l'envoi");
+  // Les fichiers présents : la correction est donnée, dans la langue du projet.
+  assert.equal(lancer("git push origin workstream/x"), "");
+  assert.match(lancer("cd a && git push origin workstream/x"), /"deny".*guard: refused \(QUA-204\).*: `git push origin workstream\/x`\. /);
+  // Projet sans réglage : en français ; entrée illisible : rien.
+  rmSync(join(dir, ".drwil"), { recursive: true });
+  assert.match(lancer("git push"), /accord demandé — envoi/);
+  const g = await load("bash-guard.mjs");
+  for (const entree of ["pas du json", "null"]) assert.equal(g.main(entree), "", entree);
+  assert.equal(g.main(JSON.stringify({ tool_name: "Bash" })), "", "sans commande");
+  assert.equal(g.reason("ls"), null);
+  for (const c of ["while pgrep x", "while pgrep x do"]) assert.equal(g.waitsOnPgrep(c), true, c);
+  assert.equal(g.waitsOnPgrep("while pgrep x; do :; done", 4), false, "profondeur bornée");
+  assert.match(g.main(JSON.stringify({ tool_name: "Bash", tool_input: { command: "cat docs/contracts.md" } })), /"deny".*QUA-132/);
+});
+
 test("scope-reminder : refuse (blocking), rappelle (warning) ou se tait selon le réglage et la fiche", async () => {
   const { remind, main } = await load("scope-reminder.mjs");
   const fiche = "<!-- scope\nfiles:\n  - src/couvert.ts\n-->\n";

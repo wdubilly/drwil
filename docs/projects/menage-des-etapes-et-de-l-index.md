@@ -324,6 +324,11 @@ Aucun.
 - **Relecture du diff** (2027-01-01, deux passes) : trois défauts mineurs, corrigés : aucun test ne lisait au registre que les contrats
   des autres outils sont sans part humaine ; QUA-396 disait que la passe refusée n'écrit rien, alors que `verify --evidence` laisse une
   évidence en erreur ; un cas de test faux sous Windows. Seconde passe : rien.
+- **Désaccord du relecteur, corrigé** (2027-01-01 ; QUA-204) : un envoi qu'aucune règle de demande ne nommait (autre branche, autre
+  distant, `-qf`…) suivait le mode d'autorisation choisi. La garde des commandes shell le demande dans tous les modes, et refuse un envoi
+  simple entouré d'autre chose en donnant à l'agent la commande à relancer. Essai réel : 117 commandes, mêmes décisions en `default`,
+  `acceptEdits` et `auto`, et avec `Bash` entier autorisé. Non essayé : `bypassPermissions`, refusé à l'utilisateur root. L'envoi d'une
+  branche `detour/` ou `release/` reste demandé : la puce acceptée ne nomme que `workstream/` et `cadrage/`.
 - **Limites** : une réponse à un sondage d'attestation lue pendant qu'une passe tourne est refusée, à redonner ensuite ; deux conteneurs
   qui partagent un dossier ne se voient pas.
 - **Renvois laissés** : `outils/miroirs.json` (ligne « kit-tests ») cite une fiche retirée ; le corriger ferait tomber l'attestation de

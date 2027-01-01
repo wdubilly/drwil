@@ -78,8 +78,9 @@ the tarball, as a user would.
 An installed project ships `.claude/settings.json`, which allows without a prompt the everyday read and
 local commands (git status, diff, log, add, commit; `gh pr view`, `gh pr checks`; the read-only
 `.githooks` tools such as `.githooks/state.mjs` and `.githooks/glossary.mjs`), and the plain push of a `workstream/` or
-`cadrage/` branch to `origin` (`git push -u origin workstream/<brief>`). Claude Code still asks before any other push (forced,
-to the main branch, a tag, a deletion), `merge` and `rebase`. A project that had changed this file before an update keeps its own
+`cadrage/` branch to `origin` (`git push -u origin workstream/<brief>`). Claude Code still asks before any other push (another
+branch or remote, forced, to the main branch, a tag, a deletion), in every permission mode, and before `merge` and `rebase`. That plain
+push surrounded by other commands is refused, and the agent runs it again alone: you are not asked. A project that had changed this file before an update keeps its own
 `Bash(git push:*)` line in `ask`: every push is then still asked, until the project removes that line. The deny rules
 (`--no-verify`, `git -c`, the state file) are untouched: an allow rule opens no gesture that the hooks or the forge refuse.
 Personal exemptions go into the gitignored local settings file of the same folder.

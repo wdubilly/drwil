@@ -703,18 +703,32 @@ const decision = (perm, commande) => {
   return ["deny", "ask", "aucune"].find((d) => toutes.includes(d)) ?? "allow";
 };
 
-// Seul l'envoi simple d'une branche workstream/ ou cadrage/ passe sans demande.
+// Décision de la garde des commandes shell, livrée avec ce réglage : elle voit la commande entière, dans tous les modes.
+const garde = await import(new URL("../templates/common/tools/claude/.claude/hooks/bash-guard.mjs", import.meta.url));
+const decisionGarde = (command) => {
+  const sortie = garde.main(JSON.stringify({ tool_name: "Bash", tool_input: { command } }));
+  return sortie ? JSON.parse(sortie).hookSpecificOutput.permissionDecision : "aucune";
+};
+
+// Seul l'envoi simple d'une branche workstream/ ou cadrage/ passe sans demande, et seul dans sa commande : entouré d'autre
+// chose, la garde le refuse en donnant à l'agent la commande à relancer.
 function jugerEnvoisAutorises(perm) {
   for (const commande of [
     "git push origin workstream/x",
     "git push -u origin workstream/x",
     "git push origin cadrage/x",
     "git push -u origin cadrage/ma-forme-finale",
+  ]) {
+    assert.equal(decision(perm, commande), "allow", commande);
+    assert.equal(decisionGarde(commande), "aucune", commande);
+  }
+  for (const commande of [
     "git push -u origin workstream/x 2>&1 | tail -3",
     "git status && git push -u origin workstream/x",
     "timeout 600 git push origin workstream/x",
+    "node .githooks/wait-command.mjs git push origin workstream/x",
   ])
-    assert.equal(decision(perm, commande), "allow", commande);
+    assert.equal(decisionGarde(commande), "deny", commande);
   assert.deepEqual(
     perm.allow.filter((r) => r.includes("push")),
     [
@@ -766,11 +780,13 @@ function jugerEnvoisDemandes(perm) {
     "git push origin workstream/x; git push origin main",
     "git push origin workstream/x & git push origin main",
     "git push origin workstream/x \\\n main",
-  ])
+  ]) {
     assert.equal(decision(perm, commande), "ask", JSON.stringify(commande));
+    assert.equal(decisionGarde(commande), "ask", JSON.stringify(commande));
+  }
 }
 
-// Un envoi qu'aucune règle ne nomme n'est pas autorisé : Claude Code demande, comme pour toute commande inconnue.
+// Un envoi qu'aucune règle ne nomme suivrait le mode d'autorisation choisi : la garde le demande, quel que soit ce mode.
 function jugerEnvoisNonNommes(perm) {
   assert.equal(perm.defaultMode, "default");
   for (const commande of [
@@ -780,9 +796,14 @@ function jugerEnvoisNonNommes(perm) {
     "git push autre workstream/x",
     "git push -qf origin workstream/x",
     "git -C . push origin main",
-    "node .githooks/wait-command.mjs git push origin workstream/x",
-  ])
+    "node .githooks/wait-command.mjs git push origin main",
+  ]) {
     assert.equal(decision(perm, commande), "aucune", commande);
+    assert.equal(decisionGarde(commande), "ask", commande);
+  }
+  const reglages = JSON.parse(readFileSync(join(GABARIT, "tools/claude/.claude/settings.json"), "utf8").replace("{{stackAllowJson}}", ""));
+  const branchee = reglages.hooks.PreToolUse.find((h) => h.matcher === "Bash");
+  assert.ok(branchee?.hooks[0].command.includes(".claude/hooks/bash-guard.mjs"), "la garde est branchée sur Bash, avant l'outil");
 }
 
 // Le saut des hooks et le programme distant restent refusés, sur une branche autorisée aussi.
@@ -790,6 +811,7 @@ function jugerEnvoisRefuses(perm) {
   for (const option of ["--no-verify", "--receive-pack=x"])
     for (const commande of [`git push ${option}`, `git push ${option} origin workstream/x`, `git push -u origin cadrage/x ${option}`])
       assert.equal(decision(perm, commande), "deny", commande);
+  assert.equal(decisionGarde(`git push --no-${"verify"} origin workstream/x`), "deny");
 }
 
 test("QUA-204 : le gabarit Claude Code livre les lectures gh et outils .githooks sans demande, push, merge et rebase gardent la demande", () => {

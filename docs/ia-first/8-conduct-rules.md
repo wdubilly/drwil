@@ -261,11 +261,13 @@ read at every request. The full text of each rule is here, read by section
 - **Sending a branch**: with Claude Code, the shipped settings let the plain
   push of a `workstream/` or `cadrage/` branch to `origin` through without a
   prompt (`git push -u origin workstream/<brief>`, with or without `-u`).
-  Every other push is asked: forced, to the main branch, `a:b`, a tag, a
-  deletion, any other option or second branch. Run it as is, with
-  `run_in_background` when its checks are long: through
-  `.githooks/wait-command.mjs`, it is asked too. No prompt is not a request:
-  push only when asked, or when the workstream says so.
+  Every other push is asked, in every permission mode: another branch or
+  remote, forced, to the main branch, `a:b`, a tag, a deletion, any other
+  option or second branch. Run the plain push alone, with
+  `run_in_background` when its checks are long: surrounded by anything else
+  (`cd … &&`, `2>&1 | tail`, `; echo $?`, `.githooks/wait-command.mjs`), it is
+  refused at once with the exact command to run again, and nobody is asked. No
+  prompt is not a request: push only when asked, or when the workstream says so.
 - **Long commands**: a command that can outlast the 120 s of a tool call
   (`run-checks`, `drwil verify`, a commit with hooks) is run through `node
   .githooks/wait-command.mjs <command>` in a Bash call launched with

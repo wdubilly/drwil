@@ -3546,7 +3546,7 @@
     {
       "id": "tests-qua-204",
       "name": "tests de QUA-204, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-204 packages/drwil/test/kit-consignes.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-204 packages/drwil/test/kit-consignes.test.mjs packages/drwil/test/claude-hooks.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
@@ -3557,6 +3557,7 @@
         ".drwil/ia-first.json",
         "!packages/drwil/test/*.test.mjs",
         "packages/drwil/test/kit-consignes.test.mjs",
+        "packages/drwil/test/claude-hooks.test.mjs",
         "!packages/drwil/CHANGELOG.md",
         "!packages/drwil/serve/**"
       ],
