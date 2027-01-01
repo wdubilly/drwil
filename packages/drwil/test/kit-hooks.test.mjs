@@ -116,6 +116,22 @@ test("QUA-114 garde shell : refus, sans demander, de toute commande qui saute le
     "sh -c 'cd a && git commit --no-verify'",
     'eval "git commit -n -m \\"x\\""',
     "(git commit -n)",
+    // Une chaîne, un commentaire, un heredoc ou une ligne coupée ne cachent pas la suite de la commande.
+    "echo $'it\\'s'; git config core.hooksPath /dev/null",
+    "echo $'it\\'s' && git commit --no-verify",
+    "echo $'fin\\\\'; git commit -n",
+    "git commit $'--no-\\x76erify'",
+    'git commit $"--no-verify"',
+    "bash -c $'ls\\ngit commit -n'",
+    "# it's\ngit config 'core.hooksPath' x",
+    "cat <<'FIN'\nit's\nFIN\ngit config 'core.hooksPath' x",
+    'cat <<-"F"IN | cat\n\tit\'s\n\tFIN\ngit commit -n',
+    "bash <<FIN\ngit commit -n\nFIN",
+    "git commit -n>>log 2>&1",
+    "git commit -n<<F\nx\nF",
+    "git \\\n commit -n",
+    'git "com\\\nmit" -n',
+    "echo 'jamais fermé ; git commit -n",
   ];
   for (const c of refusees) assert.equal(skipsHooks(c), true, c);
   const permises = [
@@ -134,6 +150,8 @@ test("QUA-114 garde shell : refus, sans demander, de toute commande qui saute le
     "grep -rn hooksPath .githooks",
     "GIT_CONFIG_GLOBAL=/dev/null git status",
     "cat .git/config",
+    "echo $'it\\'s'; git commit -m $'retire -n\\n'",
+    "git commit -F - <<'FIN'\nretire l'option -n\nFIN",
     "echo git",
     "ls",
   ];

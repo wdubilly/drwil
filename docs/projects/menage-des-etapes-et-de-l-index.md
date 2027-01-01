@@ -334,9 +334,15 @@ Aucun.
   distant, `-qf`…) suivait le mode d'autorisation choisi. La garde des commandes shell le demande dans tous les modes. Second
   désaccord : une chaîne `$'…\'…'` mal fermée cachait l'envoi qui suivait ; la garde ne lit plus finement le shell, elle refuse toute
   commande composée où un envoi figure, et l'agent relance l'envoi seul. La garde des attestations avait le même défaut, corrigé.
-  Reste à juger, hors cadrage : `.claude/hooks/shell-split.mjs` (QUA-114, saut des hooks) ferme mal la même chaîne. Essai réel : 117 commandes, mêmes décisions en `default`,
+  La garde du saut des hooks (QUA-114, `.claude/hooks/shell-split.mjs`) aussi, corrigé : une seule lecture de `$'…'` pour les trois.
+  Jugé par bash lui-même sur 30 000 commandes tirées au hasard : aucun saut ni envoi lancé n'échappe à sa garde. Essai réel : 117 commandes, mêmes décisions en `default`,
   `acceptEdits` et `auto`, et avec `Bash` entier autorisé. Non essayé : `bypassPermissions`, refusé à l'utilisateur root. L'envoi d'une
   branche `detour/` ou `release/` reste demandé : la puce acceptée ne nomme que `workstream/` et `cadrage/`.
+- **Preuve qui rejoue, cause trouvée, non corrigée** (2027-01-01) : après la passe de 15 h 08, la preuve a rejoué 131 contrôles (5 min 04)
+  au lieu de 2. La passe avait elle-même repris ces verdicts d'une passe plus ancienne (« fichiers du contrôle inchangés », QUA-141), et la
+  preuve de clôture n'accepte que ceux joués sur l'arbre identique (QUA-140). Au lot 5, le moteur venait de changer : la passe avait
+  tout joué, en 8 min 40. Correctif proposé : `node .githooks/run-checks.mjs --tout-rejouer` à l'étape 2 de « Order of the end » et dans
+  `.claude/agents/drwil-checks.md` ; les règles de reprise ne changent pas.
 - **Limites** : une réponse à un sondage d'attestation lue pendant qu'une passe tourne est refusée, à redonner ensuite ; deux conteneurs
   qui partagent un dossier ne se voient pas.
 - **Renvois laissés** : `outils/miroirs.json` (ligne « kit-tests ») cite une fiche retirée ; le corriger ferait tomber l'attestation de

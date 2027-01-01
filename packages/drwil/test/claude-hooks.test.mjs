@@ -1774,12 +1774,25 @@ test("shell-split : découpe les commandes et repère le saut des hooks git (QUA
   ]);
   assert.deepEqual(split("echo a\\ b").commands, [["echo", "a b"]]);
   assert.deepEqual(split("C:\\Users\\x", true).commands, [["C:\\Users\\x"]]);
+  // Chaînes $'…' et $"…", commentaire, heredoc et ligne coupée, lus comme le shell ; leur texte est aussi analysé.
+  assert.deepEqual(split("echo $'it\\'s\\n' $\"b\" a#b \\\n c # d'e\nls"), {
+    commands: [["echo", "it's\n", "b", "a#b", "c"], ["ls"]],
+    quoted: ["it's\n", "b", " d'e"],
+  });
+  assert.deepEqual(split("cat <<'F' <<-G; ls\nit's\nF\n\tx y\n\tG\npwd"), {
+    commands: [["cat", "<<F", "<<-G"], ["ls"], ["its"], ["x", "y"], ["pwd"]],
+    quoted: ["it's", "\tx y"],
+  });
+  assert.deepEqual(split("echo 'ouvert ; ls").quoted, ["ouvert ; ls"]);
+  const imbriques = split(Array.from({ length: 20000 }, (_, i) => `a <<M${i}`).join("\n"));
+  assert.ok(imbriques.commands.length < 10, "heredocs imbriqués : profondeur bornée");
   const saut = "--no-" + "verify";
   const sauts = [
     `git commit ${saut} -m x`,
     "git commit -nm x",
     "git -c core.hooksPath=/dev/null commit",
     "git -C . -c core.hooksPath=x status",
+    "git -ccore.hooksPath=x commit",
     "git config core.hooksPath /tmp",
     "git config --unset core.hooksPath",
     "GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath git status",
@@ -1795,6 +1808,9 @@ test("shell-split : découpe les commandes et repère le saut des hooks git (QUA
     "git status",
     "ls",
     "git commit -m n -- -n",
+    "git commit -a",
+    "git -C",
+    "sh -c 'git commit -a'",
   ];
   for (const c of permis) assert.equal(skipsHooks(c), false, c);
   assert.equal(skipsHooks("echo x", 4), false, "profondeur bornée");
@@ -1816,7 +1832,15 @@ test("bash-guard : demande un accord pour un secret, refuse le saut des hooks et
   assert.equal(g.reason("cat server.pem"), "fichier de clé ou de certificat");
   assert.equal(g.wholeRead("VAR=1 cat -n README.md"), null);
   assert.equal(g.wholeRead("cat /tmp/ailleurs/docs/contracts.md"), null);
-  assert.equal(g.wholeRead("cat docs/contracts.md", "/tmp/racine"), "docs/contracts.md");
+  for (const c of [
+    "cat docs/contracts.md",
+    "echo $'it\\'s'; cat docs/contracts.md",
+    "cat $'docs/contracts.md'",
+    'cat $"docs/contracts.md"',
+    "# it's\ncat docs/contracts.md",
+    "bash <<F\ncat docs/contracts.md\nF",
+  ])
+    assert.equal(g.wholeRead(c, "/tmp/racine"), "docs/contracts.md", c);
   const cli = run("bash-guard.mjs", { tool_name: "Bash", tool_input: { command: "cat .env" } });
   assert.match(cli.stdout, /"ask"/);
 });
@@ -1859,6 +1883,7 @@ test("QUA-337 bash-guard : refuse une boucle while/until sur pgrep et renvoie à
     "while ! pgrep -f x && true; do sleep 1; done",
     "while test -n `pgrep node`; do sleep 1; done",
     'bash -c "while pgrep -f x; do sleep 1; done"',
+    "echo $'it\\'s'; while pgrep -f x; do sleep 1; done",
   ];
   for (const c of refus) {
     const out = JSON.parse(sortie(c)).hookSpecificOutput;
@@ -2145,7 +2170,7 @@ test("QUA-379 : une chaîne $'…' ou $\"…\" ne cache plus à la garde la suit
   ])
     assert.equal(garde(c), "deny", c);
   assert.equal(garde(`echo $'it\\'s > ${FAUSSE}'`), "", "un texte entre guillemets n'écrit rien");
-  const { ansi } = await load("attestation-shell.mjs");
+  const { ansi } = await load("shell-split.mjs");
   assert.equal(ansi("a\\n\\t\\'\\u00e9\\z"), "a\n\t'é\\z");
 });
 

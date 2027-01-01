@@ -3,7 +3,7 @@
 // push of another form, alone, is asked; a command simple enough to be read for sure, that does not push, goes through;
 // everything else where git and push both appear is refused, for the agent to run the push alone. Not seen: a push that
 // the text does not spell (script file, alias already set, variable, another program).
-import { ansi } from "./attestation-shell.mjs";
+import { ansi } from "./shell-split.mjs";
 
 /** The only push that goes through. */
 const PLAIN = /^git push (?:-u )?origin (?:workstream|cadrage)\/[A-Za-z0-9][\w.-]*$/;
