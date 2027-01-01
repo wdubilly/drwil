@@ -82,7 +82,7 @@ défaut » in French). An answer is written `- YYYY-MM-DD, requester: …`.
    It also carries the **dependency audit**, a criterion of its own:
    `npx drwil guarantees` declares it for npm and Python and has SEC-006 cite
    it. It needs the network, and `pip-audit` installed in the CI for Python
-   (a step of the workflow); another stack: `npx drwil doctor` names its tool
+   (a step of the workflow) and on each machine; another stack: `npx drwil doctor` names its tool
    once its manifest exists. Advise the requester to turn on the Dependabot
    alerts of the GitHub repository (Settings, security section), their
    gesture: the audit only runs when something is committed or pushed, the

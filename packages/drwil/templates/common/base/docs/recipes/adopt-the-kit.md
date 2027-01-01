@@ -83,8 +83,8 @@ agent's.
    by the project's coverage contract (`catalog:QUA-004`) and its e2e
    contract (`catalog:QUA-020`), so that `drwil verify` replays them.
    It also declares the npm and Python dependency audit, cited by SEC-006: a
-   high or critical flaw blocks; not run (no network, `pip-audit` missing),
-   it fails in CI, warns at commit. Another stack: see `npx drwil doctor`.
+   high or critical flaw blocks; not run (`pip-audit` or lock missing), it
+   fails; only an offline commit warns. Other stack: `npx drwil doctor`.
    Limit: 100 % coverage proves every line is run by a test, not that it is
    correct.
 4. **Propose the catalog's contracts** (`docs/contracts-catalog.md`) one by

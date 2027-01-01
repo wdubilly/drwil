@@ -14,8 +14,8 @@ const TEXTS = {
   fr: {
     label: "Audit des dépendances",
     wired:
-      "contrôle `{0}` déclaré pour {1} (SEC-006) : une faille grave ou critique bloque ; il lit le registre public, un audit qui n'a pas pu tourner refuse en CI, pas au commit",
-    pip: "`pip-audit` doit être installé sur chaque poste et dans la CI (`pip install pip-audit`), sinon l'audit Python est « non exécuté »",
+      "contrôle `{0}` déclaré pour {1} (SEC-006) : une faille grave ou critique bloque ; il lit le registre public, un audit qui n'a pas pu tourner refuse aussi ; seul un commit hors ligne passe, avec un avertissement",
+    pip: "`pip-audit` doit être installé sur chaque poste et dans la CI (`pip install pip-audit`), sinon l'audit Python est « non exécuté » et refuse, au commit aussi",
     cited: "SEC-006 cite désormais `{0}`, à la place de son champ Manuel",
     toCite: "à citer dans SEC-006 : écrire **Check** : `{0}` à la place de son champ Manuel, sinon `drwil verify` ne le rejoue pas",
     kept: "contrôle `{0}` déjà déclaré : gardé tel quel, jamais remplacé",
@@ -29,8 +29,8 @@ const TEXTS = {
   en: {
     label: "Dependency audit",
     wired:
-      "check `{0}` declared for {1} (SEC-006): a high or critical flaw blocks; it reads the public registry, an audit that could not run fails in CI, not at commit time",
-    pip: "`pip-audit` must be installed on every machine and in the CI (`pip install pip-audit`), otherwise the Python audit is « not run »",
+      "check `{0}` declared for {1} (SEC-006): a high or critical flaw blocks; it reads the public registry, an audit that could not run fails too; only an offline commit goes through, with a warning",
+    pip: "`pip-audit` must be installed on every machine and in the CI (`pip install pip-audit`), otherwise the Python audit is « not run » and fails, at commit too",
     cited: "SEC-006 now cites `{0}`, in place of its Manual field",
     toCite: "to cite in SEC-006: write **Check** : `{0}` in place of its Manual field, otherwise `drwil verify` does not replay it",
     kept: "check `{0}` already declared: kept as it is, never replaced",

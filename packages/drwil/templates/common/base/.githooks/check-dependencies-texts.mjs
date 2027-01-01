@@ -1,0 +1,43 @@
+// Messages of check-dependencies.mjs (QUA-389, QUA-013), in French and in English.
+export const TEXTS = {
+  fr: {
+    title: (kind, folder) => `audit des dépendances (${kind}, ${folder}) :`,
+    clean: "aucune faille grave (high) ou critique (critical)",
+    flaws: (n, list) => `${n} faille(s) grave(s) (high) ou critique(s) (critical) — ${list}`,
+    shown: (list) => `à corriger sans urgence — ${list}`,
+    fixed: (v) => `corrigé en ${v}`,
+    unknown: "gravité non lue sur api.osv.dev, comptée comme grave",
+    unaudited: (list) => `inconnu(s) du registre public, non audité(s) : ${list}`,
+    notRun: (why) => `non exécuté : ${why}`,
+    usage: "aucune cible lisible, attendu npm:<dossier> ou python:<dossier>",
+    noFolder: "dossier absent — corriger la cible dans `.drwil/ia-first.json` → `checks`",
+    noNpm: (why) => `npm introuvable ou non lançable (${why}) — l'installer avec Node.js, ou corriger le PATH`,
+    noPipAudit: (why) =>
+      `pip-audit introuvable ou non lançable (${why}) — l'installer : \`pip install pip-audit\`, sur ce poste et dans la CI`,
+    noLock: "verrou absent — le créer : `npm install --package-lock-only`, puis le commiter",
+    offline: (why) => `registre injoignable (hors ligne ?) : ${why}`,
+    noAnswer: (tool, why) => `${tool} n'a rendu aucun résultat : ${why} — lancer \`${tool}\` dans ce dossier pour en voir la cause`,
+    unreadable: "sortie illisible",
+    noManifest: "ni requirements*.txt, ni pylock*.toml, ni pyproject.toml : exporter les dépendances dans requirements.txt",
+  },
+  en: {
+    title: (kind, folder) => `dependency audit (${kind}, ${folder}):`,
+    clean: "no high or critical flaw",
+    flaws: (n, list) => `${n} high or critical flaw(s) — ${list}`,
+    shown: (list) => `to fix without urgency — ${list}`,
+    fixed: (v) => `fixed in ${v}`,
+    unknown: "severity not read on api.osv.dev, counted as high",
+    unaudited: (list) => `unknown to the public registry, not audited: ${list}`,
+    notRun: (why) => `not run: ${why}`,
+    usage: "no readable target, expected npm:<folder> or python:<folder>",
+    noFolder: "folder missing — correct the target in `.drwil/ia-first.json` → `checks`",
+    noNpm: (why) => `npm missing or not launchable (${why}) — install it with Node.js, or correct the PATH`,
+    noPipAudit: (why) =>
+      `pip-audit missing or not launchable (${why}) — install it: \`pip install pip-audit\`, on this machine and in the CI`,
+    noLock: "lock file missing — create it: `npm install --package-lock-only`, then commit it",
+    offline: (why) => `registry unreachable (offline?): ${why}`,
+    noAnswer: (tool, why) => `${tool} gave no result: ${why} — run \`${tool}\` in this folder to see the cause`,
+    unreadable: "unreadable output",
+    noManifest: "no requirements*.txt, pylock*.toml nor pyproject.toml: export the dependencies to requirements.txt",
+  },
+};

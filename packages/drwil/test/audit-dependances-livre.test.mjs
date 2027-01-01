@@ -85,7 +85,7 @@ test("QUA-389 : un SEC-006 réécrit par le projet n'est pas touché : à citer,
   assert.equal(read(dir, "docs/contracts.md"), registre);
 });
 
-test("QUA-389 : l'audit posé, joué dans le projet, refuse en CI ce qu'il n'a pas pu auditer et laisse passer un commit hors ligne", async () => {
+test("QUA-389 : l'audit posé, joué dans le projet, refuse ce qu'il n'a pas pu auditer et ne laisse passer qu'un commit hors ligne", async () => {
   const dir = await projet(NODE);
   poser(dir);
   const [{ run }] = audits(dir);
@@ -94,10 +94,26 @@ test("QUA-389 : l'audit posé, joué dans le projet, refuse en CI ce qu'il n'a p
   for (const k of ["TMPDIR", "TMP", "TEMP"]) env[k] = temporaire;
   for (const k of ["CI", "DRWIL_HOOK"]) delete env[k];
   const jouer = (plus) => spawnSync(run, { cwd: dir, shell: true, encoding: "utf8", env: { ...env, ...plus } });
-  const ci = jouer({ CI: "true" });
-  assert.equal(ci.status, 1);
-  assert.match(ci.stderr, /audit des dépendances \(npm, \.\) : non exécuté : verrou absent/);
-  assert.equal(jouer({ DRWIL_HOOK: "pre-commit" }).status, 0);
+  const refuse = (plus, motif) => {
+    const r = jouer(plus);
+    assert.equal(r.status, 1, r.stdout);
+    assert.match(r.stderr, motif);
+  };
+  for (const plus of [{ CI: "true" }, { DRWIL_HOOK: "pre-commit" }])
+    refuse(plus, /audit des dépendances \(npm, \.\) : non exécuté : verrou absent/);
+  const dependencies = { minimist: "1.2.8" };
+  ecrire(dir, {
+    "package.json": JSON.stringify({ name: "demo", dependencies }),
+    "package-lock.json": JSON.stringify({
+      name: "demo",
+      lockfileVersion: 3,
+      packages: { "": { name: "demo", dependencies }, "node_modules/minimist": { version: "1.2.8" } },
+    }),
+  });
+  refuse({ CI: "true" }, /non exécuté : registre injoignable/);
+  const commit = jouer({ DRWIL_HOOK: "pre-commit" });
+  assert.equal(commit.status, 0, commit.stderr);
+  assert.match(commit.stdout, /^\[ia-first-warning\] .* registre injoignable/);
   assert.deepEqual(readdirSync(temporaire), [], "rien ne reste dans le dossier temporaire du contrôle");
 });
 

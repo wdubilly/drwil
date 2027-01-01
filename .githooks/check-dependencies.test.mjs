@@ -3,9 +3,9 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { pythonInputs, run, severities } from "./check-dependencies.mjs";
 
@@ -40,7 +40,7 @@ function auditer(cible, outil, { gravites = {}, appels = [], ...options } = {}) 
       assert.equal(o.env.NODE_USE_ENV_PROXY, "1", "le mandataire du poste est suivi");
       return { stdout: typeof gravites === "string" ? gravites : JSON.stringify(gravites) };
     }
-    return typeof outil === "function" ? outil(args) : outil;
+    return typeof outil === "function" ? outil(args, o) : outil;
   };
   return run([cible], { env: {}, ...options, exec });
 }
@@ -162,67 +162,138 @@ test("QUA-389 : plusieurs cibles, une ligne chacune : une seule en échec fait �
     /x 1 PYSEC-1 \(severity not read on api\.osv\.dev, counted as high, fixed in 2\) ; unknown to the public registry, not audited: own$/,
   );
   assert.match(npm(rapportNpm({ m: "moderate" }), { lang: "en" }).lines[0], /to fix without urgency — m \(moderate\)/);
-  assert.match(npm("{}", { lang: "en" }).lines[0], /not run: npm audit gave no result .*unreadable output$/);
+  assert.match(npm("{}", { lang: "en" }).lines[0], /not run: npm audit gave no result: unreadable output — run `npm audit` in this folder/);
   const absent = auditer(`python:${b}`, { error: new Error("ENOENT") }, { lang: "en" });
   assert.match(absent.lines[0], /not run: pip-audit missing or not launchable \(ENOENT\) — install it/);
 });
 
-test("QUA-013 : un audit qui n'a pas pu tourner est dit « non exécuté » : il refuse en CI et à l'envoi, et laisse passer un commit hors ligne", () => {
-  const introuvable = { error: new Error("spawn ENOENT") };
-  const requis = { "requirements.txt": "" };
-  const cas = [
+const HORS_CI = { DRWIL_HOOK: "pre-commit" };
+const REFUS = [{}, { CI: "true" }, { DRWIL_HOOK: "pre-push" }, { ...HORS_CI, CI: "true" }];
+const REQUIS = { "requirements.txt": "" };
+/** Réponse de `npm audit --json` quand l'appel au registre échoue. */
+const echecNpm = (message) => ({ stdout: JSON.stringify({ message, error: { summary: "", detail: "" } }) });
+const appelNpm = (cause) => echecNpm(`request to https://registry.npmjs.org/-/npm/v1/security/audits/quick failed, reason: ${cause}`);
+/** pip-audit quand pip échoue : sa propre erreur ne dit pas pourquoi, seul le journal de pip (PIP_LOG) le dit. */
+const echecPip = (cause, suite) => (_, o) => {
+  const reprise = `2027-01-01T01:44:54,855 WARNING: Retrying (Retry(total=0, connect=None, read=None, redirect=None, status=None))`;
+  const fin = suite ?? "2027-01-01T01:44:54,856 Could not fetch URL https://pypi.org/simple/wheel/: connection error: … - skipping";
+  writeFileSync(o.env.PIP_LOG, `${reprise} after connection broken by '${cause}': /simple/wheel/\n${fin}\n`);
+  return { stdout: "", stderr: "ERROR:pip_audit._cli:Failed to upgrade `pip`: ['/tmp/x/bin/python3', '-m', 'pip', 'install']\n" };
+};
+/** pip-audit sur un verrou pylock : il interroge pypi.org lui-même. */
+const echecPylock = (erreur) => ({ stdout: "", stderr: `Traceback (most recent call last):\n  File "x"\nrequests.exceptions.${erreur}\n` });
+const MAX = "HTTPSConnectionPool(host='pypi.org', port=443): Max retries exceeded with url: /pypi/a/1/json (Caused by";
+const DNS = `NameResolutionError("HTTPSConnection(host='pypi.org', port=443): Failed to resolve 'pypi.org' ([Errno -3] Temporary failure)")`;
+const REFUSEE = `NewConnectionError("HTTPSConnection(host='127.0.0.1', port=9): Failed to establish a new connection: [Errno 111] Connection refused")`;
+
+test("QUA-013 : registre injoignable : « non exécuté », refusé en CI et à l'envoi, seul cas qui laisse passer un commit hors ligne", () => {
+  for (const [nom, outil, fichiers, reponse] of [
+    ["npm, nom non résolu", "npm", {}, appelNpm("getaddrinfo EAI_AGAIN registry.npmjs.org")],
+    ["npm, nom inconnu", "npm", {}, appelNpm("getaddrinfo ENOTFOUND registry.npmjs.org")],
+    ["npm, connexion refusée", "npm", {}, appelNpm("connect ECONNREFUSED 127.0.0.1:9")],
+    ["npm, délai", "npm", {}, echecNpm("network timeout at: https://registry.npmjs.org/-/npm/v1/security/audits/quick")],
+    ["pip, nom non résolu", "python", REQUIS, echecPip(DNS)],
+    ["pip, connexion refusée", "python", REQUIS, echecPip(REFUSEE)],
+    ["pylock, nom non résolu", "python", { "pylock.toml": "" }, echecPylock(`ConnectionError: ${MAX} ${DNS})`)],
     [
-      "registre npm injoignable",
-      "npm",
-      {},
-      { stdout: JSON.stringify({ message: "ECONNREFUSED", error: { summary: "" } }) },
-      /: ECONNREFUSED$/,
-    ],
-    ["erreur résumée", "npm", {}, { stdout: JSON.stringify({ error: { summary: "ENOTFOUND" } }) }, /: ENOTFOUND$/],
-    ["aucun résultat", "npm", {}, { stdout: "{}" }, /sortie illisible$/],
-    ["sortie npm illisible", "npm", {}, { stdout: "pas du json" }, /sortie illisible$/],
-    ["sortie absente", "npm", {}, {}, /sortie illisible$/],
-    ["verrou npm absent", "npm", {}, { stdout: JSON.stringify({ error: { code: "ENOLOCK" } }) }, /verrou absent.*--package-lock-only/],
-    ["npm absent", "npm", {}, introuvable, /npm introuvable ou non lançable \(spawn ENOENT\)$/],
-    ["pip-audit absent", "python", requis, introuvable, /pip-audit introuvable .*`pip install pip-audit`.* dans la CI$/],
-    [
-      "registre Python injoignable",
+      "pylock, mandataire refusé",
       "python",
-      requis,
-      { stdout: "", stderr: "WARNING\nERROR: Connection refused\n" },
-      /: ERROR: Connection refused$/,
+      { "pylock.toml": "" },
+      echecPylock(`ProxyError: ${MAX} ProxyError('Unable to connect to proxy', ${REFUSEE}))`),
     ],
-    ["sortie Python illisible", "python", requis, { stdout: "{}" }, /sortie illisible$/],
-    ["rien à lire", "python", { "setup.py": "" }, introuvable, /ni requirements\*\.txt/],
-  ];
-  for (const [nom, outil, fichiers, reponse, motif] of cas) {
+  ]) {
     const cible = `${outil}:${dossier(fichiers)}`;
-    for (const env of [{}, { CI: "true" }, { DRWIL_HOOK: "pre-push" }, { DRWIL_HOOK: "pre-commit", CI: "true" }]) {
+    for (const env of REFUS) {
+      const r = auditer(cible, reponse, { env });
+      assert.equal(r.code, 1, `${nom} ${JSON.stringify(env)}`);
+      assert.match(r.lines[0], /^✗ audit .* : non exécuté : registre injoignable \(hors ligne \?\) : ./, nom);
+    }
+    const commit = auditer(cible, reponse, { env: HORS_CI });
+    assert.equal(commit.code, 0, nom);
+    assert.match(commit.lines[0], /^\[ia-first-warning\] audit .* : non exécuté : registre injoignable/, nom);
+  }
+  assert.match(
+    npm(appelNpm("connect ECONNREFUSED 127.0.0.1:9").stdout, { lang: "en" }).lines[0],
+    /not run: registry unreachable \(offline\?\): request to/,
+  );
+});
+
+test("QUA-013 : tout autre audit non exécuté refuse partout, au commit aussi, et dit quoi faire", () => {
+  const introuvable = { error: new Error("spawn ENOENT") };
+  const rejouer = /: sortie illisible — lancer `(npm audit|pip-audit -r requirements\.txt)` dans ce dossier/;
+  for (const [nom, outil, fichiers, reponse, motif] of [
+    ["mandataire npm 403", "npm", {}, echecNpm("403 Forbidden - POST https://registry.npmjs.org/… - ECONNREFUSED"), /: 403 Forbidden/],
+    ["npm, autorité inconnue", "npm", {}, appelNpm("self-signed certificate in certificate chain"), /: request to .* self-signed/],
+    ["npm, connexion coupée", "npm", {}, appelNpm("socket hang up"), /: request to .* socket hang up/],
+    ["npm, portail", "npm", {}, echecNpm("invalid json response body at https://registry.npmjs.org/ reason: …"), /: invalid json/],
+    ["erreur résumée", "npm", {}, { stdout: JSON.stringify({ error: { summary: "EUSAGE" } }) }, /: EUSAGE — lancer/],
+    ["aucun résultat", "npm", {}, { stdout: "{}" }, rejouer],
+    ["sortie npm illisible", "npm", {}, { stdout: "pas du json" }, rejouer],
+    ["sortie absente", "npm", {}, {}, rejouer],
+    ["verrou npm absent", "npm", {}, { stdout: JSON.stringify({ error: { code: "ENOLOCK" } }) }, /verrou absent.*--package-lock-only/],
+    ["npm absent", "npm", {}, introuvable, /npm introuvable ou non lançable \(spawn ENOENT\) — l'installer avec Node\.js/],
+    ["pip-audit absent", "python", REQUIS, introuvable, /pip-audit introuvable .*`pip install pip-audit`.* dans la CI$/],
+    ["mandataire pip 403", "python", REQUIS, echecPip("OSError('Tunnel connection failed: 403 Non')"), /: ERROR:pip_audit.* — lancer/],
+    ["pip, coupure passagère puis autre échec", "python", REQUIS, echecPip(DNS, "ERROR: ResolutionImpossible"), /: ERROR:pip_audit/],
+    [
+      "mandataire pylock 403",
+      "python",
+      { "pylock.toml": "" },
+      echecPylock(`ProxyError: ${MAX} ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Non')))`),
+      /: requests\.exceptions\.ProxyError/,
+    ],
+    [
+      "requirements illisible",
+      "python",
+      REQUIS,
+      { stdout: "", stderr: "WARNING:x\nERROR:pip_audit._cli:invalid specifier at line 1\n    ===\n    ^\n" },
+      /: ERROR:pip_audit\._cli:invalid specifier at line 1 — lancer/,
+    ],
+    ["sortie Python illisible", "python", REQUIS, { stdout: "{}", stderr: "" }, rejouer],
+    ["rien à lire", "python", { "setup.py": "" }, introuvable, /ni requirements\*\.txt/],
+  ]) {
+    const cible = `${outil}:${dossier(fichiers)}`;
+    for (const env of [...REFUS, HORS_CI]) {
       const r = auditer(cible, reponse, { env });
       assert.equal(r.code, 1, `${nom} ${JSON.stringify(env)}`);
       assert.match(r.lines[0], /^✗ audit .* : non exécuté : /, nom);
       assert.match(r.lines[0], motif, nom);
     }
-    const commit = auditer(cible, reponse, { env: { DRWIL_HOOK: "pre-commit" } });
-    assert.equal(commit.code, 0, nom);
-    assert.match(commit.lines[0], /^\[ia-first-warning\] audit .* : non exécuté : /, nom);
   }
 });
 
-test("QUA-013 : une cible absente, mal écrite ou dont le dossier manque n'est jamais un audit réussi", () => {
+test("QUA-013 : npm réglé hors ligne rend « aucune faille » sans rien demander : l'audit l'interroge quand même", () => {
+  const appels = [];
+  npm(rapportNpm({}), { appels });
+  assert.deepEqual(appels, [["npm", "audit", "--json", "--offline=false"]]);
+});
+
+test("QUA-013 : le journal de pip lu par l'audit ne reste pas dans le dossier temporaire", () => {
+  const journaux = [];
+  const reponse = (args, o) => {
+    journaux.push(o.env.PIP_LOG);
+    return echecPip(DNS)(args, o);
+  };
+  auditer(`python:${dossier({ "requirements.txt": "", "pyproject.toml": "[project]\n" })}`, reponse);
+  assert.equal(new Set(journaux).size, 2, "un journal par lancement");
+  for (const j of journaux) assert.equal(existsSync(dirname(j)), false);
+});
+
+test("QUA-013 : une cible absente, mal écrite ou dont le dossier manque n'est jamais un audit réussi, au commit non plus", () => {
   for (const [cibles, motif] of [
     [[], /\(\?, \?\) : non exécuté : aucune cible lisible/],
     [["cargo:."], /\(\?, cargo:\.\) : non exécuté : aucune cible lisible/],
-    [["npm:absent"], /\(npm, absent\) : non exécuté : dossier absent/],
-  ]) {
-    const r = run(cibles, { env: {} });
-    assert.equal(r.code, 1);
-    assert.match(r.lines[0], motif);
-  }
+    [["npm:absent"], /\(npm, absent\) : non exécuté : dossier absent — corriger la cible/],
+  ])
+    for (const env of [{}, HORS_CI]) {
+      const r = run(cibles, { env });
+      assert.equal(r.code, 1);
+      assert.match(r.lines[0], motif);
+    }
   assert.match(run([], { env: {}, lang: "en" }).lines[0], /not run: no readable target/);
 });
 
-test("QUA-013 : en ligne de commande, sans npm : échec dit en clair, dans la langue du projet ; au commit, un avertissement", () => {
+test("QUA-013 : en ligne de commande, sans npm : échec dit en clair, dans la langue du projet, au commit aussi", () => {
   const dir = dossier();
   const env = { ...process.env, PATH: "", Path: "" };
   for (const k of ["CI", "DRWIL_HOOK"]) delete env[k];
@@ -230,9 +301,9 @@ test("QUA-013 : en ligne de commande, sans npm : échec dit en clair, dans la la
   const fr = lancer();
   assert.equal(fr.status, 1);
   assert.match(fr.stderr, /^✗ audit des dépendances \(npm, \.\) : non exécuté/);
-  const commit = lancer({ DRWIL_HOOK: "pre-commit" });
-  assert.deepEqual([commit.status, commit.stderr], [0, ""]);
-  assert.match(commit.stdout, /^\[ia-first-warning\] audit .* non exécuté/);
+  const commit = lancer(HORS_CI);
+  assert.deepEqual([commit.status, commit.stdout], [1, ""]);
+  assert.match(commit.stderr, /^✗ audit .* non exécuté/);
   mkdirSync(join(dir, ".drwil"));
   writeFileSync(join(dir, ".drwil/ia-first.json"), '{ "lang": "en" }');
   assert.match(lancer().stderr, /^✗ dependency audit \(npm, \.\): not run/);

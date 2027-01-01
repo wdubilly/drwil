@@ -63,8 +63,9 @@ release renames this section to its version.
   without a check). `npx drwil guarantees` declares it (`npm audit`,
   `pip-audit`) and has `SEC-006` cite it: a high or critical flaw blocks the
   commit, the push and the CI, a moderate or low one is shown. An audit that
-  could not run (no network, tool or lock file missing) is « not run », never
-  passed: it fails at push and in the CI, and only warns at commit. For Python,
+  could not run (tool or lock file missing, unreadable output, no network) is
+  « not run », never passed: it fails, at commit too. One exception: a commit
+  while the registry cannot be reached (offline) only warns. For Python,
   install `pip-audit` on each machine and in the CI; the severity is read on
   api.osv.dev by the public id of the flaw, and one that cannot be read counts
   as high.

@@ -172,9 +172,9 @@ outils/audit-dependances.mjs, qui n'est pas livré.
 - `QUA-206` — ancien critère : la branche d'installation n'est coupée que de la branche principale trouvée (`origin/HEAD`, `master`,
   `main`) — raison : sous un autre nom, le kit restait non commité et tout commit était refusé ; elle part alors de la branche en
   cours, qui ne bouge pas ; aucun refus retiré (validé par la preuve et le relecteur le 2026-12-31)
-- `SEC-006` — ancien critère : l'audit est l'outil propre à ce dépôt, et un registre injoignable refuse aussi le commit — raison : un seul
-  outil, celui livré aux projets ; même seuil, même refus à l'envoi et en CI ; au commit hors ligne il avertit, comme le veut le critère
-  « n'empêche pas un commit hors ligne » (validé par la preuve et le relecteur le 2027-01-01)
+- `SEC-006` — ancien critère : l'audit est l'outil propre à ce dépôt, et un audit non exécuté refuse toujours — raison : un seul outil,
+  celui livré aux projets ; même seuil, même refus à l'envoi et en CI ; au commit, seul un registre injoignable (travail hors ligne)
+  avertit au lieu de refuser ; outil ou verrou absent refuse toujours (validé par le demandeur le 2027-01-01)
 - `QUA-013` — ancien critère : sa preuve ne couvre pas l'audit des dépendances — raison : les tests de l'audit « non exécuté » s'ajoutent à
   ceux du contrat ; aucune règle ni aucun test retiré (validé par la preuve et le relecteur le 2027-01-01)
 - `audit-dependances` — le contrôle joue `.githooks/check-dependencies.mjs` au lieu de l'outil du dépôt, et ses chemins suivent ce
@@ -264,8 +264,15 @@ Aucun point ouvert pour réaliser.
   - Lot 3 : `.githooks/check-dependencies.mjs` est l'audit livré (`QUA-389`, `QUA-013`), `packages/drwil/src/guarantees-dependencies.ts`
     le pose, le fait citer par `SEC-006` et le propose dans `doctor` (`QUA-390`) ; ce dépôt le joue, l'ancien outil est retiré. Critère
     de sortie joué avec le paquet de la branche et les registres réels : minimist 0.0.8 (critique) refusé au commit et en CI avec son nom,
-    1.2.8 accepté ; hors ligne, « non exécuté », refusé en CI, averti au commit ; pip-audit absent, présent, jinja2 2.10 refusé, 3.1.6
-    accepté ; projet en v0.11.4 mis à jour : rien d'ajouté, `doctor` propose.
+    1.2.8 accepté ; pip-audit absent, présent, jinja2 2.10 refusé, 3.1.6 accepté ; projet en v0.11.4 mis à jour : rien d'ajouté,
+    `doctor` propose.
+  - Lot 3, correction du 2027-01-01 (désaccord du relecteur) : tout audit non exécuté passait au commit ; seul un registre injoignable
+    y passe désormais, avec un avertissement. Rejoué en réel avec l'outil du dépôt, réseau coupé (`unshare -rn`), codes de sortie :
+    au commit, npm et pip-audit (fichiers requirements, pyproject et pylock) hors ligne 0, averti ; les mêmes en CI 1 ;
+    au commit, npm absent, verrou absent (en ligne et hors ligne), pip-audit absent, dossier absent, requirements illisible, 403 d'un
+    mandataire (npm et pip-audit) 1 ; ce dépôt, au commit et en CI, 0. Trouvé en passant et corrigé : npm réglé `offline=true` rendait
+    « aucune faille » sans rien demander, l'audit force donc l'appel. Les messages passent dans un fichier à part,
+    `.githooks/check-dependencies-texts.mjs`, ajouté au bloc `scope` : l'outil dépassait 200 lignes.
 - **Relecture avant clôture** : trois passes, deux constats `MINOR` corrigés : le mot « audit » dans une commande de test passait pour un
   audit des dépendances ; `npm audit;` enchaîné n'était pas reconnu. En essai réel, un reste de npm dans le dossier temporaire,
   signalé à chaque passe, corrigé. Troisième passe : rien.
@@ -276,6 +283,8 @@ Aucun point ouvert pour réaliser.
     `git remote set-head origin -a` la règle quand il y a un distant ;
   - la gravité d'une faille Python n'a pas pu être lue en réel : `api.osv.dev` est bloqué ici. Essayé : elle est alors comptée comme
     grave. Une faille Python moyenne n'est prouvée que par des sorties enregistrées ;
+  - au commit, un registre mal réglé (nom inconnu, port fermé) ne se distingue pas d'un réseau coupé : il avertit ; l'envoi et la CI
+    refusent. Une connexion coupée en route, dans le doute, refuse. Hors ligne, pip-audit peut aussi répondre depuis son cache récent ;
   - les commandes d'audit proposées aux autres piles ne sont pas jouées ;
   - le refus du travail direct sur la branche principale ne connaît que `main` et `master` (`QUA-017`) ;
   - un contrôle du projet qui ne teste rien (un lint seul) fait taire l'avertissement.
