@@ -44,6 +44,8 @@ files:
   - packages/drwil/templates/common/base/.githooks/contract-tests.mjs
   - .githooks/contract-tests.test.mjs
   - packages/drwil/src/verify-checks.ts
+  - packages/drwil/src/verify.ts
+  - packages/drwil/src/config-tools.ts
   - packages/drwil/test/kit-verify-reprise.test.mjs
   - packages/drwil/templates/common/base/docs/ia-first/4-checks-in-git.md
   - packages/drwil/test/kit-hooks.test.mjs
