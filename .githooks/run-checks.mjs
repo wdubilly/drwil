@@ -163,7 +163,8 @@ for (const c of failures) {
   if (cut) shown.push(T.tail(cut, DETAIL));
   shown.push(...lines.slice(cut).map((l) => `    ${l}`));
 }
-if (heldBack) shown.push(label(`[ia-first] ✗ ${T.notRun} ${T.heldBackAll(heldBack, pass.failed, DETAIL)}`));
+// Without the labels: each of these names is on its own line just above, with them.
+if (heldBack) shown.push(`[ia-first] ✗ ${T.notRun} ${T.heldBackAll(heldBack, pass.failed, DETAIL)}`);
 // QUA-126: the three slowest checks of the pass, to see where the time goes without opening the detail.
 // Never empty: the checks of the base (docs, contracts, architecture) always run, or the one that held them back did.
 const slowest = timings.toSorted((a, b) => b.ms - a.ms);
