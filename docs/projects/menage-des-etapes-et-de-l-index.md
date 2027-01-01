@@ -46,6 +46,8 @@ files:
   - packages/drwil/src/verify-checks.ts
   - packages/drwil/test/kit-verify-reprise.test.mjs
   - packages/drwil/templates/common/base/docs/ia-first/4-checks-in-git.md
+  - packages/drwil/test/kit-hooks.test.mjs
+  - INSTALL.md
 -->
 
 (Un fichier du gabarit couvre sa copie installée. L'index, le journal, les fiches et les intentions retirées sont de la documentation :
@@ -134,6 +136,11 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
 - `miroirs-gabarit` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
 - `tests-contrats` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
 - `lint` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
+- `taille-fichiers` — déclaré « d'abord » ; commande et fichiers inchangés (validé par le demandeur le 2026-12-31)
+- `packages/drwil/test/kit-consignes.test.mjs` — le test de QUA-204 juge chaque forme d'envoi, autorisée, demandée ou refusée, au lieu de
+  la seule règle générale ; aucun test retiré (validé par la preuve et le relecteur le 2027-01-01)
+- `packages/drwil/test/kit-hooks.test.mjs` — `merge` et `rebase` toujours en demande ; les envois sont jugés par le test de QUA-204 ;
+  aucun test retiré (validé par la preuve et le relecteur le 2027-01-01)
 - `QUA-119` — ancien critère : « Source de vérité : `.githooks/engine.mjs` (`startParallel`) » — raison : la fonction passe telle quelle
   dans `.githooks/engine-order.mjs` (si présent) ; la règle ne change pas (validé par la preuve et le relecteur le 2027-01-01)
 - `.githooks/state.test.mjs` — tests du nouvel ordre de fin de chantier et du critère montré en entier ; aucun test retiré
