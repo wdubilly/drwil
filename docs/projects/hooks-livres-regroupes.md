@@ -217,18 +217,17 @@ Ajouts du recompte du 2027-01-01 ; `.githooks/check-dependencies.mjs` et l'étap
 
 - `QUA-389` — ancien critère : « un seul contrôle `audit-dependances`, qui joue `.githooks/check-dependencies.mjs` » — raison : chez un
   projet, la commande posée devient `node .githooks/drwil.mjs check-dependencies <cibles>` ; même audit, même code de sortie, même sortie
-  (validé par la preuve et le relecteur le 2027-01-01)
+  (à faire valider par la preuve et le relecteur)
 - `QUA-390` — ancien critère : « quand il ne porte pas encore `.githooks/check-dependencies.mjs` » — raison : le hook est cherché en
-  fichier ou en section (validé par la preuve et le relecteur le 2027-01-01)
+  fichier ou en section (à faire valider par la preuve et le relecteur)
 - `.githooks/check-dependencies.mjs` — il se relance lui-même par son chemin pour lire les gravités : ce second lancement passe par sa
-  section quand il est assemblé ; aucun jugement changé (validé par la preuve et le relecteur le 2027-01-01)
-- `.githooks/check-dependencies.test.mjs` — cas ajouté, aucun retiré (validé par la preuve et le relecteur le 2027-01-01)
+  section quand il est assemblé ; aucun jugement changé (à faire valider par la preuve et le relecteur)
+- `.githooks/check-dependencies.test.mjs` — cas ajouté, aucun retiré (à faire valider par la preuve et le relecteur)
 - `QUA-382` — l'étape de CI livrée teste la présence de `.githooks/release-attestations-list.mjs`, qui devient une section : elle se
-  tairait ; elle teste `.githooks/release-attestations.mjs`, la commande qu'elle lance (validé par la preuve et le relecteur le
-  2027-01-01)
+  tairait ; elle teste `.githooks/release-attestations.mjs`, la commande qu'elle lance (à faire valider par la preuve et le relecteur)
 - `QUA-011` — ancien critère : « tout chemin du dépôt […] cité dans la doc […] existe » — raison : la fiche des mécaniques posée en
   0.11.4, jamais réécrite, cite `.githooks/commit-msg` ; le commit de la mise à jour était refusé à l'essai réel. Seuls les fichiers
-  livrés puis retirés, nommés un à un, sont admis absents (validé par la preuve et le relecteur le 2027-01-01)
+  livrés puis retirés, nommés un à un, sont admis absents (à faire valider par la preuve et le relecteur)
 
 ## 2. Hors périmètre
 
