@@ -48,6 +48,7 @@ files:
   - packages/drwil/templates/common/base/docs/ia-first/4-checks-in-git.md
   - packages/drwil/test/kit-hooks.test.mjs
   - INSTALL.md
+  - outils/index-des-chantiers.test.mjs
 -->
 
 (Un fichier du gabarit couvre sa copie installée. L'index, le journal, les fiches et les intentions retirées sont de la documentation :
@@ -171,6 +172,16 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
   relecteur le 2027-01-01)
 - `.githooks/contract-tests.mjs` — n'efface plus les fichiers d'une passe encore en cours (validé par la preuve et le relecteur le
   2027-01-01)
+- `QUA-004` — ancien critère : « cible 100 % — voir » suivi du renvoi à l'intention de couverture — raison : intention retirée avec
+  l'index ; le renvoi mène au journal, la cible et les seuils ne changent pas (validé par la preuve et le relecteur le 2027-01-01)
+- `QUA-077` — ancien critère : sa raison citait une intention retirée — raison : renvoi corrigé, règle inchangée (validé par la preuve et
+  le relecteur le 2027-01-01)
+- `QUA-106` — ancien critère : sa preuve citait l'intention de la campagne, retirée — raison : renvoi corrigé, règle inchangée (validé par
+  la preuve et le relecteur le 2027-01-01)
+- `QUA-165` — ancien critère : sa preuve citait une intention retirée — raison : renvoi corrigé, règle inchangée (validé par la preuve et
+  le relecteur le 2027-01-01)
+- `QUA-194` — ancien critère : sa limite connue citait l'intention de couverture, retirée — raison : renvoi corrigé, règle inchangée
+  (validé par la preuve et le relecteur le 2027-01-01)
 
 ## 2. Hors périmètre
 
