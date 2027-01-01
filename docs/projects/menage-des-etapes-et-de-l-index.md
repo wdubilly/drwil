@@ -1,6 +1,6 @@
 # Projet : ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert
 
-**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; lot 1 réalisé.
+**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; lots 1 et 2 réalisés.
 **Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/menage-du-kit.md` (pistes 4 à 6)
@@ -273,9 +273,20 @@ Aucun.
   lancés à la main (le garde-fou refuse de les activer dans une copie) : commit de clôture type 1,5 s, contre 393 s avec le code d'avant ;
   recette trop longue d'une ligne avec du code, refusée en 1,8 s, 368 contrôles dits non exécutés ; envoi suivant 449 s, tout joué sauf
   les cinq contrôles confiés à la CI, dits tels. Les 367 contrôles d'avant sont inchangés, `first` à part.
+- **Lot 2 fait** (2027-01-01 ; QUA-393, QUA-204) : ordre de fin écrit à un seul endroit (`docs/ia-first/7-starting-and-closing.md`,
+  « Order of the end »), les autres consignes y renvoient ; envoi d'une branche `workstream/` ou `cadrage/` sans demande, 92 formes
+  d'envoi jugées par le vrai Claude Code (11 passées, 78 demandées, 3 refusées) ; `taille-fichiers` déclaré « d'abord » (0,14 s).
+  Recette réelle : paquet de la branche en mise à jour sur une copie d'adoptant, commitée en 2,5 s, arbre propre, `doctor` sain,
+  aucun contrat en échec de plus qu'avant la mise à jour (les 16 échecs de la copie y étaient déjà).
 - **Travail non commité** : aucun.
-- **À savoir** : un commit de documentation seule ne joue toujours pas `taille-kit` (QUA-035), l'envoi le dit alors en premier ;
-  `taille-fichiers` n'est pas déclaré « d'abord » : l'ajouter est nommé affaiblissement, donc demande l'accord du demandeur.
-- **Prochaine étape** : [IA] lot 2. La ligne du changelog s'écrit au dernier lot. Les puces de `QUA-035` et des quatre contrôles déclarés
-  « d'abord » attendent aussi le sondage ci-dessous : l'acceptation du lancement ne les a pas enregistrées. Les quatre critères du lot 5 et ses puces « validé par le demandeur » attendent le sondage
+- **À savoir** : un commit de documentation seule ne joue toujours pas `taille-kit` (QUA-035), l'envoi le dit alors en premier. Les
+  tests des fichiers `packages/drwil/test/kit-*.test.mjs` sont un inventaire figé (QUA-315) : un cas de plus entre dans un test existant.
+  Après un commit en échec, `.githooks/wait-command.mjs` peut rendre d'abord l'ancien verdict : vérifier `git log`, puis relancer.
+- **Durées de la clôture, à comparer au tableau de la section 1** : suivre l'ordre, puis relever en min:s (1) le dernier commit de code et
+  le commit de clôture, du lancement à la date du commit ; (2) la passe complète, du lancement à la fin de
+  `.drwil/evidence/run-checks.log` (si présent) ; (3) la preuve, de même, avec le nombre de contrôles « repris » et « rejoués » que dit
+  `verify --agent` ; (4) les contrôles de l'envoi et le temps entre la demande d'envoi et son départ (attendu : aucune attente). Une
+  ligne de plus au tableau, recopiée au journal ; dire à part toute passe refaite et pourquoi.
+- **Prochaine étape** : [IA] lot 3. La ligne du changelog s'écrit au dernier lot. Les puces de `QUA-035` et des cinq contrôles déclarés
+  « d'abord » (`taille-fichiers` compris) attendent aussi le sondage ci-dessous : l'acceptation du lancement ne les a pas enregistrées. Les quatre critères du lot 5 et ses puces « validé par le demandeur » attendent le sondage
   d'acceptation (`node .githooks/state.mjs poll accept`), posé par la session principale.
