@@ -30,8 +30,6 @@ l'ordre voulu, non cadré, sont dans `docs/intentions/notes.md` (notes du
 Les seules fiches prêtes, donc les seules que « Toutes les fiches prêtes »
 lance (`QUA-394`). Ensuite viennent la release 0.12.0, puis le pilote.
 
-- [ ] [IA] [P0] Ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert —
-  `docs/projects/menage-des-etapes-et-de-l-index.md`.
 - [ ] [IA] [P0] Moins de 30 fichiers livrés dans `.githooks/`, au lieu de 147, sans rien perdre ; en dernier —
   `docs/projects/hooks-livres-regroupes.md`.
 
