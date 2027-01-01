@@ -93,10 +93,10 @@ release renames this section to its version.
   or `cadrage/` branch to `origin` by the plain command (`git push [-u] origin
   <branch>`). Every other push is asked, whatever the permission mode: another
   branch or remote, forced, to the main branch, of a tag, of a deletion, of
-  several branches. The shell guard (`.claude/hooks/bash-guard.mjs`) reads the
-  whole command, `sh -c "…"` included. The plain push surrounded by something
-  else (`cd … &&`, `| tail`) is refused with the command to run alone, which the
-  agent does without asking you. If you changed
+  several branches. The shell guard (`.claude/hooks/bash-guard.mjs`) refuses any
+  push surrounded by something else (`cd … &&`, `| tail`, `sh -c "…"`), and the
+  agent runs it again alone without asking you. A compound command that only
+  quotes a push is refused too: its text goes into a file. If you changed
   `.claude/settings.json`, your line `Bash(git push:*)` stays under `ask` after
   the update, and every push is asked until you remove it.
 - The end of a workstream has one written order (`docs/ia-first.md`, section 7,
@@ -181,6 +181,8 @@ release renames this section to its version.
 
 ### Fixed
 
+- The guard of human attestations misread a `$'…\'…'` or `$"…"` string: what
+  followed it in the command, or the folder it named, was not seen.
 - The closing proof, the acceptance sheet of a release and the criteria table of
   `drwil verify` dropped the last code name of a criterion, even in the middle
   of a sentence (« through `foo` and the rest » became « through and the

@@ -328,8 +328,10 @@ Aucun.
   des autres outils sont sans part humaine ; QUA-396 disait que la passe refusée n'écrit rien, alors que `verify --evidence` laisse une
   évidence en erreur ; un cas de test faux sous Windows. Seconde passe : rien.
 - **Désaccord du relecteur, corrigé** (2027-01-01 ; QUA-204) : un envoi qu'aucune règle de demande ne nommait (autre branche, autre
-  distant, `-qf`…) suivait le mode d'autorisation choisi. La garde des commandes shell le demande dans tous les modes, et refuse un envoi
-  simple entouré d'autre chose en donnant à l'agent la commande à relancer. Essai réel : 117 commandes, mêmes décisions en `default`,
+  distant, `-qf`…) suivait le mode d'autorisation choisi. La garde des commandes shell le demande dans tous les modes. Second
+  désaccord : une chaîne `$'…\'…'` mal fermée cachait l'envoi qui suivait ; la garde ne lit plus finement le shell, elle refuse toute
+  commande composée où un envoi figure, et l'agent relance l'envoi seul. La garde des attestations avait le même défaut, corrigé.
+  Reste à juger, hors cadrage : `.claude/hooks/shell-split.mjs` (QUA-114, saut des hooks) ferme mal la même chaîne. Essai réel : 117 commandes, mêmes décisions en `default`,
   `acceptEdits` et `auto`, et avec `Bash` entier autorisé. Non essayé : `bypassPermissions`, refusé à l'utilisateur root. L'envoi d'une
   branche `detour/` ou `release/` reste demandé : la puce acceptée ne nomme que `workstream/` et `cadrage/`.
 - **Limites** : une réponse à un sondage d'attestation lue pendant qu'une passe tourne est refusée, à redonner ensuite ; deux conteneurs

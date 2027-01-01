@@ -30,8 +30,8 @@ the files this project touches.
   secrets file, a pipe into a shell or any push but the plain one of a
   `workstream/` or `cadrage/` branch within a Bash command, the person
   decides; refuses outright skipping the git hooks, `cat`, `less` or
-  `more` of the contract registry or the journal, and that plain push when
-  it is not alone, with the command to run again (section 8).
+  `more` of the contract registry or the journal, and a push that is not
+  alone in its command, for the agent to run it alone (section 8).
 - **Targeted reading** (Claude Code, PreToolUse hook on Read, read-guard in
   `.claude/hooks/`, if present): reading `docs/contracts.md` or
   `docs/projects/journal.md` whole, without a range, is refused before it

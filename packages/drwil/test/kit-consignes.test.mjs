@@ -782,7 +782,8 @@ function jugerEnvoisDemandes(perm) {
     "git push origin workstream/x \\\n main",
   ]) {
     assert.equal(decision(perm, commande), "ask", JSON.stringify(commande));
-    assert.equal(decisionGarde(commande), "ask", JSON.stringify(commande));
+    // Composée, la commande est refusée par la garde : l'agent relance l'envoi seul, qui est alors demandé.
+    assert.equal(decisionGarde(commande), /[&;\n]/.test(commande) ? "deny" : "ask", JSON.stringify(commande));
   }
 }
 
@@ -796,11 +797,13 @@ function jugerEnvoisNonNommes(perm) {
     "git push autre workstream/x",
     "git push -qf origin workstream/x",
     "git -C . push origin main",
-    "node .githooks/wait-command.mjs git push origin main",
   ]) {
     assert.equal(decision(perm, commande), "aucune", commande);
     assert.equal(decisionGarde(commande), "ask", commande);
   }
+  const cachee = "node .githooks/wait-command.mjs git push origin main";
+  assert.equal(decision(perm, cachee), "aucune", cachee);
+  assert.equal(decisionGarde(cachee), "deny", cachee);
   const reglages = JSON.parse(readFileSync(join(GABARIT, "tools/claude/.claude/settings.json"), "utf8").replace("{{stackAllowJson}}", ""));
   const branchee = reglages.hooks.PreToolUse.find((h) => h.matcher === "Bash");
   assert.ok(branchee?.hooks[0].command.includes(".claude/hooks/bash-guard.mjs"), "la garde est branchée sur Bash, avant l'outil");
