@@ -53,6 +53,10 @@ files:
   - packages/drwil/test/kit-hooks.test.mjs
   - INSTALL.md
   - outils/index-des-chantiers.test.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/bash-guard.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/push-guard.mjs
+  - packages/drwil/test/claude-hooks.test.mjs
+  - packages/drwil/templates/common/base/docs/ia-first/7-scoping-reminder.md
 -->
 
 (Un fichier du gabarit couvre sa copie installée. L'index, le journal, les fiches et les intentions retirées sont de la documentation :
@@ -194,6 +198,13 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
   le relecteur le 2027-01-01)
 - `QUA-194` — ancien critère : sa limite connue citait l'intention de couverture, retirée — raison : renvoi corrigé, règle inchangée
   (validé par la preuve et le relecteur le 2027-01-01)
+- `.claude/hooks/bash-guard.mjs` — demande aussi l'accord pour tout envoi autre que l'envoi simple d'une branche `workstream/` ou
+  `cadrage/` ; ses refus et ses autres demandes ne changent pas (validé par la preuve et le relecteur le 2027-01-01)
+- `.claude/hooks/push-guard.mjs` (si présent) — fichier neuf : reconnaît un envoi dans une commande (validé par la preuve et le relecteur
+  le 2027-01-01)
+- `packages/drwil/test/claude-hooks.test.mjs` — tests de cette demande ; aucun test retiré (validé par la preuve et le relecteur le
+  2027-01-01)
+- `docs/ia-first/7-scoping-reminder.md` — la garde décrite demande aussi ces envois (validé par la preuve et le relecteur le 2027-01-01)
 
 ## 2. Hors périmètre
 
