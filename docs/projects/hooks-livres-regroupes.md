@@ -49,6 +49,7 @@ files:
   - packages/drwil/templates/common/base/.githooks/assembled.mjs
   - .githooks/assembled.test.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate.mjs
+  - packages/drwil/templates/common/base/.githooks/scope-gate-merge.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-branch.mjs
   - packages/drwil/templates/common/base/.githooks/base-overlay.mjs
   - packages/drwil/templates/common/base/.githooks/fingerprints.mjs
@@ -234,6 +235,8 @@ Ajouts du recompte du 2027-01-01 ; `.githooks/check-dependencies.mjs` et l'étap
 Ajouts du lot 2, le 2027-01-01 ; un module neuf, `.githooks/assembled.mjs` (à créer), dit seul sous quelle forme sont les hooks d'un
 dossier, pour que tous les lecteurs répondent pareil :
 
+- `.githooks/scope-gate-merge.mjs` — la barrière lit par Git des fichiers de plus de 1 Mio ; le fichier commun en est à 2 %, et au-delà sa
+  mise à jour serait refusée, faute d'être lue ; aucun jugement changé (à faire valider par la preuve et le relecteur)
 - `.claude/hooks/scope-reminder.mjs` — en plus : quand le module qui juge ne se charge pas, l'écriture est soumise à l'humain (refusée sous
   Gemini CLI) au lieu de passer en silence (à faire valider par la preuve et le relecteur)
 - `.claude/hooks/limit-poll.mjs` — en plus : dans le même cas, le sondage des limites est refusé avant d'être montré, au lieu de passer
