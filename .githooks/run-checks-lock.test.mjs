@@ -102,6 +102,53 @@ test("QUA-396 : tant qu'une passe tourne, même occupée, une autre est refusée
   suivante.release();
 });
 
+test("QUA-396 : le verrou retire à sa fin les dossiers qu'il a créés, vides seulement ; un dossier d'avant ou qui sert reste", async () => {
+  const neuf = (...dossiers) => {
+    const racine = mkdtempSync(join(base, "neuf-"));
+    for (const d of dossiers) mkdirSync(join(racine, d), { recursive: true });
+    return racine;
+  };
+  const reste = (racine) => readdirSync(racine, { recursive: true }).map((f) => f.replaceAll("\\", "/"));
+  for (const [avant, pendant, attendu] of [
+    [[], null, []],
+    [[".drwil"], null, [".drwil"]],
+    [[".drwil/evidence"], null, [".drwil", ".drwil/evidence"]],
+    [[], ".drwil/autre.txt", [".drwil", ".drwil/autre.txt"]],
+    [[], ".drwil/evidence/preuve.json", [".drwil", ".drwil/evidence", ".drwil/evidence/preuve.json"]],
+  ]) {
+    const racine = neuf(...avant);
+    const tour = await takePass(racine, "fr", {});
+    assert.ok(existsSync(join(racine, LOCK)));
+    if (pendant) poser(racine, pendant, "");
+    tour.release();
+    assert.deepEqual(reste(racine).sort(), attendu, json([avant, pendant]));
+    // Rendu deux fois : ce qui a été recréé depuis n'est plus à lui.
+    mkdirSync(join(racine, ".drwil/evidence"), { recursive: true });
+    tour.release();
+    assert.ok(existsSync(join(racine, ".drwil/evidence")));
+  }
+  // Sans appel à release : à l'arrêt du processus.
+  const racine = neuf();
+  const code = `import(${json(MODULE)}).then((m) => m.takePass(${json(racine)})).then(() => process.exit(require("fs").existsSync(${json(join(racine, LOCK))}) ? 0 : 1))`;
+  assert.equal(spawnSync(process.execPath, ["-e", code]).status, 0);
+  assert.deepEqual(reste(racine), []);
+});
+
+test("QUA-396 : une passe qui arrive pendant qu'une autre retire le dossier le recrée : chacune prend le verrou ou est refusée, sans erreur", async () => {
+  const racine = mkdtempSync(join(base, "course-"));
+  const code = `import(${json(MODULE)}).then(async (m) => {
+    for (let n = 0; n < 300; n++) {
+      const env = {};
+      const tour = await m.takePass(${json(racine)}, "fr", env);
+      if (!tour.busy && !env.DRWIL_PASS_LOCK) process.exit(3);
+      tour.release?.();
+    }
+  })`;
+  const fins = [1, 2, 3].map(() => new Promise((r) => vivant(code).on("close", r)));
+  assert.deepEqual(await Promise.all(fins), [0, 0, 0]);
+  assert.ok(!existsSync(join(racine, LOCK)));
+});
+
 test("QUA-396 : un contrôle de contrat n'efface pas le dossier d'une autre passe tant qu'un verrou est tenu", async () => {
   const racine = projet();
   poser(racine, "a.test.mjs", 'import { test } from "node:test"; test("APP-001 : a", () => {});\n');

@@ -30,6 +30,7 @@ test("QUA-396 : verify est refusé, sans rien juger, pendant qu'une passe tourne
   assert.equal((await verify({ targetDir: dir })).status, "PASS");
   assert.ok(!existsSync(join(dir, VERROU)));
   assert.ok(!existsSync(join(dir, ".drwil/evidence/passe")) || !readdirSync(join(dir, ".drwil/evidence/passe")).length);
+  assert.ok(!existsSync(join(dir, ".drwil/evidence")), "verify n'écrit rien : le dossier créé pour le verrou part avec lui");
 });
 
 test("QUA-396 : verify qui reprend tous ses verdicts n'a pas de tour à attendre", async () => {

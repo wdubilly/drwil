@@ -343,7 +343,11 @@ Aucun.
   preuve de clôture n'accepte que ceux joués sur l'arbre identique (QUA-140). Au lot 5, le moteur venait de changer : la passe avait
   tout joué, en 8 min 40. La passe de la fin se lance donc par `node .githooks/run-checks.mjs --tout-rejouer` ; les règles de reprise ne
   changent pas. Gain à mesurer à la clôture de cette fiche.
-- **Limites** : une réponse à un sondage d'attestation lue pendant qu'une passe tourne est refusée, à redonner ensuite ; deux conteneurs
+- **Défaut de la PR #520, corrigé** (2027-01-01 ; QUA-396) : le verrou créait `.drwil/evidence` et le laissait, alors que
+  `verify --agent` n'écrit rien. Il retire à sa fin les dossiers qu'il a créés, s'ils sont vides. Le test d'origine, sans ID de contrat,
+  n'est joué qu'en CI ; la même vérification est maintenant aussi dans un test de QUA-396, joué au commit. La réouverture rend la fiche, pas sa ligne dans
+  l'index : rétablie à la main (QUA-394), à retirer de nouveau à la clôture.
+- **Limites** : une passe tuée laisse le dossier créé pour son verrou ; une réponse à un sondage d'attestation lue pendant qu'une passe tourne est refusée, à redonner ensuite ; deux conteneurs
   qui partagent un dossier ne se voient pas.
 - **Renvois laissés** : `outils/miroirs.json` (ligne « kit-tests ») cite une fiche retirée ; le corriger ferait tomber l'attestation de
   QUA-018, encore valable. Une ancienne preuve (`docs/preuves/drwil-serve.md`) et deux anciennes notes aussi, non réécrites.

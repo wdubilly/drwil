@@ -4,7 +4,7 @@
 // dies, however it dies, and answers for a process that is busy: that is what tells a live pass from a dead one, never a process number
 // alone (given again after a restart) nor an age (a machine that slept).
 import { randomBytes } from "node:crypto";
-import { linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync, writeSync } from "node:fs";
+import { linkSync, mkdirSync, readdirSync, readFileSync, renameSync, rmdirSync, rmSync, writeFileSync, writeSync } from "node:fs";
 import { connect, createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
@@ -90,25 +90,34 @@ export function discard(file, dead) {
 
 /**
  * Takes the folder for a pass, after `checks()` gave it its DRWIL_PASS_ID: `{ release }`, or `{ busy }`, the message to show, when another
- * one is running. `release` (called at the end of the process at the latest) removes what this pass shared, and only that. A lock that can
- * neither be taken nor read never stops the checks.
+ * one is running. `release` (called at the end of the process at the latest) removes what this pass shared and the folders it created, if
+ * empty, and only that. A lock that can neither be taken nor read never stops the checks.
  */
 export async function takePass(root, lang, env = process.env) {
   const file = join(root, LOCK);
   const id = randomBytes(8).toString("hex");
   const shared = join(root, RESULTS, env.DRWIL_PASS_ID || id);
   const outer = env[INSIDE];
+  // The folders this pass created itself: a verification that writes nothing must leave nothing.
+  const made = [];
   let server;
   let mine = false;
   const release = () => {
     process.off("exit", release);
     remove(shared);
     server?.close();
-    if (!mine) return;
-    mine = false;
-    if (outer) env[INSIDE] = outer;
-    else delete env[INSIDE];
-    remove(file);
+    if (mine) {
+      mine = false;
+      if (outer) env[INSIDE] = outer;
+      else delete env[INSIDE];
+      remove(file);
+    }
+    // Only the empty ones go: the system refuses the others, another pass's lock included.
+    for (const dir of made.splice(0).reverse()) {
+      try {
+        rmdirSync(dir);
+      } catch {}
+    }
   };
   process.on("exit", release);
   for (let n = 0; n < TRIES && !mine; n++) {
@@ -123,8 +132,14 @@ export async function takePass(root, lang, env = process.env) {
     else {
       const socket = socketPath(id);
       server ??= await listen(socket);
+      for (const dir of [dirname(dirname(file)), dirname(file)]) {
+        try {
+          mkdirSync(dir);
+          made.push(dir);
+        } catch {}
+      }
+      // Another pass may take the folder away in between: the next try makes it again.
       try {
-        mkdirSync(dirname(file), { recursive: true });
         writeFileSync(file, JSON.stringify({ id, pid: process.pid, at: new Date().toISOString(), socket: server && socket }), {
           flag: "wx",
         });
