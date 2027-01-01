@@ -21,7 +21,7 @@ import { annotate, glossary } from "./glossary.mjs";
 import { kitDeferral, stagedFiles } from "./run-checks-kit.mjs";
 import { loadReuse, saveVerdicts } from "./run-checks-verdicts.mjs";
 import { shardOptions, writeShardVerdicts } from "./run-checks-shards.mjs";
-import { TEXTS } from "./run-checks-texts.mjs";
+import { testsNothing, TEXTS } from "./run-checks-texts.mjs";
 const root = projectRoot(import.meta.url);
 process.chdir(root);
 let cfg = {};
@@ -119,6 +119,8 @@ const end = list.finish();
 await rm(".drwil/evidence/passe", { recursive: true, force: true }).catch(Boolean);
 saveVerdicts({ root, list, verdicts, reused, fingerprint, ranAt, hooked, prePush });
 if (!Array.isArray(cfg.checks) || !cfg.checks.length) unrun(`${T.project} (${T.noCheck})`, true);
+// QUA-388: no check tests the code: counted and detailed, never a failure; the enforced guarantees speak for themselves.
+else if (cfg.guarantees?.enforced !== true && cfg.checks.every((c) => testsNothing(c?.id))) flagged.push(T.noOwnCheck);
 
 // Non-blocking reminder (comfort, not a contract): an audit (opportunity, risks/debt) whose
 // "Dernier scan"/"Last scan" is more than 30 days old would benefit from a re-run.

@@ -32,8 +32,8 @@ const GIT_TEXTS = {
   },
 };
 
-/** A new repository (`allowInit`) is created on the installation branch and committed before the hooks; then the hooks are enabled. */
-export function setupGit(targetDir: string, allowInit: boolean, lang: MessageLang): void {
+/** The kit is committed on the installation branch before the hooks in a new repository, created here (`allowInit`) or `empty`; then they are enabled. */
+export function setupGit(targetDir: string, allowInit: boolean, lang: MessageLang, empty = false): void {
   const T = GIT_TEXTS[lang];
   const git = (...args: string[]) => execFileSync("git", args, { cwd: targetDir, stdio: "pipe" }).toString().trim();
   try {
@@ -42,15 +42,16 @@ export function setupGit(targetDir: string, allowInit: boolean, lang: MessageLan
     console.warn(T.noGit);
     return;
   }
-  if (!existsSync(join(targetDir, ".git"))) {
-    if (!allowInit) {
-      console.warn(T.noRepo);
-      return;
-    }
-    git("init");
+  const absent = !existsSync(join(targetDir, ".git"));
+  if (absent && !allowInit) {
+    console.warn(T.noRepo);
+    return;
+  }
+  if (absent) git("init");
+  if (absent || empty) {
     // Before any commit: never on master/main (see QUA-017, no more bootstrap exception).
-    git("checkout", "-b", INSTALL_BRANCH);
-    console.log(fill(T.repoCreated, INSTALL_BRANCH));
+    git("symbolic-ref", "HEAD", `refs/heads/${INSTALL_BRANCH}`);
+    if (absent) console.log(fill(T.repoCreated, INSTALL_BRANCH));
     commitKit(lang, INSTALL_BRANCH, git);
   }
   // A hook manager of the project (husky, lefthook…) is never switched off: findGaps() reports the
@@ -189,6 +190,6 @@ export function prepareKitCommit(dir: string, lang: MessageLang): UpdatePlan | n
   if (!existsSync(join(dir, ".git"))) return null;
   const plan = continueInstall(dir) ?? prepareUpdate(dir);
   if (plan || Object.keys(readManifest(dir)).length) return plan;
-  const cut = cutBranch(dir, INSTALL_BRANCH, TEXTS[lang], lang);
+  const cut = cutBranch(dir, INSTALL_BRANCH, TEXTS[lang], lang, true);
   return cut && { ...cut, previousVersion: null, texts: TEXTS, subject };
 }

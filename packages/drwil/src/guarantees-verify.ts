@@ -5,6 +5,7 @@ import { inspectForge } from "./guarantees-forge.js";
 import { TEXTS } from "./guarantees-texts.js";
 import { toolFor } from "./guarantees-tools.js";
 import { fill, projectLang } from "./i18n.js";
+import { noOwnCheck } from "./own-checks.js";
 import { scopeGateFailure } from "./protection.js";
 
 /**
@@ -85,7 +86,9 @@ export function judgeGuarantees(
 ): void {
   const gate = scopeGateFailure(cfg, projectLang(root));
   const failures = [...guaranteeFailures(root, cfg, contracts), ...(gate ? [gate] : [])];
-  v.notices = guaranteeNotices(root, cfg);
+  // QUA-387: before the guarantees are enforced, that nothing tests the code; after, what they say themselves.
+  const untested = noOwnCheck(cfg, projectLang(root));
+  v.notices = untested ? [untested] : guaranteeNotices(root, cfg);
   if (!failures.length) return;
   v.errors.push(...failures);
   v.status = "FAIL";

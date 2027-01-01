@@ -25,6 +25,7 @@ import {
 } from "../dist/index.js";
 
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+process.env.GIT_CONFIG_GLOBAL = fileURLToPath(new URL("./identite.gitconfig", import.meta.url));
 
 const env = { ...process.env, CI: "", DRWIL_HOOK: "" };
 const sha = (texte) => createHash("sha256").update(texte).digest("hex");

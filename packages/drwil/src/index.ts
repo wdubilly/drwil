@@ -40,10 +40,12 @@ import { type ConfirmDrift, isProjectFile, replaceOnConfirm } from "./drift.js";
 import { assertSafeManifest, engineVersion, removeObsolete, writeInstall, writeManifest } from "./manifest.js";
 import { formatMigration, migrate } from "./migration.js";
 import { finishUpdate } from "./kit-update.js";
-import { prepareKitCommit, setupGit } from "./kit-install.js";
+import { INSTALL_BRANCH, prepareKitCommit, setupGit } from "./kit-install.js";
+import { commitEquipped, prepareFirstCommit } from "./kit-install-first.js";
 import { complete, type Addition } from "./complete.js";
 import { writeCompleted } from "./manifest-completed.js";
 import { formatGaps } from "./essentials.js";
+import { noOwnCheck } from "./own-checks.js";
 import { attachExistingCode, type ProjectConfig } from "./existing-code.js";
 
 const TEXTS = {
@@ -103,6 +105,8 @@ function reportObsolete(obsolete: string[], lang: MessageLang): void {
   for (const o of obsolete) console.log(`  - ${o}`);
 }
 
+const askedLang = (opts: InitOptions): MessageLang => (opts.lang ? (opts.lang === "fr" ? "fr" : "en") : projectLang(opts.targetDir));
+
 async function migrateFirst(targetDir: string): Promise<void> {
   const lines = formatMigration(await migrate(targetDir), false, projectLang(targetDir));
   if (lines.length) console.log(lines.join("\n"));
@@ -116,7 +120,9 @@ async function migrateFirst(targetDir: string): Promise<void> {
  */
 export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }): Promise<void> {
   // Before anything is written: an update, or an installation in a repository with commits, refuses or cuts its own branch (QUA-237, QUA-206).
-  const update = opts.git === false ? null : prepareKitCommit(opts.targetDir, opts.lang === "fr" ? "fr" : "en");
+  // A repository without any commit has no branch to cut from: its first commit is prepared apart.
+  const first = opts.git === false ? null : prepareFirstCommit(opts.targetDir, askedLang(opts));
+  const update = opts.git === false || first ? null : prepareKitCommit(opts.targetDir, opts.lang === "fr" ? "fr" : "en");
   // First of all: a project in the old format moves to the English names, the only ones the install reads.
   await migrateFirst(opts.targetDir);
   assertSafeManifest(opts.targetDir);
@@ -146,11 +152,15 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   reportAdded(added, r.lang);
   if (firstInstall) await attachExistingCode(opts.targetDir, (readConfig(opts.targetDir) ?? {}) as ProjectConfig, { hadMap, lang: r.lang });
   // An existing project gets no new repository: only the hooks are enabled if there is one.
-  if (opts.git !== false) setupGit(opts.targetDir, !existing, r.lang);
+  if (opts.git !== false) setupGit(opts.targetDir, !existing, r.lang, first === "new");
+  if (first === "equipped") commitEquipped(opts.targetDir, INSTALL_BRANCH, r.lang, engineVersion());
   // Last, once git is set up: what drwil still needs and leaves to the human, never silently.
   const left = formatGaps((await complete(r, { dryRun: true })).gaps, r.lang);
   if (left.length) console.log(left.join("\n"));
   // Not yet enforced: wired once the stack is known (QUA-087), never silently skipped.
   if (readConfig(opts.targetDir)?.guarantees === undefined) console.log(TEXTS[r.lang].guarantees);
   if (update) finishUpdate(opts.targetDir, r.lang, update, engineVersion(), drifted.length);
+  // The very last line, after the kit's commit and its hooks' output: nothing tests the project's code yet (QUA-387).
+  const untested = noOwnCheck(readConfig(opts.targetDir) ?? {}, r.lang);
+  if (untested) console.log(`⚠ ${untested}`);
 }

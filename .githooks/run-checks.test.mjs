@@ -217,6 +217,33 @@ test("QUA-013 : hors commit, aucun contrôle du projet déclaré fait échouer, 
   assert.doesNotMatch(r.stdout, /✗ failed: not run: stale audit/);
 });
 
+test("QUA-388 : seuls les contrôles du kit déclarés : compté et écrit dans le détail, sans échec, au commit, hors commit et en CI", () => {
+  const kit = { id: "taille-kit", name: "taille du kit", run: "node -e 0" };
+  const reglage = (plus) => ({ ".drwil/ia-first.json": JSON.stringify({ checks: [kit], ...plus }) });
+  const FR = /^\[ia-first\] ⚠ Rien ne teste encore le code de ce projet : .*`npx drwil guarantees`/m;
+  const EN = /^\[ia-first\] ⚠ Nothing tests this project's code yet: .*`npx drwil guarantees`/m;
+  const compte = (r) => Number(/(\d+) (?:avertissement|warning)\(s\)/.exec(r.stdout)[1]);
+  const projet = { name: "projet", run: "node -e 0" };
+  for (const env of [{}, { DRWIL_HOOK: "pre-commit" }, { CI: "true" }]) {
+    const averti = lancer(reglage(), { env });
+    const teste = lancer(reglage({ checks: [kit, projet] }), { env });
+    assert.match(averti.detail, FR);
+    assert.doesNotMatch(teste.detail, FR);
+    assert.equal(averti.status, teste.status, averti.stdout + averti.stderr);
+    assert.doesNotMatch(averti.stdout, /Rien ne teste/, "le détail seul : la sortie garde ses échecs et son résumé (QUA-126)");
+    assert.equal(compte(averti), compte(teste) + 1);
+  }
+  const audit = { id: "audit-dependances", name: "audit", run: "node -e 0" };
+  assert.match(lancer(reglage({ checks: [kit, audit] })).detail, FR, "un audit des dépendances ne teste pas le code (QUA-390)");
+  assert.match(lancer(reglage({ lang: "en" })).detail, EN);
+  assert.doesNotMatch(lancer(reglage({ guarantees: { enforced: true } })).detail, FR, "les garanties obligatoires prennent le relais");
+  assert.doesNotMatch(lancer(reglage({ checks: [null, kit] })).detail, FR, "une entrée illisible n'est pas un contrôle du kit");
+  const vide = lancer(reglage({ checks: [] }), { env: { CI: "true" } });
+  assert.equal(vide.status, 1, "une liste vide garde sa règle");
+  assert.match(vide.stdout, /✗ échec : non exécuté : contrôles du projet/);
+  assert.doesNotMatch(vide.detail, FR);
+});
+
 // Rejoue l'incident du 2026-10-18 : un pre-push lancé depuis un worktree reçoit GIT_DIR (le dossier
 // du worktree dans .git/worktrees/) ; un test qui fait `git init` ailleurs sans le retirer
 // réinitialisait ce dossier et écrivait core.bare=true dans la configuration commune.

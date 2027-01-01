@@ -8,8 +8,10 @@
 Donner à ce lot, sujet par sujet, ce qui reste, ce qui se rattache ailleurs et ce qui sort, avec la raison à écrire au journal.
 
 **Depuis l'accord** : le n° 13 (fusion automatique perdue) a été traité par le chantier « attestations et relecteur », clos le 2026-12-31 (au
-journal), et les n° 59 et 60 sont repris par `docs/projects/installation-depot-vide.md`, à la demande du demandeur : ces trois lignes ne
-restent pas à part. Le n° 53 (accord après un affaiblissement accepté) a été traité par le même chantier, son intention est retirée.
+journal), et les n° 59 et 60 par le chantier « installation dans un dépôt vide », clos le 2027-01-01 (au journal), à la demande du
+demandeur ; les intentions des n° 59 et 60 sont retirées : ces trois lignes ne restent pas à part. Le n° 53 (accord après un affaiblissement
+accepté) a été traité par le chantier « attestations et relecteur », son intention est retirée. Du n° 44, l'audit des dépendances est livré
+(`QUA-389`) ; le reste demeure.
 
 ## Existant
 
@@ -27,9 +29,9 @@ L'index passerait de 115 à 28 lignes : les 27 gardées et la nouvelle fiche « 
 **Règle suivie** : rester si cela sert la release 0.12.0, le pilote ou une petite équipe sur GitHub, ou protège contre un faux vert, une
 perte ou un accès de trop. Un sujet retiré peut toujours être redemandé.
 
-**Deux sujets gardés gênent le pilote** et devraient passer avant lui : le n° 59 et le n° 60. Le n° 59 est reproduit : `drwil init` dans un
-dépôt vide déjà créé avec `git init` ne commite rien, puis le premier commit de ces 249 fichiers est refusé, avec un conseil qui ne
-débloque pas (« une mise à jour du kit se commite par `npx drwil init` »).
+**Deux sujets gardés gênaient le pilote** et devaient passer avant lui : le n° 59 et le n° 60, corrigés le 2027-01-01. Le n° 59 avait été
+reproduit : `drwil init` dans un dépôt vide déjà créé avec `git init` ne commitait rien, puis le premier commit de ces 249 fichiers était
+refusé, avec un conseil qui ne débloquait pas (« une mise à jour du kit se commite par `npx drwil init` »).
 
 ### Ce que les trois chantiers et l'essai du paquet ont réglé
 

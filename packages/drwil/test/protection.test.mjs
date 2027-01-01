@@ -5,10 +5,12 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { doctor, init } from "../dist/index.js";
 import { diagnosisJson, formatDiagnosis } from "../dist/doctor.js";
 
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+process.env.GIT_CONFIG_GLOBAL = fileURLToPath(new URL("./identite.gitconfig", import.meta.url));
 
 const OK = { status: 0, stdout: "" };
 const json = (o) => ({ status: 0, stdout: JSON.stringify(o) });

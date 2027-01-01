@@ -1,9 +1,15 @@
 // Messages of run-checks.mjs, French and English (split from it).
 
+// QUA-388: the checks that do not test the project's code: the kit's own one, the dependency audits. Copied from the package
+// (`testsNothing`), which this hook cannot read, like the text `noOwnCheck`.
+export const testsNothing = (id) => id === "taille-kit" || /^audit-dependances(-|$)/.test(id);
+
 export const TEXTS = {
   fr: {
     project: "contrôles du projet (lint, tests…)",
     noCheck: "aucun déclaré dans .drwil/ia-first.json → checks",
+    noOwnCheck:
+      'Rien ne teste encore le code de ce projet : drwil n\'y joue que ses propres contrôles. Quoi faire : déclarer la commande de tests dans `.drwil/ia-first.json` → `checks`, par exemple `{ "id": "tests", "name": "tests", "run": "npm test" }` ; ou, une fois la pile choisie, lancer `npx drwil guarantees`, qui pose les contrôles de couverture.',
     notRun: "non exécuté :",
     failed: "échec :",
     ok: (n, f) => `contrôles exécutés : OK (${n} avertissement(s), non exécutés compris — détail : ${f})`,
@@ -28,6 +34,8 @@ export const TEXTS = {
   en: {
     project: "project checks (lint, tests…)",
     noCheck: "none declared in .drwil/ia-first.json → checks",
+    noOwnCheck:
+      'Nothing tests this project\'s code yet: drwil only runs its own checks here. What to do: declare the test command in `.drwil/ia-first.json` → `checks`, for example `{ "id": "tests", "name": "tests", "run": "npm test" }`; or, once the stack is chosen, run `npx drwil guarantees`, which sets the coverage checks.',
     notRun: "not run:",
     failed: "failed:",
     ok: (n, f) => `checks run: OK (${n} warning(s), not run included — detail: ${f})`,

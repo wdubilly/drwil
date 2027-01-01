@@ -86,8 +86,16 @@ the gitignored local settings file of the same folder.
 
 On an empty folder, `drwil init` creates the git repository on the `workstream/kit-installation` branch and
 commits the kit itself, before enabling the hooks: with `scopeGate` blocking, the files of the kit (outside any
-brief) could not be committed in SCOPING, and the first workstream would start on a refused commit. If git has no
-identity, `init` says so and the commit is left to you.
+brief) could not be committed in SCOPING, and the first workstream would start on a refused commit.
+
+A git repository without any commit (`git init`, or the clone of an empty remote) is treated the same way: the kit goes on
+`workstream/kit-installation`, with what is already there (a README, the `package.json` and lock file of `npm install -D`),
+and nothing on the main branch. `init` refuses before writing anything, and gives the command to run first, when git has no
+identity, or when that repository already holds code not committed yet: the code is never committed with the kit.
+
+A repository left blocked by 0.11.4 or earlier (kit installed, no commit, hooks enabled, every commit refused) is unblocked
+by running `npx drwil init` again with a later version: the files of the kit are committed under the hooks; the others stay
+in the working tree and are named, to be committed in a workstream whose scope block lists them.
 
 Run again while the repository has no main branch yet (to add a CI, layers, another tool), `init` commits the change on top,
 on that same branch, settings kept, and says how to create the main branch. With anything else modified in the working tree
@@ -105,6 +113,10 @@ and the tree is left clean. `package.json` and `package-lock.json`, which `npm i
 commit when nothing but drwil changes in them. It refuses before writing anything, saying what to do, in the same cases as
 the update below (any other change in the working tree, no git identity, main branch behind the remote, branch already
 present). Push the branch and merge it through a pull request.
+
+When the main branch has another name (neither `origin/HEAD`, `master` nor `main` is found), the installation branch is cut
+from the current branch, which does not move and which `init` names. On a detached HEAD, or when another branch already holds
+the kit, `init` warns and leaves the kit in the working tree, uncommitted.
 
 Run again before that merge (to add a CI, another tool, another language), `init` goes on on the current branch: settings
 kept, the change committed on top of the installation.

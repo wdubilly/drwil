@@ -23,7 +23,8 @@ Relevé le 2026-11-19 (journal et `outils/miroirs.json`), gains du dépôt non r
 - Lancement unique des tests de contrats par passe (QUA-033) — fiche cadrée, 0.11.2.
 - Inventaire des `**Couvre**` trop larges, qui font tomber une attestation sans rapport (QUA-299,
   `outils/inventaire-attestations.mjs`, 2026-11-14) — rien chez l'adoptant.
-- Audit des dépendances (SEC-006, `outils/audit-dependances.mjs`, 2026-10-11) — chaque adoptant écrit le sien.
+- Audit des dépendances (SEC-006, outils/audit-dependances.mjs, 2026-10-11) — livré depuis à tout projet,
+  `.githooks/check-dependencies.mjs` (QUA-389) ; ce dépôt joue le même.
 - Fichiers de CI en YAML valide avant le push (QUA-046, `.github/scripts/workflows-yaml.test.mjs`, 2026-10-18) — un
   fichier invalide n'est vu qu'à la forge.
 - Analyse statique (CodeQL, `.github/workflows/codeql.yml`) — aucune livrée.

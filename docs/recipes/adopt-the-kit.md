@@ -25,13 +25,16 @@ agent's.
    the requester launches in one answer. An interrupted session resumes there
    too: the layers it created do not make the project an existing one. Its first brief carries steps 1 to 5
    below: 100 % coverage and the e2e test (step 3 bis) from the start. On an
-   empty folder, `init` has already committed the kit itself, on the
+   empty folder, or in a git repository without any commit, `init` has already committed the kit itself, on the
    `workstream/kit-installation` branch it created, before enabling the
    hooks (`scopeGate` is `blocking`, so files outside any brief could not be
    committed afterwards): the first workstream starts on a clean tree. In
    an existing repository, it commits the installation on that same branch,
-   cut from the main branch, and an update on `workstream/kit-update`; only
-   without a git identity is the first commit yours.
+   cut from the main branch, and an update on `workstream/kit-update`.
+   Without a git identity, or with code not committed yet in a repository
+   without any commit, it refuses before writing and gives the command. Kit
+   installed but never committed, every commit refused: run `npx drwil init`
+   again, it commits the kit and names the files it leaves.
 1. **Re-read the detected stack** (`.drwil/ia-first.json`): layers, tools,
    CI. Correct it if `init` got it wrong. Then **build the map**
    `docs/architecture.md` from the real code (what the application does,
@@ -53,7 +56,9 @@ agent's.
    from the existing code, not generalities.
 3. **Declare the stack's checks** in `.drwil/ia-first.json` → `checks`
    (lint, typecheck, tests, build…): each with a `name` and a `run`, run by
-   `node .githooks/run-checks.mjs` and at commit time.
+   `node .githooks/run-checks.mjs` and at commit time. Until one is
+   declared, `init`, `drwil doctor`, `drwil verify` and each pass warn that
+   nothing tests the project's code, without failing.
 3 bis. **Wire the mandatory guarantees**: `npx drwil guarantees` (once the
    stack is known; `--dry-run` to preview). For every layer whose stack is
    in its table (Node/TypeScript, Python, Go, JVM), it declares the coverage
@@ -77,6 +82,9 @@ agent's.
    "reason" }`); one without a reason is refused. Each wired check is cited
    by the project's coverage contract (`catalog:QUA-004`) and its e2e
    contract (`catalog:QUA-020`), so that `drwil verify` replays them.
+   It also declares the npm and Python dependency audit, cited by SEC-006: a
+   high or critical flaw blocks; not run (`pip-audit` or lock missing), it
+   fails; only an offline commit warns. Other stack: `npx drwil doctor`.
    Limit: 100 % coverage proves every line is run by a test, not that it is
    correct.
 4. **Propose the catalog's contracts** (`docs/contracts-catalog.md`) one by

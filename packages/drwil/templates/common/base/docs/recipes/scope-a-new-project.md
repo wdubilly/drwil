@@ -79,6 +79,14 @@ défaut » in French). An answer is written `- YYYY-MM-DD, requester: …`.
    blocking briefs and the start poll offers nothing else. The brief's
    `scope` lists all these files; `APP-001`, the example it replaces, goes
    under « Modified contracts », without a date until step 3.3.
+   It also carries the **dependency audit**, a criterion of its own:
+   `npx drwil guarantees` declares it for npm and Python and has SEC-006 cite
+   it. It needs the network, and `pip-audit` installed in the CI for Python
+   (a step of the workflow) and on each machine; another stack: `npx drwil doctor` names its tool
+   once its manifest exists. Advise the requester to turn on the Dependabot
+   alerts of the GitHub repository (Settings, security section), their
+   gesture: the audit only runs when something is committed or pushed, the
+   alerts tell of a flaw discovered after the last push.
 3. **Next briefs**: one result the requester can try each, one to three lots,
    needing only what the briefs before it deliver. Every business rule is a
    criterion of one of them. What only a human can do (key, account, domain)

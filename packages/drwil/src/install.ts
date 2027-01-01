@@ -53,17 +53,17 @@ export function installChoices(opts: InitOptions): InstallChoices {
 const COMMIT_TEXTS = {
   fr: {
     committed: "Kit commité sur la branche « {0} » (commit initial, avant l'activation des hooks).",
-    notCommitted: "⚠ commit initial du kit non fait ({0}) : le commiter à la main avant de lancer un chantier.",
+    notCommitted: "⚠ commit initial du kit non fait ({0}) : une fois la cause levée, relancer `npx drwil init`, qui le commite.",
     message: "Installation du kit drwil",
   },
   en: {
     committed: 'Kit committed on branch "{0}" (initial commit, before the hooks are enabled).',
-    notCommitted: "⚠ initial kit commit not made ({0}): commit it by hand before starting a workstream.",
+    notCommitted: "⚠ initial kit commit not made ({0}): once the cause is fixed, run `npx drwil init` again, which commits it.",
     message: "Install the drwil kit",
   },
 };
 
-// Only on the repository `init` has just created (no commit yet), on the installation branch and
+// Only on a repository without any commit (created by `init` or not), on the installation branch and
 // before core.hooksPath is set: with `scopeGate` blocking (QUA-154), files outside any brief could not
 // be committed in SCOPING afterwards, so the first workstream would start on a refused commit.
 export function commitKit(lang: MessageLang, branch: string, git: (...args: string[]) => string): void {

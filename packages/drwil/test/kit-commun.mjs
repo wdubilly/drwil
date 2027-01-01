@@ -13,6 +13,8 @@ import { createHash } from "node:crypto";
 // Un hook lancé par `git commit -a` ou depuis un worktree reçoit GIT_INDEX_FILE, GIT_DIR… :
 // hérités, ils font agir les projets de test (et leurs hooks) sur le dépôt qui lance la suite.
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];
+// `init` refuse sans identité git (QUA-206), et la CI n'en a pas : réglage global de test, qu'un réglage local remplace.
+process.env.GIT_CONFIG_GLOBAL = fileURLToPath(new URL("./identite.gitconfig", import.meta.url));
 
 // Chaque dossier temporaire est supprimé après son test : sans ça, la suite (lancée à chaque
 // commit par le hook) en laissait ~70 par passage et finissait par épuiser les inodes de /tmp.
