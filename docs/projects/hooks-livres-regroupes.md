@@ -299,7 +299,17 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2027-01-01) : lot 0 fait, `.githooks/commit-msg` n'est plus livré (QUA-397) ; un projet neuf reçoit 157 fichiers dans
+- **Dernier état** (2027-01-01) : lots 0 et 1 faits. Lot 1 : `npm run build` du paquet écrit l'assemblé dans `packages/drwil/dist/hooks/`
+  (QUA-400), rien ne change pour un projet. `delivered/` : 29 fichiers, dont le fichier commun (18 421 lignes, 1,02 Mo, 151 sections) et 23
+  lanceurs ; `named/` : un lanceur pour chacune des 128 autres sources. Tests des hooks : 1 129 sur les sources, 0 échec ; sur l'assemblé,
+  1 123 réussis, 2 sautés parce que lancés en root (verts sous un autre compte), 4 exceptions nommées dans
+  `outils/verifier-hooks-assembles.mjs`. Trois lisent ou copient le fichier d'une source ; la quatrième, QUA-212, relance QUA-270, qui
+  compare les hooks installés à ceux du dépôt : elle tombe au lot 3.
+- **Pour le lot 2** : encore écrits pour des fichiers séparés, `.githooks/scope-gate.mjs` (`MARKER`), `.githooks/weakening-branch.mjs`
+  (`MODULE`), `.githooks/base-overlay.mjs` (moteur de la base) et `.githooks/fingerprints.mjs` (les `engine*.mjs` de son dossier ;
+  assemblé, l'empreinte prend tout le fichier commun). Un fichier ajouté au nom d'une section ne doit jamais passer avant elle : il
+  remplacerait un contrôle en silence, et le rejeu ne signale que les hooks modifiés ou supprimés.
+- **Lot 0** : `.githooks/commit-msg` n'est plus livré (QUA-397) ; un projet neuf reçoit 157 fichiers dans
   `.githooks/`, 29 prévus. Essai réel depuis le paquet public 0.11.4, hook intact, modifié ou activé : mise à jour commitée, première
   passe et rejeu des hooks de 0.11.4 verts. Mesures du regroupement : `docs/intentions/hooks-regroupes-essai.md`, code non gardé.
 - **À savoir pour la suite** : au rejeu, les fichiers de la branche principale reviennent, donc ses citations aussi ; à la première passe,
@@ -308,4 +318,4 @@ Aucun.
   obtenir, sur le diff exact.
 - **Non essayé** : l'empreinte calculée sur les seules sections du moteur (l'essai prenait tout le fichier commun), l'avis de `doctor`,
   la comparaison allégée, Windows et macOS, les autres outils que Claude Code hors tests du paquet.
-- **Prochaine étape** : [IA] lot 1, l'assembleur et sa preuve.
+- **Prochaine étape** : [IA] lot 2, les deux formes lues partout.
