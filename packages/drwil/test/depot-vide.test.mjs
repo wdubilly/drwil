@@ -263,6 +263,50 @@ test("QUA-206 : branche orpheline (une autre branche, locale ou distante, a des 
   }
 });
 
+/** Un dépôt dont le code est déjà commité sur `trunk`, sa seule branche : ni `main`, ni `master`, ni `origin/HEAD`. */
+function depotTrunk(p) {
+  const dir = depot(p, "trunk");
+  ecrire(dir, "index.js", "export const deux = 2;\n");
+  p.git(dir, "add", "-A");
+  assert.equal(p.git(dir, "commit", "-q", "-m", "code").status, 0);
+  return dir;
+}
+
+test("QUA-206 : premier commit sur une branche d'un autre nom : le kit est commité sur sa branche, coupée de la branche en cours, qui ne bouge pas", () => {
+  const p = poste();
+  const dir = depotTrunk(p);
+  const avant = p.git(dir, "rev-parse", "trunk").stdout;
+  const r = p.init(dir);
+  assert.equal(r.status, 0, sortie(r));
+  assert.deepEqual(branches(p, dir), ["trunk", INSTALLATION], sortie(r));
+  assert.equal(p.git(dir, "symbolic-ref", "--short", "HEAD").stdout.trim(), INSTALLATION);
+  assert.equal(p.git(dir, "rev-parse", "trunk").stdout, avant, "rien n'est commité sur la branche du projet");
+  assert.equal(p.git(dir, "rev-parse", "HEAD~1").stdout, avant);
+  assert.equal(p.git(dir, "status", "--porcelain").stdout, "", sortie(r));
+  assert.match(p.git(dir, "log", "-1", "--format=%B").stdout, /^Drwil-Kit-Update: \d+\.\d+\.\d+$/m);
+  assert.match(r.stdout, /créée depuis « trunk »[\s\S]*gh pr create --base trunk/);
+  const suite = p.init(dir, "--ci", "github");
+  assert.equal(p.git(dir, "rev-list", "--count", "HEAD").stdout.trim(), "3", sortie(suite));
+  assert.equal(p.git(dir, "status", "--porcelain").stdout, "");
+});
+
+test("QUA-206 : branche d'un autre nom : HEAD détachée, ou kit déjà sur une autre branche : rien n'est commité, init le dit comme avant", () => {
+  const p = poste();
+  const detachee = depotTrunk(p);
+  p.git(detachee, "checkout", "-q", "--detach");
+  const equipee = depotTrunk(p);
+  assert.equal(p.init(equipee).status, 0);
+  p.git(equipee, "branch", "-m", INSTALLATION, "develop");
+  p.git(equipee, "checkout", "-q", "trunk");
+  for (const dir of [detachee, equipee]) {
+    const avant = p.git(dir, "for-each-ref").stdout;
+    const r = p.init(dir);
+    assert.equal(r.status, 0, sortie(r));
+    assert.match(r.stderr, /branche principale introuvable/);
+    assert.equal(p.git(dir, "for-each-ref").stdout, avant, "aucune branche créée ni déplacée");
+  }
+});
+
 test("QUA-206 : une fois le kit installé, le premier commit direct sur la branche principale reste refusé (QUA-017)", () => {
   const p = poste();
   const dir = depot(p);

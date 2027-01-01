@@ -190,6 +190,6 @@ export function prepareKitCommit(dir: string, lang: MessageLang): UpdatePlan | n
   if (!existsSync(join(dir, ".git"))) return null;
   const plan = continueInstall(dir) ?? prepareUpdate(dir);
   if (plan || Object.keys(readManifest(dir)).length) return plan;
-  const cut = cutBranch(dir, INSTALL_BRANCH, TEXTS[lang], lang);
+  const cut = cutBranch(dir, INSTALL_BRANCH, TEXTS[lang], lang, true);
   return cut && { ...cut, previousVersion: null, texts: TEXTS, subject };
 }

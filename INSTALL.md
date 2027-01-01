@@ -114,6 +114,10 @@ commit when nothing but drwil changes in them. It refuses before writing anythin
 the update below (any other change in the working tree, no git identity, main branch behind the remote, branch already
 present). Push the branch and merge it through a pull request.
 
+When the main branch has another name (neither `origin/HEAD`, `master` nor `main` is found), the installation branch is cut
+from the current branch, which does not move and which `init` names. On a detached HEAD, or when another branch already holds
+the kit, `init` warns and leaves the kit in the working tree, uncommitted.
+
 Run again before that merge (to add a CI, another tool, another language), `init` goes on on the current branch: settings
 kept, the change committed on top of the installation.
 

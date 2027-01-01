@@ -166,6 +166,9 @@ un audit lui-même ; ni `init`, ni `drwil guarantees`, ni la recette de cadrage 
   question retirée (validé par le demandeur le 2026-12-31)
 - `outils/tester-tarball.mjs` — donne une identité git à l'`init` qu'il joue : la CI n'en a pas, et `init` refuse désormais sans elle ;
   aucune vérification retirée (validé par la preuve et le relecteur le 2026-12-31)
+- `QUA-206` — ancien critère : la branche d'installation n'est coupée que de la branche principale trouvée (`origin/HEAD`, `master`,
+  `main`) — raison : sous un autre nom, le kit restait non commité et tout commit était refusé ; elle part alors de la branche en
+  cours, qui ne bouge pas ; aucun refus retiré (validé par la preuve et le relecteur le 2026-12-31)
 
 ## 2. Hors périmètre
 

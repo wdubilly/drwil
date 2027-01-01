@@ -132,6 +132,9 @@ test("QUA-110 : une fiche ou une carte présente avant l'installation est gardé
   const dir = projetExistant(["src/a.js"]);
   write(dir, BRIEF, "# ma fiche\n");
   write(dir, "docs/architecture.md", "# ma carte\n");
+  // Commitées : `init` refuse un arbre sale, sur une branche d'un autre nom que main ou master aussi (QUA-206).
+  git(dir, "add", "-A");
+  assert.equal(git(dir, "commit", "-qm", "fiche et carte").status, 0);
   const sortie = await capture(() => init({ lang: "fr", targetDir: dir }));
   assert.equal(read(dir, BRIEF), "# ma fiche\n");
   assert.equal(read(dir, "docs/architecture.md"), "# ma carte\n");

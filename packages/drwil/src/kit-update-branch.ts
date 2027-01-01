@@ -32,18 +32,34 @@ export function mainBranch(dir: string): string | null {
 /** The kit's manifest is in `rev`. */
 export const hasKit = (dir: string, rev: string): boolean => ok(dir, ["cat-file", "-e", `${rev}:.drwil/installed-files.json`]);
 
+const currentBranch = (dir: string): string | null => tryGit(dir, ["symbolic-ref", "--quiet", "--short", "HEAD"]) || null;
+
+/** The branches, local and remote, that hold the kit; null: the list cannot be read. */
+function kitRefs(dir: string): string[] | null {
+  // It may be merged on the remote only: read it first, no local branch moves (offline: judged on what is already here).
+  tryGit(dir, ["fetch", "--quiet", "origin"]);
+  const refs = tryGit(dir, ["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"]);
+  return refs === null ? null : refs.split("\n").filter((ref) => hasKit(dir, ref));
+}
+
 /**
  * No main branch found: is the current branch an installation not merged yet? Only when it is `branch`, the one `init` creates,
  * and no branch outside `workstream/`, local or remote, holds the kit: otherwise the main branch may have another name.
  */
 export function onlyInstall(dir: string, branch: string): boolean {
-  if (tryGit(dir, ["symbolic-ref", "--quiet", "--short", "HEAD"]) !== branch) return false;
-  // It may be merged on the remote only: read it first, no local branch moves (offline: judged on what is already here).
-  tryGit(dir, ["fetch", "--quiet", "origin"]);
-  const refs = tryGit(dir, ["for-each-ref", "--format=%(refname)", "refs/heads", "refs/remotes"])?.split("\n");
+  if (currentBranch(dir) !== branch) return false;
   // An unreadable list is a doubt: no commit.
-  return refs?.every((ref) => /^refs\/(heads|remotes\/[^/]+)\/workstream\//.test(ref) || !hasKit(dir, ref)) ?? false;
+  return kitRefs(dir)?.every((ref) => /^refs\/(heads|remotes\/[^/]+)\/workstream\//.test(ref)) ?? false;
 }
+
+/**
+ * No main branch found by a first installation (QUA-206): the project's may have another name, the kit then starts from the
+ * current branch, which does not move. Null, the kit stays in the working tree: detached HEAD, or a branch that already holds the kit.
+ */
+const startingBranch = (dir: string, branch: string): string | null => {
+  const current = currentBranch(dir);
+  return current !== branch && kitRefs(dir)?.length === 0 ? current : null;
+};
 
 /**
  * Refuses (an Error that says what to do) when the kit could not be committed cleanly on top of `base`: dirty tree, no identity,
@@ -65,11 +81,12 @@ type Cut = Pick<UpdatePlan, "branch" | "from" | "carried"> & { main: string };
 
 /**
  * Before anything is written: refuses, or cuts `branch` from the main branch (update, installation). Null: no commit to
- * make (no commit yet, no main branch), the kit then stays in the working tree as it always did.
+ * make (no commit yet, no main branch), the kit then stays in the working tree as it always did. `first`: a first
+ * installation, which starts from the current branch when no main branch is found.
  */
-export function cutBranch(dir: string, branch: string, T: KitTexts, lang: MessageLang): Cut | null {
+export function cutBranch(dir: string, branch: string, T: KitTexts, lang: MessageLang, first = false): Cut | null {
   if (!ok(dir, ["rev-parse", "--verify", "--quiet", "HEAD"])) return null;
-  const main = mainBranch(dir);
+  const main = mainBranch(dir) ?? (first ? startingBranch(dir, branch) : null);
   if (!main) {
     console.warn(T.noMain);
     return null;
