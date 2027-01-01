@@ -2186,17 +2186,27 @@ test("QUA-204 bash-guard : une commande illisible, très longue ou une copie par
   assert.ok(Date.now() - debut < 20000, `lecture linéaire : ${Date.now() - debut} ms`);
   // Sans les fichiers de lecture (copie partielle), tout ce qui parle d'envoi est demandé, l'envoi simple compris.
   const dir = projet({ lang: "en" });
-  const casse = "data:text/javascript,export const guardedFiles = () => { throw new Error(); }";
-  // Un chargeur de modules qui change ce que la garde importe.
-  const chargeur = (nom, geste) => {
-    const source = `export async function resolve(s, c, n) { ${geste} return n(s, c); }`;
-    const fichier = join(dir, nom);
-    const module = JSON.stringify(`data:text/javascript,${encodeURIComponent(source)}`);
-    writeFileSync(fichier, `import { register } from "node:module";\nregister(${module});\n`);
-    return pathToFileURL(fichier).href;
+  // Un chargeur de modules, un dossier chacun, qui change ce que la garde importe ; textes fixes : aucun code construit d'une valeur.
+  const chargeur = (nom, resolution) => {
+    const dossier = join(dir, nom);
+    mkdirSync(dossier);
+    writeFileSync(join(dossier, "resolution.mjs"), resolution);
+    writeFileSync(join(dossier, "casse.mjs"), "export const guardedFiles = () => { throw new Error(); };\n");
+    writeFileSync(
+      join(dossier, "chargeur.mjs"),
+      'import { register } from "node:module";\nregister("./resolution.mjs", import.meta.url);\n',
+    );
+    return pathToFileURL(join(dossier, "chargeur.mjs")).href;
   };
-  const sans = chargeur("sans.mjs", "if (/(push|read|attestation)-guard/.test(s)) throw new Error(s);");
-  const abime = chargeur("abime.mjs", `if (/read-guard/.test(s)) return { url: ${JSON.stringify(casse)}, shortCircuit: true };`);
+  const sans = chargeur(
+    "sans",
+    "export async function resolve(s, c, n) { if (/(push|read|attestation)-guard/.test(s)) throw new Error(s); return n(s, c); }\n",
+  );
+  const abime = chargeur(
+    "abime",
+    'const url = new URL("./casse.mjs", import.meta.url).href;\n' +
+      "export async function resolve(s, c, n) { return /read-guard/.test(s) ? { url, shortCircuit: true } : n(s, c); }\n",
+  );
   const lancer = (command, ...options) =>
     spawnSync(process.execPath, [...options, join(HOOKS, "bash-guard.mjs")], {
       cwd: dir,
