@@ -173,7 +173,8 @@ test("QUA-396 : un verrou dont le socket ne répond plus est repris, même si so
     ["sans socket, processus vivant, verrou ancien", { socket: null, pid, at: vieux }, true],
     ["sans socket, processus mort", { socket: null, pid: PID_MORT, at }, true],
     ["sans socket, son propre numéro après un redémarrage", { socket: null, pid: process.pid, at }, true],
-    ["socket impossible à interroger, processus vivant", { socket: join(fichier, "x.sock"), pid, at }, false],
+    // Sous Windows, ce chemin impossible est dit absent : la passe est alors morte, comme pour un tube disparu.
+    ["socket impossible à interroger, processus vivant", { socket: join(fichier, "x.sock"), pid, at }, process.platform === "win32"],
     ["écriture jamais finie", null, true],
   ]) {
     const racine = projet();

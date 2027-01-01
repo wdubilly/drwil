@@ -1,6 +1,6 @@
 # Projet : ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert
 
-**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; lots 1 à 3 réalisés.
+**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; lots 1 à 3 et 5 réalisés, le lot 4 est un jugement humain.
 **Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/menage-du-kit.md` (pistes 4 à 6)
@@ -292,7 +292,7 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2027-01-01) : lot 5 ajouté au cadrage ; lot 1 fait (QUA-391, QUA-392). Essai réel sur une copie de ce dépôt, hooks
+- **Lot 1 fait** (2027-01-01 ; QUA-391, QUA-392). Essai réel sur une copie de ce dépôt, hooks
   lancés à la main (le garde-fou refuse de les activer dans une copie) : commit de clôture type 1,5 s, contre 393 s avec le code d'avant ;
   recette trop longue d'une ligne avec du code, refusée en 1,8 s, 368 contrôles dits non exécutés ; envoi suivant 449 s, tout joué sauf
   les cinq contrôles confiés à la CI, dits tels. Les 367 contrôles d'avant sont inchangés, `first` à part.
@@ -305,6 +305,16 @@ Aucun.
   (« l'index ne garde que les sujets choisis »). Fiches prêtes : celle-ci et `docs/projects/hooks-livres-regroupes.md`, un test le garde.
   Hors de la liste acceptée, à juger par le demandeur : la ligne de `docs/intentions/doctor-annonce-toutes-les-attestations.md`, notée
   après l'accord, et `docs/intentions/fichiers-charges-courts.md`, sans ligne, dont les points sont livrés.
+- **Lot 5 fait** (2027-01-01 ; QUA-063, QUA-383, QUA-395, QUA-396). Critère entier : QUA-395 ; une passe à la fois : QUA-396. Essai réel
+  sur une copie de ce dépôt : une passe complète lancée, puis une autre, `drwil verify` et un commit, tous trois refusés dans la seconde ;
+  la première a fini en 8 min 40 sans perdre un fichier (un seul échec, réel : un nom de test abîmé par ce lot, rétabli). Une passe tuée, ses tests encore vivants, n'a pas bloqué la suivante.
+  Windows et macOS : par les tests, à la release. Le rappel sur les limites et la recette de relecture portent la même exception que
+  QUA-253 ; QUA-060 et QUA-067 ne disent plus leur essai attesté par QUA-063.
+- **Relecture du diff** (2027-01-01, deux passes) : trois défauts mineurs, corrigés : aucun test ne lisait au registre que les contrats
+  des autres outils sont sans part humaine ; QUA-396 disait que la passe refusée n'écrit rien, alors que `verify --evidence` laisse une
+  évidence en erreur ; un cas de test faux sous Windows. Seconde passe : rien.
+- **Limites** : une réponse à un sondage d'attestation lue pendant qu'une passe tourne est refusée, à redonner ensuite ; deux conteneurs
+  qui partagent un dossier ne se voient pas.
 - **Renvois laissés** : `outils/miroirs.json` (ligne « kit-tests ») cite une fiche retirée ; le corriger ferait tomber l'attestation de
   QUA-018, encore valable. Une ancienne preuve (`docs/preuves/drwil-serve.md`) et deux anciennes notes aussi, non réécrites.
 - **Relecteur, à faire avant VERIFY** : les puces « validé par la preuve et le relecteur » (dont QUA-004, QUA-077, QUA-106, QUA-165 et
@@ -318,6 +328,7 @@ Aucun.
   `.drwil/evidence/run-checks.log` (si présent) ; (3) la preuve, de même, avec le nombre de contrôles « repris » et « rejoués » que dit
   `verify --agent` ; (4) les contrôles de l'envoi et le temps entre la demande d'envoi et son départ (attendu : aucune attente). Une
   ligne de plus au tableau, recopiée au journal ; dire à part toute passe refaite et pourquoi.
-- **Prochaine étape** : [IA] lot 5 (le lot 4 est humain : attester QUA-394 avant la release). La ligne du changelog s'écrit au dernier lot. Les puces de `QUA-035` et des cinq contrôles déclarés
-  « d'abord » (`taille-fichiers` compris) attendent aussi le sondage ci-dessous : l'acceptation du lancement ne les a pas enregistrées. Les quatre critères du lot 5 et ses puces « validé par le demandeur » attendent le sondage
-  d'acceptation (`node .githooks/state.mjs poll accept`), posé par la session principale.
+- **Prochaine étape** : sondage d'acceptation (`node .githooks/state.mjs poll accept`), posé par la session principale : les quatre critères
+  du lot 5, et les puces « validé par le demandeur » que l'acceptation du lancement n'a pas enregistrées (`QUA-035`, `QUA-204`, les cinq
+  contrôles déclarés « d'abord », `QUA-063`, `QUA-064`, `QUA-066`, `QUA-069`). Puis le relecteur, la preuve reprise et la clôture, dans
+  l'ordre de `docs/ia-first/7-starting-and-closing.md`. Le lot 4 est humain : attester QUA-394 avant la release.

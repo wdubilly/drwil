@@ -1041,6 +1041,8 @@
       "paths": [
         ".githooks/contract-tests.mjs",
         ".githooks/contract-tests-reporters.mjs",
+        ".githooks/contracts.mjs",
+        "docs/contracts.md",
         "docs/ia-first.md",
         "packages/drwil/templates/common/base/docs/ia-first.md",
         "docs/ia-first/6-limits-and-tool-compatibility.md",

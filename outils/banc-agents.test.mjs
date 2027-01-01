@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { readContracts } from "../.githooks/contracts.mjs";
 import {
   A_DEFINIR,
   OUTILS,
@@ -254,6 +255,10 @@ test("QUA-063 : la matrice de compatibilité donne, pour chaque outil du banc, c
   for (const nom of ["Gemini CLI", "Codex", "Cursor"]) assert.equal(reel(nom), "not tried for real", nom);
   assert.match(matrice, /No real trial of a tool other than Claude Code is asked of the human/);
   assert.doesNotMatch(matrice, /pending/, "aucune attestation n'est plus attendue");
+  const contrats = new Map(readContracts(readFileSync(join(RACINE, "docs/contracts.md"), "utf8")).map((c) => [c.id, c]));
+  for (const id of ["QUA-063", "QUA-064", "QUA-066"])
+    assert.ok(contrats.get(id).checks && !contrats.get(id).manual, `${id} : contrôle seul`);
+  assert.ok(contrats.get("QUA-069").retired);
   const file = parite.split("\n").find((l) => l.startsWith("| Copilot CLI |"));
   assert.match(file, /not tried for real/, "l'enchaînement actuel de Copilot CLI");
   assert.ok(/^#+ Tool compatibility matrix$/m.test(iaFirst(RACINE)), "la copie du dépôt porte la matrice");
