@@ -115,7 +115,7 @@ export const config = (dir) => JSON.parse(read(dir, ".drwil/ia-first.json"));
 export const enAvertissement = (dir) =>
   writeFileSync(join(dir, ".drwil/ia-first.json"), `${JSON.stringify({ ...config(dir), scopeGate: "warning" }, null, 2)}\n`);
 // NTFS n'a pas de bit d'exécution : sous Windows chmod est un no-op, donc ce contrôle
-// (déjà fait sur Linux/macOS par le test "lot 4 : commit-msg livré désactivé") n'a pas de sens.
+// (fait sur Linux et macOS) n'y a pas de sens.
 export const executable = (dir, f) => process.platform === "win32" || Boolean(statSync(join(dir, f)).mode & 0o100);
 
 export const GABARIT = fileURLToPath(new URL("../templates/common/", import.meta.url));

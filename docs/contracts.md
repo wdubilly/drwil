@@ -57,12 +57,13 @@ régression sauf si la fiche active déclare le changement (section
 **Raison** : Fuite irréversible une fois poussée.
 
 ## QUA-011 — Doc jamais fausse
-**Règle** : Tout chemin du dépôt et tout ID de contrat cités dans la doc et les skills existent (ID définis une seule fois au registre).
+**Règle** : Tout chemin du dépôt et tout ID de contrat cités dans la doc et les skills existent (ID définis une seule fois au registre). Seule exception de chemin : un fichier que le kit a livré puis retiré, nommé un à un dans `.githooks/check-docs-paths.mjs` (`RETIRED`).
 **Périmètre** : `AGENTS.md`, les `AGENTS.md` de couche, `docs/`, `.claude/skills/` (si présent).
 **Source de vérité** : `.githooks/check-docs.mjs`.
 **Preuve** : Hook + CI.
 **Contrôle** : `docs-references`
 **Raison** : Une doc fausse égare les IA.
+**Modifié** : 2027-01-01 — ancien critère : aucun chemin cité absent n'est admis ; raison : la fiche `docs/projects/kit-mechanics.md` d'un projet en 0.11.4, posée par le kit et jamais réécrite, cite `.githooks/commit-msg` : le commit de la mise à jour était refusé (essai réel) ; changement qui passe par la preuve et le relecteur (chantier « hooks-livres-regroupes »).
 
 ## QUA-015 — Chantiers exploitables à froid
 **Règle** : Chaque case ouverte de l'index des chantiers porte un marqueur `[IA]`, `[humain]` ou `[décision]` ; chaque fiche de `docs/projects/` et de `docs/intentions/` (hors index et README) a une ligne « Statut » en tête, datée (AAAA-MM-JJ) ; chaque fiche d'intention a les sections « Besoin », « Existant » et « Questions à trancher » ; chaque fiche de projet a une section « Reprise ». Extension (2026-10-04) : la case d'une ligne d'index qui cite une fiche dont le « Statut » contient `fait`/`terminé`/`clos` doit être cochée, et réciproquement une case cochée doit citer une fiche qui se dit terminée — avertissement non bloquant au commit, bloquant à la clôture (QUA-074) ; la prose de « Statut » n'est pas un champ structuré, angles morts assumés.
@@ -3925,3 +3926,13 @@ régression sauf si la fiche active déclare le changement (section
 **Tests** : `.githooks/run-checks-lock.test.mjs`, `packages/drwil/test/verify-une-passe.test.mjs`
 **Origine** : menage-des-etapes-et-de-l-index — « Deux passes de contrôles lancées en même temps dans le même dossier ne se font pas échouer : la seconde attend, ou s'arrête aussitôt en le disant, et ne détruit aucun fichier de la première »
 **Raison** : Constaté le 2027-01-01 : une passe effaçait en finissant les résultats partagés de l'autre, qui échouait sur un fichier disparu, sans rapport avec le code.
+
+## QUA-397 — Le hook git `commit-msg`, livré désactivé jusqu'en 0.11.4, n'est plus livré ; une mise à jour ne retire jamais celui que le projet a modifié ou activé
+**Règle** : Livré à tout projet. `drwil init` ne pose plus `.githooks/commit-msg` et ne règle plus `advice.ignoredHook` ; aucun document livré ne cite ce hook. Une mise à jour le retire s'il est resté tel que livré, et le nomme. Modifié, ou rendu exécutable même à l'octet près (droit lu sur le disque, sinon dans l'index de git, seul à le garder sous Windows), il est laissé, et `init` le dit à chaque passage. Un `commit-msg` que le kit n'a jamais posé n'est ni touché ni signalé. Un document du projet qui cite encore ce chemin ne fait pas échouer le contrôle des citations (QUA-011). Limite : un clone existant garde son réglage `advice.ignoredHook` ; `git config --unset advice.ignoredHook` l'enlève.
+**Périmètre** : `packages/drwil/src/hook-files.ts`, `packages/drwil/src/index.ts`, `packages/drwil/src/kit-install.ts` ; `.githooks/check-docs.mjs`, `.githooks/check-docs-paths.mjs`, livrés dans le gabarit.
+**Source de vérité** : `packages/drwil/src/hook-files.ts` (`ownRetiredHooks`), `.githooks/check-docs-paths.mjs` (`RETIRED`).
+**Preuve** : tests du paquet sur des projets temporaires : installation neuve pour tous les outils, GitHub et GitLab, sans hook, sans réglage ni citation ; mise à jour avec le hook intact, modifié, exécutable sur le disque ou pour git seul, et hook du projet ; en français et en anglais ; test de check-docs sur un vrai dépôt git temporaire : ce seul chemin est admis.
+**Contrôle** : `tests-qua-397`
+**Tests** : `packages/drwil/test/commit-msg-retire.test.mjs`, `.githooks/check-docs.test.mjs`
+**Origine** : hooks-livres-regroupes — « Une installation neuve ne livre plus `.githooks/commit-msg` et ne règle plus `advice.ignoredHook` ; une mise à jour retire ce fichier s'il n'a jamais été modifié, sinon elle le laisse et le dit ; aucune doc livrée ne le cite »
+**Raison** : Livré désactivé, il ne servait à personne, et il fallait couper un avertissement de git pour le faire taire.

@@ -191,7 +191,6 @@ files:
   - .githooks/prepare-commit-msg
   - .githooks/pre-commit
   - .githooks/pre-push
-  - .githooks/commit-msg
   - .githooks/check-file-size.mjs
   - .githooks/check-file-size.legacy.json
   - .githooks/check-kit-size.mjs
@@ -317,8 +316,7 @@ release ; règles : QUA-350 à QUA-355, non recopiées ici.
 - **Dernier état** : fiche posée à l'installation, rien à reprendre. Si le
   kit ajoute un nouveau fichier de mécanique (`.githooks/` ou un réglage
   d'outil IA), l'ajouter ici. Lot 4 a ajouté `.githooks/check-control-coverage.mjs`
-  (QUA-013), `.githooks/pre-push`, `.githooks/commit-msg` (livré désactivé)
-  et `.githooks/scope.test.mjs`. Lot 5 a ajouté `.githooks/check-file-size.mjs`
+  (QUA-013), `.githooks/pre-push` et `.githooks/scope.test.mjs`. Lot 5 a ajouté `.githooks/check-file-size.mjs`
   et son fichier de plafonds hérités `.githooks/check-file-size.legacy.json`,
   ainsi que le point d'extension vide `.githooks/check-code-rules.mjs` — les
   trois livrés mais **opt-in** (pas lancés tant que le projet ne les déclare

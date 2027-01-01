@@ -349,6 +349,15 @@ test("aucune citation trouvée, dossiers réglés, cadrage désactivé : vert", 
   assert.doesNotMatch(r.stdout, /⚠/);
 });
 
+test("QUA-397 : un document du projet peut citer le hook git que le kit a retiré, jamais un autre fichier absent", () => {
+  const r = verifier({ "AGENTS.md": "`.githooks/commit-msg` puis `.githooks/commit-msg2` et `.githooks/pre-push`\n" });
+  assert.equal(r.status, 1);
+  assert.doesNotMatch(r.stdout, /introuvable `\.githooks\/commit-msg`/);
+  assert.match(r.stdout, /introuvable `\.githooks\/commit-msg2`/);
+  assert.match(r.stdout, /introuvable `\.githooks\/pre-push`/);
+  assert.equal(verifier({ "AGENTS.md": "`.githooks/commit-msg`\n" }).status, 0);
+});
+
 test("dans un dépôt git, citations suivies : aucune n'est ignorée", () => {
   const r = verifier({ "AGENTS.md": "Voir `README.md`.\n", "README.md": "", "docs/image.png": "" });
   assert.equal(r.status, 0, r.stdout);

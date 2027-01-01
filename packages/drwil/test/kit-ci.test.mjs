@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync, cpSync, chmodSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync, mkdirSync, cpSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { init, doctor } from "../dist/index.js";
@@ -173,7 +173,7 @@ test("QUA-013 : couverture CI (GitHub et GitLab) verte par défaut, pre-push et 
   const dir = tmp();
   await quiet(() => init({ lang: "fr", targetDir: dir, ci: "github" }));
   assert.ok(executable(dir, ".githooks/pre-push"), "pre-push exécutable");
-  assert.ok(!(statSync(join(dir, ".githooks/commit-msg")).mode & 0o100), "commit-msg livré désactivé");
+  assert.ok(!existsSync(join(dir, ".githooks/commit-msg")), "commit-msg non livré");
   const r = checks(dir);
   assert.equal(r.status, 0, r.stdout);
   assert.match(r.stdout, /couverture CI de chaque contrôle/);

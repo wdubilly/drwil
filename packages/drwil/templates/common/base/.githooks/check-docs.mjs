@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { execFileSync } from "node:child_process";
 import { EXEMPT_RE, mdRecursive, workstreamChecks } from "./check-docs-workstreams.mjs";
-import { pathTest } from "./check-docs-paths.mjs";
+import { pathTest, RETIRED } from "./check-docs-paths.mjs";
 import { TEXTS } from "./check-docs-texts.mjs";
 import { definedIds, idConflicts, knownChecks, readContracts, validateContracts } from "./contracts.mjs";
 import { checkRisk } from "./risk.mjs";
@@ -126,7 +126,7 @@ const futureProof =
 for (const p of existsSync(catalogPath) ? idConflicts(readFileSync(catalogPath, "utf8"), defined, relative(root, contractsPath), lang) : [])
   (newBlocking ? errors : newWarnings).push(`${relative(root, catalogPath)} : ${p}`);
 for (const c of citations) {
-  if (!c.found.length && c.cited === futureProof) continue;
+  if (!c.found.length && (c.cited === futureProof || RETIRED.has(c.cited))) continue;
   if (!c.found.length) errors.push(`${c.place} : ${T.path(c.cited)}`);
   else if (!c.found.some((p) => !ignored.has(relPosix(p))))
     (newBlocking ? errors : newWarnings).push(`${c.place} : ${T.path(c.cited)} — ${T.ignoredByGit}`);

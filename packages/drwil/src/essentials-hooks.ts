@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve as resolvePath } from "node:path";
 
-// Hooks drwil installs in git; commit-msg is shipped disabled, so it is not required.
+// Hooks drwil installs in git.
 const GIT_HOOKS = ["pre-commit", "pre-push", "prepare-commit-msg"];
 
 /** `core.hooksPath` of the repository, `undefined` when unset or outside a git repository. */

@@ -130,7 +130,6 @@ files:
   - .githooks/scope.mjs
   - .githooks/pre-commit
   - .githooks/pre-push
-  - .githooks/commit-msg
   - .githooks/check-file-size.mjs
   - .githooks/check-file-size.legacy.json
   - .githooks/check-kit-size.mjs
@@ -202,8 +201,7 @@ staged files when the `format` key is declared, and rewrites nothing.
 - **Last state**: brief shipped at install time, nothing to hand off. If the
   kit adds a new mechanics file (`.githooks/` or an AI tool setting), add it
   here. The kit also ships `.githooks/check-control-coverage.mjs` (QUA-013),
-  `.githooks/pre-push` and `.githooks/commit-msg` (shipped disabled) (their
-  tests stay in the drwil repository, not shipped), as well as `.githooks/check-file-size.mjs`
+  and `.githooks/pre-push` (their tests stay in the drwil repository, not shipped), as well as `.githooks/check-file-size.mjs`
   and its legacy-ceiling file `.githooks/check-file-size.legacy.json`, plus
   the empty extension point `.githooks/check-code-rules.mjs` — all three
   shipped but **opt-in** (not run until the project declares them in

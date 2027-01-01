@@ -142,7 +142,7 @@ fichiers. Essayé de bout en bout.
   contrat à créer
 
 - Une installation neuve ne livre plus `.githooks/commit-msg` et ne règle plus `advice.ignoredHook` ; une mise à jour retire ce fichier s'il
-  n'a jamais été modifié, sinon elle le laisse et le dit ; aucune doc livrée ne le cite — contrat à créer
+  n'a jamais été modifié, sinon elle le laisse et le dit ; aucune doc livrée ne le cite — `QUA-397`
 
 ## Contrats modifiés
 
@@ -226,6 +226,9 @@ Ajouts du recompte du 2027-01-01 ; `.githooks/check-dependencies.mjs` et l'étap
 - `QUA-382` — l'étape de CI livrée teste la présence de `.githooks/release-attestations-list.mjs`, qui devient une section : elle se
   tairait ; elle teste `.githooks/release-attestations.mjs`, la commande qu'elle lance (validé par la preuve et le relecteur le
   2027-01-01)
+- `QUA-011` — ancien critère : « tout chemin du dépôt […] cité dans la doc […] existe » — raison : la fiche des mécaniques posée en
+  0.11.4, jamais réécrite, cite `.githooks/commit-msg` ; le commit de la mise à jour était refusé à l'essai réel. Seuls les fichiers
+  livrés puis retirés, nommés un à un, sont admis absents (validé par la preuve et le relecteur le 2027-01-01)
 
 ## 2. Hors périmètre
 
@@ -296,9 +299,13 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : essai fait sur une copie, rien dans ce dépôt. Les deux formes, la mise à jour et le retour en arrière ont
-  été joués ; mesures : `docs/intentions/hooks-regroupes-essai.md`. Le code de l'essai
-  n'est pas gardé : il n'est pas au niveau du dépôt.
+- **Dernier état** (2027-01-01) : lot 0 fait, `.githooks/commit-msg` n'est plus livré (QUA-397) ; un projet neuf reçoit 157 fichiers dans
+  `.githooks/`, 29 prévus. Essai réel depuis le paquet public 0.11.4, hook intact, modifié ou activé : mise à jour commitée, première
+  passe et rejeu des hooks de 0.11.4 verts. Mesures du regroupement : `docs/intentions/hooks-regroupes-essai.md`, code non gardé.
+- **À savoir pour la suite** : au rejeu, les fichiers de la branche principale reviennent, donc ses citations aussi ; à la première passe,
+  non. Chaque fichier retiré sans section doit être nommé dans `RETIRED` (`.githooks/check-docs-paths.mjs`) : au lot 3,
+  `.githooks/check-file-size.legacy.json`, cité par la fiche des mécaniques. L'accord du relecteur sur les puces du 2027-01-01 reste à
+  obtenir, sur le diff exact.
 - **Non essayé** : l'empreinte calculée sur les seules sections du moteur (l'essai prenait tout le fichier commun), l'avis de `doctor`,
   la comparaison allégée, Windows et macOS, les autres outils que Claude Code hors tests du paquet.
-- **Prochaine étape** : [humain] lancer le chantier, en dernier de la suite.
+- **Prochaine étape** : [IA] lot 1, l'assembleur et sa preuve.

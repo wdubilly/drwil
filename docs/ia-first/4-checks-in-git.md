@@ -112,9 +112,7 @@ have a CI job triggered on the same paths:
 `.githooks/check-control-coverage.mjs` verifies this by re-reading the CI
 file, not merely noting the job exists (a job that exists but never
 triggers covers nothing). The same hook replays on push
-(`.githooks/pre-push`), to catch a commit made with `--no-verify`. A
-`commit-msg` hook (rejecting the "Co-Authored-By" line) is shipped but
-disabled by default (`chmod +x .githooks/commit-msg` to enable it).
+(`.githooks/pre-push`), to catch a commit made with `--no-verify`.
 
 *(AI-tool-specific safety net, in addition to and never instead of git
 hooks: see the "Scoping reminder" section further down for what the kit

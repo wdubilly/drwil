@@ -146,7 +146,6 @@ async function writeOut(target: string, content: string, targetDir: string, w: W
   await mkdir(dirname(target), { recursive: true });
   await writeFile(target, content);
   if (manifest) manifest[rel] = sha256(content);
-  // commit-msg deliberately stays non-executable (shipped but disabled by default).
   if (target.endsWith(".mjs") || ["pre-commit", "pre-push", "prepare-commit-msg"].includes(basename(target))) {
     try {
       await chmod(target, 0o755);

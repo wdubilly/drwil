@@ -62,9 +62,6 @@ export function setupGit(targetDir: string, allowInit: boolean, lang: MessageLan
     return;
   }
   git("config", "core.hooksPath", ".githooks");
-  // commit-msg is deliberately shipped non-executable: without this setting, git repeats the same
-  // warning at every commit, permanent noise.
-  git("config", "advice.ignoredHook", "false");
   console.log(T.hooksEnabled);
 }
 

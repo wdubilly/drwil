@@ -39,6 +39,7 @@ import { scaffold } from "./render.js";
 import { type ConfirmDrift, isProjectFile, replaceOnConfirm } from "./drift.js";
 import { assertSafeManifest, engineVersion, removeObsolete, writeInstall, writeManifest } from "./manifest.js";
 import { formatMigration, migrate } from "./migration.js";
+import { ownRetiredHooks, retiredHooksNotice } from "./hook-files.js";
 import { finishUpdate } from "./kit-update.js";
 import { INSTALL_BRANCH, prepareKitCommit, setupGit } from "./kit-install.js";
 import { commitEquipped, prepareFirstCommit } from "./kit-install-first.js";
@@ -139,7 +140,8 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   const drifted = flagged.filter((f) => !isProjectFile(f));
   const completed: Record<string, string> = {};
   const { added } = await complete(r, { manifest, previous, completed, committed: update !== null });
-  const obsolete = await removeObsolete(opts.targetDir, previous, expected);
+  const ownHooks = ownRetiredHooks(opts.targetDir, previous);
+  const obsolete = await removeObsolete(opts.targetDir, previous, [...expected, ...ownHooks]);
   await writeManifest(opts.targetDir, manifest, obsolete);
   await writeCompleted(opts.targetDir, completed);
   await writeInstall(opts.targetDir, engineVersion(), Object.keys(previous).length > 0);
@@ -148,6 +150,8 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   reportDrifted(drifted, r.lang);
   const release = releaseModuleNotice(ownRelease, r.lang);
   if (release) console.log(release);
+  const retired = retiredHooksNotice(ownHooks, r.lang);
+  if (retired) console.log(retired);
   reportObsolete(obsolete, r.lang);
   reportAdded(added, r.lang);
   if (firstInstall) await attachExistingCode(opts.targetDir, (readConfig(opts.targetDir) ?? {}) as ProjectConfig, { hadMap, lang: r.lang });
