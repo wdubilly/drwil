@@ -7,7 +7,8 @@
 // outputs and by any agent through its command. Never blocking: an error leaves the session untouched.
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { governance } from "./governance.mjs";
 
 const TEXTS = {
   fr: (list) => `[drwil] Identifiants cités ci-dessus : ${list}. À l'humain, toujours l'ID suivi de ce qu'il désigne.`,
@@ -38,7 +39,7 @@ function onlyNew(found, session, root) {
 
 /** The context to inject for this tool output, or null when it cites nothing known. */
 export async function contextFor(input, root) {
-  const { cited, glossary } = await import(pathToFileURL(join(root, ".githooks", "glossary.mjs")).href);
+  const { cited, glossary } = await governance(root, "glossary.mjs");
   const output = typeof input?.tool_response === "string" ? input.tool_response : JSON.stringify(input?.tool_response ?? "");
   const found = onlyNew(cited(output, glossary(root)), input?.session_id, root);
   if (!found.length) return null;

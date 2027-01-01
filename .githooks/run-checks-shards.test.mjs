@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { replay } from "./base-checks.mjs";
+import { baseFingerprint } from "./base-overlay.mjs";
 import { texts } from "./engine-texts.mjs";
 import { countTests, shardsFor } from "./run-checks-shards.mjs";
 
@@ -270,6 +271,40 @@ test("QUA-113 : l'agrégation passe par le rejeu avec les hooks de la base ; une
   ecrire(sans.racine, ".githooks/run-checks.mjs", sans.stub("branche:"));
   assert.equal(rejouer(sans.racine, "--shard", "1/2").status, "ok");
   assert.deepEqual(sans.args(), ["branche:--shard 1/2"]);
+});
+
+test("QUA-404 : l'empreinte d'une tranche vient du moteur que la branche principale fait tourner, en fichiers ou dans le fichier commun", () => {
+  const moteur = (dit) =>
+    `const empreintes = new Map([["e2e", ${JSON.stringify(dit)}]]);\nexport const checks = () => ({ fingerprints: () => empreintes });\n`;
+  const commun = `${moteur("section")}// ════════ engine.mjs ════════
+// ════════ entry ════════
+const $commands = ["run-checks.mjs"];
+export const load = async (nom) => (nom === "engine.mjs" ? { checks } : {});
+`;
+  const lanceur = 'import { load } from "./drwil.mjs";\n';
+  const separes = { ".githooks/run-checks.mjs": "// en fichiers\n", ".githooks/engine.mjs": moteur("fichier") };
+  const assembles = { ".githooks/run-checks.mjs": lanceur, ".githooks/drwil.mjs": commun };
+  // La branche ajoute la forme que la branche principale n'a pas : ce qu'elle ajoute ne change pas qui calcule.
+  for (const [base, branche, attendu] of [
+    [separes, { ".githooks/drwil.mjs": commun }, "fichier"],
+    [assembles, { ".githooks/engine.mjs": moteur("fichier") }, "section"],
+  ]) {
+    const racine = tmp();
+    const git = (...a) => assert.equal(spawnSync("git", a, { cwd: racine }).status, 0);
+    git("init", "-q", "-b", "main");
+    git("config", "user.name", "t");
+    git("config", "user.email", "t@t");
+    for (const [message, fichiers] of [
+      ["base", base],
+      ["pr", branche],
+    ]) {
+      for (const [f, texte] of Object.entries(fichiers)) ecrire(racine, f, texte);
+      git("add", "-A");
+      git("commit", "-qm", message);
+      if (message === "base") git("checkout", "-q", "-b", "pr");
+    }
+    assert.equal(baseFingerprint(racine, { ref: "main", cfg: {}, id: "e2e" }), attendu);
+  }
 });
 
 // Reprise d'une PR à l'autre (QUA-250, D3 et D4) : le verdict du contrôle découpé est repris à la passe suivante de la même PR,

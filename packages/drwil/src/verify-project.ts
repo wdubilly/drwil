@@ -2,7 +2,7 @@
 // Loads the engine and the contract reader installed in the project, split from verify.ts (QUA-001).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { hookText, loadHook } from "./hook-files.js";
 import { fill, projectLang, type MessageLang } from "./i18n.js";
 import { TEXTS } from "./verify-texts.js";
 import type { Verdict } from "./verify-types.js";
@@ -27,9 +27,7 @@ export interface Project {
 export async function loadProject(root: string): Promise<Project | string> {
   const lang = projectLang(root);
   const T = TEXTS[lang];
-  const enginePath = join(root, ".githooks", "engine.mjs");
-  const contractsPath = join(root, ".githooks", "contracts.mjs");
-  if (!existsSync(enginePath) || !existsSync(contractsPath)) return T.noEngine;
+  if (["engine.mjs", "contracts.mjs"].some((name) => hookText(root, name) === null)) return T.noEngine;
   let cfg: Record<string, any>;
   try {
     cfg = JSON.parse(readFileSync(join(root, ".drwil", "ia-first.json"), "utf8"));
@@ -38,7 +36,7 @@ export async function loadProject(root: string): Promise<Project | string> {
   }
   const registry: string = cfg.dirs?.contracts ?? "docs/contracts.md";
   if (!existsSync(join(root, registry))) return fill(T.noRegistry, registry);
-  const engine = await import(pathToFileURL(enginePath).href);
-  const contracts = await import(pathToFileURL(contractsPath).href);
+  const engine = await loadHook(root, "engine.mjs");
+  const contracts = await loadHook(root, "contracts.mjs");
   return { lang, cfg, registry, engine, contracts };
 }

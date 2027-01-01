@@ -8,6 +8,7 @@ import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { COMMON, launch } from "./assembled.mjs";
 import { config } from "./briefs.mjs";
 import { KIT_TRAILER, nonKitFiles } from "./scope-gate-kit.mjs";
 import { git } from "./scope-gate-merge.mjs";
@@ -18,7 +19,7 @@ import { accordTexts } from "./weakening-accord-texts.mjs";
 import { declaredBullets } from "./weakening-bullets.mjs";
 import { finding, weakenings } from "./weakening.mjs";
 
-const MODULE = ".githooks/weakening-branch.mjs";
+const MODULE = "weakening-branch.mjs";
 // What a weakened contract or check is accepted by: its ID, never the whole registry or configuration. A setting or a script: either.
 const BY_ID = /^(contract|check)/;
 const NAMED = /^(contract|check|setting|script|threshold)/;
@@ -79,7 +80,7 @@ export function judge(root, base, head) {
   };
 }
 
-/** The verdict given by the rules of `base` itself, extracted in `dir`. */
+/** The verdict given by the rules of `base` itself, extracted in `dir`, whichever form its hooks take; null when it has none. */
 function judgedByBase(root, base, dir, env) {
   const run = (cmd, args, input) => {
     const r = spawnSync(cmd, args, { cwd: root, encoding: "utf8", input, env: { ...env, GIT_INDEX_FILE: join(dir, "index") } });
@@ -93,7 +94,9 @@ function judgedByBase(root, base, dir, env) {
     ["checkout-index", "-z", "--stdin", `--prefix=${dir}/`],
     files.filter((f) => f.endsWith(".mjs") && !f.endsWith(".test.mjs")).join("\0"),
   );
-  const { blocking, refused, accepted, notes } = JSON.parse(run(process.execPath, [join(dir, MODULE), base, "HEAD"]));
+  const rules = launch(join(dir, ".githooks"), MODULE);
+  if (!rules) return null;
+  const { blocking, refused, accepted, notes } = JSON.parse(run(process.execPath, [...rules, base, "HEAD"]));
   return { problems: [...refused], blocking: blocking && refused.length > 0, said: [...accepted, ...notes] };
 }
 
@@ -105,10 +108,10 @@ export function branchWeakening(root, { base, env }) {
   if (!base) return { problems: [], blocking: false };
   const T = accordTexts(config(root));
   let verdict = { problems: [], blocking: false, said: [T.notRun] };
-  if (git(root, ["cat-file", "-e", `${base}:${MODULE}`]) !== null) {
+  if ([MODULE, COMMON].some((f) => git(root, ["cat-file", "-e", `${base}:.githooks/${f}`]) !== null)) {
     const dir = mkdtempSync(join(tmpdir(), "drwil-rules-"));
     try {
-      verdict = judgedByBase(root, base, dir, env);
+      verdict = judgedByBase(root, base, dir, env) ?? verdict;
     } catch (e) {
       verdict = { problems: [fill(T.broken, e.message)], blocking: true, said: [] };
     } finally {

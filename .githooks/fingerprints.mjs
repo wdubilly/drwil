@@ -2,8 +2,9 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { COMMON, sections } from "./assembled.mjs";
 import { matchPaths } from "./glob.mjs";
 
 /** QUA-141: scheme of the per-check fingerprint; an update from a kit without this marker says its first pass replays every check. */
@@ -67,6 +68,18 @@ export function treeFingerprint(root) {
 }
 
 /**
+ * QUA-141: fingerprint of the engine: this module, then the `engine*.mjs` next to it. `self`, the file this code runs from, tells
+ * where they are: assembled, only their sections count, so a common file changed elsewhere replays nothing.
+ */
+export function engineFingerprint(self = fileURLToPath(import.meta.url)) {
+  const assembled = basename(self) === COMMON ? sections(readFileSync(self, "utf8")) : null;
+  const engine = [...(assembled?.keys() ?? readdirSync(dirname(self)))].filter((n) => /^engine(-[\w-]+)?\.mjs$/.test(n)).sort();
+  const h = createHash("sha256").update(assembled ? assembled.get("fingerprints.mjs") : readFileSync(self));
+  for (const n of engine) h.update(assembled ? assembled.get(n) : readFileSync(join(dirname(self), n)));
+  return h.digest("hex");
+}
+
+/**
  * QUA-141: fingerprint of what ONE check judges — its declaration, this engine and the content of the files its `paths` match
  * (tracked, and untracked not ignored; not the evidence of the pass), `.drwil/ia-first.json` through `configView` unless the check
  * reads the other checks' declarations: one byte of difference changes it, a check added to the configuration does not. A Map id → fingerprint of the
@@ -85,13 +98,7 @@ export function controlFingerprints(root, list) {
     .split("\0")
     .filter((f) => f && !f.startsWith(".drwil/evidence/"))
     .sort();
-  const dir = dirname(fileURLToPath(import.meta.url));
-  const engineFiles = readdirSync(dir)
-    .filter((n) => /^engine(-[\w-]+)?\.mjs$/.test(n))
-    .sort();
-  const engineHash = createHash("sha256").update(readFileSync(fileURLToPath(import.meta.url)));
-  for (const n of engineFiles) engineHash.update(readFileSync(join(dir, n)));
-  const engine = engineHash.digest("hex");
+  const engine = engineFingerprint();
   const hashes = new Map();
   const hashOf = (f, whole) => {
     const key = whole ? f : `${f}\0settings`;

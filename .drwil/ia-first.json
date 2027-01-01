@@ -6392,6 +6392,30 @@
       "degradable": false
     },
     {
+      "id": "tests-qua-404",
+      "name": "tests de QUA-404, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-404 .githooks/assembled.test.mjs .githooks/check-docs.test.mjs .githooks/scope-gate.test.mjs .githooks/weakening-branch.test.mjs .githooks/run-checks-shards.test.mjs outils/verifier-hooks-assembles.test.mjs packages/drwil/test/hooks-assembles.test.mjs packages/drwil/test/claude-hooks.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/**",
+        ".claude/**",
+        "outils/assembler-hooks*.mjs",
+        "outils/verifier-hooks-assembles*.mjs",
+        "packages/drwil/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json",
+        "!packages/drwil/test/*.test.mjs",
+        "packages/drwil/test/hooks-assembles.test.mjs",
+        "packages/drwil/test/claude-hooks.test.mjs",
+        "!packages/drwil/CHANGELOG.md",
+        "!packages/drwil/README.md",
+        "!packages/drwil/serve/**"
+      ],
+      "degradable": false,
+      "needsBuild": true
+    },
+    {
       "id": "hooks-assembles",
       "runAt": [
         "ci"

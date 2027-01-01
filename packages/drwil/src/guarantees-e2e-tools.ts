@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, posix } from "node:path";
 import { TEXTS } from "./guarantees-texts.js";
 import type { DeclaredCheck } from "./guarantees-table.js";
+import { hookTextAt } from "./hook-files.js";
 import { fill, type MessageLang } from "./i18n.js";
 
 type KitPaths = {
@@ -166,8 +167,9 @@ const REPATHED = {
 
 /** QUA-238: the guard the project had before the update (HEAD, never the announced version) exports `kitPathsOf`; CI replays that one. */
 function guardAdmits(root: string): boolean {
-  const shown = spawnSync("git", ["show", "HEAD:.githooks/scope-gate-kit.mjs"], { cwd: root, encoding: "utf8" });
-  return shown.status === 0 && /export\s+(const|function)\s+kitPathsOf\b|export\s*\{[^}]*\bkitPathsOf\b/.test(shown.stdout);
+  const text = hookTextAt(root, "HEAD", "scope-gate-kit.mjs") ?? "";
+  // As a file, or as a section of the common file, which lists its exports in one call.
+  return /export\s+(const|function)\s+kitPathsOf\b|export\s*\{[^}]*\bkitPathsOf\b|^\$exports\(\{.*\bkitPathsOf: /m.test(text);
 }
 
 /**

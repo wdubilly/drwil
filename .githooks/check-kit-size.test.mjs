@@ -157,6 +157,17 @@ test("QUA-157 projet adopté : dossiers par défaut, plafond hérité et fichier
   );
 });
 
+test("QUA-157 projet adopté : le fichier commun des hooks assemblés n'est pas mesuré, un autre hook l'est encore", () => {
+  const dir = racine({
+    ".drwil/installed-files.json": manifeste(".githooks/drwil.mjs", ".githooks/gros.mjs"),
+    ".githooks/drwil.mjs": lignes(18_000),
+    ".githooks/gros.mjs": lignes(201),
+  });
+  const r = lancer(dir);
+  assert.equal(r.status, 0);
+  assert.equal(r.stdout, "[ia-first-warning] .githooks/gros.mjs : 201 lignes, plafond 200 (code, hooks) — le réduire\n");
+});
+
 test("QUA-157 projet adopté : liste d'installation absente, illisible ou vide, c'est un échec qui le dit (QUA-013)", () => {
   const sans = lancer(racine({}));
   assert.equal(sans.status, 1);

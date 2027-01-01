@@ -174,6 +174,7 @@ test("QUA-400 : une forme que l'assembleur ne sait pas rendre est refusée, sour
   refuse("export const { LATE } = { LATE: 1 };\n", /late\.mjs:1 : export sans nom simple/);
   refuse("export default 1;\n", /late\.mjs:1 : export par défaut d'une expression/);
   refuse("export const LATE = 1;\nconst $use = 2;\n", /late\.mjs:2 : nom \$use réservé/);
+  refuse("export const LATE = 1;\n// ════════ lib.mjs ════════\n", /late\.mjs:2 : titre de section dans une source/);
   refuse('import { x } from "./perdu.mjs";\n', /late\.mjs : module perdu\.mjs absent des sources/);
   assert.throws(() => assembler(petits(), { lanceurs: ["cmd.mjs", "perdu.mjs"], entiers: [] }), /perdu\.mjs : attendu dans/);
 });

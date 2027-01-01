@@ -1,8 +1,7 @@
 // QUA-235 : attestation par lot, lue dans le seul retour du sondage à choix multiple. Chaque contrat coché
 // s'atteste à part, avec sa propre empreinte ; un contrat non coché ne l'est pas ; une preuve changée pendant la
 // question ne refuse que son contrat. Un refus ouvre l'intention qui retient la release (QUA-372), sans passer par l'agent.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 
 const TEXTS = {
   fr: {
@@ -22,7 +21,7 @@ const TEXTS = {
 /** L'intention de chaque contrat que l'humain vient de refuser ; un échec se dit, il ne change pas le refus. */
 export async function openRefusals(root, ids, en) {
   try {
-    const { refusedAtPoll } = await import(pathToFileURL(join(root, ".githooks", "release-attestations.mjs")).href);
+    const { refusedAtPoll } = await governance(root, "release-attestations.mjs");
     return refusedAtPoll(root, ids).join("\n");
   } catch (e) {
     return `✗ ${(en ? TEXTS.en : TEXTS.fr).fermee.replace("{ids}", ids.join(", ")).replace("{d}", e.message)}`;

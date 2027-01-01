@@ -6,7 +6,9 @@ import ts from "typescript";
 /** Comparaison de chemins réels qui dit « lancé directement » (QUA-044) : faite une fois pour toutes dans le fichier commun. */
 const DIRECT = "realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))";
 const CHEMIN = /^\.githooks\/([\w-]+\.mjs)$/;
-const RESERVE = /^\$(node_\w+|section|sections|modules|entry|depth|circles|use|link|load|url|dir|direct|exports|m)$/;
+const RESERVE = /^\$(node_\w+|section|sections|modules|entry|depth|circles|use|link|load|url|dir|direct|exports|commands|m)$/;
+/** Le titre d'une section, que les lecteurs cherchent en début de ligne : une source qui en porterait un serait coupée en deux. */
+const TITRE = /^\/\/ ════════ /m;
 
 /** Nom, dans le fichier commun, d'un module chargé hors des sections (`node:fs`, `./base-checks.mjs`). */
 export const alias = (de) => `$node_${de.replace(/^node:|^\.\/|\.mjs$/g, "").replace(/\W/g, "_")}`;
@@ -28,6 +30,8 @@ export function lireSource(nom, texte, { lanceurs, entiers }) {
     const { line } = source.getLineAndCharacterOfPosition(n.getStart(source));
     throw new Error(`${nom}:${line + 1} : ${quoi}, forme que l'assembleur ne sait pas rendre`);
   };
+  const titre = texte.search(TITRE);
+  if (titre >= 0) throw new Error(`${nom}:${texte.slice(0, titre).split("\n").length} : titre de section dans une source`);
   const couper = (n, par) => s.coupes.push([n.getStart(source), n.getEnd(), par]);
   const interne = (de) => de.startsWith("./") && !entiers.includes(sansPrefixe(de));
 

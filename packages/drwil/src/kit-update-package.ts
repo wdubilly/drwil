@@ -5,6 +5,7 @@ import { execFileSync } from "node:child_process";
 import { lstatSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readConfig } from "./config.js";
+import { hookTextAt } from "./hook-files.js";
 import { fill, type MessageLang } from "./i18n.js";
 
 type Texts = Record<string, string | null>;
@@ -130,8 +131,8 @@ export function stageKit(dir: string, carried: string[], lang: MessageLang): { h
   git(dir, ["add", "-A"]);
   if (!carried.length) return { held: [], notice: null };
   const T = TEXTS[lang];
-  const gated = packageText(dir, "HEAD", ".githooks/scope-gate.mjs") !== null;
-  const knows = packageText(dir, "HEAD", ".githooks/scope-gate-kit.mjs")?.includes("scope-gate-package.mjs");
+  const gated = hookTextAt(dir, "HEAD", "scope-gate.mjs") !== null;
+  const knows = hookTextAt(dir, "HEAD", "scope-gate-kit.mjs")?.includes("scope-gate-package.mjs");
   const why = gated && !knows ? T.guard : nonKitFiles(dir, "HEAD", null, carried).length ? T.noUpdate : null;
   if (!why) return { held: [], notice: fill(T.carried, named(carried)) };
   git(dir, ["reset", "--quiet", "HEAD", "--", ...carried]);
@@ -144,7 +145,7 @@ export function stageKit(dir: string, carried: string[], lang: MessageLang): { h
  */
 export function twoPassesNotice(dir: string, main: string, branch: string, lang: MessageLang): string | null {
   const folder = ".github/workflows/";
-  const check = packageText(dir, main, ".githooks/check-architecture.mjs");
+  const check = hookTextAt(dir, main, "check-architecture.mjs");
   if (check === null || check.includes("installed-files.json")) return null;
   if (git(dir, ["ls-tree", main, "--", folder]) || !git(dir, ["ls-files", "--", folder])) return null;
   const cfg = readConfig(dir) as { newRequirements?: string; architectureMap?: { file?: string } } | null;

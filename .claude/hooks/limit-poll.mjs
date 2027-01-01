@@ -4,8 +4,7 @@
 // (QUA-358), which sorts the limits but never answers for the human. The human's answers, read here, are recorded in the state
 // by `.githooks/state-limits.mjs`. Never the agent: a poll that arrives answered, preselected, recommended or with a
 // default value is refused before it is shown.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 import { copilotField } from "./start-poll.mjs";
 
 const MARK = "drwil-limite";
@@ -106,7 +105,7 @@ export async function limitHook(input, { root, lang, tell }) {
   if (!marked) return null;
   const T = TEXTS[lang];
   try {
-    const L = await import(pathToFileURL(join(root, ".githooks", "state-limits.mjs")).href);
+    const L = await governance(root, "state-limits.mjs");
     const poll = limitPoll(input, L, root);
     if (input.hook_event_name === "PreToolUse") {
       if (pollValid(poll)) return 0;

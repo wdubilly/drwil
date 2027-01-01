@@ -1,8 +1,7 @@
 // QUA-175 : l'acceptation des critères depuis le chat. Le sondage `drwil-accept`, préparé par
 // `node .githooks/state.mjs poll accept`, est lu par le socle des sondages préparés (prepared-poll.mjs) : seule la
 // réponse de l'humain dans le retour de l'outil l'enregistre, si la fiche active et ses critères n'ont pas bougé.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 import { preparedPollHook, yesOrRefusal } from "./prepared-poll.mjs";
 
 const QUESTION = /^drwil-accept (\S+)\n/;
@@ -34,7 +33,7 @@ export function acceptanceHook(input, ctx) {
     name: "accept-poll",
     texts: TEXTS,
     load: async () => {
-      const acceptance = await import(pathToFileURL(join(ctx.root, ".githooks", "state-acceptance.mjs")).href);
+      const acceptance = await governance(ctx.root, "state-acceptance.mjs");
       // Le masquage du paquet, s'il est là, permet de garder la charge refusée ; sans lui, la cause seule.
       const drwil = await import("drwil").catch(() => null);
       return { ...acceptance, redact: drwil?.redact };

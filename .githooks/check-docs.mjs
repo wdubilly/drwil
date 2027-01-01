@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { execFileSync } from "node:child_process";
 import { EXEMPT_RE, mdRecursive, workstreamChecks } from "./check-docs-workstreams.mjs";
-import { pathTest, RETIRED } from "./check-docs-paths.mjs";
+import { pathTest, RETIRED, sectionPaths } from "./check-docs-paths.mjs";
 import { TEXTS } from "./check-docs-texts.mjs";
 import { definedIds, idConflicts, knownChecks, readContracts, validateContracts } from "./contracts.mjs";
 import { checkRisk } from "./risk.mjs";
@@ -45,11 +45,13 @@ function sources() {
   return [...new Set(found)].filter((p) => existsSync(p));
 }
 
-// A path can be relative to the repository root or to the file that cites it.
-const foundPaths = (doc, cited) => [join(root, cited), join(dirname(doc), cited)].filter((p) => existsSync(p));
-
 // "/" form: Git, even on Windows, does not recognise as ignored a path written with backslashes (seen in Windows CI).
 const relPosix = (p) => relative(root, p).split(sep).join("/");
+
+// A path can be relative to the repository root or to the file that cites it.
+const hookSections = sectionPaths(root);
+const foundPaths = (doc, cited) =>
+  [join(root, cited), join(dirname(doc), cited)].filter((p) => existsSync(p) || hookSections.has(relPosix(p)));
 
 /**
  * Among these paths, those Git ignores (a single call). Present on the machine but missing in CI,

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { delimiter, dirname, join } from "node:path";
 import { checks, controlFingerprints, projectRoot, startParallel, texts, treeFingerprint } from "./engine.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { engineFingerprint } from "./fingerprints.mjs";
 import { globToRegex } from "./glob.mjs";
 
 // Voir scope-gate.test.mjs : des GIT_* hérités feraient agir les tests sur le dépôt qui les lance.
@@ -739,6 +740,31 @@ test("QUA-141 : sans paths, avec reuse: false ou reuse: \"tree\", sans fichier s
   assert.equal(controlFingerprints(horsGit, checks(horsGit, { cfg })).get("avec"), null, "sans dépôt git : rien n'est repris");
   symlinkSync(".", join(racine, "src", "boucle"));
   assert.equal(controlFingerprints(racine, liste).get("avec"), null, "un fichier qui ne se lit pas : rien n'est repris");
+});
+
+test("QUA-141 : hooks assemblés, l'empreinte du moteur prend ses seules sections ; en fichiers, ses seuls fichiers", () => {
+  const sections = { "fingerprints.mjs": "a\n", "engine.mjs": "b\n", "engine-texts.mjs": "c\n", "glob.mjs": "d\n", "engineer.mjs": "e\n" };
+  const moteur = ["fingerprints.mjs", "engine.mjs", "engine-texts.mjs"];
+  // Le fichier commun d'une racine neuve, puis l'empreinte du moteur lue depuis lui ; `changes` remplace des sections.
+  const assemble = (changes = {}, tete = "// tête\n") => {
+    const racine = tmp();
+    const texte = Object.entries({ ...sections, ...changes }).map(([nom, t]) => `// ════════ ${nom} ════════\n${t}`);
+    ecrire(racine, "drwil.mjs", tete + texte.join(""));
+    ecrire(racine, "engine-ajoute.mjs", "jamais lu\n");
+    return engineFingerprint(join(racine, "drwil.mjs"));
+  };
+  const separe = (changes = {}) => {
+    const racine = tmp();
+    for (const [nom, t] of Object.entries({ ...sections, ...changes })) ecrire(racine, nom, t);
+    return engineFingerprint(join(racine, "fingerprints.mjs"));
+  };
+  for (const empreinte of [assemble, separe]) {
+    const base = empreinte();
+    assert.match(base, /^[0-9a-f]{64}$/);
+    for (const nom of Object.keys(sections))
+      assert.equal(empreinte({ [nom]: "autre\n" }) !== base, moteur.includes(nom), `${empreinte.name} : ${nom}`);
+  }
+  assert.equal(assemble({}, "// une autre tête\n"), assemble(), "ce qui n'est pas une section du moteur n'y change rien");
 });
 
 test("QUA-141 : un contrôle ajouté à .drwil/ia-first.json ne change pas l'empreinte des autres ; un réglage la change ; readsChecks et les tests des hooks gardent le fichier entier", () => {

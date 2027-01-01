@@ -349,6 +349,21 @@ test("branche : un commit dont le parent n'a pas encore la barrière n'est pas c
   assert.deepEqual(checkScope(racine, { cfg: { scopeGate: "blocking" }, env: { DRWIL_BASE: "main" } }).problems, []);
 });
 
+test("QUA-404 : au rejeu, un commit est jugé si son parent a la barrière dans le fichier commun des hooks assemblés", () => {
+  const racine = depot(["src/a.js"]);
+  git(racine, "rm", "-q", ".githooks/scope-gate.mjs");
+  ecrire(racine, ".githooks/drwil.mjs", "// hooks assemblés\n");
+  git(racine, "add", ".");
+  git(racine, "commit", "-q", "-m", "hooks assemblés");
+  git(racine, "checkout", "-q", "-b", "chantier");
+  ecrire(racine, "src/b.js", "b\n");
+  git(racine, "add", ".");
+  git(racine, "commit", "-q", "-m", "hors cadrage\n\nDrwil-Brief: docs/projects/exemple.md");
+  const r = checkScope(racine, { cfg: { scopeGate: "blocking" }, env: { DRWIL_BASE: "main" } });
+  assert.equal(r.status, "fail");
+  assert.match(r.problems.join("\n"), /src\/b\.js hors du cadrage/);
+});
+
 test("branche sans référence : non exécuté, jamais un succès (QUA-013)", () => {
   const racine = depot();
   git(racine, "branch", "-m", "travail");
@@ -981,6 +996,21 @@ test("QUA-238 : la mise à jour commitée par init passe la barrière au commit 
   commiterMaj(racine, true);
   assert.deepEqual(checkScope(racine, { ...blocage, env: { DRWIL_BASE: "main" } }).problems, []);
   assert.equal(checkScope(racine, { ...blocage, env: { DRWIL_BASE: "main" } }).status, "ok");
+});
+
+test("QUA-238 : un fichier du kit de plus de 1 Mio se lit par Git comme un autre : expliqué par le manifeste, refusé s'il en diffère", () => {
+  const racine = projetEquipe();
+  const gros = "// une ligne du fichier commun\n".repeat(40_000);
+  assert.ok(Buffer.byteLength(gros) > 1024 * 1024);
+  const commun = ".githooks/drwil.mjs";
+  const manifeste = JSON.stringify({ [commun]: createHash("sha256").update(gros).digest("hex") });
+  ecrire(racine, commun, gros);
+  ecrire(racine, ".drwil/installed-files.json", manifeste);
+  git(racine, "add", "-A");
+  assert.deepEqual(nonKitFiles(racine, "HEAD", null, [commun]), []);
+  ecrire(racine, commun, gros + "// une ligne à la main\n");
+  git(racine, "add", "-A");
+  assert.deepEqual(nonKitFiles(racine, "HEAD", null, [commun]), [commun]);
 });
 
 test("QUA-238 : un fichier de mécanique modifié à la main reste refusé en SCOPING, avec ou sans trailer, avec ou sans le signal de init", () => {

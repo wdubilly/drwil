@@ -465,16 +465,21 @@ test("QUA-382 : sans changement, la liste dit « aucune » ; une PR ordinaire n'
 test("QUA-382 : les trois CI jouent la liste avant le refus, même après un échec sur GitHub, sans droit d'écriture ; ignorée si le module n'est pas installé", () => {
   const lire = (f) => parse(readFileSync(join(RACINE, f), "utf8"));
   const REFUS = "node .githooks/release-attestations.mjs ci";
-  for (const f of [".github/workflows/ia-first.yml", "packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml"]) {
+  // La CI livrée cherche la commande, qui a son fichier que les hooks soient séparés ou assemblés ; ce dépôt garde ses sources.
+  for (const [f, cherche] of [
+    [".github/workflows/ia-first.yml", "hashFiles('.githooks/release-attestations-list.mjs') != ''"],
+    ["packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml", "hashFiles('.githooks/release-attestations.mjs') != ''"],
+  ]) {
     const ci = lire(f);
     const { steps, permissions } = ci.jobs.checks;
     const i = steps.findIndex((e) => e.run?.includes(LISTE));
     assert.ok(i > 0 && i < steps.findIndex((e) => e.run?.includes(REFUS)), f);
-    assert.match(steps[i].if, /always\(\).*hashFiles\('\.githooks\/release-attestations-list\.mjs'\) != ''/, f);
+    assert.match(steps[i].if, /always\(\)/, f);
+    assert.ok(steps[i].if.includes(cherche), f);
     assert.ok(!Object.values({ ...ci.permissions, ...permissions }).includes("write"), `${f} : aucun droit d'écriture`);
   }
   const { script } = lire("packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml").checks;
   const i = script.findIndex((l) => l.includes(LISTE));
-  assert.equal(script[i], `[ ! -f .githooks/release-attestations-list.mjs ] || ${LISTE}`);
+  assert.equal(script[i], `[ ! -f .githooks/release-attestations.mjs ] || ${LISTE}`);
   assert.ok(i < script.findIndex((l) => l.includes(REFUS)));
 });

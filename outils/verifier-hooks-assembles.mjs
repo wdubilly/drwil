@@ -20,7 +20,7 @@ const ASSEMBLE = join("packages", "drwil", "dist", "hooks");
 const REFAIRE = "réassembler : npm run build --workspace packages/drwil";
 
 /**
- * Tests qui lisent ou copient le fichier d'une source, pris pour son code : son lanceur ne le porte plus. `cause` : ce que leur échec
+ * Tests qui lisent, copient ou ajoutent le fichier d'une source, pris pour son code : son lanceur ne le porte plus. `cause` : ce que leur échec
  * affiche, pour n'en excuser aucun autre.
  */
 export const EXCEPTIONS = [
@@ -39,6 +39,12 @@ export const EXCEPTIONS = [
     fichier: ".githooks/doc-coherence.test.mjs",
     test: "QUA-075 : check-docs et la clôture lisent la même règle, dans le même module — une incohérence vue par les deux",
     cause: "check-docs.mjs lit le module partagé",
+  },
+  {
+    // Il ajoute un fichier du moteur : assemblé, l'empreinte prend ses seules sections, ce fichier n'est lu par rien (QUA-404).
+    fichier: ".githooks/engine-shards.test.mjs",
+    test: "QUA-288 : un fichier du moteur ajouté par la PR reste dans l'empreinte des tranches jouées avec les hooks de la branche principale",
+    cause: "l'empreinte sans le fichier ajouté n'est pas celle des tranches",
   },
   {
     // Il relance des tests du paquet, dont QUA-270, qui compare le texte des hooks installés à celui des hooks du dépôt.

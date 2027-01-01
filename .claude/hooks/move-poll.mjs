@@ -1,8 +1,7 @@
 // QUA-117 : une transition réservée à l'humain depuis le chat. Le sondage `drwil-move`, préparé par
 // `node .githooks/state.mjs poll move <ACTIVITE> …`, est lu par le socle des sondages préparés (prepared-poll.mjs) :
 // seule la réponse de l'humain dans le retour de l'outil applique la transition, si l'état n'a pas bougé.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 import { preparedPollHook, yesOrRefusal } from "./prepared-poll.mjs";
 
 const QUESTION = /^drwil-move (\S+) (\{.*\})\n/;
@@ -32,7 +31,7 @@ export function moveHook(input, ctx) {
     name: "move-poll",
     texts: TEXTS,
     load: async () => {
-      const polls = await import(pathToFileURL(join(ctx.root, ".githooks", "state-polls.mjs")).href);
+      const polls = await governance(ctx.root, "state-polls.mjs");
       // Le masquage du paquet, s'il est là, permet de garder la charge refusée ; sans lui, la cause seule.
       const drwil = await import("drwil").catch(() => null);
       return { ...polls, redact: drwil?.redact };

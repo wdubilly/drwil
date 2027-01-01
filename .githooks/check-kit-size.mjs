@@ -67,6 +67,9 @@ function projectOwned(file, dirs) {
   return owned.some((d) => file.startsWith(d)) || [dirs.contracts, "README.md", "docs/architecture.md", "docs/features.md"].includes(file);
 }
 
+// The file the hooks are assembled in: as long as all of them together. Its sources keep their ceiling in the drwil repository.
+const COMMON = ".githooks/drwil.mjs";
+
 /** Overruns among `files`: [{ file, lines, cap, kind, legacy }]. */
 export function measure(files, { recipesDir, legacy = {} }) {
   const over = [];
@@ -87,7 +90,8 @@ export function run() {
   const dirs = config.dirs ?? {};
   const inRepo = existsSync(TEMPLATES);
   const manifest = inRepo ? null : readJson(MANIFEST);
-  const listed = inRepo ? [...walk(TEMPLATES)] : Object.keys(manifest ?? {}).filter((f) => !projectOwned(f, dirs) && existsSync(f));
+  const installed = Object.keys(manifest ?? {}).filter((f) => f !== COMMON && !projectOwned(f, dirs) && existsSync(f));
+  const listed = inRepo ? [...walk(TEMPLATES)] : installed;
   if (!inRepo && (!manifest || !Object.keys(manifest).length)) return { code: 1, out: [fill(T.noList, MANIFEST)] };
   const over = measure(listed, { recipesDir: dirs.recipes, legacy: config.kitSizeLegacy ?? {} });
   const lines = over.map((o) => fill(o.legacy ? T.legacy : T.over, o.file, o.lines, o.cap, T.kinds[o.kind]));

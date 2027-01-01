@@ -2,8 +2,7 @@
 // chat. Le sondage `drwil-detour`, préparé par `node .githooks/state.mjs poll detour`, est lu par le socle des sondages
 // préparés (prepared-poll.mjs) : seule la réponse de l'humain dans le retour de l'outil enregistre ce oui, si le même
 // détour ou la même réouverture l'attend encore.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 import { preparedPollHook, yesOrRefusal } from "./prepared-poll.mjs";
 
 const QUESTION = /^drwil-detour (\S+)\n/;
@@ -34,7 +33,7 @@ export function detourHook(input, ctx) {
     name: "detour-poll",
     texts: TEXTS,
     load: async () => {
-      const detour = await import(pathToFileURL(join(ctx.root, ".githooks", "detour.mjs")).href);
+      const detour = await governance(ctx.root, "detour.mjs");
       // Le masquage du paquet, s'il est là, permet de garder la charge refusée ; sans lui, la cause seule.
       const drwil = await import("drwil").catch(() => null);
       return { ...detour, redact: drwil?.redact };

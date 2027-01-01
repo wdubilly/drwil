@@ -6,7 +6,8 @@ import { resolve } from "node:path";
 import { readBlock } from "./scope.mjs";
 
 export function git(root, args) {
-  const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+  // The file the hooks are assembled in nears the 1 MB `spawnSync` keeps by default: cut short, a file counts as unreadable.
+  const r = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 1 << 28 });
   return r.status === 0 ? r.stdout : null;
 }
 

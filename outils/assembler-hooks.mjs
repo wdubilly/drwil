@@ -85,8 +85,10 @@ function $direct(name) {
 }
 `;
 
-const entree = (rapporteur) => `// ════════ entry ════════
-export { $load as load };
+const entree = (rapporteur, lanceurs) => `// ════════ entry ════════
+/** The modules with a launcher of their own, as \`assembled.mjs\` reads them. */
+const $commands = ${JSON.stringify(lanceurs)};
+export { $commands as commands, $load as load };
 ${
   rapporteur
     ? `/** \`node --test\` receives this file as its reporter (${RAPPORTEUR}). */
@@ -115,7 +117,7 @@ function presentation(texte) {
 }
 const replier = (texte) => `// ${texte.replace(/(.{1,125})(?: |$)/g, "$1\n// ").replace(/\n\/\/ $/, "")}`;
 
-function fichierCommun(sources) {
+function fichierCommun(sources, lanceurs) {
   const groupe = cercles(sources);
   refuserAttentes(sources);
   const modules = [...sources.keys()];
@@ -135,7 +137,7 @@ const { dirname, join } = $node_path;
 const { fileURLToPath, pathToFileURL } = $node_url;
 ${CHARGEUR}
 ${[...sources.values()].map((s) => ecrireSection(s, groupe)).join("\n")}
-${entree(sources.has(RAPPORTEUR))}`;
+${entree(sources.has(RAPPORTEUR), lanceurs)}`;
 }
 
 function lanceur(s) {
@@ -166,7 +168,7 @@ export function assembler(dossier, { lanceurs = COMMANDES, entiers = ENTIERS } =
   for (const f of [...lanceurs, ...entiers]) if (!fichiers.includes(f)) throw new Error(`${f} : attendu dans ${dossier}, absent`);
   const sources = new Map(noms.map((n) => [n, lireSource(n, lire(n), { lanceurs, entiers })]));
   for (const f of entiers) if (/\bfrom "\.\//.test(lire(f))) throw new Error(`${f} : livré seul, il ne peut importer aucun autre hook`);
-  const delivered = new Map([[COMMUN, fichierCommun(sources)], ...entiers.map((f) => [f, lire(f)])]);
+  const delivered = new Map([[COMMUN, fichierCommun(sources, lanceurs)], ...entiers.map((f) => [f, lire(f)])]);
   for (const f of fichiers) if (!f.endsWith(".mjs")) delivered.set(f, hookGit(f, lire(f), sources, lanceurs));
   for (const f of lanceurs) {
     if (!presentation(lire(f))) throw new Error(`${f} : aucun commentaire de tête, son lanceur ne dirait pas ce qu'il contient`);

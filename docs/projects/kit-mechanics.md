@@ -52,6 +52,8 @@ files:
   - .githooks/wait-command.mjs
   - .githooks/wait-command.test.mjs
   - outils/parite-des-outils.test.mjs
+  - .githooks/assembled.mjs
+  - .githooks/assembled.test.mjs
   - .githooks/base-checks.mjs
   - .githooks/base-overlay.mjs
   - .githooks/base-checks.test.mjs

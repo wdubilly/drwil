@@ -8,11 +8,14 @@ import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { launch } from "./assembled.mjs";
 import { declarations, hookDeclared } from "./base-checks.mjs";
 
 // Read by a separate process, from a file (the hooks read `process.argv[1]`): the base's engine does not load next to the PR's.
-const SCRIPT = `const [dir, cfg, id] = process.argv.slice(2);
-const { checks } = await import(dir);
+// `section`: the engine's name in the common file the hooks are assembled in, empty when it is a file of its own.
+const SCRIPT = `const [file, section, cfg, id] = process.argv.slice(2);
+const module = await import(file);
+const { checks } = section ? await module.load(section + ".mjs") : module;
 const empreinte = checks(process.cwd(), { cfg: JSON.parse(cfg), env: {} }).fingerprints().get(id);
 if (typeof empreinte === "string") console.log(empreinte);`;
 
@@ -39,10 +42,10 @@ function compute(root, copie, { ref, cfg, id, projects }) {
       mkdirSync(dirname(join(copie, f)), { recursive: true });
       writeFileSync(join(copie, f), git("show", `${ref}:${f}`));
     }
-    const moteur = pathToFileURL(join(copie, ".githooks", "engine.mjs")).href;
+    const [moteur, section = ""] = launch(join(copie, ".githooks"), "engine.mjs");
     const sonde = join(copie, "fingerprint.mjs");
     writeFileSync(sonde, SCRIPT);
-    const r = spawnSync(process.execPath, [sonde, moteur, JSON.stringify(cfg), id], {
+    const r = spawnSync(process.execPath, [sonde, pathToFileURL(moteur).href, section, JSON.stringify(cfg), id], {
       cwd: root,
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,

@@ -1,6 +1,7 @@
 // Points of `drwil doctor` on the declared checks (QUA-318): read from the configuration only, nothing written.
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { hookText } from "./hook-files.js";
 import { fill, type MessageLang } from "./i18n.js";
 import type { DiagnosisPoint } from "./doctor.js";
 import { groupedLine, hasGroupedTool, testScriptOf } from "./doctor-fix.js";
@@ -102,14 +103,13 @@ export function checksPoints(checks: unknown, lang: MessageLang, root?: string, 
   ];
 }
 
-/** QUA-141: scheme of the per-check fingerprint in a `fingerprints.mjs` (0: none, or no such file). */
-const fingerprintScheme = (f: string): number =>
-  existsSync(f) ? Number(/FINGERPRINT_SCHEME = (\d+)/.exec(readFileSync(f, "utf8"))?.[1] ?? 0) : 0;
+/** QUA-141: scheme of the per-check fingerprint in the text of `fingerprints.mjs` (0: none, or no such module). */
+const fingerprintScheme = (text: string | null): number => Number(/FINGERPRINT_SCHEME = (\d+)/.exec(text ?? "")?.[1] ?? 0);
 
 /** The installed kit computes its fingerprints by an older scheme than this CLI's: no verdict recorded before is reused. */
 export const staleFingerprints = (root: string): boolean =>
-  fingerprintScheme(join(root, ".githooks", "fingerprints.mjs")) <
-  fingerprintScheme(join(templatesDir, "common", "base", ".githooks", "fingerprints.mjs"));
+  fingerprintScheme(hookText(root, "fingerprints.mjs")) <
+  fingerprintScheme(readFileSync(join(templatesDir, "common", "base", ".githooks", "fingerprints.mjs"), "utf8"));
 
 /** Point `fingerprint` (QUA-026): a warning only for a kit older than the per-check fingerprint, none otherwise. */
 export function fingerprintPoints(root: string, lang: MessageLang): DiagnosisPoint[] {

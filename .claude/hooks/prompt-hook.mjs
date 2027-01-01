@@ -15,7 +15,8 @@
 // formats differ. Gemini CLI and Codex call `prompt-hook.mjs <tool>`: portable-polls.mjs (QUA-266).
 import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { governance } from "./governance.mjs";
 import { NOT_NOW_RE, humanAnswer, inPollOrder, parallelChosen, startPoll, worktreeChosen } from "./start-poll.mjs";
 import { allRefusal, expandAll } from "./start-all.mjs";
 import { queueHook } from "./queue-poll.mjs";
@@ -145,12 +146,12 @@ async function main() {
     }
     const [first, ...queue] = briefs;
     // The new folder's state is written by its own start; this folder's state does not change.
-    const worktree = async () => await import(pathToFileURL(join(ROOT, ".githooks", "worktree.mjs")).href);
+    const worktree = () => governance(ROOT, "worktree.mjs");
     const r = parallelChosen(input, poll)
       ? await (await worktree()).launchParallel(ROOT, [first, ...queue])
       : worktreeChosen(input, poll)
         ? await (await worktree()).launchInWorktree(ROOT, first, { queue })
-        : (await import(pathToFileURL(join(ROOT, ".githooks", "state.mjs")).href)).start(ROOT, first, { human: true, queue });
+        : (await governance(ROOT, "state.mjs")).start(ROOT, first, { human: true, queue });
     tell(`${r.code === 0 ? "✓" : "✗"} ${r.message}`);
   } catch (e) {
     // Never blocks the tool: the state stays unchanged, the Git gate remains; the agent is told why.

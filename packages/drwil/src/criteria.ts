@@ -1,8 +1,8 @@
 // Acceptance criteria of the active brief, judged against the verify verdict: the tool evaluates, the agent never grades itself.
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { hookText, loadHook } from "./hook-files.js";
 import type { MessageLang } from "./i18n.js";
 import { type CriterionStatus, HINT, ORIGIN, TABLE } from "./criteria-texts.js";
 import type { ContractResult } from "./verify.js";
@@ -140,12 +140,11 @@ export function stateBrief(root: string): string | null {
 export async function readBrief(root: string, path: string | null): Promise<ActiveBrief | null> {
   if (!path) return null;
   try {
-    const hook = (name: string) => import(pathToFileURL(join(root, ".githooks", name)).href);
-    const mod = await hook("briefs.mjs");
+    const mod = await loadHook(root, "briefs.mjs");
     if (typeof mod.acceptanceCriteria !== "function") return null;
     const text = readFileSync(join(root, path), "utf8");
     // Older hooks: a briefs.mjs without declarations declares nothing, no weakening-accord.mjs has no such claim to prove.
-    const unproven = existsSync(join(root, ".githooks", ACCORD)) ? (await hook(ACCORD)).unprovenClaims(root, text) : [];
+    const unproven = hookText(root, ACCORD) === null ? [] : (await loadHook(root, ACCORD)).unprovenClaims(root, text);
     return { criteria: mod.acceptanceCriteria(text), declared: mod.declaredContracts?.(text) ?? [], unproven };
   } catch {
     return null;

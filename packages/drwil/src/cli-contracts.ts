@@ -1,8 +1,8 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: moteur, lecteur de contrats et d'état .mjs chargés dynamiquement depuis le projet (comme verify-project.ts)
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import type { Command } from "commander";
+import { loadHook } from "./hook-files.js";
 import { fill } from "./i18n.js";
 import { listContracts } from "./doctor.js";
 import { texts } from "./cli-texts.js";
@@ -19,7 +19,6 @@ const LABELS = {
 };
 
 const refuse = (message: string): Outcome => ({ code: 1, message });
-const load = async (root: string, file: string) => import(pathToFileURL(join(root, ".githooks", file)).href);
 
 /** Cells of the catalog row `catalogue:ID` (or `catalog:ID`), with its line index; null if absent. */
 function catalogRow(lines: string[], id: string) {
@@ -47,10 +46,10 @@ function titleOf(rule: string) {
 async function scopeProblem(root: string, cfg: any, files: string[]): Promise<string | null> {
   const T = texts().adopt;
   if (!existsSync(join(root, ".drwil", "state.json"))) return null;
-  const { state } = (await load(root, "state-validate.mjs")).readState(root);
+  const { state } = (await loadHook(root, "state-validate.mjs")).readState(root);
   if (state.activity === "SCOPING") return null;
   if (state.activity !== "BUILD") return fill(T.activity, state.activity);
-  const scope = await load(root, "scope.mjs");
+  const scope = await loadHook(root, "scope.mjs");
   const brief = join(root, state.active_brief);
   const patterns = scope.withMirrors(scope.readBlock(readFileSync(brief, "utf8")).patterns, cfg);
   const outside = files.find((f) => !patterns.some((p: string) => scope.fnmatch(f, p)));

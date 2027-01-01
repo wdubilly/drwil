@@ -143,7 +143,7 @@ fichiers. Essayé de bout en bout.
 - La PR de mise à jour passe la CI, hooks de l'ancienne version rejoués compris ; annuler son commit par git rend le projet d'avant,
   contrôles verts — contrat à créer
 - Après la mise à jour, un commit hors fiche, une règle affaiblie ou un fichier commun modifié est refusé au rejeu comme avant —
-  contrat à créer
+  `QUA-404`
 
 - Une installation neuve ne livre plus `.githooks/commit-msg` et ne règle plus `advice.ignoredHook` ; une mise à jour retire ce fichier s'il
   n'a jamais été modifié, sinon elle le laisse et le dit ; aucune doc livrée ne le cite — `QUA-397`
@@ -242,9 +242,6 @@ dossier, pour que tous les lecteurs répondent pareil :
   (à faire valider par la preuve et le relecteur)
 - `.claude/hooks/scope-reminder.mjs` — en plus : quand le module qui juge ne se charge pas, l'écriture est soumise à l'humain (refusée sous
   Gemini CLI) au lieu de passer en silence (à faire valider par la preuve et le relecteur)
-- `.claude/hooks/limit-poll.mjs` — en plus : dans le même cas, le sondage des limites est refusé avant d'être montré, au lieu de passer
-  sans contrôle (à faire valider par la preuve et le relecteur)
-
 ## 2. Hors périmètre
 
 - Les clones existants qui gardent `git config advice.ignoredHook false` : l'outil ne défait pas un réglage git local ; le changelog donne la

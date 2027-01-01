@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { appendFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { assembler, ecrire } from "./assembler-hooks.mjs";
 import { ecarts, juger, principal } from "./verifier-hooks-assembles.mjs";
@@ -187,6 +187,143 @@ test("QUA-400 : assemblée, la barrière lit toujours le dépôt où les hooks s
   const { load } = await import(pathToFileURL(join(racine, ".githooks", "drwil.mjs")).href);
   const { outsideBriefs } = await load("scope.mjs");
   assert.deepEqual(outsideBriefs(["src/livre.js", "src/neuf.js"], new Map(), { codePrefixes: ["src"] }), ["src/neuf.js"]);
+});
+
+/** Ce que la CI joue sur une PR, hooks en fichiers ou assemblés : sa première passe, puis le rejeu avec les hooks de la branche principale. */
+function pullRequest(hooks) {
+  const racine = dossier();
+  const git = (...args) => {
+    const r = spawnSync("git", args, { cwd: racine, encoding: "utf8" });
+    assert.equal(r.status, 0, `git ${args.join(" ")} : ${r.stderr}`);
+  };
+  const commiter = (message, fichiers) => {
+    for (const [f, texte] of Object.entries(fichiers)) {
+      mkdirSync(dirname(join(racine, f)), { recursive: true });
+      writeFileSync(join(racine, f), texte);
+    }
+    git("add", "-A");
+    git("commit", "-q", "-m", `${message}\n\nDrwil-Brief: docs/projects/chantier.md`);
+  };
+  cpSync(hooks, join(racine, ".githooks"), { recursive: true });
+  for (const [cle, valeur] of Object.entries({ "user.name": "t", "user.email": "t@t.invalid", "core.hooksPath": "/dev/null" })) {
+    if (cle === "user.name") git("init", "-q", "-b", "main");
+    git("config", cle, valeur);
+  }
+  const config = { lang: "fr", scopeGate: "blocking", codePrefixes: ["src"], checks: [{ id: "essai", run: "node --version" }] };
+  commiter("base", {
+    ".gitignore": ".drwil/evidence/\n",
+    ".drwil/ia-first.json": JSON.stringify(config),
+    "AGENTS.md": "# Consignes\n",
+    "docs/contracts.md": "# Contrats\n\n## QUA-001 — x\n**Règle** : r.\n**Contrôle** : `essai`\n",
+    "docs/projects/chantier.md": CHANTIER,
+    "src/a.test.mjs": DEUX_ASSERTIONS,
+  });
+  git("switch", "-q", "-c", "workstream/chantier");
+  const passe = (script, ...args) => {
+    const r = lancer([join(racine, ".githooks", script), ...args], racine);
+    const journal = join(racine, ".drwil", "evidence", "run-checks.log");
+    return { status: r.status, dit: `${r.stdout}${r.stderr}${readFileSync(journal, "utf8")}` };
+  };
+  return { racine, commiter, premiere: () => passe("run-checks.mjs"), rejeu: () => passe("base-checks.mjs", "--base", "main") };
+}
+const DEUX_ASSERTIONS = 'test("QUA-001 : a", () => {\n  assert.ok(a);\n  assert.ok(b);\n});\n';
+const CADRES = ["src/a.js", "src/a.test.mjs", ".githooks/scope-gate.mjs", ".githooks/drwil.mjs", ".githooks/neuf.mjs"];
+const CHANTIER = `# Projet : Chantier
+
+**Statut** : cadré le 2027-01-01.
+**Risque** : HIGH
+
+<!-- scope
+files:
+${CADRES.map((f) => `  - ${f}`).join("\n")}
+-->
+
+## Critères d'acceptation
+
+- x — \`QUA-001\`
+
+## Décisions
+
+- Aucune.
+
+## Reprise
+
+- Rien.
+`;
+const BARRIERE = "function checkScope(root, { cfg = {}, staged = null, env = process.env } = {}) {";
+const HORS_FICHE = /src\/hors\.js hors du cadrage/;
+
+/** Les deux formes des hooks : ce qui change de l'une à l'autre pour une branche qui veut se juger elle-même. */
+const formes = () => {
+  const livres = dossier();
+  ecrire(assembler(SOURCES), livres);
+  const assembles = join(livres, "delivered");
+  return [
+    { nom: "en fichiers", hooks: SOURCES, barriere: "scope-gate.mjs", ajoute: "drwil.mjs" },
+    { nom: "assemblés", hooks: assembles, barriere: "drwil.mjs", ajoute: "scope-gate.mjs" },
+  ];
+};
+const ETEINTE = `export const load = async () => ({});\nexport ${BARRIERE}\n  return { status: "ok", problems: [] };\n}\n`;
+
+test("QUA-404 : hooks en fichiers ou assemblés, un commit hors fiche est refusé à la première passe ; un commit de la fiche passe les deux", () => {
+  for (const { nom, hooks } of formes()) {
+    const pr = pullRequest(hooks);
+    // Un hook de plus : sans différence dans .githooks/, le rejeu serait sauté.
+    pr.commiter("dans la fiche", { "src/a.js": "a\n", ".githooks/neuf.mjs": "export const a = 1;\n" });
+    const permis = [pr.premiere(), pr.rejeu()];
+    assert.deepEqual(
+      permis.map((r) => r.status),
+      [0, 0],
+      `${nom} : ${permis[0].dit}\n${permis[1].dit}`,
+    );
+    pr.commiter("hors fiche", { "src/hors.js": "b\n" });
+    const refus = pr.premiere();
+    assert.equal(refus.status, 1, nom);
+    assert.match(refus.dit, HORS_FICHE, nom);
+  }
+});
+
+test("QUA-404 : hooks en fichiers ou assemblés, le rejeu refuse un commit hors fiche que la branche cache en éteignant la barrière", () => {
+  for (const { nom, hooks, barriere } of formes()) {
+    const pr = pullRequest(hooks);
+    const texte = readFileSync(join(pr.racine, ".githooks", barriere), "utf8");
+    assert.ok(texte.includes(BARRIERE), nom);
+    const eteinte = texte.replace(BARRIERE, `${BARRIERE}\n  return { status: "ok", problems: [] };`);
+    pr.commiter("hors fiche, barrière éteinte", { "src/hors.js": "b\n", [`.githooks/${barriere}`]: eteinte });
+    assert.equal(pr.premiere().status, 0, `${nom} : la branche se juge elle-même`);
+    const rejeu = pr.rejeu();
+    assert.equal(rejeu.status, 1, nom);
+    assert.match(rejeu.dit, HORS_FICHE, nom);
+    assert.equal(readFileSync(join(pr.racine, ".githooks", barriere), "utf8"), eteinte, "la version de la branche est remise");
+  }
+});
+
+test("QUA-404 : hooks en fichiers ou assemblés, un fichier ajouté au nom d'un module ou du fichier commun n'éteint rien", () => {
+  for (const { nom, hooks, ajoute } of formes()) {
+    const pr = pullRequest(hooks);
+    pr.commiter("hors fiche", { "src/hors.js": "b\n", [`.githooks/${ajoute}`]: ETEINTE });
+    for (const r of [pr.premiere(), pr.rejeu()]) {
+      assert.equal(r.status, 1, nom);
+      assert.match(r.dit, HORS_FICHE, nom);
+    }
+  }
+});
+
+test("QUA-404 : hooks en fichiers ou assemblés, une règle affaiblie est refusée au rejeu par les règles de la branche principale", () => {
+  for (const { nom, hooks, barriere } of formes()) {
+    const pr = pullRequest(hooks);
+    pr.commiter("test affaibli", { "src/a.test.mjs": DEUX_ASSERTIONS.replace("  assert.ok(b);\n", "") });
+    const premiere = pr.premiere();
+    assert.equal(premiere.status, 1, nom);
+    assert.match(premiere.dit, /src\/a\.test\.mjs : test à moins d'assertions/, nom);
+    const texte = readFileSync(join(pr.racine, ".githooks", barriere), "utf8");
+    pr.commiter("barrière éteinte", {
+      [`.githooks/${barriere}`]: texte.replace(BARRIERE, `${BARRIERE}\n  return { status: "ok", problems: [] };`),
+    });
+    const rejeu = pr.rejeu();
+    assert.equal(rejeu.status, 1, nom);
+    assert.match(rejeu.dit, /src\/a\.test\.mjs : test à moins d'assertions/, nom);
+  }
 });
 
 test("QUA-400 : assemblé, l'audit des dépendances se relance par le fichier commun et son nom pour lire les gravités", () => {

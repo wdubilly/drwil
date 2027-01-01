@@ -2293,6 +2293,48 @@ test("scope-reminder : refuse (blocking), rappelle (warning) ou se tait selon le
   assert.equal(run("scope-reminder.mjs", { tool_name: "Bash" }).status, 0);
 });
 
+test("QUA-404 : scope-reminder : un module de la gouvernance qui ne se charge pas soumet l'écriture à l'humain, jamais en silence", async () => {
+  const { main } = await load("scope-reminder.mjs");
+  const ecrire = (dir, hook_event_name = "PreToolUse") =>
+    JSON.stringify({ tool_name: "Write", hook_event_name, tool_input: { file_path: join(dir, "src/libre.ts") } });
+  const { remind } = await load("scope-reminder.mjs");
+  const [fr, en, averti, eteint] = [{}, { lang: "en" }, { scopeReminder: "warning" }, { scopeReminder: "off" }].map((cfg) => projet(cfg));
+  const avant = JSON.parse(await remind(ecrire(fr), fr)).hookSpecificOutput;
+  assert.equal(avant.permissionDecision, "ask");
+  assert.match(avant.permissionDecisionReason, /Cadrage de src\/libre\.ts non vérifié \(QUA-016\).*scope\.mjs/);
+  const gemini = JSON.parse(await remind(ecrire(en, "BeforeTool"), en));
+  assert.equal(gemini.decision, "deny");
+  assert.match(gemini.reason, /Scope of src\/libre\.ts not checked/);
+  assert.equal(await remind(ecrire(fr, "PostToolUse"), fr), "", "après coup, il n'y a plus rien à demander");
+  for (const dir of [averti, eteint]) assert.equal(await remind(ecrire(dir), dir), "", "réglage qui ne bloque jamais");
+  assert.equal(await main("{}"), "");
+  // Copie partielle, sans le chargeur : la garde demande encore.
+  mkdirSync(join(fr, ".claude/hooks"), { recursive: true });
+  copyFileSync(join(HOOKS, "scope-reminder.mjs"), join(fr, ".claude/hooks/scope-reminder.mjs"));
+  cpSync(GITHOOKS, join(fr, ".githooks"), { recursive: true });
+  const seule = spawnSync(process.execPath, [join(fr, ".claude/hooks/scope-reminder.mjs")], { input: ecrire(fr), encoding: "utf8" });
+  assert.match(seule.stdout, /"ask".*governance\.mjs/);
+  for (const d of [fr, en, averti, eteint]) rmSync(d, { recursive: true, force: true });
+});
+
+test("QUA-404 : governance : un module vient de son fichier, ou du fichier commun si une commande en est un lanceur", async () => {
+  const { governance } = await load("governance.mjs");
+  const commun = `export const load = async (nom) => ({ loadModule: async (dir, voulu) => ({ dit: nom + " " + voulu }) });\n`;
+  const fichier = 'export const dit = "fichier";\n';
+  const lanceur = 'import { load } from "./drwil.mjs";\n';
+  const separes = { ".githooks/scope.mjs": fichier, ".githooks/state.mjs": fichier };
+  const cas = [
+    [separes, "fichier"],
+    [{ ...separes, ".githooks/drwil.mjs": commun }, "fichier"],
+    [{ ".githooks/scope.mjs": fichier, ".githooks/drwil.mjs": commun, ".githooks/state.mjs": lanceur }, "assembled.mjs scope.mjs"],
+  ];
+  for (const [fichiers, attendu] of cas) {
+    const dir = projet({}, fichiers);
+    assert.equal((await governance(dir, "scope.mjs")).dit, attendu);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 /** Projet cadré sur src/couvert.ts, fiche qui cite QUA-900 (Périmètre : un module et un hook), hooks de dérivation copiés. */
 async function projetDerive() {
   const { remind } = await load("scope-reminder.mjs");
@@ -3125,7 +3167,8 @@ test("QUA-379 : la garde lancée seule répond dans la forme de chaque outil : C
 test("QUA-379 : sans le fichier de la garde (copie partielle), les autres refus tiennent", async () => {
   const dir = projet({ lang: "fr", layers: ["src"] });
   mkdirSync(join(dir, ".claude/hooks"), { recursive: true });
-  for (const f of ["bash-guard.mjs", "shell-split.mjs", "scope-reminder.mjs"]) copyFileSync(join(HOOKS, f), join(dir, ".claude/hooks", f));
+  for (const f of ["bash-guard.mjs", "shell-split.mjs", "scope-reminder.mjs", "governance.mjs"])
+    copyFileSync(join(HOOKS, f), join(dir, ".claude/hooks", f));
   cpSync(GITHOOKS, join(dir, ".githooks"), { recursive: true });
   const lancer = (script, entree) =>
     spawnSync(process.execPath, [join(dir, ".claude/hooks", script)], { cwd: dir, input: JSON.stringify(entree), encoding: "utf8" }).stdout;

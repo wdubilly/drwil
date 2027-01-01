@@ -6,7 +6,8 @@
 // for). Labels from .githooks/glossary.mjs, the single source. Any error: nothing.
 import { readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { governance } from "./governance.mjs";
 
 const TEXTS = {
   fr: (list) => `[drwil] Identifiants cités sans libellé : ${list}`,
@@ -17,7 +18,7 @@ const TEXTS = {
 export async function noteFor(input, root) {
   const reply = input?.last_assistant_message;
   if (typeof reply !== "string" || !reply) return null;
-  const { glossary, unlabelled } = await import(pathToFileURL(join(root, ".githooks", "glossary.mjs")).href);
+  const { glossary, unlabelled } = await governance(root, "glossary.mjs");
   const bare = unlabelled(reply, glossary(root));
   if (!bare.length) return null;
   let lang = "fr";

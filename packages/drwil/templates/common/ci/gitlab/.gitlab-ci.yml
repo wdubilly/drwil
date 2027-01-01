@@ -151,7 +151,7 @@ checks:
           node .githooks/base-checks.mjs --base "$base" --aggregate-shards .drwil/evidence/shards
         fi
       fi
-    - "[ ! -f .githooks/release-attestations-list.mjs ] || node .githooks/release-attestations.mjs list" # QUA-382: version branch or tag, its attestations in this output
+    - "[ ! -f .githooks/release-attestations.mjs ] || node .githooks/release-attestations.mjs list" # QUA-382: version branch or tag, its attestations in this output
     - "[ ! -f .githooks/release-attestations.mjs ] || node .githooks/release-attestations.mjs ci" # QUA-373: version branch or tag, attestations due
     # QUA-296: last line of the kit, so laid only when every line above succeeded: the tree this pipeline proved.
     - '[ -n "$CI_COMMIT_TAG" ] || [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ] || git rev-parse "HEAD^{tree}" > .drwil/evidence/pr-verdicts/proven-tree.txt'

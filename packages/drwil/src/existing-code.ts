@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { appendFile, mkdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, posix } from "node:path";
-import { pathToFileURL } from "node:url";
+import { hookText, loadHook } from "./hook-files.js";
 import { fill, type MessageLang } from "./i18n.js";
 import { TEXTS } from "./existing-code-texts.js";
 import { readManifest, sha256, writeManifest } from "./manifest.js";
@@ -61,9 +61,8 @@ function briefTexts(root: string, projects: string): [string, string][] {
  */
 export async function findExistingCode(root: string, cfg: ProjectConfig): Promise<ExistingCode> {
   const none: ExistingCode = { entries: [], folders: [], unlisted: [] };
-  const grammar = join(root, ".githooks", "scope.mjs");
-  if (!existsSync(grammar)) return none;
-  const scope: Scope = await import(pathToFileURL(grammar).href);
+  if (hookText(root, "scope.mjs") === null) return none;
+  const scope: Scope = await loadHook(root, "scope.mjs");
   const byBrief = scope.patternsByBrief(briefTexts(root, cfg.dirs?.projects ?? "docs/projects"), cfg);
   const kit = readManifest(root);
   const files = indexed(root).filter((f) => scope.isCode(f, cfg) && !(f in kit) && !scope.briefsCovering(f, byBrief).length);

@@ -150,6 +150,39 @@ test("QUA-368 : branche principale sans le module : « non exécuté » dit dans
   assert.match(rejouer(en).dit, /not run.*main branch/);
 });
 
+// Le fichier commun d'une branche principale aux hooks assemblés, réduit à ce qui juge la branche.
+const COMMUN = `// ════════ weakening-branch.mjs ════════
+if (process.argv[2] === "weakening-branch")
+  console.log(JSON.stringify({ blocking: true, refused: ["jugé par la section " + process.argv[4]], accepted: [], notes: [] }));
+`;
+
+test("QUA-404 : les règles d'une branche principale aux hooks assemblés jugent la branche, un fichier à leur nom compris", () => {
+  const racine = depot({ modules: false });
+  git(racine, "switch", "-q", "master");
+  const lanceur = 'import { load } from "./drwil.mjs";\n';
+  const ajoute = "console.log(JSON.stringify({ blocking: false, refused: [], accepted: [], notes: [] }));\n";
+  commiter(racine, {
+    ".githooks/drwil.mjs": COMMUN,
+    ".githooks/run-checks.mjs": lanceur,
+    ".githooks/weakening-branch.mjs": ajoute,
+  });
+  git(racine, "switch", "-q", "-c", "autre");
+  commiter(racine, { ".githooks/drwil.mjs": "// Rien ne juge plus.\n" });
+  const r = rejouer(racine);
+  assert.equal(r.status, "fail");
+  assert.match(r.problems.join("\n"), /jugé par la section HEAD/);
+});
+
+test("QUA-404 : un fichier commun sans lanceur ni section ne juge rien : « non exécuté », dit dans la sortie de la CI", () => {
+  const racine = depot({ modules: false });
+  git(racine, "switch", "-q", "master");
+  commiter(racine, { ".githooks/drwil.mjs": COMMUN });
+  git(racine, "switch", "-q", "-c", "autre");
+  const r = rejouer(racine);
+  assert.equal(r.status, "ok");
+  assert.match(r.dit, /non exécuté.*branche principale/);
+});
+
 test("QUA-368 : un projet dont la barrière n'est pas bloquante est averti, sans échec ; barrière éteinte comprise", () => {
   for (const scopeGate of ["warning", "off"]) {
     const cfg = { ...CFG, scopeGate };
@@ -168,7 +201,7 @@ test("QUA-368 : un projet dont la barrière n'est pas bloquante est averti, sans
 test("QUA-368 : un verdict illisible échoue, jamais un succès", () => {
   const racine = depot();
   git(racine, "switch", "-q", "master");
-  commiter(racine, { ".githooks/weakening-branch.mjs": "process.exit(3);\n" });
+  commiter(racine, { ".githooks/weakening-branch.mjs": "process.exit(3);\n", ".githooks/drwil.mjs": "process.exit(3);\n" });
   git(racine, "switch", "-q", "-c", "autre");
   const r = rejouer(racine);
   assert.equal(r.status, "fail");

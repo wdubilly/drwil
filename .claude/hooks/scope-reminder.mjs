@@ -8,13 +8,14 @@
 //   anyway.
 // - "warning": PostToolUse hook, a simple reminder after the write.
 // - "off": nothing.
-// Any unexpected input, or even an exception, gives "nothing" (the git hook stays the gate).
+// Any unexpected input, or even an exception, gives "nothing" (the git hook stays the gate), with one exception: in "blocking",
+// a write it cannot judge because the scope module does not load goes to the human (QUA-404).
 // Whatever the setting, writing a human attestation is refused before it happens (QUA-379, attestation-guard.mjs).
 // The grammar comes from .githooks/scope.mjs, the same as the commit-time check; a file derived from a
 // brief's scope (.githooks/scope-derived.mjs, never a rules file) is covered as if cited.
 import { existsSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { basename, dirname, join, relative, resolve } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 // The folder holding this hook's .claude/, never the current folder: after an agent's `cd`, the
 // current folder has no .githooks/ and the guard would refuse nothing.
@@ -34,6 +35,9 @@ const TEXTS = {
       "motif qui le couvre, au bloc « scope » de la fiche du chantier en cours (ou à " +
       "docs/projects/routine-maintenance.md pour une petite tâche). " +
       'Rien n\'est bloqué ici, ni au commit (réglage "scopeReminder" de .drwil/ia-first.json : warning).',
+    unjudged: (rel, why) =>
+      `Cadrage de ${rel} non vérifié (QUA-016) : la gouvernance du projet ne se charge pas (${why}). ` +
+      "À l'humain de décider ; réparer .githooks/, ou relancer `npx drwil init`.",
   },
   en: {
     refused: (rel) =>
@@ -45,6 +49,9 @@ const TEXTS = {
       'covers it, to the "scope" block of the current workstream\'s brief (or to ' +
       "docs/projects/routine-maintenance.md for a small task). " +
       'Nothing is blocked here, nor at commit time ("scopeReminder" setting of .drwil/ia-first.json: warning).',
+    unjudged: (rel, why) =>
+      `Scope of ${rel} not checked (QUA-016): the project's governance does not load (${why}). ` +
+      "The human decides; repair .githooks/, or run `npx drwil init` again.",
   },
 };
 
@@ -88,11 +95,14 @@ function relativePath(path, root) {
   }
 }
 
+/** A governance module; `governance.mjs` itself missing (a partial copy) is a module that does not load, not a hook that crashes. */
+const load = async (root, name) => (await import("./governance.mjs")).governance(root, name);
+
 /** True if `rel` derives from a brief's scope, the text about to be written included; module missing: false. */
 async function derived(root, rel, briefTexts, cfg, input) {
   let mod;
   try {
-    mod = await import(pathToFileURL(join(root, ".githooks", "scope-derived.mjs")).href);
+    mod = await load(root, "scope-derived.mjs");
   } catch {
     return false;
   }
@@ -123,9 +133,23 @@ async function remind(input, root = ROOT) {
     if (attested) return guard.denial(event, attested);
   }
 
-  const scope = await import(pathToFileURL(join(root, ".githooks", "scope.mjs")).href);
   const cfg = loadConfig(root);
   if (cfg.scopeReminder === "off") return "";
+  const T = TEXTS[cfg.lang === "en" ? "en" : "fr"];
+  const blocking = (cfg.scopeReminder ?? "blocking") === "blocking";
+  // Gemini CLI reads a top-level decision, not Claude Code's permissionDecision, and has no way to ask.
+  const decide = (decision, reason) =>
+    event.hook_event_name === "BeforeTool"
+      ? JSON.stringify({ decision: "deny", reason })
+      : JSON.stringify({
+          hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: decision, permissionDecisionReason: reason },
+        });
+  let scope;
+  try {
+    scope = await load(root, "scope.mjs");
+  } catch (e) {
+    return before && blocking ? decide("ask", T.unjudged(rel, e.message)) : "";
+  }
   if (!scope.isCode(rel, cfg)) return "";
 
   const projectsDir = join(root, cfg.dirs?.projects ?? "docs/projects");
@@ -135,15 +159,7 @@ async function remind(input, root = ROOT) {
   if (scope.briefsCovering(rel, byBrief).length) return "";
   if (await derived(root, rel, briefTexts, cfg, event.tool_input)) return "";
 
-  const T = TEXTS[cfg.lang === "en" ? "en" : "fr"];
-  const blocking = (cfg.scopeReminder ?? "blocking") === "blocking";
-  if (before && blocking) {
-    // Gemini CLI reads a top-level decision, not Claude Code's permissionDecision.
-    if (event.hook_event_name === "BeforeTool") return JSON.stringify({ decision: "deny", reason: T.refused(rel) });
-    return JSON.stringify({
-      hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: T.refused(rel) },
-    });
-  }
+  if (before && blocking) return decide("deny", T.refused(rel));
   if (before || blocking) return "";
   const after = event.hook_event_name === "AfterTool" ? "AfterTool" : "PostToolUse";
   return JSON.stringify({ hookSpecificOutput: { hookEventName: after, additionalContext: T.reminder(rel) } });

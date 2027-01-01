@@ -45,7 +45,8 @@ export const OUT_OF_SCOPE = [
 ];
 export { addTrailer, TRAILER };
 const LEVELS = new Set(["off", "warning", "blocking"]);
-const MARKER = ".githooks/scope-gate.mjs";
+/** The gate's own file, or the common file the hooks are assembled in, which always holds it: either one in the parent is enough. */
+const MARKERS = [".githooks/scope-gate.mjs", ".githooks/drwil.mjs"];
 
 /** Files subject to the scope: everything but briefs (configurable list). */
 export function outsideBriefFiles(files, outOfScope = OUT_OF_SCOPE) {
@@ -98,7 +99,7 @@ function checkBranch(root, base, { outOfScope, cfg }) {
   for (const c of commits) {
     const short = c.slice(0, 7);
     // The parent's rules: without a gate in the parent, the commit is not judged.
-    if (git(root, ["cat-file", "-e", `${c}^:${MARKER}`]) === null) continue;
+    if (MARKERS.every((f) => git(root, ["cat-file", "-e", `${c}^:${f}`]) === null)) continue;
     let files = git(root, ["diff-tree", "--no-commit-id", "--name-only", "-r", "--no-renames", c]).split("\n").filter(Boolean);
     // A kit update (`drwil init`): the files its manifest explains are not judged, any other one is, as usual.
     if (git(root, ["log", "-1", `--format=%(trailers:key=${KIT_TRAILER},valueonly)`, c]).trim())

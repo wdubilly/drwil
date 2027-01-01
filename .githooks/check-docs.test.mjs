@@ -358,6 +358,21 @@ test("QUA-397 : un document du projet peut citer le hook git que le kit a retir�
   assert.equal(verifier({ "AGENTS.md": "`.githooks/commit-msg`\n" }).status, 0);
 });
 
+test("QUA-404 : hooks assemblés, un module cité par son chemin existe s'il est une section ; en fichiers, un fichier commun ajouté n'y change rien", () => {
+  const citations = {
+    "AGENTS.md": "`.githooks/scope.mjs` et `.githooks/perdu.mjs`\n",
+    "docs/note.md": "Voir `../.githooks/scope.mjs`.\n",
+    ".githooks/drwil.mjs": "// ════════ scope.mjs ════════\n",
+  };
+  const assembles = verifier({ ...citations, ".githooks/state.mjs": 'import { load } from "./drwil.mjs";\n' });
+  assert.equal(assembles.status, 1);
+  assert.match(assembles.stdout, /introuvable `\.githooks\/perdu\.mjs`/);
+  assert.doesNotMatch(assembles.stdout, /scope\.mjs/);
+  const separes = verifier({ ...citations, ".githooks/state.mjs": "// en fichiers\n" });
+  assert.match(separes.stdout, /introuvable `\.githooks\/scope\.mjs`/);
+  assert.match(separes.stdout, /introuvable `\.\.\/\.githooks\/scope\.mjs`/);
+});
+
 test("dans un dépôt git, citations suivies : aucune n'est ignorée", () => {
   const r = verifier({ "AGENTS.md": "Voir `README.md`.\n", "README.md": "", "docs/image.png": "" });
   assert.equal(r.status, 0, r.stdout);

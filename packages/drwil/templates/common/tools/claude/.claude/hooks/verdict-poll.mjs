@@ -2,8 +2,7 @@
 // `node .githooks/release-verdict-poll.mjs <candidate> …` (module de release), est lu par le socle des sondages
 // préparés (prepared-poll.mjs) : seule la réponse de l'humain dans le retour de l'outil l'enregistre sur la candidate,
 // comme au terminal, si sa fiche de recette n'a pas bougé.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 import { preparedPollHook, yesOrRefusal } from "./prepared-poll.mjs";
 
 const QUESTION = /^drwil-verdict (\S+) (\[.*\])\n/;
@@ -33,7 +32,7 @@ export function verdictHook(input, ctx) {
     name: "verdict-poll",
     texts: TEXTS,
     load: async () => {
-      const verdict = await import(pathToFileURL(join(ctx.root, ".githooks", "release-verdict-poll.mjs")).href);
+      const verdict = await governance(ctx.root, "release-verdict-poll.mjs");
       // Le masquage du paquet, s'il est là, permet de garder la charge refusée ; sans lui, la cause seule.
       const drwil = await import("drwil").catch(() => null);
       return { ...verdict, redact: drwil?.redact };

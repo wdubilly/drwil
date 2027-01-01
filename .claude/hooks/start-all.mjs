@@ -1,8 +1,7 @@
 // « All ready briefs (N) », the option of the start poll that queues every ready brief (QUA-375), for prompt-hook.mjs:
 // the question lists the briefs that would start, in order; the hook compares that list and N with the ready briefs it
 // reads itself, before the poll is shown and again when the human's answer arrives. Any difference: refused, nothing started.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 
 const ALL_RE = /^(?:toutes les fiches prêtes|all ready briefs)\b(?:\s*\((\d+)\))?/i;
 const BRIEF_RE = /docs\/projects\/.+?\.md/g;
@@ -45,8 +44,7 @@ const TEXTS = {
 
 /** The ready briefs, in the order of the index, read by the governance itself (`.githooks/`). */
 async function readyNow(root) {
-  const load = (name) => import(pathToFileURL(join(root, ".githooks", name)).href);
-  const [{ scopedBriefs }, { readyBriefs }] = [await load("briefs.mjs"), await load("briefs-order.mjs")];
+  const [{ scopedBriefs }, { readyBriefs }] = [await governance(root, "briefs.mjs"), await governance(root, "briefs-order.mjs")];
   return readyBriefs(root, scopedBriefs(root));
 }
 

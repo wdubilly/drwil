@@ -2,8 +2,7 @@
 // `node .githooks/release-gesture.mjs poll` (module de release), est lu par le socle des sondages préparés
 // (prepared-poll.mjs) : seule la réponse de l'humain dans le retour de l'outil enregistre l'accord, si ce qui
 // serait publié est encore ce qui lui a été montré.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 import { preparedPollHook, yesOrRefusal } from "./prepared-poll.mjs";
 
 const QUESTION = /^drwil-release (v\S+) [0-9a-f]{64}\n/;
@@ -33,7 +32,7 @@ export function releaseHook(input, ctx) {
     name: "release-poll",
     texts: TEXTS,
     load: async () => {
-      const keeper = await import(pathToFileURL(join(ctx.root, ".githooks", "release-gesture-agreement.mjs")).href);
+      const keeper = await governance(ctx.root, "release-gesture-agreement.mjs");
       // Le masquage du paquet, s'il est là, permet de garder la charge refusée ; sans lui, la cause seule.
       const drwil = await import("drwil").catch(() => null);
       return { ...keeper, redact: drwil?.redact };

@@ -4,11 +4,16 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { DiagnosisPoint } from "./doctor.js";
 import { at, type DeclaredCheck } from "./guarantees-table.js";
+import { assembledHooks, hookText } from "./hook-files.js";
 import { fill, type MessageLang } from "./i18n.js";
 import { AUDIT_ID } from "./own-checks.js";
 import { detectStack } from "./stack.js";
 
-const HOOK = ".githooks/check-dependencies.mjs";
+const MODULE = "check-dependencies.mjs";
+/** The file the audit runs from, and its command: its own file, or the one the hooks are assembled in and its name there. */
+const SEPARATE = { file: `.githooks/${MODULE}`, command: `.githooks/${MODULE}` };
+const ASSEMBLED = { file: ".githooks/drwil.mjs", command: ".githooks/drwil.mjs check-dependencies" };
+const delivered = (run: unknown) => [SEPARATE, ASSEMBLED].some(({ command }) => String(run).includes(command));
 
 const TEXTS = {
   fr: {
@@ -99,8 +104,8 @@ export function auditPlan(root: string, list: unknown, contracts: Contract[]): A
   if (cited.some((id) => id !== AUDIT_ID && ids.includes(id))) return plan;
   const runs = checks.map((c) => String(at(c, "run") ?? ""));
   // A command of the project's own under the audit's id says nothing of what it reads: trusted, never completed.
-  if (runs.some((r) => GENERAL.test(r)) || (declared && !String(declared.run).includes(HOOK))) return plan;
-  const named = runs.find((r) => r.includes(HOOK))?.split(/\s+(?=(?:npm|python):|")/) ?? [];
+  if (runs.some((r) => GENERAL.test(r)) || (declared && !delivered(declared.run))) return plan;
+  const named = runs.find(delivered)?.split(/\s+(?=(?:npm|python):|")/) ?? [];
   const audited = (target: string) => named.some((n) => n.replaceAll('"', "") === target);
   for (const { path, technos } of detectStack(root))
     for (const techno of technos) {
@@ -119,16 +124,17 @@ const FILES = {
   python: ["**/requirements*.txt", "**/pyproject.toml", "**/pylock*.toml"],
 };
 
-/** The declaration of the delivered audit. `reuse: false`: a flaw is discovered without any file changing. */
-export function auditCheck(targets: string[]): DeclaredCheck {
+/** The declaration of the delivered audit in the project `root`. `reuse: false`: a flaw is discovered without any file changing. */
+export function auditCheck(root: string, targets: string[]): DeclaredCheck {
+  const { file, command } = assembledHooks(root) ? ASSEMBLED : SEPARATE;
   const kinds = (["npm", "python"] as const).filter((k) => targets.some((t) => t.startsWith(`${k}:`)));
   const quoted = targets.map((t) => (/^[\w./:@-]+$/.test(t) ? t : JSON.stringify(t)));
   return {
     id: AUDIT_ID,
     name: `dependency audit (${kinds.join(", ")})`,
-    run: `node ${HOOK} ${quoted.join(" ")}`,
+    run: `node ${command} ${quoted.join(" ")}`,
     reuse: false,
-    paths: [...kinds.flatMap((k) => FILES[k]), HOOK, ".drwil/ia-first.json"],
+    paths: [...kinds.flatMap((k) => FILES[k]), file, ".drwil/ia-first.json"],
     degradable: false,
   };
 }
@@ -160,7 +166,7 @@ export function declareAudit(
   const T = TEXTS[lang];
   const plan = auditPlan(root, checks, contracts);
   const wired = !plan.declared && plan.targets.length > 0;
-  if (wired) checks.push(auditCheck(plan.targets));
+  if (wired) checks.push(auditCheck(root, plan.targets));
   const lines = wired ? [fill(T.wired, AUDIT_ID, plan.targets.join(", "))] : plan.declared ? [fill(T.kept, AUDIT_ID)] : [];
   if (wired && plan.targets.some((t) => t.startsWith("python:"))) lines.push(T.pip);
   lines.push(...uncovered(plan, lang));
@@ -175,8 +181,8 @@ export function declareAudit(
 export function auditPoints(root: string, checks: unknown, contracts: Contract[], lang: MessageLang): DiagnosisPoint[] {
   const T = TEXTS[lang];
   const plan = auditPlan(root, checks, contracts);
-  const proposal = plan.targets.length && !plan.declared ? [fill(T.propose, JSON.stringify(auditCheck(plan.targets)), AUDIT_ID)] : [];
-  const missing = plan.targets.length && !existsSync(join(root, HOOK)) ? T.update : "";
+  const proposal = plan.targets.length && !plan.declared ? [fill(T.propose, JSON.stringify(auditCheck(root, plan.targets)), AUDIT_ID)] : [];
+  const missing = plan.targets.length && hookText(root, MODULE) === null ? T.update : "";
   const lines = [...proposal, ...uncovered(plan, lang)];
   return lines.length ? [{ id: "dependency-audit", label: T.label, state: "warning", detail: `${missing}${lines.join(" ; ")}` }] : [];
 }

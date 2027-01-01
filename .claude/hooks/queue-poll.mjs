@@ -2,8 +2,7 @@
 // ready briefs and « Finish the queue »; the human's answer, read here, adds one brief to the queue under
 // construction (`.githooks/state-draft.mjs`) or starts it. Copilot CLI reads a single choice reliably, not a
 // multiple one: one brief per poll. Never the agent: a poll that arrives answered, preselected or multiple is refused.
-import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { governance } from "./governance.mjs";
 import { copilotField } from "./start-poll.mjs";
 
 const MARK = "drwil-file";
@@ -78,7 +77,7 @@ export async function queueHook(input, { root, lang, tell }) {
     return 0;
   }
   try {
-    const state = await import(pathToFileURL(join(root, ".githooks", "state.mjs")).href);
+    const state = await governance(root, "state.mjs");
     const r = FINISH_RE.test(choice) ? state.draftFinish(root) : state.draftAdd(root, choice);
     tell(`${r.code === 0 ? "✓" : "✗"} ${r.message}`);
   } catch (e) {
