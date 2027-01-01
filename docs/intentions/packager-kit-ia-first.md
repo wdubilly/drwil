@@ -1,13 +1,16 @@
 # Intention : Packager drwil sur npm
 
-**Statut** (2026-10-04) : en attente — questions à trancher non encore tranchées par le demandeur (voir `docs/projects/suites-kit-portable.md`, point 7). Audit du paquet fait le 2026-10-04 (voir « Constat vérifié » ci-dessous) : le paquet ne fonctionne pas en l'état, bloquant confirmé en conditions réelles.
+**Statut** (2026-10-04) : en attente — questions à trancher non encore tranchées par le demandeur. Audit du paquet fait le 2026-10-04 (voir « Constat vérifié » ci-dessous) : le paquet ne fonctionne pas en l'état, bloquant confirmé en conditions réelles.
 
 **Revu le 2026-10-16** : le constat du 2026-10-04 est dépassé. Le paquet
 fonctionne (champ `files`, construction avant empaquetage, test du
 tarball installé comme un utilisateur : contrôle `tarball`), une release
 v0.5.1 existe (GitHub, 2026-10-13) et les questions 3 à 5 sont réglées
 par les faits. Restent la publication sur npm elle-même : questions 1 et 6
-(public ou privé, registre), vague 7 de l'index.
+(public ou privé, registre), après le pilote.
+
+**Revu le 2027-01-01** : reçoit la validation commerciale et l'accueil des
+contributeurs (ménage de l'index) : publier ou vendre se décide ensemble.
 
 ## Besoin
 Rendre drwil facilement distribuable pour un usage en équipe et/ou hors environnement local, afin de pouvoir l'initialiser avec `npx drwil init` sans dépendre d'un chemin absolu.
@@ -26,6 +29,31 @@ Rendre drwil facilement distribuable pour un usage en équipe et/ou hors environ
 4. Inclure `dist/` et `templates/` dans le paquet (files field) ?
 5. Automatiser build avant publish (prepublishOnly) ?
 6. Registry : npmjs.com ou registre interne (GitLab, Verdaccio...) ?
+7. Porte avant `npm publish` : laquelle, et rend-elle bloquants des contrats du catalogue (question reportée ici le 2026-10-13) ?
+8. Validation commerciale : quelle cible (équipe, personne seule, les deux) ; quel signal vaut validation (installation, usage
+   répété, engagement à payer) et sur quelle durée ; quels pilotes, quels retours, quel modèle de tarification ?
+9. Accueil des contributeurs : langue des fichiers communautaires et des contributions (le README est en anglais, le dépôt en
+   français) ; un gabarit de PR adapté à un externe, avec ou sans fiche `docs/projects/` ; signalement d'une vulnérabilité par le canal
+   privé de GitHub ou une adresse ; code de conduite reconnu (Contributor Covenant) ou court ; contrats `COM` ou vérification humaine ;
+   ce dépôt seul ou aussi le gabarit (`QUA-018`) ; où rejouer le parcours d'installation documenté ?
+
+## Validation commerciale (demandeur, 2026-10-14)
+
+Vérifier que des équipes veulent réellement utiliser drwil et payer pour cela, une fois le paquet publié. Existant :
+`docs/decouverte-valeur.md` et `docs/benchmark-protocole.md` ; aucun retour d'un utilisateur externe n'est consigné.
+
+## Accueil des contributeurs, « Community Ready » (demandeur, 2026-10-06)
+
+Une personne extérieure doit pouvoir découvrir drwil, comprendre son modèle (contrat, contrôle, verify), l'installer, lancer les
+tests, proposer une contribution et signaler un défaut ou une vulnérabilité, sans demander au mainteneur comment commencer.
+
+- **Présents** (2026-10-06) : `README.md`, `LICENSE`, `.github/pull_request_template.md` (en français, pensé pour l'interne).
+- **À écrire, courts** : CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, deux modèles d'issue (défaut, demande).
+- **Principes** : une petite contribution sans connaître toute l'architecture ; des commandes documentées qui marchent réellement ;
+  un processus proportionné ; une vulnérabilité jamais traitée en issue publique ; la responsabilité humaine reste humaine.
+- **Réussite** : aucune étape importante ne dépend d'une connaissance implicite du mainteneur, et les commandes de test documentées
+  s'exécutent. Contrôles envisagés : présence et cohérence de ces fichiers, commandes du README rejouées.
+- **Hors périmètre** : plateforme communautaire, support dédié, bot de triage, gouvernance lourde ; observer d'abord les premiers usages.
 
 ## Périmètre
 - Configurer `package.json` (files, main/types, bin, engines, license, repository)

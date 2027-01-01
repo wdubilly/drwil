@@ -331,11 +331,27 @@ test("QUA-035 : commit de documentation seule : tests des contrôles et contrôl
       id,
     );
   assert.match(texts("en").docsOnly, /documentation-only commit/);
-  const code = parId(checks(racine, { cfg, staged: ["docs/projects/fiche.md", "src/a.js"] }));
+  const code = parId(checks(racine, { cfg, staged: ["docs/projects/fiche.md", "src/a.js", ".githooks/x.test.mjs"] }));
   assert.equal(code.lint.run({ stdio: "pipe" }).status, "ok");
   assert.equal(code["checks-self-test"].run({ stdio: "pipe" }).status, "ok");
   const pousse = parId(checks(racine, { cfg }));
   assert.equal(pousse.lint.run({ stdio: "pipe" }).status, "ok", "au push et en CI (rien d'indexé) : toujours rejoué");
+});
+
+test("QUA-391 : au commit, les tests des hooks ne jouent que si un fichier indexé est de ceux qu'ils lisent ; partout ailleurs, toujours", async () => {
+  const racine = depot();
+  ecrire(racine, ".githooks/x.test.mjs", "import { test } from 'node:test'; test('t', () => {});\n");
+  const autotest = (options) => parId(checks(racine, { cfg: { parallel: true }, ...options }))["checks-self-test"];
+  const reporte = { status: "not-run", detail: "aucun fichier indexé sous ses chemins : rejoué au push et en CI" };
+  const cloture = [".drwil/usage.jsonl", "docs/preuves/x.md", "docs/projects/journal.md", "docs/projects/x.md"];
+  for (const staged of [cloture, ["src/a.js"], []]) {
+    assert.deepEqual(autotest({ staged }).run({ stdio: "pipe" }), reporte, `en série : ${staged}`);
+    assert.deepEqual(await autotest({ staged }).runAsync(), reporte, `en parallèle : ${staged}`);
+  }
+  // Un seul fichier lu par ces tests suffit, même au milieu d'une clôture.
+  const lus = [".githooks/x.mjs", "outils/x.mjs", "packages/drwil/x.js", "package.json", ".drwil/ia-first.json", ".claude/x.mjs"];
+  for (const lu of lus) assert.equal(autotest({ staged: [...cloture, lu] }).run({ stdio: "pipe" }).status, "ok", lu);
+  assert.equal(autotest({}).run({ stdio: "pipe" }).status, "ok", "au push, hors hook et en verify : rien d'indexé à juger, toujours joué");
 });
 
 test("projectRoot : dossier parent de .githooks/ quel que soit le dossier courant ; DRWIL_ROOT la remplace", () => {
@@ -634,6 +650,19 @@ test("QUA-140 : l'empreinte de l'arbre est stable, et change d'un octet d'un fic
   assert.equal(vues.size, 7, "chaque altération donne une empreinte jamais vue");
   symlinkSync(racine, join(racine, "lien"), "junction");
   assert.equal(treeFingerprint(racine), null, "un fichier non suivi illisible : aucune empreinte, rien n'est repris");
+});
+
+test("QUA-393 : l'accord du relecteur et l'acceptation de l'humain laissent l'empreinte de la passe, un changement d'activité la change", () => {
+  const racine = depot();
+  ecrire(racine, ".gitignore", ".drwil/state.json\n.drwil/evidence/*\n");
+  ecrire(racine, ".drwil/state.json", '{ "activity": "BUILD" }');
+  git(racine, "add", "-A");
+  git(racine, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x");
+  const passe = treeFingerprint(racine);
+  for (const f of ["accords.json", "acceptance.json", "verify-2027-01-01.json"]) ecrire(racine, `.drwil/evidence/${f}`, "{}");
+  assert.equal(treeFingerprint(racine), passe, "la preuve peut être reprise après le sondage et le relecteur");
+  ecrire(racine, ".drwil/state.json", '{ "activity": "VERIFY" }');
+  assert.notEqual(treeFingerprint(racine), passe, "après un changement d'activité, tout serait rejoué");
 });
 
 test("QUA-140 : un contrôle est reprenable sauf si le projet déclare reuse: false", () => {

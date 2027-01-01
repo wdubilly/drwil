@@ -211,8 +211,11 @@ Confirmé par un essai réel attesté par l'humain (`.drwil/evidence/attestation
 
 - QUA-092 (sur un dossier vide, la garantie de couverture se prouve en
   vrai) — 2026-10-22.
-- QUA-069 (Copilot CLI enchaîne deux chantiers d'un seul sondage).
-- QUA-064 et QUA-066 (choisir Copilot ou Gemini installe aussi leurs hooks
-  natifs), QUA-067 (les hooks de Gemini parlent son format).
+- Copilot CLI enchaîne deux chantiers d'un seul sondage — 2026-10-20, sur
+  la 0.6.8. Les sondages livrés depuis n'y sont pas essayés en réel.
+- Aucun essai réel d'un autre outil que Claude Code n'est plus demandé à
+  l'humain ; ce que le banc et lui ont essayé, avec sa date, est dans la
+  matrice (`docs/ia-first/6-limits-and-tool-compatibility.md`, QUA-063), qui
+  dit le reste non essayé en réel.
 - La release directe : v0.6.10 publiée par `.githooks/create-release.mjs`
   avec sa note de recette, 2026-10-22.

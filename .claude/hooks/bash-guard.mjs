@@ -26,6 +26,7 @@ import { skipsHooks, split } from "./shell-split.mjs";
 // `sed -n`, `grep`, `head` stay allowed, and a reading hidden behind a variable is not seen.
 //
 // Also refused: writing a human attestation (QUA-379, attestation-guard.mjs).
+// A push (QUA-204, push-guard.mjs): asked when it is alone, refused when anything surrounds it, for the agent to correct.
 
 // The folder holding this hook's .claude/, never the current folder (an agent's `cd`, QUA-044).
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -37,6 +38,10 @@ try {
 } catch {}
 try {
   attestationGuard = await import("./attestation-guard.mjs");
+} catch {}
+let judgePush = (command) => (/p\W*u\W*s\W*h/i.test(command) ? { ask: true } : null); // without push-guard.mjs
+try {
+  ({ judgePush } = await import("./push-guard.mjs"));
 } catch {}
 
 // Left edge: no letter, no `$`, no `\` (a `\.env` regex is not a file).
@@ -112,6 +117,9 @@ const TEXTS = {
     key: "fichier de clé ou de certificat",
     credentials: "fichier d'identifiants",
     pipe: "pipe vers un shell (| sh, | bash)",
+    push: "envoi autre que l'envoi simple d'une branche workstream/ ou cadrage/ vers origin (QUA-204)",
+    alone: (c) =>
+      `garde-fou : refusé (QUA-204) — un envoi se lance seul dans sa commande, sans rien autour ni wait-command${c && ` : \`${c}\``}. Le reste va dans un autre appel (\`cd\` avant ; contrôles longs : run_in_background). Ce n'est qu'un texte qui cite un envoi : le mettre dans un fichier (git commit -F, gh --body-file) ou lancer cette seule commande, sans opérateur.`,
     reason: (r) => `garde-fou : accord demandé — ${r}`,
     refused:
       "garde-fou : refusé (QUA-114) — saut des hooks git ou écriture de core.hooksPath (--no-verify, commit -n, -c core.hooksPath=, git config core.hooksPath, GIT_CONFIG_*). Un contrôle qui bloque se corrige, il ne se contourne pas (QUA-019) ; lire le réglage reste permis.",
@@ -124,6 +132,9 @@ const TEXTS = {
     key: "key or certificate file",
     credentials: "credentials file",
     pipe: "pipe into a shell (| sh, | bash)",
+    push: "push other than the plain push of a workstream/ or cadrage/ branch to origin (QUA-204)",
+    alone: (c) =>
+      `guard: refused (QUA-204) — a push is run alone in its command, with nothing around it nor wait-command${c && `: \`${c}\``}. The rest goes into another call (\`cd\` before; long checks: run_in_background). Only a text that quotes a push: put it in a file (git commit -F, gh --body-file) or run that single command, without operator.`,
     reason: (r) => `guard: approval requested — ${r}`,
     refused:
       "guard: refused (QUA-114) — skipping the git hooks or writing core.hooksPath (--no-verify, commit -n, -c core.hooksPath=, git config core.hooksPath, GIT_CONFIG_*). A blocking check is fixed, never bypassed (QUA-019); reading the setting stays allowed.",
@@ -169,8 +180,10 @@ function main(input) {
     whole = wholeRead(command);
   } catch {}
   if (whole) return answer("deny", readGuard.refusal(whole, ROOT));
-  const found = reason(command, T);
-  return found === null ? "" : answer("ask", T.reason(found));
+  const push = judgePush(command);
+  if (push && !push.ask) return answer("deny", T.alone(push.alone));
+  const found = [reason(command, T), push && T.push].filter(Boolean);
+  return found.length ? answer("ask", T.reason(found.join(" ; "))) : "";
 }
 
 export { reason, main, skipsHooks };

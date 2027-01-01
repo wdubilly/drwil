@@ -2,7 +2,7 @@
 
 **Statut** : cadré le 2026-11-26 (P1 à P4 tranchés).
 **Risque** : HIGH
-**Maturité** : prêt
+**Maturité** : à affiner — gardée après le ménage de l'index du 2027-01-01, à relire avant de la lancer
 **Intention** : `docs/intentions/cloture-et-attestations.md` (partie « ex-cloture-fiche-permanente »)
 
 <!-- scope

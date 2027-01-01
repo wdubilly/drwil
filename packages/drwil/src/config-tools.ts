@@ -1,5 +1,4 @@
-// Arbres installés selon les outils IA choisis, à part de config.ts : ce fichier, que presque chaque chantier
-// touche, ne fait plus tomber l'attestation de QUA-064, qui ne juge que ce choix (QUA-081).
+// Arbres installés selon les outils IA choisis (QUA-064), à part de config.ts, que presque chaque chantier touche.
 
 /**
  * Copilot CLI reads .claude/ (settings, hooks, skills) itself: the tree is installed for it too. Gemini CLI

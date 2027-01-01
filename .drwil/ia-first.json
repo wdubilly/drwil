@@ -1041,6 +1041,8 @@
       "paths": [
         ".githooks/contract-tests.mjs",
         ".githooks/contract-tests-reporters.mjs",
+        ".githooks/contracts.mjs",
+        "docs/contracts.md",
         "docs/ia-first.md",
         "packages/drwil/templates/common/base/docs/ia-first.md",
         "docs/ia-first/6-limits-and-tool-compatibility.md",
@@ -1422,6 +1424,7 @@
       "id": "taille-fichiers",
       "name": "fichiers de code sous 200 lignes, tests exclus (QUA-001)",
       "run": "node .githooks/check-file-size.mjs packages/drwil/src 200 ts && node .githooks/check-file-size.mjs packages/drwil/bin 200 js && node .githooks/check-file-size.mjs .githooks 200 mjs && node .githooks/check-file-size.mjs outils 200 mjs && node .githooks/check-file-size.mjs .claude/hooks 200 mjs && node .githooks/check-file-size.mjs packages/drwil/templates/common/tools/claude/.claude/hooks 200 mjs",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         "packages/drwil/src/**",
@@ -1457,6 +1460,7 @@
       "id": "miroirs-gabarit",
       "name": "dépôt et gabarit identiques, écarts déclarés (QUA-018)",
       "run": "node .githooks/contract-tests.mjs --all outils/verifier-miroirs.test.mjs && node outils/verifier-miroirs.mjs",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
@@ -1512,6 +1516,7 @@
       "id": "lint",
       "name": "lint et formatage du code (Biome, avertissements bloquants)",
       "run": "npm run lint",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         "**/*.js",
@@ -1527,6 +1532,7 @@
       "id": "tests-contrats",
       "name": "tests rattachés aux contrats, cohérence dans les deux sens (non-régression)",
       "run": "node outils/verifier-tests-contrats.mjs",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         "docs/contracts.md",
@@ -2708,6 +2714,7 @@
       "id": "taille-kit",
       "name": "taille des fichiers du kit : plafonds par sorte, bloquant sur le gabarit (QUA-157)",
       "run": "node .githooks/check-kit-size.mjs",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         "packages/drwil/templates/**",
@@ -3539,7 +3546,7 @@
     {
       "id": "tests-qua-204",
       "name": "tests de QUA-204, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-204 packages/drwil/test/kit-consignes.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-204 packages/drwil/test/kit-consignes.test.mjs packages/drwil/test/claude-hooks.test.mjs",
       "ciJob": "checks",
       "paths": [
         ".githooks/contract-tests.mjs",
@@ -3550,6 +3557,7 @@
         ".drwil/ia-first.json",
         "!packages/drwil/test/*.test.mjs",
         "packages/drwil/test/kit-consignes.test.mjs",
+        "packages/drwil/test/claude-hooks.test.mjs",
         "!packages/drwil/CHANGELOG.md",
         "!packages/drwil/serve/**"
       ],
@@ -6117,6 +6125,9 @@
         ".githooks/contract-tests-reporters.mjs",
         ".githooks/**",
         ".drwil/ia-first.json",
+        "docs/contracts.md",
+        "docs/ia-first/8-conduct-rules.md",
+        "docs/recipes/review-before-closing.md",
         "!.githooks/*.test.mjs",
         ".githooks/weakening-accord.test.mjs"
       ],
@@ -6269,6 +6280,82 @@
       ],
       "degradable": false,
       "needsBuild": true
+    },
+    {
+      "id": "tests-qua-391",
+      "name": "tests de QUA-391, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-391 .githooks/engine.test.mjs .githooks/run-checks.test.mjs",
+      "ciJob": "checks",
+      "paths": [".githooks/contract-tests.mjs", ".githooks/contract-tests-reporters.mjs", ".githooks/**", ".drwil/ia-first.json"],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-392",
+      "name": "tests de QUA-392, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-392 .githooks/run-checks.test.mjs",
+      "ciJob": "checks",
+      "paths": [".githooks/contract-tests.mjs", ".githooks/contract-tests-reporters.mjs", ".githooks/**", ".drwil/ia-first.json"],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-393",
+      "name": "tests de QUA-393, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-393 .githooks/state.test.mjs .githooks/engine.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".claude/agents/drwil-checks.md",
+        ".claude/skills/start-a-workstream/SKILL.md",
+        "AGENTS.md",
+        "docs/ia-first/**",
+        "docs/recipes/working-with-branches.md",
+        "packages/drwil/templates/common/**",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-394",
+      "name": "tests de QUA-394, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-394 outils/index-des-chantiers.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/**",
+        "!.githooks/*.test.mjs",
+        "docs/projects/**",
+        "outils/index-des-chantiers.test.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-395",
+      "name": "tests de QUA-395, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-395 .githooks/state.test.mjs .githooks/close.test.mjs .githooks/acceptance-sheet.test.mjs",
+      "ciJob": "checks",
+      "paths": [".githooks/contract-tests.mjs", ".githooks/contract-tests-reporters.mjs", ".githooks/**", ".drwil/ia-first.json"],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-396",
+      "name": "tests de QUA-396, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-396 .githooks/run-checks-lock.test.mjs packages/drwil/test/verify-une-passe.test.mjs",
+      "ciJob": "checks",
+      "needsBuild": true,
+      "paths": [
+        ".githooks/**",
+        "packages/drwil/src/**",
+        "packages/drwil/test/**",
+        "packages/drwil/templates/**",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
     }
   ],
   "worktreeInstall": "npm ci",

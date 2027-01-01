@@ -1,5 +1,6 @@
 // Reading of a shell text for attestation-guard.mjs: its commands, with their redirections, heredocs and subshells, which
 // shell-split.mjs flattens. A pure function; it decides no refusal.
+import { dollar } from "./shell-split.mjs";
 
 /** What a command substitution leaves in the word that holds it: a variable the guard knows, or a value nobody knows. */
 const KNOWN = { "git rev-parse --show-toplevel": "$DRWIL_ROOT", pwd: "$PWD" };
@@ -8,8 +9,15 @@ const UNKNOWN = "$()";
 /**
  * The commands of `text`, in order: `{ words, out, input, piped }` (`out`: the files it writes by redirection, `input`: the
  * text it receives by heredoc or `<<<`), a nested list being a subshell or a substitution, placed before the command it feeds.
+ * A text with `$'` or `$"` is read twice: first as if they did not exist, in a nested list (its `cd` and its variables stay
+ * there), then precisely. What one reading loses, the other may see, and the guard refuses on either.
  */
 export function parse(text) {
+  const items = read(text, true);
+  return /\$['"]/.test(text) ? [read(text, false), ...items] : items;
+}
+
+function read(text, precise) {
   let i = 0;
   const heredocs = [];
 
@@ -92,6 +100,10 @@ export function parse(text) {
         const end = text.indexOf("'", i) < 0 ? text.length : text.indexOf("'", i);
         add(text.slice(i, end));
         i = end + 1;
+      } else if (precise && ch === "$" && dollar(text, i - 1)) {
+        const { value, next } = dollar(text, i - 1);
+        add(value);
+        i = next;
       } else if (ch === '"') quoted();
       else if (ch === "\\") {
         if (text[i] !== "\n") add(text[i] ?? "");

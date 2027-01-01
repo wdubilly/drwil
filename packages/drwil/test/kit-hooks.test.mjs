@@ -116,6 +116,22 @@ test("QUA-114 garde shell : refus, sans demander, de toute commande qui saute le
     "sh -c 'cd a && git commit --no-verify'",
     'eval "git commit -n -m \\"x\\""',
     "(git commit -n)",
+    // Une chaîne, un commentaire, un heredoc ou une ligne coupée ne cachent pas la suite de la commande.
+    "echo $'it\\'s'; git config core.hooksPath /dev/null",
+    "echo $'it\\'s' && git commit --no-verify",
+    "echo $'fin\\\\'; git commit -n",
+    "git commit $'--no-\\x76erify'",
+    'git commit $"--no-verify"',
+    "bash -c $'ls\\ngit commit -n'",
+    "# it's\ngit config 'core.hooksPath' x",
+    "cat <<'FIN'\nit's\nFIN\ngit config 'core.hooksPath' x",
+    'cat <<-"F"IN | cat\n\tit\'s\n\tFIN\ngit commit -n',
+    "bash <<FIN\ngit commit -n\nFIN",
+    "git commit -n>>log 2>&1",
+    "git commit -n<<F\nx\nF",
+    "git \\\n commit -n",
+    'git "com\\\nmit" -n',
+    "echo 'jamais fermé ; git commit -n",
   ];
   for (const c of refusees) assert.equal(skipsHooks(c), true, c);
   const permises = [
@@ -134,6 +150,8 @@ test("QUA-114 garde shell : refus, sans demander, de toute commande qui saute le
     "grep -rn hooksPath .githooks",
     "GIT_CONFIG_GLOBAL=/dev/null git status",
     "cat .git/config",
+    "echo $'it\\'s'; git commit -m $'retire -n\\n'",
+    "git commit -F - <<'FIN'\nretire l'option -n\nFIN",
     "echo git",
     "ls",
   ];
@@ -1264,10 +1282,12 @@ test("transitions : humain par défaut, façade drwil etat, blocages Claude sur 
   // Ce que deviendrait un `-c` placé après une autre option globale : aucune autorisation git ne le couvre.
   const allow = JSON.parse(read(dir, ".claude/settings.json")).permissions.allow;
   assert.ok(
-    allow.filter((r) => r.startsWith("Bash(git ")).every((r) => /^Bash\(git [a-z-]+(:\*)?\)$/.test(r)),
-    "allow git = préfixes de sous-commande",
+    allow
+      .filter((r) => r.startsWith("Bash(git "))
+      .every((r) => /^Bash\(git (?:[a-z-]+(:\*)?|push (?:-u )?origin (?:workstream|cadrage)\/\*)\)$/.test(r)),
+    "allow git = préfixes de sous-commande, et l'envoi des branches de chantier ou de cadrage (QUA-204)",
   );
-  // Autorisations livrées : lectures gh et outils .githooks sans demande ; push, merge, rebase gardent leur demande.
+  // Autorisations livrées : lectures gh et outils .githooks sans demande ; merge, rebase et tout autre envoi gardent leur demande.
   const reglesPerm = JSON.parse(read(dir, ".claude/settings.json")).permissions;
   for (const regle of [
     "Bash(gh pr view:*)",
@@ -1276,10 +1296,13 @@ test("transitions : humain par défaut, façade drwil etat, blocages Claude sur 
     "Bash(node .githooks/glossary.mjs:*)",
   ])
     assert.ok(reglesPerm.allow.includes(regle), regle);
-  for (const regle of ["Bash(git push:*)", "Bash(git merge:*)", "Bash(git rebase:*)"]) {
+  for (const regle of ["Bash(git merge:*)", "Bash(git rebase:*)"]) {
     assert.ok(reglesPerm.ask.includes(regle), regle);
     assert.ok(!reglesPerm.allow.includes(regle), regle);
   }
+  assert.ok(!reglesPerm.allow.includes("Bash(git push:*)"), "jamais d'envoi sans condition");
+  for (const regle of ["Bash(git push)", "Bash(git push --*)", "Bash(git push *:**)", "Bash(git push * main)"])
+    assert.ok(reglesPerm.ask.includes(regle), regle);
 });
 
 test("QUA-064 : choisir copilot installe aussi l'arbre .claude (hooks, réglages, skills) que Copilot lit, et ses hooks natifs", async () => {

@@ -48,7 +48,7 @@ request, instead of direct commits on the main branch.
   counted, full detail in `.drwil/evidence/run-checks.log` (if present)); with Claude
   Code, the `drwil-checks` subagent can run them and return only the verdict
   and the failures, copied word for word. During a lot, no full pass: the commit
-  is the check; after a failure, the failing check alone or `npx drwil verify --failed`.
+  is the check; after a failure, the failing check alone or `npx drwil verify --failed`. Last steps: `docs/ia-first/7-starting-and-closing.md`, « Order of the end ».
 - Before merging: check that the pull/merge request CI status checks
   are green (`gh pr checks <n> --watch` on GitHub).
 
@@ -57,7 +57,7 @@ request, instead of direct commits on the main branch.
 - A scoping (brief, intention) is committed on its own branch and goes through
   a pull request like the rest: `/drwil-start` offers a brief only once that
   PR is merged, since it reads the briefs of the main branch.
-- Once the scoping is pushed and its PR open, the agent puts it in
+- Once the scoping is pushed (`git push -u origin cadrage/<name>`, alone in its command: section 8, « Sending a branch ») and its PR open, the agent puts it in
   automatic merge, without a poll (skill `scope-a-workstream`,
   `/drwil-scope`): `node .githooks/merge-auto.mjs <number>`, which refuses
   the PR of any other branch than the current one, then follows it with

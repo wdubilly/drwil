@@ -60,8 +60,6 @@ reproduit, et guide l'humain pour ce qui ne se reproduit pas.
 
 ## Liens
 
-- `docs/intentions/fabrique-autonome.md` : brique 1, autorité de vérité
-  hors de l'agent.
 - journal du 2026-10-13, « Protéger master » : la même chose, faite à la main pour
   ce dépôt.
 

@@ -124,12 +124,14 @@ files:
   - .githooks/state-hooks.mjs
   - .githooks/engine-branch.mjs
   - .githooks/engine-launch.mjs
+  - .githooks/engine-order.mjs
   - .githooks/engine-pass.mjs
   - .githooks/engine-runat.mjs
   - .githooks/engine-selftest.mjs
   - .githooks/engine-shards.mjs
   - .githooks/engine-texts.mjs
   - .githooks/run-checks-kit.mjs
+  - .githooks/run-checks-lock.mjs
   - .githooks/run-checks-pr.mjs
   - .githooks/run-checks-shards.mjs
   - .githooks/run-checks-texts.mjs

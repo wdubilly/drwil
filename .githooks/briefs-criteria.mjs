@@ -1,9 +1,14 @@
 // Acceptance criteria and declared contracts of a brief (split from briefs.mjs, which re-exports them).
 
+const proofs = (id) => `(?:${id}[\\s,;+]*(?:(?:et|and)\\s+)?)*${id}[\\s.;]*$`;
+// Nothing but proofs up to the end: any ID after a long dash, contract IDs only after a colon or a hyphen (`x: \`a.mjs\`` names a file).
+const PROOF_TAIL = new RegExp(`(?:^|[—–]\\s+)${proofs("`[A-Za-z][\\w.:-]*`")}|[:-]\\s+${proofs("`[A-Za-z][\\w.:-]*-\\d+`")}`);
+const JOINER = /[\s,;+]*(?:\s(?:et|and))?\s*$/;
+
 /**
  * Acceptance criteria of a brief: one bullet per criterion in the "Critères d'acceptation" section.
- * `[{ text, link, human }]`: `link` is the backticked contract or check ID of the line (null when
- * absent: a criterion without proof, for the evaluation to refuse), `human` is set by `[humain]`.
+ * `[{ text, link, human }]`: `text` is every word of the criterion, its code included (QUA-395), `link` is the backticked contract or
+ * check ID of the line (null when absent: a criterion without proof, for the evaluation to refuse), `human` is set by `[humain]`.
  */
 export function acceptanceCriteria(text) {
   // A criterion wrapped over several lines keeps its proof at the end: read each bullet whole.
@@ -33,7 +38,8 @@ export function acceptanceCriteria(text) {
     // The proof is the last backticked ID: code quoted earlier in the sentence (`init`) is not one.
     const proof = /`([A-Za-z][\w.:-]*)`[^`]*$/.exec(classified);
     const link = proof?.[1] ?? null;
-    const label = (proof ? classified.slice(0, proof.index) + classified.slice(proof.index + proof[1].length + 2) : classified)
+    // QUA-395: it leaves the label only where it closes the criterion, never when it is a word of the sentence.
+    const label = (PROOF_TAIL.test(classified) ? classified.slice(0, proof.index).replace(JOINER, "") : classified)
       .replace(/(`+)(.*?)\1/g, (code, _ticks, text) => (/\[(?:humain|human)\]/i.test(text) ? code : text))
       .replace(/\s*[—–:-]\s*$/, "")
       .replace(/\s+/g, " ")

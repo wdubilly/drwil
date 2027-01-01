@@ -80,8 +80,40 @@ release renames this section to its version.
   exit code nor verdict changes. It stops once a check of the project is
   declared (a dependency audit does not count), or once the mandatory
   guarantees are enforced.
+- A check can set `"first": true` in `.drwil/ia-first.json`, for a short one
+  that often fails (a linter, a file size). `run-checks` plays it before every
+  other check, at commit, at push and by hand. If it fails, nothing else starts:
+  the pass is refused at once and says how many checks were not run. In CI and
+  in `drwil verify` nothing changes, every check is played. Nothing is declared
+  for you.
 
 ### Changed
+
+- Claude Code no longer asks for your yes when the agent pushes a `workstream/`
+  or `cadrage/` branch to `origin` by the plain command (`git push [-u] origin
+  <branch>`). Every other push is asked, whatever the permission mode: another
+  branch or remote, forced, to the main branch, of a tag, of a deletion, of
+  several branches. The shell guard (`.claude/hooks/bash-guard.mjs`) refuses any
+  push surrounded by something else (`cd … &&`, `| tail`, `sh -c "…"`), and the
+  agent runs it again alone without asking you. A compound command that only
+  quotes a push is refused too: its text goes into a file. If you changed
+  `.claude/settings.json`, your line `Bash(git push:*)` stays under `ask` after
+  the update, and every push is asked until you remove it.
+- The end of a workstream has one written order (`docs/ia-first.md`, section 7,
+  « Order of the end »): one full pass that replays everything
+  (`run-checks.mjs --tout-rejouer`), the closing proof right after it, which
+  reuses its verdicts instead of playing every test again, then only the changes
+  of activity. Guidance to the agent: another order is not refused, it costs a
+  second pass.
+- One pass of checks at a time runs in a folder. A second one (`run-checks`,
+  commit, push, `drwil verify`) now stops at once with exit code 1 (2 for
+  `verify`), says which process holds the folder, and touches nothing. Before,
+  each deleted the other's files and both could fail for no reason. A killed
+  pass or a restarted machine blocks nothing.
+- No real trial of Copilot CLI, Gemini CLI, Codex or Cursor is asked of a human
+  any more before a release of drwil. They stay installed and tested
+  automatically; the compatibility matrix (`docs/ia-first.md`, section 6) keeps
+  the date of each trial made and says « not tried for real » for the rest.
 
 - A missing human attestation no longer holds a workstream: when every check
   passes, `drwil verify` reads `GOVERNANCE: MANUAL REVIEW REQUIRED (to attest
@@ -150,6 +182,15 @@ release renames this section to its version.
 
 ### Fixed
 
+- The guards of human attestations, of the git hooks (`--no-verify`,
+  `core.hooksPath`) and of whole reads of the registry misread a `$'…\'…'` or
+  `$"…"` string: what followed it in the command was not seen. The last two
+  also misread an apostrophe in a comment or a heredoc, and a line cut by `\`.
+- The closing proof, the acceptance sheet of a release and the criteria table of
+  `drwil verify` dropped the last code name of a criterion, even in the middle
+  of a sentence (« through `foo` and the rest » became « through and the
+  rest »). They now show every word; only the proof that ends the criterion is
+  left out. An acceptance already given stays valid.
 - `npx drwil init` in a Git repository without any commit (`git init`, or the
   clone of an empty remote) left the kit uncommitted, and the first commit was
   refused. It now commits the kit on `workstream/kit-installation`. A repository

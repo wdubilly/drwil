@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { readContracts } from "../.githooks/contracts.mjs";
 import {
   A_DEFINIR,
   OUTILS,
@@ -246,6 +247,20 @@ test("QUA-063 : la matrice de compatibilité donne, pour chaque outil du banc, c
     assert.equal(/\d{4}-\d{2}-\d{2} \(\S+\)/.test(ligne), essaye, `${nom} : date et version d'essai seulement si l'outil a été essayé`);
     assert.equal(ligne.includes("not tested"), !essaye, `${nom} : « not tested » seulement s'il n'a pas été essayé`);
   }
+  // Essais réels par l'humain, dernière colonne : plus demandés hors Claude Code ; chacun fait garde sa date, le reste est dit tel.
+  const reel = (nom) => lignes(nom)[0].split("|").at(-2).trim();
+  assert.match(matrice, /\| Tried for real by the human \|$/m);
+  assert.match(reel("Claude Code"), /^yes, 2026-11-07 \(2\.1\.319\)/);
+  assert.match(reel("Copilot CLI"), /2026-10-20.*not tried for real/, "l'essai attesté garde sa date, la suite est dite non essayée");
+  for (const nom of ["Gemini CLI", "Codex", "Cursor"]) assert.equal(reel(nom), "not tried for real", nom);
+  assert.match(matrice, /No real trial of a tool other than Claude Code is asked of the human/);
+  assert.doesNotMatch(matrice, /pending/, "aucune attestation n'est plus attendue");
+  const contrats = new Map(readContracts(readFileSync(join(RACINE, "docs/contracts.md"), "utf8")).map((c) => [c.id, c]));
+  for (const id of ["QUA-063", "QUA-064", "QUA-066"])
+    assert.ok(contrats.get(id).checks && !contrats.get(id).manual, `${id} : contrôle seul`);
+  assert.ok(contrats.get("QUA-069").retired);
+  const file = parite.split("\n").find((l) => l.startsWith("| Copilot CLI |"));
+  assert.match(file, /not tried for real/, "l'enchaînement actuel de Copilot CLI");
   assert.ok(/^#+ Tool compatibility matrix$/m.test(iaFirst(RACINE)), "la copie du dépôt porte la matrice");
 });
 

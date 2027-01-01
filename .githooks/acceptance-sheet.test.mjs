@@ -70,7 +70,7 @@ const FICHE_A = `# Projet : une fiche de recette
 
 ## Critères d'acceptation
 
-- [humain] La fiche se lit en quelques minutes \`QUA-900\`
+- [humain] La fiche se lit en quelques minutes — \`QUA-900\`
 - Le verdict est enregistré \`QUA-901\`
 
 ## 6. Increments
@@ -148,6 +148,16 @@ test("QUA-052 : points à valider — critères [humain], limites connues (essai
   );
   assert.match(p.at(-1).how, /relecture.*drwil attest QUA-902/);
   assert.deepEqual(points("v1.1.0", [], null, T), []);
+});
+
+test("QUA-395 : la feuille de recette montre chaque critère humain en entier, noms de code compris", () => {
+  const text =
+    "## Critères d'acceptation\n\n- [humain] Le total passe par `foo` et la suite\n- L'écran cite `a.mjs` [humain] — `QUA-900`\n- Automatique — `QUA-901`\n";
+  const p = points("v1.1.0", [{ text, entry: null }], null, sheetTexts(depot()));
+  assert.deepEqual(
+    p.map((x) => x.what),
+    ["Le total passe par foo et la suite", "L'écran cite a.mjs"],
+  );
 });
 
 test("QUA-052 : sources unitaires — dépôt GitHub, sections, essais en réel, limites", () => {

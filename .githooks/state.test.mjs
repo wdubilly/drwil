@@ -868,6 +868,27 @@ test("critères d'acceptation : liste structurée (lien, humain), ignore les aut
   ]);
 });
 
+test("QUA-395 : le libellé d'un critère garde chaque nom de code de sa phrase ; seule la preuve qui le termine en sort, et la preuve lue ne change pas", () => {
+  const lire = (critere) => acceptanceCriteria(`## Critères d'acceptation\n\n- ${critere}\n`);
+  for (const [critere, text, link] of [
+    ["Le total passe par `foo` et la suite", "Le total passe par foo et la suite", "foo"],
+    ["Le tri suit `src/a.ts` puis `trier` [humain]", "Le tri suit src/a.ts puis trier", "trier"],
+    ["Conforme à `QUA-012`", "Conforme à QUA-012", "QUA-012"],
+    ["La version est lue (`QUA-012`)", "La version est lue (QUA-012)", "QUA-012"],
+    ["Un cas — `QUA-012`, sauf en CI", "Un cas — QUA-012, sauf en CI", "QUA-012"],
+    ["Deux modes — `a` et `b` restent", "Deux modes — a et b restent", "b"],
+    ["Un cas `foo` — contrat à créer", "Un cas foo — contrat à créer", "foo"],
+    ["Un `init` neuf passe — `QUA-012`.", "Un init neuf passe", "QUA-012"],
+    ["Totaux justes — `tests-front`", "Totaux justes", "tests-front"],
+    ["Totaux justes : `QUA-012`", "Totaux justes", "QUA-012"],
+    ["Le message nomme le fichier : `a.mjs`", "Le message nomme le fichier : a.mjs", "a.mjs"],
+    ["Deux preuves — `QUA-011`, `QUA-012`", "Deux preuves — QUA-011", "QUA-012"],
+    ["Deux preuves — `QUA-011` et `QUA-012`", "Deux preuves — QUA-011", "QUA-012"],
+  ])
+    assert.deepEqual(lire(critere), [{ text, link, human: critere.includes("[humain]") }], critere);
+  assert.deepEqual(lire("`QUA-012`"), [], "une preuve seule n'est pas un critère");
+});
+
 test("QUA-174 : la classification des critères ignore les marques citées en code et conserve leur libellé", () => {
   for (const marque of ["[humain]", "[human]", "[HUMAIN]", "[HUMAN]"]) {
     for (const delimiteur of ["`", "``"]) {
@@ -3711,7 +3732,10 @@ test("QUA-253 : le rappel de BUILD dit ce qui se règle sans sondage, et que san
   const texte = context(readState(racine), racine);
   assert.match(texte, /Sans l'humain, seulement si le relecteur .* est installé \(sinon le sondage ci-dessus reste la règle\)/);
   assert.match(texte, /une limite périphérique se note sans question/);
-  assert.match(texte, /bloquante ou liée .* ne nomme aucun affaiblissement et si le relecteur est d'accord sur le diff exact/);
+  assert.match(
+    texte,
+    /bloquante ou liée .* ne nomme aucun affaiblissement, sauf celui dont l'humain a accepté la puce exacte, et si le relecteur est d'accord sur le diff exact/,
+  );
   assert.match(texte, /Affaiblissement, désaccord ou doute : l'humain, par le sondage/);
   const en = depot({ lang: "en", state: actif("BUILD") });
   assert.match(
@@ -3891,6 +3915,83 @@ test("QUA-361 : le rappel de BUILD cite la relecture avant la clôture, contraig
     assert.match(context(readState(build), build), phrase, lang);
     const verif = depot({ lang, state: actif("VERIFY") });
     assert.doesNotMatch(context(readState(verif), verif), /review-before-closing/, lang);
+  }
+});
+
+test("QUA-393 : la fin d'un chantier a un seul ordre, écrit à un seul endroit : une passe complète, la preuve qui la reprend, puis l'activité", () => {
+  const lire = (chemin) => readFileSync(fileURLToPath(new URL(`../${chemin}`, import.meta.url)), "utf8").replace(/\s+/g, " ");
+  const gabarit = "packages/drwil/templates/common/";
+  const suite = [
+    "`review-before-closing`",
+    "`node .githooks/run-checks.mjs --tout-rejouer`",
+    "`npx drwil verify --evidence`",
+    "`node .githooks/state.mjs poll accept`",
+    "`drwil-reviewer`",
+    "`node .githooks/state.mjs move EVIDENCE`",
+    "`move CLOSING`",
+    "`node .githooks/close.mjs`",
+    "`git push -u origin workstream/<brief>`",
+  ];
+  for (const [base, claude] of [
+    [`${gabarit}base/`, `${gabarit}tools/claude/`],
+    ["", ""],
+  ]) {
+    const source = lire(`${base}docs/ia-first/7-starting-and-closing.md`);
+    const debut = source.indexOf("**Order of the end**");
+    assert.ok(debut >= 0, `${base}section 7`);
+    const ordre = source.slice(debut, source.indexOf("- **Review before closing**"));
+    const places = suite.map((etape) => ordre.indexOf(etape));
+    assert.ok(!places.includes(-1), `${base}étape absente : ${suite[places.indexOf(-1)]}`);
+    assert.deepEqual(
+      places,
+      [...places].sort((a, b) => a - b),
+      `${base}étapes dans l'ordre`,
+    );
+    assert.match(ordre, /one full pass/i);
+    assert.match(ordre, /before any change of activity/);
+    // Sans l'option, la passe reprend d'anciens verdicts, que la preuve rejoue (QUA-140).
+    assert.match(ordre, /the proof takes up only what this pass played itself/);
+    assert.doesNotMatch(ordre, /run-checks\.mjs(?! --tout-rejouer)/, `${base}passe sans l'option`);
+    // Les autres consignes y renvoient, sans redonner la suite.
+    const renvois = [
+      `${base}AGENTS.md`,
+      `${base}docs/ia-first/8-conduct-rules.md`,
+      `${base}docs/recipes/working-with-branches.md`,
+      `${claude}.claude/agents/drwil-checks.md`,
+      `${claude}.claude/skills/start-a-workstream/SKILL.md`,
+    ];
+    for (const f of renvois) {
+      assert.match(lire(f), /« Order of the end »/, f);
+      assert.doesNotMatch(lire(f), /verify` stops at the first|s'arrête au premier échec/, f);
+    }
+    // Le sous-agent des contrôles joue la passe puis la preuve, à la suite, sur le même arbre.
+    const agent = lire(`${claude}.claude/agents/drwil-checks.md`);
+    assert.match(
+      agent,
+      /1\. Run `node \.githooks\/run-checks\.mjs --tout-rejouer`.* 2\. Run `npx drwil verify --agent` .* with `--evidence`, at once, on the same tree/,
+    );
+    assert.doesNotMatch(agent, /run-checks\.mjs(?! --tout-rejouer)/, `${claude}passe sans l'option`);
+    assert.match(agent, /before any change of activity/);
+  }
+});
+
+test("QUA-393 : le rappel d'état dit cet ordre en BUILD, et en VERIFY de ne pas refaire une preuve déjà prise, dans les deux langues", () => {
+  for (const [lang, build, verify] of [
+    [
+      "fr",
+      /Fin du chantier, dans l'ordre de `docs\/ia-first\/7-starting-and-closing\.md` \(« Order of the end »\) : une seule passe complète, aussitôt la preuve `npx drwil verify --evidence` qui la reprend, et seulement ensuite un changement d'activité/,
+      /preuve déjà prise en BUILD sur ce commit : ne pas la refaire, clore ; sinon lancer `npx drwil verify --evidence`/,
+    ],
+    [
+      "en",
+      /End of the workstream, in the order of `docs\/ia-first\/7-starting-and-closing\.md` \(« Order of the end »\): one full pass, at once the proof `npx drwil verify --evidence` that takes it up, and only then a change of activity/,
+      /proof already taken in BUILD on this commit: do not take it again, close; otherwise run `npx drwil verify --evidence`/,
+    ],
+  ]) {
+    const enBuild = depot({ lang, state: actif("BUILD") });
+    assert.match(context(readState(enBuild), enBuild), build, lang);
+    const enVerify = depot({ lang, state: actif("VERIFY") });
+    assert.match(context(readState(enVerify), enVerify), verify, lang);
   }
 });
 

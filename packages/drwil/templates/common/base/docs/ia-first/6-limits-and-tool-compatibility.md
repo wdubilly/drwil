@@ -22,13 +22,18 @@ ran, the write was refused **by the write hook** (not by the agent obeying
 `AGENTS.md`) and the state reminder arrived. An absent tool is "not tested",
 never "held". Whatever the tool, the Git barrier at commit still holds.
 
-| Tool | Hooks run | Code write in SCOPING | State reminder | Trial (version) | Attested by the human |
+| Tool | Hooks run | Code write in SCOPING | State reminder | Bench trial (version) | Tried for real by the human |
 |---|---|---|---|---|---|
-| Claude Code | yes | refused by the hook | received | 2026-10-19 (2.1.303) | pending |
-| Copilot CLI | yes | refused by the hook | received | 2026-10-19 (1.0.98) | pending |
-| Gemini CLI | yes | refused by the hook | received | 2026-10-19 (0.61.0) | pending |
-| Codex | not tested | not tested | not tested | not tested | — |
-| Cursor | not tested | not tested | not tested | not tested | — |
+| Claude Code | yes | refused by the hook | received | 2026-10-19 (2.1.303) | yes, 2026-11-07 (2.1.319): one attestation given in the chat |
+| Copilot CLI | yes | refused by the hook | received | 2026-10-19 (1.0.98) | 2026-10-20 (drwil 0.6.8): two workstreams chained from one poll; the polls and the chain delivered since: not tried for real |
+| Gemini CLI | yes | refused by the hook | received | 2026-10-19 (0.61.0) | not tried for real |
+| Codex | not tested | not tested | not tested | not tested | not tried for real |
+| Cursor | not tested | not tested | not tested | not tested | not tried for real |
+
+The last column is about the human's own interactive session, which the bench
+cannot play. No real trial of a tool other than Claude Code is asked of the human
+any more (decided on 2026-12-31): their code and their automatic tests stay, a
+trial already made keeps its date, and the rest is said "not tried for real".
 
 Copilot CLI: it reads the .claude folder (settings, hooks, skills) and
 its native hooks (in the .github/hooks folder) itself, so `--tools copilot` installs both, and the
@@ -70,12 +75,12 @@ shared script. None of this has been tried (no capable model available on
 What each tool offers for the launch poll, the queue and one workstream per
 fresh context. The agent bench covers only the hooks, the write and the reminder
 (table above): every cell below is a delivery or a documented fallback, "not
-tested" until a human trial dates it (project "tool parity", batch 1).
+tested" unless a trial is dated in the table above.
 
 | Tool | Launch poll | Queue of several briefs | One workstream per fresh context |
 |---|---|---|---|
 | Claude Code | `/drwil-start`, read by a hook | one multiple-choice poll | subagent per workstream (instruction delivered), not tested by the bench |
-| Copilot CLI | `/drwil-start`, read by a hook | chained single-choice `drwil-file` polls (multiple choice came back empty, 2026-11-02); the chain is not tested for real | subagent (`task` tool) if it works in the repository folder, not tested; otherwise a new conversation |
+| Copilot CLI | `/drwil-start`, read by a hook | chained single-choice `drwil-file` polls (multiple choice came back empty, 2026-11-02); this chain is not tried for real | subagent (`task` tool) if it works in the repository folder, not tested; otherwise a new conversation |
 | Gemini CLI | none: `node .githooks/state.mjs start` in a terminal | not tested | new conversation offered to the human between two workstreams; subagents not tested |
 | Codex | none | not tested | new conversation offered to the human between two workstreams; subagents not tested |
 | Cursor | none | not tested | new conversation offered to the human between two workstreams; subagents not tested |
@@ -129,7 +134,7 @@ trial**. The earlier hook/write bench above did not test attestation.
   hook code and local evidence files, just like the Claude adapter. A crash
   can leave a session occupied: inspect it and open a fresh native session,
   never manufacture an answer or delete nonce tombstones to reuse a poll.
-- Gemini CLI: perform the real interactive trial below (Copilot CLI: see
+- Gemini CLI: not tried for real (Copilot CLI: see
   "Prepared polls under Copilot CLI").
   A version exposing neither documented native session field is refused;
   no fabricated session, environment-derived guess or call identifier is used.
@@ -166,7 +171,8 @@ trial**. The earlier hook/write bench above did not test attestation.
   through their CLI names. Reading a version proves no question or hook.
   Their absence here is not a claim that the tools cannot support this.
 
-For each tool, a human trial must record the tool version, date, trusted
+No such trial is asked of the human outside Claude Code. Whoever makes one
+records, for each tool, the tool version, date, trusted
 workspace setup, hook names actually fired, session/call correlation and
 the field carrying only the human response, using no production or
 personal data. First use a fictitious contract and explicitly choose to

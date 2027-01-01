@@ -54,8 +54,6 @@ fichiers que la CLI installe chez un projet :
   (729) et
   `packages/drwil/templates/common/base/docs/recipes/working-with-branches.md`
   (203).
-- Voisine : `docs/intentions/accueil-drwil-a-l-ouverture.md`, un accueil
-  court et gratuit à l'ouverture d'une session.
 
 ## Piste
 
@@ -91,7 +89,7 @@ Cadrées en trois fiches, dans l'ordre : `docs/projects/journal.md` (hooks-agent
   (documents lus à la demande), 250 (recettes).
 - Un dépassement bloque sur le gabarit de ce dépôt et avertit chez un projet adopté.
 - La mise à jour d'`AGENTS.md` chez un projet adopté ne perd rien (fiche `agents-md-court`).
-- Un outil de découpe et des fiches d'allègement à l'adoption : intention séparée, pour plus tard (`docs/intentions/alleger-les-fichiers-de-l-adoptant.md`).
+- Un outil de découpe et des fiches d'allègement à l'adoption : intention séparée, retirée le 2027-01-01 avec le ménage de l'index (au journal).
 - Contrat neuf pour la taille du kit ; QUA-001 garde le code.
 
 ## Questions à trancher

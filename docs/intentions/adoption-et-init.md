@@ -107,9 +107,23 @@ marche pas), **recommandations** (ils fluidifient et sécurisent) et
    l'outil, avec un contrôle
    simple : au démarrage, l'agent affiche « État de gouvernance… ».
 
+### dire quand aucune technologie n'est reconnue, et en reconnaître davantage (ex-« detection-de-stack-elargie »)
+
+Statut d'origine : proposée le 2026-10-26 ; reprise ici le 2027-01-01 (ménage de l'index).
+
+Après `init` sur un projet C++, rien n'est reconnu : `stack` et `layers` restent vides dans `.drwil/ia-first.json`, et rien ne le
+dit. Le premier besoin est de le dire ; reconnaître plus de technologies vient ensuite.
+
 ## Existant
 
 Relevé dans chaque intention d'origine, à sa date ; non revérifié le 2026-10-26.
+
+### dire quand aucune technologie n'est reconnue, et en reconnaître davantage (ex-« detection-de-stack-elargie »)
+
+Relevé le 2026-10-26 dans `packages/drwil/src/stack.ts` (`detectStack`) : la racine et ses sous-dossiers directs, un seul niveau ;
+Node.js, Python, Java/Maven, JVM/Gradle, Go, Rust, PHP, Ruby, .NET et Dart/Flutter. Non reconnus : C et C++ (CMakeLists.txt,
+Makefile, meson.build), Swift, Elixir, Scala, Haskell, Clojure, Deno, Terraform, Python par Pipfile, et tout projet plus profond.
+`drwil doctor` dit l'installation saine avec une `stack` vide.
 
 ### « pas encore de code » dit à un projet qui en a (ex-« message-sans-couche-code-existant »)
 
@@ -212,6 +226,11 @@ deux gestes séparés. Résultat attendu : un seul geste intelligent qui met à 
 la mécanique et l'adoption ensemble, et dit d'emblée ce qui reste à décider.
 
 ## Questions à trancher
+
+### dire quand aucune technologie n'est reconnue, et en reconnaître davantage (ex-« detection-de-stack-elargie »)
+
+- [décision] Une `stack` vide est-elle signalée par `init`, `doctor` ou `verify`, et `init` propose-t-il de la déclarer à la main ?
+- [décision] Quelles technologies ajouter en premier, et faut-il descendre plus d'un niveau (sans lire les dossiers de dépendances) ?
 
 ### « pas encore de code » dit à un projet qui en a (ex-« message-sans-couche-code-existant »)
 

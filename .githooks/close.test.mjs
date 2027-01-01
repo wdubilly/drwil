@@ -765,6 +765,20 @@ test("QUA-084 : la preuve conserve la citation d'une marque sans lui ajouter une
   assert.match(preuve, /\| Relu \[humain\] \| `QUA-002` \|/);
 });
 
+test("QUA-395 : la preuve de clôture montre chaque critère en entier, noms de code compris ; une acceptation donnée avant reste valable", () => {
+  const criteres = "- Le total passe par `foo` et la suite\n- Le fichier `a.mjs` est lu [humain] — `QUA-001`";
+  const racine = depot({ criteres });
+  // Enregistrée avant ce libellé entier : empreinte en dur, celle que l'outil calculait alors pour ces deux critères.
+  const avant = { fingerprint: "sha256:889405fbb64664aa", acceptedAt: "2026-12-30T10:00:00.000Z", source: "start" };
+  ecrire(racine, { ".drwil/evidence/acceptance.json": JSON.stringify({ [FICHE]: avant }) });
+  const r = close(racine, { logs: journaux() });
+  assert.equal(r.code, 0, r.message);
+  const preuve = readFileSync(join(racine, "docs/preuves/exemple.md"), "utf8");
+  assert.match(preuve, /\| Le total passe par foo et la suite \| `foo` \|/);
+  assert.match(preuve, /\| Le fichier a\.mjs est lu \[humain\] \| `QUA-001` \|/);
+  assert.match(preuve, /sha256:889405fbb64664aa/, "l'acceptation est citée, pas redemandée");
+});
+
 test("QUA-084 : sans évidence du commit vérifié, la clôture est refusée et la fiche reste ; l'entrée de journal doit citer la preuve", () => {
   const sansEvidence = depot({ evidence: false });
   const r = close(sansEvidence, { logs: journaux() });

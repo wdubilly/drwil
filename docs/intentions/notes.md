@@ -1,6 +1,6 @@
 # Intention : notes en vrac
 
-**Statut** : ouverte en permanence — dernière note le 2026-12-28 ; note du 2026-12-07 sur le full IA promue le 2026-12-08 en `docs/intentions/full-ia-sans-perte.md` ; notes rangées le 2026-11-24 (rangement du backlog).
+**Statut** : ouverte en permanence — dernière note le 2027-01-01 ; note du 2026-12-07 sur le full IA promue le 2026-12-08 en `docs/intentions/full-ia-sans-perte.md` ; notes rangées le 2026-11-24 (rangement du backlog).
 
 ## Besoin
 
@@ -54,3 +54,6 @@ Relevé le 2026-10-21 : les notes sont ci-dessous, une ligne datée chacune, hor
 - 2026-12-28 — (0.11.6) Relevé le 2026-12-28 : un projet installé en anglais reçoit dans .drwil/ia-first.json un contrôle au nom français, « taille des fichiers du kit… » (packages/drwil/src/config-write.ts)
 - 2026-12-28 — (0.11.6) Si des doublons de tests de bout en bout apparaissent malgré la recette docs/recipes/add-an-e2e-test.md (QUA-363) : un signalement, jamais bloquant, de deux tests proches ; à juger d'abord sur le pilote
 - 2026-12-28 — Relevé le 2026-12-28, déjà vrai en 0.11.3 : sous Windows, dans un dépôt cloné avec core.autocrlf=true, une mise à jour compare les fichiers du kit (fins de ligne CRLF) à une empreinte en LF, les dit modifiés à la main et ne les rafraîchit pas ; piste : livrer un .gitattributes qui fixe eol=lf pour les fichiers du kit, ou comparer sans les fins de ligne (packages/drwil/src/drift.ts, packages/drwil/src/install.ts)
+- 2027-01-01 — V1.0 : critères proposés puis acceptés par le demandeur le 2027-01-01. Passer en 1.0 quand : 1. le projet pilote a mené plusieurs chantiers jusqu’à la fusion sans contournement ; 2. les défauts bloquants qu’il révèle sont corrigés ; 3. une mise à jour de drwil s’y est faite sans perte ; 4. l’installation et les réglages ne changent plus à chaque version. Les sujets gardés dans l’index n’ont pas à être finis pour cela.
+- 2027-01-01 — V1.0, précision du demandeur le 2027-01-01 : les sujets encore gardés dans l’index après le ménage sont à régler avant la V1.0 (remplace la dernière phrase de la note précédente). Ordre proposé, non tranché : la 0.12.0, puis la clôture qui supprime une fiche permanente et la protection de la branche principale, puis le projet pilote, puis le reste dans l’ordre que le pilote montre.
+- 2027-01-01 — Ordre vers la V1.0, tranché par le demandeur le 2027-01-01 (« oui, cet ordre me va si on s’occupe en premier des sujets qui font ralentir ») : la 0.12.0 ; puis ce qui ralentit (réouvertures évitables et demandes d’autorisation du full IA, fausses alertes et refus peu clairs à la clôture, détour qu’on ne sait pas abandonner) ; puis la clôture qui supprime une fiche permanente et la protection de la branche principale ; puis le projet pilote ; puis le reste ; puis la V1.0.

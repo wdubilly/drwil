@@ -50,10 +50,38 @@ non exécuté ici : … seuil de couverture … code modifié couvert à 100 % �
   Elle ne regarde pas encore les seuils, et aucun second agent ne relit.
 - Attestation proposée par sondage dans le chat (QUA-267). Pratique du « test en dur plutôt qu'attestation ».
   25 contrats ont encore une preuve « Manuel ».
-- Fiche prête qui va dans ce sens : `docs/projects/release-feu-vert-et-squash.md` (P3). Livrées le 2026-12-27 : la
-  catégorie des limites (`QUA-358`) et la relecture avant la clôture (`QUA-361`).
-- Intentions voisines : `docs/intentions/voies-de-sortie-quand-bloque.md`, `docs/intentions/fabrique-autonome.md`,
-  `docs/intentions/fluidite-sans-perte-de-rigueur.md`.
+- Livrées le 2026-12-27 : la catégorie des limites (`QUA-358`) et la relecture avant la clôture (`QUA-361`). Le feu vert de
+  publication est enregistré par l'outil depuis la release en un geste (0.11.3).
+
+### Autorisations : ce qui reste (repris de l'index le 2027-01-01)
+
+L'envoi d'une branche `workstream/` ou `cadrage/` ne demande plus d'autorisation (`QUA-204`, 2027-01-01). `git merge`, `git rebase` et
+tout autre envoi la demandent toujours, par choix du demandeur (2026-12-31).
+
+### Solliciter l'humain moins souvent et au bon moment (repris de l'index le 2027-01-01)
+
+Constat du 2026-10-09 : la rigueur tient à quelques décisions humaines bien placées, pas au nombre de gestes. Contraintes gardées :
+aucune transition qui ouvre des droits ne devient décidable par l'agent seul ; un accélérateur propre à un outil n'est jamais la seule
+voie ; `transitions` et `scopeGate` restent les points de réglage, sans mode caché. Le lancement en un geste, la décision lue par un
+hook, le rappel d'état, une PR par chantier et les attestations en lot sont livrés. Restent :
+
+- afficher qui décide chaque transition, agent ou humain ;
+- afficher l'activité (SCOPING, BUILD, VERIFY, CLOSING) en continu dans le terminal : réglage `statusLine` de Claude Code et un script
+  qui lit l'état, réutilisable dans l'invite du shell ; équivalent Copilot CLI non vérifié (note du 2026-10-21) ;
+- des chantiers plus petits, une fiche par lot vérifiable seul, dit dans la recette de cadrage (note du 2026-10-21).
+
+### Voies de sortie quand l'agent se croit bloqué (repris de l'index le 2027-01-01)
+
+Besoin (2026-11-23) : au moment d'un refus, l'agent reçoit d'un coup toutes les voies licites, avec la condition de chacune, et jamais
+un contournement (`QUA-019`). L'arrêt au troisième échec est livré (`QUA-378`). Relevé le 2026-11-23 : `verify --agent` ne donne qu'une
+consigne (attester) sans dire les autres issues, et chaque barrière refuse avec son seul message. Trois cas, dont un seul vrai blocage :
+
+1. CI rouge attribuée à un signalement voisin, alors que le journal montrait des tests instables. Voie manquante : lire le journal
+   d'abord, puis rejouer.
+2. Commit de clôture refusé (vrai blocage, cause restée une hypothèse) : un test vu hors de toute fiche, la suppression de la fiche
+   n'étant qu'indexée, alors que `close.mjs --check` n'annonçait rien. Voie manquante : le détour et le geste humain qui l'autorise.
+3. « Aucun geste ne marche depuis CLOSING », à tort : `reopen` demandait un arbre propre. Voie manquante : chaque refus dit sa
+   condition exacte et ce qui la lève.
 
 ## Volets, dans l'ordre du gain mesuré
 
@@ -65,11 +93,14 @@ non exécuté ici : … seuil de couverture … code modifié couvert à 100 % �
    élargissements liés au problème (à rapprocher de la catégorie des limites, `QUA-358`).
 3. **Trier les 25 contrats « Manuel »** : ceux dont la preuve est mécanique deviennent des tests ; ceux qui jugent la
    lisibilité ou un essai réel ne bloquent plus la clôture et se traitent en lot plus tard.
-4. **Le reste** : voies de sortie quand l'agent se croit bloqué ; relecture critique et feu vert de release placés
-   en tête de file.
+4. **Le reste** : voies de sortie quand l'agent se croit bloqué ; qui décide chaque transition, affiché.
 
 ## Questions à trancher
 
 - [décision] Volet 1, après le pilote (il coûte du temps, aucun geste humain) : jouer couverture et CodeQL dans la passe de clôture (plus lente, sur le poste), ou attendre la
   CI d'une PR brouillon avant la clôture (rien sur le poste, mais une attente) ?
 - [décision] Réglage `transitions: agent` pour ce dépôt, une fois les volets 1 et 2 livrés ?
+- [décision] Voies de sortie : un bloc « voies possibles » à la fin de chaque refus, ou un outil que l'agent lance quand il se croit
+  bloqué ?
+- [IA] Par type de blocage, quelles voies, lesquelles à l'agent et lesquelles à l'humain (corriger, relier un critère, noter une
+  intention, ouvrir un détour, poser un sondage) ; et comment garantir que la liste ne propose jamais un contournement ?
