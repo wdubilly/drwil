@@ -311,23 +311,28 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2027-01-01) : lots 0 et 1 faits. Lot 1 : `npm run build` du paquet écrit l'assemblé dans `packages/drwil/dist/hooks/`
-  (QUA-400), rien ne change pour un projet. `delivered/` : 29 fichiers, dont le fichier commun (18 421 lignes, 1,02 Mo, 151 sections) et 23
-  lanceurs ; `named/` : un lanceur pour chacune des 128 autres sources. Tests des hooks : 1 129 sur les sources, 0 échec ; sur l'assemblé,
-  1 123 réussis, 2 sautés parce que lancés en root (verts sous un autre compte), 4 exceptions nommées dans
-  `outils/verifier-hooks-assembles.mjs`. Trois lisent ou copient le fichier d'une source ; la quatrième, QUA-212, relance QUA-270, qui
-  compare les hooks installés à ceux du dépôt : elle tombe au lot 3.
-- **Pour le lot 2** : encore écrits pour des fichiers séparés, `.githooks/scope-gate.mjs` (`MARKER`), `.githooks/weakening-branch.mjs`
-  (`MODULE`), `.githooks/base-overlay.mjs` (moteur de la base) et `.githooks/fingerprints.mjs` (les `engine*.mjs` de son dossier ;
-  assemblé, l'empreinte prend tout le fichier commun). Un fichier ajouté au nom d'une section ne doit jamais passer avant elle : il
-  remplacerait un contrôle en silence, et le rejeu ne signale que les hooks modifiés ou supprimés.
+- **Dernier état** (2027-01-01) : lots 0, 1 et 2 faits ; rien ne change encore pour un projet. Lot 2 (QUA-404) : hooks, hooks d'agent et
+  paquet lisent les deux formes. Un commit hors fiche, un test affaibli ou la barrière éteinte sont refusés au rejeu en fichiers comme
+  assemblés (`outils/verifier-hooks-assembles.test.mjs`, vrais dépôts). Tests des hooks : 1 143 sur les sources, 1 141 réussis, 2 sautés
+  en root ; sur l'assemblé, 1 136 réussis, 2 sautés, 5 exceptions nommées ; paquet, 715 réussis.
+- **Ordre de lecture**, écrit une fois dans `.githooks/assembled.mjs` : la forme se lit aux lanceurs (`run-checks`, `state` ou `glossary`),
+  jamais à la seule présence du fichier commun ; assemblés, un module est sa section, même si un fichier porte son nom ; une commande est
+  son fichier, donc la version du projet quand il en a une (le rejeu la signale). Le paquet passe par `packages/drwil/src/hook-files.ts`.
+- **Assemblé** (QUA-400) : `npm run build` du paquet l'écrit dans `packages/drwil/dist/hooks/` ; `delivered/`, 29 fichiers dont le fichier
+  commun (18 512 lignes, 1 027 017 octets, 152 sections) ; `named/`, un lanceur pour chacune des 129 autres sources. Le `build` d'une passe
+  de contrôles (réglage `build` de `.drwil/ia-first.json`) ne l'écrit pas : un test l'assemble lui-même.
+- **Pour le lot 3** : livrer `delivered/` et non plus les sources ; poser un lanceur de `named/` pour chaque module que le projet appelle ;
+  ne poser aucun lanceur de release chez un projet qui a sa version du module (QUA-340). L'exception QUA-212 de
+  `outils/verifier-hooks-assembles.mjs` tombe avec QUA-270. `scope-gate-merge` lit jusqu'à 256 Mio ; toute autre lecture Git du fichier
+  commun doit fixer `maxBuffer` : il est à 2 % de la limite par défaut de Node.
 - **Lot 0** : `.githooks/commit-msg` n'est plus livré (QUA-397) ; un projet neuf reçoit 157 fichiers dans
   `.githooks/`, 29 prévus. Essai réel depuis le paquet public 0.11.4, hook intact, modifié ou activé : mise à jour commitée, première
   passe et rejeu des hooks de 0.11.4 verts. Mesures du regroupement : `docs/intentions/hooks-regroupes-essai.md`, code non gardé.
 - **À savoir pour la suite** : au rejeu, les fichiers de la branche principale reviennent, donc ses citations aussi ; à la première passe,
   non. Chaque fichier retiré sans section doit être nommé dans `RETIRED` (`.githooks/check-docs-paths.mjs`) : au lot 3,
-  `.githooks/check-file-size.legacy.json`, cité par la fiche des mécaniques. L'accord du relecteur sur les puces du 2027-01-01 reste à
-  obtenir, sur le diff exact.
-- **Non essayé** : l'empreinte calculée sur les seules sections du moteur (l'essai prenait tout le fichier commun), l'avis de `doctor`,
-  la comparaison allégée, Windows et macOS, les autres outils que Claude Code hors tests du paquet.
-- **Prochaine étape** : [IA] lot 2, les deux formes lues partout.
+  `.githooks/check-file-size.legacy.json`, cité par la fiche des mécaniques et par la recette de refactorisation (vérifié au
+  lot 2 : sans lui, `check-docs` échoue). Les puces « à faire valider » passent à leur forme définitive d'un bloc, juste avant la relecture
+  finale ; l'accord du relecteur reste à obtenir, sur le diff exact.
+- **Non essayé** : l'avis de `doctor` sur un fichier qui ne sert plus, la comparaison allégée, Windows et macOS, une vraie forge, les autres
+  outils que Claude Code hors tests du paquet.
+- **Prochaine étape** : [IA] lot 3, livrer l'assemblé.
