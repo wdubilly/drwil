@@ -1,8 +1,8 @@
 # Intention : simplifier drwil et ne garder que ce qui sert
 
 **Statut** : proposée le 2026-12-28 par le demandeur. Revu le 2026-12-30 : le ménage se fait
-dans drwil, avant le pilote, par deux fiches (`docs/projects/menage-des-etapes-et-de-l-index.md` et
-`docs/projects/hooks-livres-regroupes.md`) ; le nouveau produit décidé le 2026-12-28 est en pause.
+dans drwil, avant le pilote, en deux chantiers : « ménage des étapes et de l'index », clos le 2027-01-01 (au journal), puis
+`docs/projects/hooks-livres-regroupes.md` ; le nouveau produit décidé le 2026-12-28 est en pause.
 
 ## Besoin
 
