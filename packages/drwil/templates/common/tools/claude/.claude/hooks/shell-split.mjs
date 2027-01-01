@@ -4,21 +4,8 @@
 // git options that take the next word as their value (before the subcommand, then for commit).
 const GIT_VALUED = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix"]);
 const COMMIT_VALUED = new Set(["-m", "-F", "-c", "-C", "-t", "--message", "--file", "--author", "--date", "--fixup", "--squash"]);
-const CONFIG_WRITE = new Set([
-  "--unset",
-  "--unset-all",
-  "--add",
-  "--replace-all",
-  "--remove-section",
-  "--rename-section",
-  "--edit",
-  "-e",
-  "set",
-  "unset",
-  "edit",
-  "remove-section",
-  "rename-section",
-]);
+const CONFIG_WRITE =
+  /^(?:--unset|--unset-all|--add|--replace-all|--remove-section|--rename-section|--edit|-e|set|unset|edit|remove-section|rename-section)$/;
 const CONFIG_READ = new Set(["--get", "--get-all", "--get-regexp", "--get-urlmatch", "--list", "-l", "get", "list"]);
 const CONFIG_VALUED = new Set(["--file", "-f", "--blob", "--type", "--default", "--comment"]);
 const HOOKS_KEY = /^core\.hookspath$/i;
@@ -35,11 +22,20 @@ export const ansi = (text) =>
     return code > 0x10ffff ? "" : String.fromCodePoint(code);
   });
 
-/** The `$'…'` string whose opening quote is at `open`: its text, and where it closes; a `\'` does not close it. */
-export function ansiString(text, open) {
-  let close = open + 1;
+/**
+ * What the `$` at `i`, outside quotes, opens: `{ value, next }` (`next`: the index after it), or null when it is an
+ * ordinary character. `$$` is the process number: its second `$` opens nothing. In `$'…'`, a `\'` closes nothing.
+ */
+export function dollar(text, i) {
+  const next = text[i + 1];
+  if (next === "$") return { value: "$$", next: i + 2 };
+  // `$"…"` is the same string as `"…"`.
+  if (next === '"') return { value: "", next: i + 1 };
+  if (next !== "'") return null;
+  let close = i + 2;
   while (close < text.length && text[close] !== "'") close += text[close] === "\\" ? 2 : 1;
-  return { value: ansi(text.slice(open + 1, close)), close };
+  const value = ansi(text.slice(i + 2, close));
+  return { value, string: value, next: close + 1 };
 }
 
 const HEREDOC = /<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;&|<>()'"\\])+)/y;
@@ -48,8 +44,17 @@ const HEREDOC = /<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;&|<>()'"\\])+)/y;
  * Commands of a shell text, each one a list of words (quotes removed), and the quoted strings, comments and heredoc
  * bodies, analysed again as commands (`sh -c "…"`): whoever reads them, nothing of the text is left out. A linear scan.
  * `literal`: a `\` stays in the word, quoted or not (a Windows path, `C:\Users\…`).
+ * Read twice: precisely, then as if `$'`, comments and heredocs did not exist. No reading of a shell is sure: what one of
+ * them loses, the other may see, and the guards refuse on either.
  */
-export function split(text, literal = false, depth = 0) {
+export function split(text, literal = false) {
+  const precise = read(text, literal, true, 0);
+  const coarse = read(text, literal, false, 0);
+  if (JSON.stringify(precise) === JSON.stringify(coarse)) return precise;
+  return { commands: [...precise.commands, ...coarse.commands], quoted: [...new Set([...precise.quoted, ...coarse.quoted])] };
+}
+
+function read(text, literal, precise, depth) {
   const commands = [[]];
   const quoted = [];
   const marks = [];
@@ -67,7 +72,7 @@ export function split(text, literal = false, depth = 0) {
       }
       const body = text.slice(start, stop);
       quoted.push(body);
-      if (depth < 3) commands.push(...split(body, literal, depth + 1).commands);
+      if (depth < 3) for (const command of read(body, literal, true, depth + 1).commands) commands.push(command);
     }
     return at;
   };
@@ -78,10 +83,39 @@ export function split(text, literal = false, depth = 0) {
     if (word !== null) commands[commands.length - 1].push(word);
     word = null;
   };
-  for (let i = 0; i < text.length; i++) {
+  // What only the precise reading knows, outside quotes, at `i`: the index after it, or -1.
+  const known = (i) => {
     const ch = text[i];
+    const opened = ch === "$" ? dollar(text, i) : null;
+    if (opened) {
+      word = (word ?? "") + opened.value;
+      if (opened.string !== undefined) quoted.push(opened.string);
+      return opened.next;
+    }
+    // A `\` at the end of a line joins it to the next one.
+    if (ch === "\\" && !literal && text[i + 1] === "\n") return i + 2;
+    if (ch === "#" && word === null) {
+      const eol = text.indexOf("\n", i) < 0 ? text.length : text.indexOf("\n", i);
+      quoted.push(text.slice(i + 1, eol));
+      return eol;
+    }
     // A redirection glued to a word ends it (`-n>log`), its descriptor apart (`2>`).
-    if (quote === null && "<>".includes(ch) && !/^\d*[<>]*$/.test(word ?? "")) end();
+    if ("<>".includes(ch) && !/^\d*[<>]*$/.test(word ?? "")) end();
+    if (ch !== "<" || text[i + 1] !== "<" || text[i + 2] === "<" || text[i - 1] === "<") return -1;
+    HEREDOC.lastIndex = i;
+    const [found, dash, raw] = HEREDOC.exec(text) ?? ["<<", "", ""];
+    const mark = raw.replace(/\\(.)|['"]/g, "$1");
+    if (raw) marks.push(mark);
+    word = `${word ?? ""}<<${dash}${mark}`;
+    return i + found.length;
+  };
+  for (let i = 0; i < text.length; i++) {
+    const after = precise && quote === null ? known(i) : -1;
+    if (after >= 0) {
+      i = after - 1;
+      continue;
+    }
+    const ch = text[i];
     if (quote !== null) {
       if (ch === quote) {
         quote = null;
@@ -90,34 +124,14 @@ export function split(text, literal = false, depth = 0) {
       }
       const escaped = ch === "\\" && !literal && quote === '"' && i + 1 < text.length;
       const next = escaped ? text[++i] : ch;
-      // A `\` at the end of a line joins it to the next one.
-      const add = escaped && next === "\n" ? "" : next;
+      const add = precise && escaped && next === "\n" ? "" : next;
       word += add;
       inner += add;
-    } else if (ch === "$" && text[i + 1] === "'") {
-      const { value, close } = ansiString(text, i + 1);
-      word = (word ?? "") + value;
-      quoted.push(value);
-      i = close;
-    } else if (ch === "$" && text[i + 1] === '"') {
-      // `$"…"` is the same string as `"…"`.
-    } else if (ch === "#" && word === null) {
-      const eol = text.indexOf("\n", i) < 0 ? text.length : text.indexOf("\n", i);
-      quoted.push(text.slice(i + 1, eol));
-      i = eol - 1;
-    } else if (ch === "<" && text[i + 1] === "<" && text[i + 2] !== "<" && text[i - 1] !== "<") {
-      HEREDOC.lastIndex = i;
-      const [found, dash, raw] = HEREDOC.exec(text) ?? ["<<", "", null];
-      const mark = raw?.replace(/\\(.)|['"]/g, "$1");
-      if (raw) marks.push(mark);
-      word = `${word ?? ""}<<${dash}${mark ?? ""}`;
-      i += found.length - 1;
     } else if (ch === '"' || ch === "'") {
       quote = ch;
       inner = "";
       word = word ?? "";
-    } else if (ch === "\\" && !literal && text[i + 1] === "\n") i++;
-    else if (ch === "\\" && !literal && i + 1 < text.length) word = (word ?? "") + text[++i];
+    } else if (ch === "\\" && !literal && i + 1 < text.length) word = (word ?? "") + text[++i];
     else if (" \t\r".includes(ch)) end();
     else if (";&|\n()`".includes(ch)) {
       end();
@@ -161,7 +175,7 @@ function commandSkips(words) {
     }
   }
   if (sub !== "config") return false;
-  if (args.some((a) => CONFIG_WRITE.has(a)) && args.some((a) => HOOKS_KEY.test(a) || a === "core")) return true;
+  if (args.some((a) => CONFIG_WRITE.test(a)) && args.some((a) => HOOKS_KEY.test(a) || a === "core")) return true;
   if (args.some((a) => CONFIG_READ.has(a))) return false;
   const positional = args.filter((a, k) => !a.startsWith("-") && !CONFIG_VALUED.has(args[k - 1]));
   const key = positional.findIndex((a) => HOOKS_KEY.test(a));

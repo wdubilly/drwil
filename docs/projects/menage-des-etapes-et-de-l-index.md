@@ -335,7 +335,8 @@ Aucun.
   désaccord : une chaîne `$'…\'…'` mal fermée cachait l'envoi qui suivait ; la garde ne lit plus finement le shell, elle refuse toute
   commande composée où un envoi figure, et l'agent relance l'envoi seul. La garde des attestations avait le même défaut, corrigé.
   La garde du saut des hooks (QUA-114, `.claude/hooks/shell-split.mjs`) aussi, corrigé : une seule lecture de `$'…'` pour les trois.
-  Jugé par bash lui-même sur 30 000 commandes tirées au hasard : aucun saut ni envoi lancé n'échappe à sa garde. Essai réel : 117 commandes, mêmes décisions en `default`,
+  Cette lecture prenait `$$'` pour `$'` : corrigé, et l'ancienne lecture est gardée en plus, un refus de l'une suffit. Jugé par bash sur
+  120 000 commandes tirées au hasard : aucune de celles qu'il lance et que `master` refusait ne passe. Essai réel : 117 commandes, mêmes décisions en `default`,
   `acceptEdits` et `auto`, et avec `Bash` entier autorisé. Non essayé : `bypassPermissions`, refusé à l'utilisateur root. L'envoi d'une
   branche `detour/` ou `release/` reste demandé : la puce acceptée ne nomme que `workstream/` et `cadrage/`.
 - **Preuve qui rejoue, consigne corrigée** (2027-01-01 ; QUA-393) : après la passe de 15 h 08, la preuve a rejoué 131 contrôles (5 min 04)

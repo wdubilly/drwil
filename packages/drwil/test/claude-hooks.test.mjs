@@ -1775,17 +1775,23 @@ test("shell-split : découpe les commandes et repère le saut des hooks git (QUA
   assert.deepEqual(split("echo a\\ b").commands, [["echo", "a b"]]);
   assert.deepEqual(split("C:\\Users\\x", true).commands, [["C:\\Users\\x"]]);
   // Chaînes $'…' et $"…", commentaire, heredoc et ligne coupée, lus comme le shell ; leur texte est aussi analysé.
-  assert.deepEqual(split("echo $'it\\'s\\n' $\"b\" a#b \\\n c # d'e\nls"), {
-    commands: [["echo", "it's\n", "b", "a#b", "c"], ["ls"]],
-    quoted: ["it's\n", "b", " d'e"],
-  });
-  assert.deepEqual(split("cat <<'F' <<-G; ls\nit's\nF\n\tx y\n\tG\npwd"), {
-    commands: [["cat", "<<F", "<<-G"], ["ls"], ["its"], ["x", "y"], ["pwd"]],
-    quoted: ["it's", "\tx y"],
-  });
+  // La lecture précise vient en premier, suivie de l'ancienne quand elle diffère.
+  const lue = (texte, commandes, chaines) => {
+    const lu = split(texte);
+    assert.deepEqual([lu.commands.slice(0, commandes.length), lu.quoted.slice(0, chaines.length)], [commandes, chaines], texte);
+  };
+  lue("echo $'it\\'s\\n' $\"b\" a#b \\\n c # d'e\nls", [["echo", "it's\n", "b", "a#b", "c"], ["ls"]], ["it's\n", "b", " d'e"]);
+  lue("cat <<'F' <<-G; ls\nit's\nF\n\tx y\n\tG\npwd", [["cat", "<<F", "<<-G"], ["ls"], ["its"], ["x", "y"], ["pwd"]], ["it's", "\tx y"]);
+  // `$$` (numéro du processus) garde ses deux caractères ; un `$` déjà pris, échappé ou entre guillemets n'ouvre rien.
+  lue("echo $$'\\'; ls", [["echo", "$$\\"], ["ls"]], ["\\"]);
+  lue("echo $$$'it\\'s'; ls", [["echo", "$$it's"], ["ls"]], ["it's"]);
+  lue(`echo \\$'\\' "$'" \${x}$'\\'' $#'\\' $?'\\'; ls`, [["echo", "$\\", "$'", `\${x}'`, "$#\\", "$?\\"], ["ls"]], ["\\", "$'", "'"]);
+  lue(`echo \${#x} $((2#1)) a; ls`, [["echo", `\${#x}`, "$"], ["2#1"], ["a"], ["ls"]], []);
   assert.deepEqual(split("echo 'ouvert ; ls").quoted, ["ouvert ; ls"]);
   const imbriques = split(Array.from({ length: 20000 }, (_, i) => `a <<M${i}`).join("\n"));
-  assert.ok(imbriques.commands.length < 10, "heredocs imbriqués : profondeur bornée");
+  assert.deepEqual(imbriques.commands[0], ["a", "<<M0"], "heredocs imbriqués : aucune erreur de profondeur");
+  const long = split(`bash <<F\n${"ls;".repeat(200000)}\nF\ngit commit -n`);
+  assert.deepEqual(long.commands.at(-1), ["git", "commit", "-n"], "heredoc très long : lu jusqu'au bout");
   const saut = "--no-" + "verify";
   const sauts = [
     `git commit ${saut} -m x`,
@@ -1835,6 +1841,7 @@ test("bash-guard : demande un accord pour un secret, refuse le saut des hooks et
   for (const c of [
     "cat docs/contracts.md",
     "echo $'it\\'s'; cat docs/contracts.md",
+    "echo $$'\\'; cat docs/contracts.md",
     "cat $'docs/contracts.md'",
     'cat $"docs/contracts.md"',
     "# it's\ncat docs/contracts.md",
@@ -2160,6 +2167,15 @@ test("QUA-379 : une chaîne $'…' ou $\"…\" ne cache plus à la garde la suit
   const decision = (g) => (command) => reponseBash(g)(command).permissionDecision;
   const garde = decision(await load("bash-guard.mjs"));
   for (const c of [
+    `echo $$'\\'; rm ${FAUSSE}`,
+    `echo $$'\\'\necho x > ${FAUSSE}`,
+    `echo $$$$'\\' && rm ${FAUSSE}`,
+    `echo $$$'it\\'s'; rm ${FAUSSE}`,
+    `echo \\$'\\'; rm ${FAUSSE}`,
+    `echo "$'"; rm ${FAUSSE}`,
+    `cat <<F\n$'\nF\nrm ${FAUSSE}`,
+    `# $'\nrm ${FAUSSE}`,
+    `cd .drwil; echo $'\\''; rm ${FAUSSE.slice(7)}`,
     `echo $'it\\'s' > ${FAUSSE}`,
     `git commit -m $'it\\'s' && echo '{}' > ${FAUSSE}`,
     `echo $'fin\\\\'; rm ${FAUSSE}`,
@@ -2169,7 +2185,9 @@ test("QUA-379 : une chaîne $'…' ou $\"…\" ne cache plus à la garde la suit
     `echo $'\\UFFFFFFFF' > ${FAUSSE}`,
   ])
     assert.equal(garde(c), "deny", c);
-  assert.equal(garde(`echo $'it\\'s > ${FAUSSE}'`), "", "un texte entre guillemets n'écrit rien");
+  assert.equal(garde(`echo $'voir > ${FAUSSE}'`), "", "un texte entre guillemets n'écrit rien");
+  // Le prix des deux lectures : l'ancienne voit ici une écriture, comme avant ; refusé à tort plutôt que passé à tort.
+  assert.equal(garde(`echo $'it\\'s > ${FAUSSE}'`), "deny");
   const { ansi } = await load("shell-split.mjs");
   assert.equal(ansi("a\\n\\t\\'\\u00e9\\z"), "a\n\t'é\\z");
 });
