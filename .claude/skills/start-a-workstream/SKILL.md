@@ -150,6 +150,8 @@ Starting is the human's decision: it is **their answer to the poll**, read by a 
      subagent: the commit is the check (its hook runs the checks its staged files touch); after a
      failure, the failing check alone or `verify --failed`. Between two lots, `verify --failed` only after a
      failure: the full pass is the closing's (before VERIFY and at the closing; the CI stays complete).
+     A single one, then the proof that takes it up, before any change of activity: whoever closes the brief
+     follows `docs/ia-first/7-starting-and-closing.md`, « Order of the end ».
      A brief with a single lot, or none, runs as before.
    - **A brief that changes what users install or update** (package, installer, migration): a real
      acceptance run from the first increment — what users receive, installed as an update on a copy

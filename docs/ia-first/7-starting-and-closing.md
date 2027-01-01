@@ -50,6 +50,29 @@ queue.
   workstream's PR. An intent brief added by such a scoping commit (briefs
   and intents only, the active brief untouched) is no limit: the closing
   does not ask the « Record as intent » answer for it (limits below).
+- **Order of the end**: one full pass, then the proof that takes it up,
+  before any change of activity. This is the only place that gives this
+  order; every other instruction points here.
+  1. Still in BUILD: the last lot, the review (`review-before-closing`) and
+     the limits (both below) are done and everything is committed, so that
+     no fix comes after the proof.
+  2. One full pass, `node .githooks/run-checks.mjs` (Claude Code: the
+     `drwil-checks` subagent plays steps 2 and 3).
+  3. At once, the proof, `npx drwil verify --evidence`: on the identical
+     tree it takes up the verdicts of the pass, in seconds. A commit, an
+     edited file or a change of activity in between, and it replays everything.
+  4. Then what the closing still waits for: the acceptance poll if there
+     is one to ask (`node .githooks/state.mjs poll accept`), the reviewer if
+     the rules change (`drwil-reviewer`, section 8, « Agreement without the
+     human »). Neither changes the tree: when the proof refused only for
+     lack of one of them, take it again, it takes up the same pass.
+  5. Close: `node .githooks/state.mjs move EVIDENCE`, then `move VERIFY` and
+     `move CLOSING`, which reads that proof; the journal entry,
+     `node .githooks/close.mjs` and the closing commit.
+  6. Push: `git push -u origin workstream/<brief>` (section 8, « Sending a
+     branch »).
+  A failure at step 2 or 3: fix it, replay the failing check alone or
+  `npx drwil verify --failed`, commit, then start again at step 2.
 - **Review before closing**: at the end of BUILD, before the limits poll and
   VERIFY, the agent rereads the workstream's diff against the brief's
   criteria (`docs/recipes/review-before-closing.md`, with any tool):

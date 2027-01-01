@@ -652,6 +652,19 @@ test("QUA-140 : l'empreinte de l'arbre est stable, et change d'un octet d'un fic
   assert.equal(treeFingerprint(racine), null, "un fichier non suivi illisible : aucune empreinte, rien n'est repris");
 });
 
+test("QUA-393 : l'accord du relecteur et l'acceptation de l'humain laissent l'empreinte de la passe, un changement d'activité la change", () => {
+  const racine = depot();
+  ecrire(racine, ".gitignore", ".drwil/state.json\n.drwil/evidence/*\n");
+  ecrire(racine, ".drwil/state.json", '{ "activity": "BUILD" }');
+  git(racine, "add", "-A");
+  git(racine, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x");
+  const passe = treeFingerprint(racine);
+  for (const f of ["accords.json", "acceptance.json", "verify-2027-01-01.json"]) ecrire(racine, `.drwil/evidence/${f}`, "{}");
+  assert.equal(treeFingerprint(racine), passe, "la preuve peut être reprise après le sondage et le relecteur");
+  ecrire(racine, ".drwil/state.json", '{ "activity": "VERIFY" }');
+  assert.notEqual(treeFingerprint(racine), passe, "après un changement d'activité, tout serait rejoué");
+});
+
 test("QUA-140 : un contrôle est reprenable sauf si le projet déclare reuse: false", () => {
   const liste = parId(
     checks(depot(), {

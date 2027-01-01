@@ -52,7 +52,7 @@ request, instead of direct commits on the main branch.
   counted, full detail in `.drwil/evidence/run-checks.log` (if present)); with Claude
   Code, the `drwil-checks` subagent can run them and return only the verdict
   and the failures, copied word for word. During a lot, no full pass: the commit
-  is the check; after a failure, the failing check alone or `npx drwil verify --failed`.
+  is the check; after a failure, the failing check alone or `npx drwil verify --failed`. Last steps: `docs/ia-first/7-starting-and-closing.md`, « Order of the end ».
 - Before merging: check that the pull/merge request CI status checks
   are green (`gh pr checks <n> --watch` on GitHub). Since 2026-10-10,
   this repository also enforces them on the forge side (ruleset on

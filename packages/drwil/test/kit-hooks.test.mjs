@@ -1264,10 +1264,12 @@ test("transitions : humain par défaut, façade drwil etat, blocages Claude sur 
   // Ce que deviendrait un `-c` placé après une autre option globale : aucune autorisation git ne le couvre.
   const allow = JSON.parse(read(dir, ".claude/settings.json")).permissions.allow;
   assert.ok(
-    allow.filter((r) => r.startsWith("Bash(git ")).every((r) => /^Bash\(git [a-z-]+(:\*)?\)$/.test(r)),
-    "allow git = préfixes de sous-commande",
+    allow
+      .filter((r) => r.startsWith("Bash(git "))
+      .every((r) => /^Bash\(git (?:[a-z-]+(:\*)?|push (?:-u )?origin (?:workstream|cadrage)\/\*)\)$/.test(r)),
+    "allow git = préfixes de sous-commande, et l'envoi des branches de chantier ou de cadrage (QUA-204)",
   );
-  // Autorisations livrées : lectures gh et outils .githooks sans demande ; push, merge, rebase gardent leur demande.
+  // Autorisations livrées : lectures gh et outils .githooks sans demande ; merge, rebase et tout autre envoi gardent leur demande.
   const reglesPerm = JSON.parse(read(dir, ".claude/settings.json")).permissions;
   for (const regle of [
     "Bash(gh pr view:*)",
@@ -1276,10 +1278,13 @@ test("transitions : humain par défaut, façade drwil etat, blocages Claude sur 
     "Bash(node .githooks/glossary.mjs:*)",
   ])
     assert.ok(reglesPerm.allow.includes(regle), regle);
-  for (const regle of ["Bash(git push:*)", "Bash(git merge:*)", "Bash(git rebase:*)"]) {
+  for (const regle of ["Bash(git merge:*)", "Bash(git rebase:*)"]) {
     assert.ok(reglesPerm.ask.includes(regle), regle);
     assert.ok(!reglesPerm.allow.includes(regle), regle);
   }
+  assert.ok(!reglesPerm.allow.includes("Bash(git push:*)"), "jamais d'envoi sans condition");
+  for (const regle of ["Bash(git push)", "Bash(git push --*)", "Bash(git push *:**)", "Bash(git push * main)"])
+    assert.ok(reglesPerm.ask.includes(regle), regle);
 });
 
 test("QUA-064 : choisir copilot installe aussi l'arbre .claude (hooks, réglages, skills) que Copilot lit, et ses hooks natifs", async () => {

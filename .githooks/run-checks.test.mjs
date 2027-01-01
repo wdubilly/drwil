@@ -457,10 +457,10 @@ test("QUA-392 : dans une passe arrêtée, un contrôle confié à la CI reste di
   assert.match(r.stdout, /confié.*EnCI/);
 });
 
-test("QUA-392 : dans ce dépôt, les quatre contrôles courts sont déclarés « d'abord », sans compilation ni réservation", () => {
+test("QUA-392 : dans ce dépôt, les cinq contrôles courts sont déclarés « d'abord », sans compilation ni réservation", () => {
   const config = JSON.parse(readFileSync(join(dirname(SCRIPT), "..", ".drwil", "ia-first.json"), "utf8"));
   const dabord = config.checks.filter((c) => c.first !== undefined);
-  assert.deepEqual(dabord.map((c) => c.id).sort(), ["lint", "miroirs-gabarit", "taille-kit", "tests-contrats"]);
+  assert.deepEqual(dabord.map((c) => c.id).sort(), ["lint", "miroirs-gabarit", "taille-fichiers", "taille-kit", "tests-contrats"]);
   for (const c of dabord) assert.deepEqual([c.first, c.needsBuild, c.runAt], [true, undefined, undefined], c.id);
 });
 

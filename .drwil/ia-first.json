@@ -1422,6 +1422,7 @@
       "id": "taille-fichiers",
       "name": "fichiers de code sous 200 lignes, tests exclus (QUA-001)",
       "run": "node .githooks/check-file-size.mjs packages/drwil/src 200 ts && node .githooks/check-file-size.mjs packages/drwil/bin 200 js && node .githooks/check-file-size.mjs .githooks 200 mjs && node .githooks/check-file-size.mjs outils 200 mjs && node .githooks/check-file-size.mjs .claude/hooks 200 mjs && node .githooks/check-file-size.mjs packages/drwil/templates/common/tools/claude/.claude/hooks 200 mjs",
+      "first": true,
       "ciJob": "checks",
       "paths": [
         "packages/drwil/src/**",
@@ -6288,6 +6289,25 @@
       "run": "node .githooks/contract-tests.mjs QUA-392 .githooks/run-checks.test.mjs",
       "ciJob": "checks",
       "paths": [".githooks/contract-tests.mjs", ".githooks/contract-tests-reporters.mjs", ".githooks/**", ".drwil/ia-first.json"],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-393",
+      "name": "tests de QUA-393, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-393 .githooks/state.test.mjs .githooks/engine.test.mjs",
+      "ciJob": "checks",
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        ".githooks/**",
+        ".claude/agents/drwil-checks.md",
+        ".claude/skills/start-a-workstream/SKILL.md",
+        "AGENTS.md",
+        "docs/ia-first/**",
+        "docs/recipes/working-with-branches.md",
+        "packages/drwil/templates/common/**",
+        ".drwil/ia-first.json"
+      ],
       "degradable": false
     }
   ],
