@@ -57,6 +57,7 @@ files:
   - packages/drwil/templates/common/base/.githooks/check-docs.mjs
   - packages/drwil/templates/common/base/.githooks/check-docs-paths.mjs
   - packages/drwil/templates/common/base/.githooks/format-staged.mjs
+  - .githooks/release-attestations.test.mjs
   - .githooks/scope-gate.test.mjs
   - .githooks/weakening-branch.test.mjs
   - .githooks/run-checks-shards.test.mjs
@@ -237,6 +238,8 @@ dossier, pour que tous les lecteurs répondent pareil :
 
 - `.githooks/scope-gate-merge.mjs` — la barrière lit par Git des fichiers de plus de 1 Mio ; le fichier commun en est à 2 %, et au-delà sa
   mise à jour serait refusée, faute d'être lue ; aucun jugement changé (à faire valider par la preuve et le relecteur)
+- `.githooks/release-attestations.test.mjs` — attend l'étape de CI livrée telle que la puce de `QUA-382` la change ; rien d'autre
+  (à faire valider par la preuve et le relecteur)
 - `.claude/hooks/scope-reminder.mjs` — en plus : quand le module qui juge ne se charge pas, l'écriture est soumise à l'humain (refusée sous
   Gemini CLI) au lieu de passer en silence (à faire valider par la preuve et le relecteur)
 - `.claude/hooks/limit-poll.mjs` — en plus : dans le même cas, le sondage des limites est refusé avant d'être montré, au lieu de passer
