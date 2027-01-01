@@ -46,6 +46,8 @@ files:
   - packages/drwil/src/verify-checks.ts
   - packages/drwil/src/verify.ts
   - packages/drwil/src/config-tools.ts
+  - packages/drwil/templates/common/base/.githooks/state-limits-texts.mjs
+  - packages/drwil/templates/common/base/docs/recipes/review-before-closing.md
   - packages/drwil/test/kit-verify-reprise.test.mjs
   - packages/drwil/templates/common/base/docs/ia-first/4-checks-in-git.md
   - packages/drwil/test/kit-hooks.test.mjs
@@ -162,6 +164,14 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
   l'affaiblissement dont l'humain a accepté la puce exacte ; aucun code changé (validé par la preuve et le relecteur le 2027-01-01)
 - `QUA-253` — ancien critère : « une limite bloquante ou liée se traite dans le chantier si rien n'est affaibli (QUA-364) » — raison :
   même exception ; aucun code changé (validé par la preuve et le relecteur le 2027-01-01)
+- `.githooks/state-limits-texts.mjs` — la même exception dans le rappel sur les limites, en français et en anglais ; aucun code changé
+  (validé par la preuve et le relecteur le 2027-01-01)
+- `docs/recipes/review-before-closing.md` — la même exception pour une limite bloquante ou liée (validé par la preuve et le relecteur le
+  2027-01-01)
+- `QUA-060` — ancien critère : « l'essai sur l'outil réel est un geste du poste, attesté par QUA-063 » — raison : QUA-063 ne s'atteste
+  plus, la matrice date l'essai ; règle inchangée (validé par la preuve et le relecteur le 2027-01-01)
+- `QUA-067` — ancien critère : « l'essai réel du banc sur Gemini est attesté par QUA-063 » — raison : la même ; règle inchangée (validé
+  par la preuve et le relecteur le 2027-01-01)
 - `.githooks/briefs-criteria.mjs` — le libellé d'un critère garde tous ses mots ; seule la preuve en fin de critère en est ôtée ; la
   preuve lue et l'empreinte d'acceptation ne changent pas (validé par la preuve et le relecteur le 2027-01-01)
 - `.githooks/close.test.mjs` — test du critère entier dans la preuve de clôture ; aucun test retiré (validé par la preuve et le
