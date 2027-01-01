@@ -3,10 +3,7 @@ import type { DiagnosisPoint } from "./doctor.js";
 import type { GuaranteeConfig } from "./guarantees-table.js";
 import type { MessageLang } from "./i18n.js";
 
-/**
- * Declared in every project by `init`, they judge the kit, never the project's code. The only list of the package; the
- * delivered hook, which cannot read it, keeps a copy of the ids and of the text (`run-checks-texts.mjs`), compared by a test.
- */
+/** Declared in every project by `init`, they judge the kit, never the project's code. */
 export const KIT_CHECKS = [
   {
     id: "taille-kit",
@@ -14,6 +11,16 @@ export const KIT_CHECKS = [
     run: "node .githooks/check-kit-size.mjs",
   },
 ];
+
+/** The dependency audit, set by `drwil guarantees` or proposed by `drwil doctor`, never by `init` (QUA-389, QUA-390). */
+export const AUDIT_ID = "audit-dependances";
+
+/**
+ * A check that does not test the project's code: the kit's own ones, a dependency audit (`audit-dependances-<stack>` too).
+ * The delivered hook, which cannot read it, keeps a copy of it and of the text (`run-checks-texts.mjs`), compared by a test.
+ */
+export const testsNothing = (id: unknown): boolean =>
+  KIT_CHECKS.some((k) => k.id === id) || id === AUDIT_ID || String(id).startsWith(`${AUDIT_ID}-`);
 
 const TEXTS = {
   fr: {
@@ -34,7 +41,7 @@ const TEXTS = {
  */
 export function noOwnCheck(cfg: GuaranteeConfig, lang: MessageLang): string | null {
   const declared: { id?: unknown }[] = Array.isArray(cfg.checks) ? cfg.checks : [];
-  const own = declared.some((c) => !KIT_CHECKS.some((k) => k.id === c?.id));
+  const own = declared.some((c) => !testsNothing(c?.id));
   return own || cfg.guarantees?.enforced === true ? null : TEXTS[lang].noOwnCheck;
 }
 

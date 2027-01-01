@@ -315,6 +315,19 @@ test("QUA-377 : la recette livrée dit la limite d'un dépôt GitHub privé grat
   assert.match(plat(read(dir, "docs/recipes/adopt-the-kit.md")), /the layers it created do not make the project an existing one/);
 });
 
+test("QUA-377 : la recette livrée prévoit l'audit des dépendances dans la première fiche et conseille les alertes Dependabot, qui voient une faille découverte après coup", async () => {
+  const dir = tmp();
+  await quiet(() => init({ lang: "fr", targetDir: dir, tools: "codex", git: false }));
+  const suite = read(dir, RECETTE_NEUF)
+    .split(/^## /m)
+    .find((s) => s.startsWith("2. Write the series"));
+  const premiere = plat(suite.split(/^(?=\d\. )/m).find((s) => /\*\*First brief/.test(s)));
+  assert.match(premiere, /\*\*dependency audit\*\*.*`npx drwil guarantees` declares it for npm and Python.*SEC-006/);
+  assert.match(premiere, /needs the network, and `pip-audit` installed in the CI for Python/);
+  assert.match(premiere, /another stack: `npx drwil doctor` names its tool/);
+  assert.match(premiere, /Dependabot alerts.*a flaw discovered after the last push/);
+});
+
 const IDENTITE = { GIT_AUTHOR_NAME: "t", GIT_AUTHOR_EMAIL: "t@t", GIT_COMMITTER_NAME: "t", GIT_COMMITTER_EMAIL: "t@t" };
 
 // Prêt d'outils entre voisins (idée inventée) : [nom, titre, fichiers de son périmètre].

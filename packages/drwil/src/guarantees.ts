@@ -12,6 +12,7 @@ import { readAutoMerge } from "./protection.js";
 import { coverageFailures } from "./guarantees-verify.js";
 import { type ForgeReport, inspectForge, protectBranch } from "./guarantees-forge.js";
 import { declareE2e } from "./guarantees-e2e-tools.js";
+import { declareAudit } from "./guarantees-dependencies.js";
 
 // QUA-227 : le lecteur canonique livré par le kit, pas une seconde grammaire des contrats.
 const { readContracts } = await import(new URL("../templates/common/base/.githooks/contracts.mjs", import.meta.url).href);
@@ -33,6 +34,8 @@ export interface GuaranteesReport {
   e2e: boolean | null;
   /** What `guarantees` did with the `e2e` check: declared (table tool), kept, or left to the human. */
   e2eLines?: string[];
+  /** What it did with the dependency audit (QUA-389): declared, kept, or left to the human. */
+  auditLines?: string[];
   gaps?: string[];
   forge: ForgeReport;
   skeleton: string[];
@@ -62,7 +65,9 @@ export function guarantees(opts: GuaranteesOptions): GuaranteesReport {
   const layers = layersOf(root, cfg).map(({ layer, technos }) => coverLayer(ctx, layer, technos));
   const e2eLines = declareE2e(root, layers, checks, lang);
   const registry = join(root, cfg.dirs?.contracts ?? "docs/contracts.md");
-  const contracts = existsSync(registry) ? readContracts(readFileSync(registry, "utf8")) : [];
+  const registryText = existsSync(registry) ? readFileSync(registry, "utf8") : "";
+  const contracts = readContracts(registryText);
+  const audit = declareAudit(root, checks, registryText, contracts, lang);
   const judged = {
     ...cfg,
     checks,
@@ -138,6 +143,7 @@ export function guarantees(opts: GuaranteesOptions): GuaranteesReport {
         : {}),
     };
     writeFileSync(cfgPath, `${JSON.stringify(cfg, null, 2)}\n`);
+    if (audit.registry !== null) writeFileSync(registry, audit.registry);
     written = writeBriefs(root, briefs, cfg.dirs?.index ?? "docs/projects/pending.md", lang);
   }
   return {
@@ -146,6 +152,7 @@ export function guarantees(opts: GuaranteesOptions): GuaranteesReport {
     layers,
     e2e,
     e2eLines,
+    auditLines: audit.lines,
     gaps: gaps.map((g) => g.reason),
     forge,
     skeleton,
@@ -165,7 +172,7 @@ export function formatGuarantees(r: GuaranteesReport): string[] {
     out.push(fill(T.layer, l.layer, l.tool ?? "?"));
     out.push(...l.lines.map((x) => `  ${l.status === "blocked" ? "✗" : "-"} ${x}`));
   }
-  out.push(...(r.e2eLines ?? []).map((x) => `- ${x}`));
+  out.push(...[...(r.e2eLines ?? []), ...(r.auditLines ?? [])].map((x) => `- ${x}`));
   if (r.e2e !== false) out.push(r.e2e === null ? `- ${T.e2ePending}` : `✓ ${T.e2eOk}`);
   out.push(...(r.gaps ?? []).map((gap) => `✗ ${gap}`));
   if (r.protectedNow) out.push(`✓ ${fill(T.protected, r.forge.branch, r.forge.forge)}`);

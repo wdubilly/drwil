@@ -514,7 +514,7 @@ d'origine entre parenthèses).
   registre injoignable = échec explicite « audit non exécuté », jamais
   vert ; ce dépôt seulement (le gabarit invite déjà chaque projet à
   déclarer son audit). [décisions utilisateur]
-- **Résultat** : `outils/audit-dependances.mjs` lit la sortie JSON de
+- **Résultat** : outils/audit-dependances.mjs lit la sortie JSON de
   `npm audit` (même code de sortie pour une faille et un registre
   injoignable : seule la sortie les distingue) ; contrôle
   `audit-dependances` au commit (si le manifeste, le verrou ou l'outil

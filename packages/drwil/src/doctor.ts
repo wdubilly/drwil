@@ -19,6 +19,7 @@ import { fixShards, shardsPoints } from "./doctor-shards.js";
 import { attestedContracts, fallenPoints, riskPoints } from "./doctor-attestations.js";
 import { fixConfig, fixedPoints } from "./doctor-fix.js";
 import { sourcesOf } from "./doctor-test-names.js";
+import { auditPoints } from "./guarantees-dependencies.js";
 import { defaultExec, type Exec } from "./guarantees-table.js";
 
 export type PointState = "ok" | "warning" | "problem";
@@ -72,7 +73,7 @@ export async function doctor(opts: { targetDir: string; exec?: Exec; fix?: boole
   if (attested.length) points.push(...fallenPoints(attested, await attestedContracts(root), lang));
   points.push(...riskPoints(root, cfg, contracts, lang, sources));
   points.push(...ownChecksPoints(cfg, lang), ...fingerprintPoints(root, lang), ...parallelPoints(cfg, lang));
-  points.push(...shardsPoints(root, cfg.checks, lang, sliced));
+  points.push(...shardsPoints(root, cfg.checks, lang, sliced), ...auditPoints(root, cfg.checks, contracts, lang));
 
   // A hook manager of the project (husky…) is fine as long as it calls the drwil hooks.
   const path = hooksPath(root);

@@ -48,7 +48,7 @@ contracts » section).
 **Source of truth** : dependency manifest (e.g. package.json, requirements.txt)
 **Proof** : audit declared by the project (`.drwil/ia-first.json` → `checks`), hook + CI
 **Reason** : a vulnerable library voids the rest
-**Manual** : no dependency audit declared: add one in `.drwil/ia-first.json` → `checks` (with an `id`), then cite it here as **Check**.
+**Manual** : no dependency audit declared: `npx drwil guarantees` declares one for npm and Python and cites it here; for another stack, `npx drwil doctor` names its tool: add its command in `.drwil/ia-first.json` → `checks` (with an `id`), then cite it here as **Check**.
 
 ## SEC-007 — No secret in the repo
 **Rule** : No secret in the repo (`.env`, keys, passwords, client configs).

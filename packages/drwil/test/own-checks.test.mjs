@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { doctor, init, verify, verdictJson, formatForAgent, formatVerdict } from "../dist/index.js";
-import { KIT_CHECKS, noOwnCheck } from "../dist/own-checks.js";
+import { AUDIT_ID, KIT_CHECKS, noOwnCheck, testsNothing } from "../dist/own-checks.js";
 import { capture, checks, config, contrat, GABARIT, projetVerify, quiet, tmp } from "./kit-commun.mjs";
 
 const FR = /Rien ne teste encore le code de ce projet : .*`\.drwil\/ia-first\.json` → `checks`.*"run": "npm test".*`npx drwil guarantees`/;
@@ -90,10 +90,9 @@ test("QUA-387 : aucun contrôle à lui : liste absente, vide ou du kit seul ; un
 
 test("QUA-388 : la copie livrée des contrôles du kit et du texte est celle du paquet", async () => {
   const livre = await import(pathToFileURL(join(GABARIT, "base/.githooks/run-checks-texts.mjs")).href);
-  assert.deepEqual(
-    livre.KIT_CHECKS,
-    KIT_CHECKS.map((c) => c.id),
-  );
+  for (const id of [...KIT_CHECKS.map((c) => c.id), AUDIT_ID, `${AUDIT_ID}-go`, `${AUDIT_ID}x`, "tests", "", undefined, null])
+    assert.equal(livre.testsNothing(id), testsNothing(id), String(id));
+  for (const { id } of KIT_CHECKS) assert.ok(testsNothing(id), id);
   for (const lang of ["fr", "en"]) assert.equal(livre.TEXTS[lang].noOwnCheck, noOwnCheck({}, lang));
 });
 

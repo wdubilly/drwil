@@ -1,8 +1,8 @@
 // Messages of run-checks.mjs, French and English (split from it).
 
-// QUA-388: the checks `drwil init` declares itself; they judge the kit, not the project's code. Copied from the package
-// (`KIT_CHECKS`), which this hook cannot read, like the text `noOwnCheck`.
-export const KIT_CHECKS = ["taille-kit"];
+// QUA-388: the checks that do not test the project's code: the kit's own one, the dependency audits. Copied from the package
+// (`testsNothing`), which this hook cannot read, like the text `noOwnCheck`.
+export const testsNothing = (id) => id === "taille-kit" || /^audit-dependances(-|$)/.test(id);
 
 export const TEXTS = {
   fr: {

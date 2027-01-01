@@ -119,7 +119,7 @@ as a second person would.
 | A doc references a file path or a contract ID that no longer exists | A Git hook refuses the commit if the docs cite a path or ID that isn't there | QUA-011 |
 | An agent claims "it's fixed" without having re-run the relevant check | Explicit convention (`AGENTS.md`): proof before claim — re-run the check and read its output before announcing success | — |
 | A secret (API key, password, `.env` content) lands in a commit | Secret scanning (gitleaks) on every commit and in CI, covering tracked files and history | SEC-007 |
-| A dependency has a known vulnerability and nobody notices | The rule ships with the kit, `MANUAL` until you declare your audit command (`npm audit`, `pip-audit`…) in `checks` | SEC-006 |
+| A dependency has a known vulnerability and nobody notices | `npx drwil guarantees` declares an audit of your npm and Python dependencies: a high or critical flaw blocks, an audit that could not run fails in CI. Another stack or an installed project: `npx drwil doctor` proposes the command; the rule stays `MANUAL` until then | SEC-006 |
 | A CI check gets silently removed or stops covering the right paths | A hook verifies every expected check actually runs in CI — an unexecuted check is never counted as passing | QUA-013 |
 | Picking up a piece of work cold (another agent, or weeks later) means re-reading everything to understand its state | Every work item under `docs/projects/` carries a dated status and a "resume" section; every entry in the backlog index states who must decide (`[AI]` / `[human]` / `[decision]`) | QUA-015 |
 | Code gets added with no link to any documented piece of work | Every tracked code file must be covered by the scoping block of a work item | QUA-016 |
@@ -779,8 +779,8 @@ Run `npx drwil init --help` for the live, authoritative list.
 ## The contracts registry
 
 The kit's base rules ship pre-registered in `docs/contracts.md`, most of
-them enforced by its own hooks (SEC-006 waits for the audit command you
-declare), each with a stable ID so it can be cited anywhere in
+them enforced by its own hooks (SEC-006 waits for the audit
+`npx drwil guarantees` or you declare), each with a stable ID so it can be cited anywhere in
 the project (commits, PR descriptions, other docs):
 
 | ID | What it guarantees |

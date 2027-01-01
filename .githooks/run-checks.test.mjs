@@ -233,6 +233,8 @@ test("QUA-388 : seuls les contrôles du kit déclarés : compté et écrit dans 
     assert.doesNotMatch(averti.stdout, /Rien ne teste/, "le détail seul : la sortie garde ses échecs et son résumé (QUA-126)");
     assert.equal(compte(averti), compte(teste) + 1);
   }
+  const audit = { id: "audit-dependances", name: "audit", run: "node -e 0" };
+  assert.match(lancer(reglage({ checks: [kit, audit] })).detail, FR, "un audit des dépendances ne teste pas le code (QUA-390)");
   assert.match(lancer(reglage({ lang: "en" })).detail, EN);
   assert.doesNotMatch(lancer(reglage({ guarantees: { enforced: true } })).detail, FR, "les garanties obligatoires prennent le relais");
   assert.doesNotMatch(lancer(reglage({ checks: [null, kit] })).detail, FR, "une entrée illisible n'est pas un contrôle du kit");
