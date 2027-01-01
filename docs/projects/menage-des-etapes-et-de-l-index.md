@@ -56,6 +56,7 @@ files:
   - packages/drwil/templates/common/tools/claude/.claude/hooks/bash-guard.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/push-guard.mjs
   - packages/drwil/templates/common/tools/claude/.claude/hooks/attestation-shell.mjs
+  - packages/drwil/templates/common/tools/claude/.claude/hooks/shell-split.mjs
   - packages/drwil/test/claude-hooks.test.mjs
   - packages/drwil/templates/common/base/docs/ia-first/7-scoping-reminder.md
 -->
@@ -205,6 +206,8 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
   le 2027-01-01)
 - `.claude/hooks/attestation-shell.mjs` — lit les chaînes `$'…'` et `$"…"` comme le shell : mal fermées, elles cachaient la suite de la
   commande à la garde des attestations (validé par la preuve et le relecteur le 2027-01-01)
+- `.claude/hooks/shell-split.mjs` — même défaut pour le saut des hooks : lit aussi `$'…'`, `$"…"`, les commentaires, les heredocs et les
+  lignes coupées comme le shell ; aucun refus retiré (validé par la preuve et le relecteur le 2027-01-01)
 - `packages/drwil/test/claude-hooks.test.mjs` — tests de cette demande ; aucun test retiré (validé par la preuve et le relecteur le
   2027-01-01)
 - `docs/ia-first/7-scoping-reminder.md` — la garde décrite demande aussi ces envois (validé par la preuve et le relecteur le 2027-01-01)
