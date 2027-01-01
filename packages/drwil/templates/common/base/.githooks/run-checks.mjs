@@ -10,13 +10,13 @@
 // QUA-152: the pre-push does the same, from the verdicts of `run-checks` and its own (a separate file `verify` ignores), only when the
 // working tree is the pushed commit; never in CI.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { rm } from "node:fs/promises";
 import { intentsLeftBehind, staleIntents } from "./briefs.mjs";
 import { checks, projectRoot, treeFingerprint } from "./engine.mjs";
 import { startPass } from "./engine-order.mjs";
 import { ciTexts, WITH_CI_CHECKS } from "./engine-runat.mjs";
 import { annotate, glossary } from "./glossary.mjs";
 import { kitDeferral, stagedFiles } from "./run-checks-kit.mjs";
+import { enterPass } from "./run-checks-lock.mjs";
 import { loadReuse, saveVerdicts } from "./run-checks-verdicts.mjs";
 import { shardOptions, writeShardVerdicts } from "./run-checks-shards.mjs";
 import { testsNothing, TEXTS } from "./run-checks-texts.mjs";
@@ -63,6 +63,8 @@ const withCiChecks = process.argv.includes(WITH_CI_CHECKS);
 // QUA-325: a commit or a push of the kit by `init`, explained by its manifest, defers the project checks declaring `paths`.
 const kit = kitDeferral(root, cfg, staged);
 const list = checks(root, { cfg: kit.cfg, staged, withCiChecks, shard });
+// QUA-396: refused here, before any check, while another pass runs in this folder.
+await enterPass(root, lang);
 for (const d of kit.deferred) unrun(d, true);
 // QUA-141: the verdicts of the last pass, to keep an "ok" whose check files did not change (never in a hook, in CI only when asked, QUA-250,
 // never with the option).
@@ -113,8 +115,6 @@ const heldBack = pass.heldBack.length;
 report.push(...pass.heldBack.map((name) => `[ia-first] ${T.notRun} ${T.heldBack(name, pass.failed)}`));
 if (shard?.index) writeShardVerdicts({ root, list, verdicts, shard });
 const end = list.finish();
-// The results shared inside the pass (see DRWIL_PASS_ID in the engine) are of no use after it.
-await rm(".drwil/evidence/passe", { recursive: true, force: true }).catch(Boolean);
 saveVerdicts({ root, list, verdicts, reused, fingerprint, ranAt, hooked, prePush });
 if (!Array.isArray(cfg.checks) || !cfg.checks.length) unrun(`${T.project} (${T.noCheck})`, true);
 // QUA-388: no check tests the code: counted and detailed, never a failure; the enforced guarantees speak for themselves.

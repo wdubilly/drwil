@@ -21,6 +21,7 @@ import { counted } from "./repeated-failures.mjs";
 import { checkScope } from "./scope-gate.mjs";
 import { normalize } from "./scope.mjs";
 export { startParallel } from "./engine-order.mjs";
+export { takePass } from "./run-checks-lock.mjs";
 export { controlFingerprints, texts, treeFingerprint };
 /** Project root for run-checks.mjs (`scriptUrl`: its import.meta.url): the parent of `.githooks/`; `DRWIL_ROOT` replaces it, for its tests only. */
 export function projectRoot(scriptUrl, env = process.env) {

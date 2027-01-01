@@ -160,7 +160,7 @@ test("QUA-395 : la feuille de recette montre chaque critère humain en entier, n
   );
 });
 
-test("QUA-052 : sources unitaires —dépôt GitHub, sections, essais en réel, limites", () => {
+test("QUA-052 : sources unitaires — dépôt GitHub, sections, essais en réel, limites", () => {
   const racine = depot();
   const run = runner(racine);
   assert.equal(repoUrl(run), null);

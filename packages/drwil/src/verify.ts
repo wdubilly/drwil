@@ -61,7 +61,9 @@ export async function verify(opts: VerifyOptions): Promise<Verdict> {
   const judged = all.filter((k) => !k.retired || byContract.has(k.id));
   const contracts = only ? judged.filter((k) => only.includes(k.id)) : judged;
 
-  const { available, cache, deferred } = await replayChecks(root, project, contracts, opts);
+  const { available, cache, deferred, busy } = await replayChecks(root, project, contracts, opts);
+  // QUA-396: another pass is running in this folder: nothing was played, nothing is judged.
+  if (busy) return globalError(busy, lang);
   // A check cited by several contracts cannot say which rule its failure breaks: verify says so.
   const citedBy = (id: string) => all.filter((k) => (k.checks ?? []).includes(id)).map((k) => k.id);
 

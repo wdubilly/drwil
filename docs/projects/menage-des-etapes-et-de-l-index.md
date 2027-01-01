@@ -93,23 +93,23 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
 ## Critères d'acceptation
 
 - Un commit qui ne touche aucun fichier lu par les tests des hooks ne les joue pas, et les dit « non exécutés » ; le commit de clôture en
-  fait partie — contrat à créer
+  fait partie — `QUA-391`
 - Quand un contrôle court déclaré « d'abord » échoue, les contrôles longs ne démarrent pas : la passe est refusée tout de suite, et ce qui
-  n'a pas tourné est dit « non exécuté » ; s'il réussit, tout est joué comme avant — contrat à créer
+  n'a pas tourné est dit « non exécuté » ; s'il réussit, tout est joué comme avant — `QUA-392`
 - Avant la clôture, une seule passe complète, puis la preuve qui la reprend sur l'arbre identique : la consigne donne cet ordre, avant
-  tout changement d'activité — contrat à créer
+  tout changement d'activité — `QUA-393`
 - La CI d'une PR joue les mêmes contrôles qu'avant, y compris ceux qui ne tournent qu'en CI — `QUA-013`
 - L'agent envoie une branche de chantier ou de cadrage sans attendre une autorisation ; un envoi forcé, vers la branche principale, d'un
   tag ou d'une suppression la demande toujours — `QUA-204`
-- L'index ne garde que les sujets que le demandeur a gardés ; chaque sujet retiré a sa raison au journal [humain] — contrat à créer
+- L'index ne garde que les sujets que le demandeur a gardés ; chaque sujet retiré a sa raison au journal [humain] — `QUA-394`
 - Les contrats sur Copilot CLI et Gemini CLI ne demandent plus d'essai réel à l'humain ; la matrice dit « non essayé en réel » de ce qui
   ne l'a pas été, et chaque essai fait garde sa date — `QUA-063`
 - La preuve de clôture et la feuille de recette montrent chaque critère en entier, noms de code compris ; une acceptation déjà donnée
-  reste valable — contrat à créer
+  reste valable — `QUA-395`
 - Les règles qui demandent que rien ne soit affaibli nomment la même exception partout : l'affaiblissement dont l'humain a accepté la
   puce exacte — `QUA-383`
 - Deux passes de contrôles lancées en même temps dans le même dossier ne se font pas échouer : la seconde attend, ou s'arrête aussitôt en
-  le disant, et ne détruit aucun fichier de la première — contrat à créer
+  le disant, et ne détruit aucun fichier de la première — `QUA-396`
 
 ## Contrats modifiés
 
@@ -180,8 +180,8 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
   le 2027-01-01)
 - `.githooks/weakening-accord.test.mjs` — un test de QUA-383 lit l'exception dans les deux règles ; aucun test retiré (validé par la
   preuve et le relecteur le 2027-01-01)
-- `.githooks/run-checks-lock.mjs` (si présent) — fichier neuf : une seule passe à la fois par dossier (validé par la preuve et le
-  relecteur le 2027-01-01)
+- `.githooks/run-checks-lock.mjs` (si présent) — fichier neuf : une seule passe à la fois par dossier ; appelé par
+  `.githooks/run-checks.mjs`, et par `drwil verify` à travers `.githooks/engine.mjs` (validé par la preuve et le relecteur le 2027-01-01)
 - `.githooks/contract-tests.mjs` — n'efface plus les fichiers d'une passe encore en cours (validé par la preuve et le relecteur le
   2027-01-01)
 - `QUA-004` — ancien critère : « cible 100 % — voir » suivi du renvoi à l'intention de couverture — raison : intention retirée avec

@@ -7,11 +7,23 @@
 // Usage : node .githooks/contract-tests.mjs [--runner vitest|jest|node] <ID | --all> [fichier…]
 //   (sans fichier : toute la suite ; avec `node --test`, un lancement par fichier ; --all : tous les tests doivent passer)
 import { spawnSync } from "node:child_process";
-import { globSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RUNNERS, command, detect, parse } from "./contract-tests-reporters.mjs";
+import { LOCK } from "./run-checks-lock.mjs";
 
 const CACHE = join(".drwil", "evidence", "passe");
 
@@ -76,8 +88,10 @@ export function shared(runner, files, pass, root = process.cwd(), { tries = 3000
   const key = `${runner}-${files.join("+") || "tout"}`.replace(/[^\w.+-]+/g, "_");
   const final = join(base, `${key}.json`);
   mkdirSync(base, { recursive: true });
-  // Une passe d'avant ne sert à personne : son dossier est effacé.
-  for (const d of readdirSync(cache)) if (d !== pass) rmSync(join(cache, d), { recursive: true, force: true });
+  // Une passe d'avant ne sert à personne : son dossier est effacé. Sous un verrou (QUA-396), la passe qui le tient l'a déjà fait, et un
+  // autre dossier peut être celui d'une passe en cours.
+  const old = existsSync(join(root, LOCK)) ? [] : readdirSync(cache).filter((d) => d !== pass);
+  for (const d of old) rmSync(join(cache, d), { recursive: true, force: true });
   for (let n = 0; n < tries; n++) {
     try {
       return JSON.parse(readFileSync(final, "utf8"));

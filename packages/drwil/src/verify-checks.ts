@@ -37,10 +37,12 @@ export async function replayChecks(
   const cited = [...new Set(contracts.flatMap((k) => (k.checks ?? []).filter((id) => available.has(id))))];
   // QUA-140, QUA-141 : la clôture ne reprend que le verdict d'un arbre identique.
   const reused = opts.reuse === false ? new Map<string, ReusedVerdict>() : reusableVerdicts(root, engine, available, !opts.evidence);
+  const toPlay = cited.filter((id) => !reused.has(id) && !deferred.has(id));
+  // QUA-396 : une seule passe à la fois dans le dossier ; rien à jouer, rien à prendre. Un kit plus ancien n'a pas ce verrou.
+  const turn: { busy?: string; release?: () => void } = (toPlay.length && (await engine.takePass?.(root, cfg.lang))) || {};
+  if (turn.busy) return { available, cache, deferred, busy: turn.busy };
   // QUA-139 : lancement parallèle, lecture en ordre du registre.
-  const started: Map<string, Promise<RawResult>> | undefined = engine.startParallel?.(
-    cited.filter((id) => !reused.has(id) && !deferred.has(id)).map((id) => available.get(id)),
-  );
+  const started: Map<string, Promise<RawResult>> | undefined = engine.startParallel?.(toPlay.map((id) => available.get(id)));
   const run = async (id: string): Promise<void> => {
     opts.onCheck?.(id);
     if (deferred.has(id)) {
@@ -67,6 +69,10 @@ export async function replayChecks(
     opts.onCheck?.(id, raw.status);
     cache.set(id, { id, ...raw });
   };
-  for (const id of cited) await run(id);
+  try {
+    for (const id of cited) await run(id);
+  } finally {
+    turn.release?.();
+  }
   return { available, cache, deferred };
 }
