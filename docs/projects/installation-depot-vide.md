@@ -177,12 +177,11 @@ outils/audit-dependances.mjs, qui n'est pas livré.
 - `QUA-013` — ancien critère : sa preuve ne couvre pas l'audit des dépendances — raison : les tests de l'audit « non exécuté » s'ajoutent à
   ceux du contrat ; aucune règle ni aucun test retiré (validé par la preuve et le relecteur le 2027-01-01)
 - `audit-dependances` — le contrôle joue `.githooks/check-dependencies.mjs` au lieu de l'outil du dépôt, et ses chemins suivent ce
-  fichier ; manifestes et verrou toujours couverts (à faire accepter par le demandeur : commande et chemins nommés par
-  `.githooks/weakening.mjs`)
+  fichier ; manifestes et verrou toujours couverts (validé par le demandeur le 2027-01-01)
 - `outils/audit-dependances.mjs` (si présent) — retiré : ce dépôt joue l'outil livré, `.githooks/check-dependencies.mjs`, même seuil et
-  même lecture de `npm audit` (à faire accepter par le demandeur : retrait nommé par `.githooks/weakening.mjs`)
+  même lecture de `npm audit` (validé par le demandeur le 2027-01-01)
 - `outils/audit-dependances.test.mjs` (si présent) — retiré avec l'outil : ses cinq cas sont repris dans
-  `.githooks/check-dependencies.test.mjs` (à faire accepter par le demandeur : retrait nommé par `.githooks/weakening.mjs`)
+  `.githooks/check-dependencies.test.mjs` (validé par le demandeur le 2027-01-01)
 
 ## 2. Hors périmètre
 
@@ -280,10 +279,10 @@ Aucun point ouvert pour réaliser.
   - le refus du travail direct sur la branche principale ne connaît que `main` et `master` (`QUA-017`) ;
   - un contrôle du projet qui ne teste rien (un lint seul) fait taire l'avertissement.
 - **À faire avant la clôture** :
-  - [humain] le oui du demandeur au remplacement de l'ancien outil d'audit, que `.githooks/weakening.mjs` nomme (quatre lignes) : les
-    trois dernières puces « Contrats modifiés » l'attendent, et la CI refuse la branche sans lui ;
+  - le demandeur a dit oui le 2027-01-01 au remplacement de l'ancien outil d'audit ; reste son accord au texte exact des puces, par le
+    sondage `drwil-accept` ;
   - le relecteur `drwil-reviewer` n'a encore jugé aucune puce « validé par la preuve et le relecteur », ni les tests modifiés ;
   - la puce de `.githooks/check-dependencies.mjs`, acceptée au lancement, a perdu les accents graves autour du chemin de l'ancien
     outil, que le contrôle de la documentation refuse une fois le fichier retiré ; aucun mot changé.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : le relecteur et le oui du demandeur, puis `node .githooks/state.mjs lot next`, vérifier et clore.
+- **Prochaine étape** : le sondage d'acceptation et le relecteur, puis `node .githooks/state.mjs lot next`, vérifier et clore.
