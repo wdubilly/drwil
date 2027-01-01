@@ -52,11 +52,38 @@ preuve ne se retire pas en silence. Le contrôle des doublons de tests de bout e
 À garder : la fiche courte avec ses critères, des contrôles que l'agent ne contourne pas, une vérification qui dit vrai, la CI
 et la fusion automatique.
 
+## Après le pilote : deux sujets repris de l'index le 2027-01-01
+
+### Retirer `drwil-progress`, `drwil serve` montrant tout ce qu'il montrait
+
+À retirer : le module `optional/dashboard`, le skill `view-progress` (`/drwil-progress`), sa recette et leurs références ; faire
+passer `QUA-198` (tendance de la durée de la CI et du cache lu) sur `drwil serve` ; migrer les projets déjà équipés.
+
+Décidé par le demandeur le 2026-11-08 :
+
+- Une table `RETIRED` dans `packages/drwil/src/migration-table.ts` et une boucle à part dans `packages/drwil/src/migration.ts`, qui ne
+  déclenche pas `oldFormat`, visible dans `--dry-run` et le commit de mise à jour.
+- `.githooks/dashboard.mjs`, `.githooks/dashboard-read.mjs` et `.githooks/dashboard-texts.mjs`, copiés à la main et absents du
+  manifeste, sont toujours retirés à la mise à jour, même modifiés ; le message de migration le dit.
+- Pas d'exception à `QUA-027` : `docs/recipes/view-progress.md` reste chez un projet déjà équipé, signalée par ce message.
+
+Reste à dire : la page HTML générée, ignorée par Git (proposé : la laisser et la signaler). Le retrait modifie des hooks : puces
+« Contrats modifiés » sur le oui du demandeur.
+
+### Une vue de relecture : ce qui demande le jugement de l'humain
+
+Besoin (2026-10-09) : répondre à « qu'est-ce que je dois valider dans cette PR ? » en 5 à 10 points plutôt qu'un diff : décisions
+ajoutées aux fiches, élargissements du cadrage, règles changées (hooks, `deny`, réglages, contrats, seuils), preuves attestées ou non
+testées, exceptions. Calculée depuis Git et les fichiers versionnés, sans token ni affirmation d'un agent, sans serveur imposé, pour
+tout outil. Pour une équipe, la PR de GitHub joue ce rôle ; la relecture par un agent avant la clôture est livrée (`QUA-361`).
+
 ## Questions à trancher
 
 - [décision] Quel mécanisme est repris, abandonné ou en option ? Chaque contrat d'ici est passé en revue, avec sa raison ; au vu du pilote : combien de fois il a arrêté l'agent, combien
   de vrais défauts il a trouvés.
 - [décision] Que devient ce dépôt public une fois le nouveau produit éprouvé : archivé, ou laissé avec un renvoi ?
 - [décision] Sans compatibilité, quel chemin pour `drwil_walk` et marinade-poulet : désinstaller puis réinstaller ?
+- [décision] Vue de relecture : page, commentaire sur la PR ou sortie de `drwil` ; par PR ou par chantier ; pour lire seulement, ou pour
+  valider point par point ; faut-il aussi une relecture avant fusion choisie au lancement (aucune, agent, humain) ?
 - [IA] Comment reconnaître un changement à risque sans dépendre de l'agent : par les fichiers touchés (CODEOWNERS), jamais par sa
   seule déclaration.

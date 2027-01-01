@@ -4,11 +4,15 @@
 
 **Revu le 2026-11-13** : ménage — regroupe ici les intentions « controles-sautes-dits-non-executes », « tests-de-mutation-et-relecture-exigee », « contrats-a-aligner-apres-controles-en-ci », « e2e-et-attestation-precises », chacune avec son statut d'origine ; leur existant est repris à sa date, non revérifié.
 
+**Revu le 2027-01-01** : ménage de l'index — porte désormais, sans ligne à part, quatre sujets sur la vérité des verdicts : l'identité
+forte de l'attestation, le contrôle sauté dit « non exécuté », la sortie de CLOSING sans CI verte (venue de
+`docs/intentions/cloture-et-attestations.md`) et les contrats à aligner après la CI. Les tests de mutation et la relecture exigée en
+nombre sont retirés (raison au journal).
+
 ## Besoin
 
 Le chantier « garanties obligatoires à l'adoption » (2026-10-22) a laissé ses suites en intentions séparées : imposer les garanties dès `init`, bloquer ce qui ne les tient pas, les rendre lisibles dans `verify --agent`, y soumettre le dépôt drwil lui-même. Elles décrivent une même mécanique et se cadrent ensemble.
-Rangement du 2026-10-26 : ces parties touchent le même code que le chantier « niveau de protection » (`doctor`, garanties), clos le 2026-10-28 (voir `docs/projects/journal.md`) ; à cadrer en partant de ce qu'il a livré. La partie « tout code modifié arrive couvert à 100 % » a rejoint `docs/intentions/couverture-paquet-100.md`.
-
+Rangement du 2026-10-26 : ces parties touchent le même code que le chantier « niveau de protection » (`doctor`, garanties), clos le 2026-10-28 (voir `docs/projects/journal.md`) ; à cadrer en partant de ce qu'il a livré.
 ### `init` impose les garanties obligatoires lui-même (ex-« init-impose-les-garanties »)
 
 Statut d'origine : proposée le 2026-10-22 — limite du chantier « garanties obligatoires à l'adoption ».
@@ -95,14 +99,11 @@ les jobs `kit-tests` sous Windows et macOS d'une PR sont rapportés réussis san
 branche principale le contrôle `checks` se termine en quelques secondes quand l'arbre a déjà été prouvé par une PR.
 Le demandeur veut que la forge voie « non exécuté » (ou que le job sauté ne porte pas le nom d'un contrôle exigé).
 
-### prouver que les tests des contrats critiques échoueraient si la règle était violée, et exiger une relecture (ex-« tests-de-mutation-et-relecture-exigee »)
+### sortir de CLOSING est refusé tant que la CI de la PR ou MR n'est pas verte sur les contrôles confiés à la CI (ex-« cloture-refusee-sans-ci-verte »)
 
-Statut d'origine : proposée le 2026-11-09 — issue d'une analyse externe de la gouvernance, relevés à vérifier avant tout cadrage.
+Statut d'origine : proposée le 2026-11-07 — limite du chantier « un contrôle lent se joue une seule fois, en CI » (journal du 2026-11-07).
 
-Chaque contrat pointe vers des tests identifiés par son numéro, mais rien ne vérifie qu'un test trop faible échouerait
-si la règle était violée. De plus le ruleset de la forge exige 0 approbation : dans un dépôt solo, la séparation entre
-celui qui produit et celui qui valide repose sur la discipline du demandeur. Le demandeur veut quelques tests de
-mutation sur les contrats de sécurité et d'attestation, et peser une relecture exigée en nombre.
+QUA-262 (la clôture n'est acquise qu'une fois la CI de la PR ou MR verte sur les contrôles confiés à la CI) est aujourd'hui un signal : `.githooks/close.mjs` dit « clôture non acquise, le chantier reste en CLOSING », mais rien ne refuse en dur. Le retour en SCOPING exige déjà la PR fusionnée, ce qui tient la CI en pratique quand la branche principale protège la fusion ; sans cette protection (autre forge, fusion à la main), rien ne l'empêche.
 
 ### aligner QUA-196 et la couverture du diff sur les contrôles confiés à la CI (ex-« contrats-a-aligner-apres-controles-en-ci »)
 
@@ -191,8 +192,7 @@ Relevé dans chaque intention d'origine, à sa date ; non revérifié le 2026-10
 - `docs/features.md` du dépôt : texte du squelette.
 - `.githooks/release-review.mjs` : bloque l'aperçu et la création du tag sur un
   document qui garde du texte de squelette.
-- La couverture du paquet n'est pas à 100 % (intention
-  `docs/intentions/couverture-paquet-100.md`).
+- La couverture du paquet n'est pas à 100 % (seuils : `QUA-004`).
 
 ### un doctor juste sur le dépôt drwil lui-même (ex-« doctor-sur-le-depot-drwil »)
 
@@ -207,10 +207,12 @@ existait avant le chantier ; celui de la version est nouveau.
 Relevé par l'analyse externe du 2026-11-09, non revérifié dans le code : sauts assumés et documentés. Les gabarits
 CI et la reprise de verdict d'une PR à l'autre (livrée en 0.11.1, contrats QUA-288 à QUA-291) sont les points à relire.
 
-### prouver que les tests des contrats critiques échoueraient si la règle était violée, et exiger une relecture (ex-« tests-de-mutation-et-relecture-exigee »)
+### sortir de CLOSING est refusé tant que la CI de la PR ou MR n'est pas verte sur les contrôles confiés à la CI (ex-« cloture-refusee-sans-ci-verte »)
 
-Relevé par l'analyse externe du 2026-11-09, non revérifié dans le code : aucun test de mutation ; ruleset actif sur la
-branche par défaut, qui exige `checks` et les trois `kit-tests`, sans approbation.
+Existant (relevé le 2026-11-07) :
+
+- Transitions : `.githooks/state-transitions.mjs`, hors du périmètre du chantier.
+- `.githooks/close-checks.mjs` sait déjà lire la CI de la PR (GitHub) ou MR (GitLab).
 
 ### aligner QUA-196 et la couverture du diff sur les contrôles confiés à la CI (ex-« contrats-a-aligner-apres-controles-en-ci »)
 
@@ -280,11 +282,9 @@ Existant (relevé le 2026-10-22) :
 - [décision] Quel statut une reprise de verdict d'une PR à l'autre doit-elle porter, pour ne pas se confondre avec une passe ?
 - [décision] Windows et macOS : jouer les tests, ou ne plus les exiger sous le nom `kit-tests` ?
 
-### prouver que les tests des contrats critiques échoueraient si la règle était violée, et exiger une relecture (ex-« tests-de-mutation-et-relecture-exigee »)
+### sortir de CLOSING est refusé tant que la CI de la PR ou MR n'est pas verte sur les contrôles confiés à la CI (ex-« cloture-refusee-sans-ci-verte »)
 
-- [décision] Quels contrats couvrir en premier (attestation, périmètre, rejeu de la CI avec les hooks de la branche principale) ?
-- [décision] Outil de mutation (Stryker ou un petit script maison) et coût en temps de CI ?
-- [décision] Exiger une approbation dans un dépôt solo, ou documenter la limite (niveau de garantie, QUA-197) ?
+- [décision] Refuser en dur la sortie de CLOSING sans CI verte, ou garder le signal tant que la fusion exigée suffit ?
 
 ### aligner QUA-196 et la couverture du diff sur les contrôles confiés à la CI (ex-« contrats-a-aligner-apres-controles-en-ci »)
 
@@ -297,4 +297,5 @@ Existant (relevé le 2026-10-22) :
   recette d'adoption ?
 - [décision] Pour une équipe : proposer une identité forte (commits signés,
   revue GitHub authentifiée) en option, et documenter le niveau de garantie
-  de chaque mode ?
+  de chaque mode ? Cible retenue au ménage de l'index (2026-12-31) :
+  l'approbation d'une PR par un membre vaut attestation.

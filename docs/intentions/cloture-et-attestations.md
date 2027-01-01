@@ -4,6 +4,10 @@
 
 **Revu le 2026-11-13** : ménage — regroupe ici les intentions « cloture-fiche-permanente », « cloture-refusee-sans-ci-verte », « cloture-reouverture-et-reprise-defauts », « conflits-de-cloture-entre-worktrees », chacune avec son statut d'origine ; leur existant est repris à sa date, non revérifié.
 
+**Revu le 2027-01-01** : ménage de l'index — reste ici la clôture, la réouverture et la reprise sans fausse alerte ni refus peu clair, et
+le lancement intercalé qui efface la file (même sujet désormais). La sortie de CLOSING sans CI verte est passée dans
+`docs/intentions/garanties-la-suite.md`, les conflits d'index et de journal dans `docs/projects/index-par-fiche.md`.
+
 ## Besoin
 
 Plusieurs chantiers sur le cycle des fiches (critères, clôture, file, réouverture, attestations, recette) ont laissé leurs limites en intentions séparées. Elles touchent la même mécanique, la vie d'une fiche de son lancement à sa preuve, et se cadrent ensemble, par lots vérifiables seuls.
@@ -98,29 +102,6 @@ n'accepte le code qu'en BUILD, et aucun chemin ne ramène en BUILD. Résultat
 attendu : un défaut révélé après la clôture se corrige sans attendre un geste
 humain de relance, ou l'outillage dit clairement pourquoi il l'exige.
 
-### le feu vert de publication enregistré par l'outil au lancement (ex-« feu-vert-publication-enregistre »)
-
-Statut d'origine : proposée le 2026-10-18 — limite du chantier « date gardée et feu vert de publication » (journal du 2026-10-18, 0.6.5, 1 sur 4).
-
-La recette de release permet désormais de donner le feu vert de
-publication au lancement, en nommant la version, pour qu'une file menée
-par sous-agents publie sans s'arrêter. Ce feu vert n'est qu'une phrase de
-la demande, que l'agent qui orchestre transmet mot pour mot au sous-agent :
-rien ne le garde si la session change, et rien ne l'efface une fois la
-release faite.
-
-### la dernière version d'une fiche fusionnée par squash dans la fiche de recette (ex-« fiche-recette-apres-squash »)
-
-Statut d'origine : proposée le 2026-10-19 — limite du chantier « une fiche de recette juste, leçons de la 0.6.5 » (journal du 2026-10-19, 0.6.6, 4 sur 4).
-
-La fiche de recette (QUA-052, la fiche dit quoi valider, puis ce que la
-non-régression a prouvé) lit chaque fiche de chantier juste avant le
-commit qui l'a supprimée. Avec une fusion classique, c'est un commit de la
-branche du chantier : la dernière version. Avec une fusion par squash, le
-commit qui la supprime est le squash lui-même, posé sur la branche
-principale : son parent garde la version du cadrage, et les critères
-corrigés ou rattachés pendant le chantier n'apparaissent pas corrigés.
-
 ### Notes reprises de `docs/intentions/notes.md`
 
 - 2026-10-23 — Un lancement intercalé efface la file en silence : le 2026-10-24, lancer l'entretien courant par /drwil-start (pour corriger la PR #218 bloquée en CLOSING) a remplacé la file décidée au lancement (reouvrir-apres-cloture, contournements-completes) ; state.mjs next a ensuite refusé, sans dire que la file avait disparu. Attendu : un lancement intercalé suspend la file (ou demande), et next/state disent clairement qu'il n'y a plus de file et pourquoi.
@@ -155,12 +136,6 @@ Conséquences :
 - un agent qui applique « Clôture en un geste » d'`AGENTS.md` à la lettre
   peut supprimer la fiche permanente.
 
-### sortir de CLOSING est refusé tant que la CI de la PR ou MR n'est pas verte sur les contrôles confiés à la CI (ex-« cloture-refusee-sans-ci-verte »)
-
-Statut d'origine : proposée le 2026-11-07 — limite du chantier « un contrôle lent se joue une seule fois, en CI » (journal du 2026-11-07).
-
-QUA-262 (la clôture n'est acquise qu'une fois la CI de la PR ou MR verte sur les contrôles confiés à la CI) est aujourd'hui un signal : `.githooks/close.mjs` dit « clôture non acquise, le chantier reste en CLOSING », mais rien ne refuse en dur. Le retour en SCOPING exige déjà la PR fusionnée, ce qui tient la CI en pratique quand la branche principale protège la fusion ; sans cette protection (autre forge, fusion à la main), rien ne l'empêche.
-
 ### la clôture, la réouverture et la reprise d'un chantier sans défauts relevés (ex-« cloture-reouverture-et-reprise-defauts »)
 
 Statut d'origine : proposée le 2026-11-09 — regroupe quatre notes en vrac (2026-11-05 et 2026-11-06), à reproduire avant tout cadrage.
@@ -168,12 +143,6 @@ Statut d'origine : proposée le 2026-11-09 — regroupe quatre notes en vrac (20
 Quatre défauts relevés en réalisant des chantiers : le refus d'un commit par la barrière de périmètre sans nommer les
 fichiers, la réouverture qui échoue quand la clôture a retiré l'intention, un faux positif de la barrière de
 réouverture, et la reprise d'état (`resume`) aux limites. Le demandeur veut un parcours de clôture et de reprise sans surprise.
-
-### conflits de clôture entre chantiers menés en parallèle (ex-« conflits-de-cloture-entre-worktrees »)
-
-Statut d'origine : proposée le 2026-10-26 — limite du chantier « un chantier par worktree, lancé d'un geste humain » (journal du 2026-10-26).
-
-Deux chantiers en worktrees touchent chacun l'index des chantiers et le journal : le second à fusionner a un conflit. Le besoin : que ce conflit soit rare ou résolu sans perte.
 
 ## Cadrage du 2026-10-26
 
@@ -183,10 +152,10 @@ Les dix parties se cadrent en cinq fiches, décidées par le demandeur le 2026-1
 - `docs/projects/journal.md` (chantier fait le 2026-10-29) : la réouverture dit ce qu'elle a annulé et qui reprogramme la fusion ; son cycle complet se joue sous Windows (parties « fusion annulée après échec » et « réouverture éprouvée », QUA-181 et QUA-182) ; reste l'essai sur une vraie PR, en note.
 - `docs/projects/journal.md` (ex-`next-attend-la-fusion`, fusionnée le 2026-10-29) : `next` refuse tant que la PR précédente n'est pas fusionnée (partie « arrêt de file »).
 - `docs/projects/journal.md` (chantier fait le 2026-10-28) : registre en SCOPING, code livré couvert, acceptation des critères, hooks déclarés au lancement, ligne d'index retirée (parties « cycle de vie des fiches » et « acceptation par critère »), QUA-172 à QUA-175, QUA-137 et QUA-074 modifiés.
-- `docs/projects/release-feu-vert-et-squash.md` : feu vert de publication enregistré, recette qui signale un squash (parties « feu vert » et « recette après squash »).
+- Une cinquième fiche (feu vert de publication enregistré, recette qui signale un squash) est sortie le 2027-01-01 avec le ménage de l'index : le feu vert est livré depuis la 0.11.3, aucun défaut constaté sur les squashs (journal).
 
 Décidé de ne rien faire : attendre CodeQL avant la clôture (`reopen` suffit, partie « défaut révélé après la clôture » : la deuxième question est close). Un essai réel de la réouverture sur une vraie PR reste une note, à la prochaine CI rouge après une clôture.
-Rangement du 2026-10-26 : la fiche `docs/projects/release-feu-vert-et-squash.md` attendait l'allègement de la release (décision du demandeur) ; livré le 2026-10-30 (journal), il l'a gardée. Reste non cadrée ici : la note « un lancement intercalé efface la file », voisine de `docs/projects/journal.md`.
+Reste non cadrée ici : la note « un lancement intercalé efface la file », voisine de `docs/projects/journal.md`.
 
 Fait le 2026-10-28 (chantier « la fusion automatique s'enchaîne dans l'ordre par un outil ») : `node .githooks/merge-auto.mjs <numéro>` programme la fusion dans l'ordre (état calculé, mise à jour si `BEHIND`, programmation, vérification), QUA-161 à QUA-164 ; la consigne de l'état et le skill l'appellent. Restent, non traités : le suivi `pr-watch` et le retour en SCOPING, inchangés ; la fusion manuelle et la décision de fusion (sondage).
 
@@ -203,8 +172,8 @@ Relevé dans chaque intention d'origine, à sa date ; non revérifié le 2026-10
   chantiers décidée d'un geste) ; il vaut acceptation de la fiche entière.
 - `drwil attest` : par contrat, identité `git config user.name`
   (déclarative).
-- Intentions voisines : `docs/intentions/vue-de-relecture.md` (montrer ce
-  qui demande le jugement humain), `docs/intentions/fluidite-sans-perte-de-rigueur.md`
+- Intentions voisines : `docs/intentions/menage-du-kit.md` (vue de relecture :
+  ce qui demande le jugement humain), `docs/intentions/full-ia-sans-perte.md`
   (afficher qui décide chaque transition), `docs/intentions/forge-dans-le-livrable.md`
   (identité distincte de l'agent).
 
@@ -264,28 +233,6 @@ Relevé dans chaque intention d'origine, à sa date ; non revérifié le 2026-10
   (`docs/projects/routine-maintenance.md`), puis demander à l'humain
   `move SCOPING` et `start` — deux commandes pour une ligne de code.
 
-### le feu vert de publication enregistré par l'outil au lancement (ex-« feu-vert-publication-enregistre »)
-
-**Existant (vérifié le 2026-10-18)** :
-
-- `docs/recipes/create-a-release.md` (et son gabarit), section
-  « Publication green light » : le feu vert couvre une release, nomme sa
-  version, jamais une publication npm.
-- La fusion automatique, elle, est autorisée au lancement et enregistrée
-  par `.githooks/state.mjs` (affichée par le rappel, effacée au retour en
-  SCOPING) : un modèle possible.
-
-### la dernière version d'une fiche fusionnée par squash dans la fiche de recette (ex-« fiche-recette-apres-squash »)
-
-**Existant (vérifié le 2026-10-19)** :
-
-- `.githooks/acceptance-sheet.mjs` (`briefText`) : version au commit de la
-  candidate, sinon parent du dernier commit (hors fusion) qui supprime la
-  fiche.
-- Ce dépôt fusionne ses PR par commit de fusion : non touché.
-- Les commits de la branche d'un squash ne sont plus dans l'historique de
-  la branche principale ; gh peut encore les donner (commits de la PR).
-
 ### la clôture en un geste reconnaît une fiche permanente (ex-« cloture-fiche-permanente »)
 
 Existant (relevé le 2026-10-26) :
@@ -312,13 +259,6 @@ PR fusionnée). Il a fallu `state.mjs move SCOPING`. `.githooks/close.mjs` ne co
 tel quel : il supprimerait la fiche (plus de 15 citations). Le chantier prévoit
 donc aussi le retour en SCOPING à la clôture d'une fiche permanente.
 
-### sortir de CLOSING est refusé tant que la CI de la PR ou MR n'est pas verte sur les contrôles confiés à la CI (ex-« cloture-refusee-sans-ci-verte »)
-
-Existant (relevé le 2026-11-07) :
-
-- Transitions : `.githooks/state-transitions.mjs`, hors du périmètre du chantier.
-- `.githooks/close-checks.mjs` sait déjà lire la CI de la PR (GitHub) ou MR (GitLab).
-
 ### la clôture, la réouverture et la reprise d'un chantier sans défauts relevés (ex-« cloture-reouverture-et-reprise-defauts »)
 
 Relevé dans les notes en vrac :
@@ -332,10 +272,6 @@ Relevé dans les notes en vrac :
   (trailer `Drwil-Lot`), un `lot next` sans commit suivant ne se voit pas dans l'historique.
 - 2026-11-06 : faux positif de la barrière de réouverture : un changement qui ne touche qu'un test y est traité comme un
   changement de règle et attend le oui de l'humain (PR #366). À reproduire avant de cadrer.
-
-### conflits de clôture entre chantiers menés en parallèle (ex-« conflits-de-cloture-entre-worktrees »)
-
-Relevé le 2026-10-26 : le signal de retard de `close --check` (QUA-146) prévient la branche en retard sur la principale ; la recette décrit les conflits attendus. Aucune résolution automatique ; non mesuré sur des chantiers réels. Relevé le 2026-10-26 (chantier « une file en parallèle ») : en file parallèle, le sous-agent rebase et résout seul ces conflits (QUA-148) ; essai sur des chantiers réels à faire.
 
 ## Questions à trancher
 
@@ -396,18 +332,6 @@ Relevé le 2026-10-26 : le signal de retard de `close --check` (QUA-146) prévie
 - Un retour en BUILD après clôture oblige-t-il à réécrire la preuve du chantier
   (le commit vérifié change) ?
 
-### le feu vert de publication enregistré par l'outil au lancement (ex-« feu-vert-publication-enregistre »)
-
-- [décision] Enregistrer le feu vert dans l'état au lancement (sondage de
-  `/drwil-start`, `state.mjs start`), affiché par le rappel et effacé une
-  fois la release créée, ou le garder comme une phrase de la demande ?
-
-### la dernière version d'une fiche fusionnée par squash dans la fiche de recette (ex-« fiche-recette-apres-squash »)
-
-- [décision] Lire la fiche au dernier commit de la PR (gh) quand le
-  commit qui la supprime est un squash, ou le signaler dans la fiche de
-  recette (« version du cadrage, fusion par squash ») ?
-
 ### la clôture en un geste reconnaît une fiche permanente (ex-« cloture-fiche-permanente »)
 
 - [décision] Comment une fiche se déclare-t-elle permanente : marqueur dans
@@ -415,15 +339,7 @@ Relevé le 2026-10-26 : le signal de retard de `close --check` (QUA-146) prévie
 - [décision] La consommation d'un entretien est-elle consignée à chaque
   clôture, comme pour un chantier ?
 
-### sortir de CLOSING est refusé tant que la CI de la PR ou MR n'est pas verte sur les contrôles confiés à la CI (ex-« cloture-refusee-sans-ci-verte »)
-
-- [décision] Refuser en dur la sortie de CLOSING sans CI verte, ou garder le signal tant que la fusion exigée suffit ?
-
 ### la clôture, la réouverture et la reprise d'un chantier sans défauts relevés (ex-« cloture-reouverture-et-reprise-defauts »)
 
 - [décision] Les traiter en une fiche, ou séparer le défaut de la barrière de périmètre (0.12.0) des trois autres (0.13.0) ?
 - [décision] La réouverture restaure-t-elle l'intention retirée, ou la fiche cesse-t-elle de la citer ?
-
-### conflits de clôture entre chantiers menés en parallèle (ex-« conflits-de-cloture-entre-worktrees »)
-
-- [décision] Une résolution assistée des conflits d'index et de journal, ou la mise à jour de la branche suffit-elle ?

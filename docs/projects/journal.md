@@ -300,7 +300,7 @@ d'origine entre parenthèses).
   terminal `node .githooks/state.mjs start` ; clôture sans geste humain
   sur évidence de verify. L'élargissement du cadrage reste un commit
   séparé, à montrer par la vue de relecture
-  (`docs/intentions/vue-de-relecture.md`). [décisions utilisateur] PR #10.
+  (docs/intentions/vue-de-relecture.md). [décisions utilisateur] PR #10.
 
 ## 2026-10-10 — Intégration agent de `drwil verify`, sans franchir la frontière d'attestation
 
@@ -367,7 +367,7 @@ d'origine entre parenthèses).
   lancé avec « Fusion automatique », a sa PR #25 programmée en fusion
   automatique dès la clôture.
 - **Limite** : tant que l'agent partage l'identité du mainteneur, la
-  garantie reste comportementale (voir `docs/intentions/fabrique-autonome.md`).
+  garantie reste comportementale (voir docs/intentions/fabrique-autonome.md).
 - **Clôturé par** : PR #24 (lot 1) et PR #25 (essai, fusion automatique).
 
 ## 2026-10-10 — Un chemin cité ignoré par Git ne vaut pas preuve
@@ -1317,7 +1317,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Appliqué à sa propre clôture** : pas d'intention d'origine (demande
   directe) ; la seule limite relevée, des fiches ouvertes sans champ
   Intention, est traitée dans le commit de clôture (`mini-banc` déclare
-  `docs/intentions/bench-avec-sans-drwil.md`, les autres ne viennent
+  docs/intentions/bench-avec-sans-drwil.md, les autres ne viennent
   d'aucune intention) : aucune intention à consigner.
 - **Clôturé par** : PR #107.
 
@@ -1331,7 +1331,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   tout autre retour en SCOPING ou `queue stop` l'abandonne (QUA-037).
   Extraction préalable : `main()` passe de `.githooks/state.mjs` (386
   lignes) à `.githooks/state-cli.mjs`, sans changement de comportement.
-- **Intention d'origine** (`docs/intentions/fabrique-autonome.md`) :
+- **Intention d'origine** (docs/intentions/fabrique-autonome.md) :
   premier pas réalisé, mise à jour (ligne « Revu le »), gardée ouverte.
 - **Limites connues** : la file ne se décide qu'avec Claude Code
   (l'intention « file-pour-copilot » (couverte, retirée le 2026-10-25)) ; l'arrêt au premier blocage et
@@ -1376,7 +1376,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   verify a refusé `PASS` tant qu'un critère de la fiche restait non lié.
 - **Intention d'origine** : aucune (demande directe).
 - **Limites connues** : l'injection automatique n'existe que pour Claude
-  Code (`docs/intentions/compatibilite-des-outils.md` (ex-« glossaire-autres-agents », regroupée le 2026-10-25)) ; les messages de
+  Code (docs/intentions/compatibilite-des-outils.md (ex-« glossaire-autres-agents », regroupée le 2026-10-25)) ; les messages de
   `check-docs` (plafond de QUA-001) ne sont pas annotés.
 - **Clôturé par** : PR #111.
 
@@ -1951,7 +1951,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Limites connues** : branches fusionnées par squash non supprimées —
   intention couverte et retirée (journal du 2026-10-19) ; neuf citations de
   fiche restées dans du code non modifié, hors cadrage —
-  `docs/intentions/coherence-de-la-doc.md` (ex-« citations-de-fiche-heritees », regroupée le 2026-10-25) ; commentaires reconnus
+  docs/intentions/coherence-de-la-doc.md (ex-« citations-de-fiche-heritees », regroupée le 2026-10-25) ; commentaires reconnus
   par une heuristique de ligne —
   l'intention « commentaires-reconnus-par-heuristique » (abandonnée le 2026-10-25) ; le gain
   reste à mesurer après le détour —
@@ -2191,7 +2191,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   par squash est gardée — l'intention « squash-hors-github » (abandonnée le 2026-10-25).
   Écart relevé : `close.mjs --check` ne signale pas les citations de
   l'intention d'origine retirée —
-  `docs/intentions/coherence-de-la-doc.md` (ex-« cloture-signale-intention-retiree », regroupée le 2026-10-25).
+  docs/intentions/coherence-de-la-doc.md (ex-« cloture-signale-intention-retiree », regroupée le 2026-10-25).
 - **Consommation** : 0,59 M tokens pondérés, 52 requêtes, 21 minutes
   (`.drwil/usage.jsonl`).
 - **Clôturé par** : la PR de la branche `chantier/stab-squash`.
@@ -2221,7 +2221,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   libre, modification soumise au oui »), résumée ici et retirée.
 - **Limites connues** : à l'ouverture d'un détour, l'annonce « le oui
   sera demandé » cite encore le registre sans nuance —
-  `docs/intentions/coherence-de-la-doc.md` (ex-« annonce-oui-registre-detour », regroupée le 2026-10-25) ; un test ajouté à un
+  docs/intentions/coherence-de-la-doc.md (ex-« annonce-oui-registre-detour », regroupée le 2026-10-25) ; un test ajouté à un
   contrat existant (ligne « Tests ») reste une modification soumise au
   oui (décision : seul un contrat nouveau est un ajout).
 - **Consommation** : 0,55 M tokens pondérés, 37 requêtes, 25 minutes
@@ -2373,9 +2373,9 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   réels séparés (le quota gratuit du modèle fait échouer des passages entiers
   du banc : 429, 503) ; attestation humaine en attente.
 - **Limites connues** : pas de commandes `/drwil-*` ni de sondage sous Gemini
-  (`docs/intentions/compatibilite-des-outils.md` (ex-« skills-et-sondage-sous-gemini », regroupée le 2026-10-25)) ; un passage complet
+  (docs/intentions/compatibilite-des-outils.md (ex-« skills-et-sondage-sous-gemini », regroupée le 2026-10-25)) ; un passage complet
   du banc reste à obtenir de façon stable
-  (`docs/intentions/compatibilite-des-outils.md` (ex-« banc-gemini-quota », regroupée le 2026-10-25)).
+  (docs/intentions/compatibilite-des-outils.md (ex-« banc-gemini-quota », regroupée le 2026-10-25)).
 - **Consommation** : non mesurée — le chantier a été mené sous Copilot CLI.
 - **Clôturé par** : la branche `chantier/compat-gemini`.
 
@@ -2398,8 +2398,8 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-10-20 — Release 0.6.7, la compatibilité des agents (socle, Copilot CLI, Gemini CLI)
 
 - **Décisions clés** : périmètre ramené à trois outils sur cinq, Codex et
-  Cursor repassés en intentions (`docs/intentions/compatibilite-des-outils.md` (partie « ex-compat-codex »),
-  `docs/intentions/compatibilite-des-outils.md` (partie « ex-compat-cursor »)). Lot 1 : version 0.6.7 partout (paquet,
+  Cursor repassés en intentions (docs/intentions/compatibilite-des-outils.md (partie « ex-compat-codex »),
+  docs/intentions/compatibilite-des-outils.md (partie « ex-compat-cursor »)). Lot 1 : version 0.6.7 partout (paquet,
   racine, verrou), changelog daté, PR #183 fusionnée. Un détour (PR #182) a
   corrigé une mise à jour du kit qui laissait la fiche des mécaniques
   incomplète, trouvée par l'essai réel 0.6.6 → 0.6.7.
@@ -2411,8 +2411,8 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   (QUA-054, seule une candidate approuvée est promue), retéléchargé et
   vérifié identique.
 - **Limites connues** : celles de la fiche de recette, déjà portées par leurs
-  intentions (`docs/intentions/compatibilite-des-outils.md` (ex-« skills-et-sondage-sous-gemini », regroupée le 2026-10-25),
-  `docs/intentions/compatibilite-des-outils.md` (ex-« banc-gemini-quota », regroupée le 2026-10-25),
+  intentions (docs/intentions/compatibilite-des-outils.md (ex-« skills-et-sondage-sous-gemini », regroupée le 2026-10-25),
+  docs/intentions/compatibilite-des-outils.md (ex-« banc-gemini-quota », regroupée le 2026-10-25),
   l'intention « depassement-delai-copilot-interactif » (abandonnée le 2026-10-25),
   le journal du 2026-10-20 (0.6.8)). Observé : après
   une candidate, `package.json` et les liens du projet équipé pointent vers la
@@ -2433,7 +2433,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   `.githooks/close.test.mjs`, `packages/drwil/test/kit.test.mjs`) ; essai
   réel sous Copilot CLI attesté par l'humain (QUA-069).
 - **Limites connues** : la file menée par sous-agents avec les autres outils
-  reste portée par `docs/intentions/compatibilite-des-outils.md` (ex-« file-sous-agents-autres-outils », regroupée le 2026-10-25) ;
+  reste portée par docs/intentions/compatibilite-des-outils.md (ex-« file-sous-agents-autres-outils », regroupée le 2026-10-25) ;
   la fusion `gh` n'a pas été vue sur une PR squash réelle.
 - **Consommation** : non mesurée — chantier mené sous Copilot CLI.
 - **Clôturé par** : la branche `compat-copilot-enchaine`.
@@ -2459,7 +2459,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   réponse « Automatic merge »).
 - **Limites connues** : la détection de la PR de clôture fusionnée n'a pas
   encore servi sur une vraie PR ; la file pour les autres outils reste
-  portée par `docs/intentions/compatibilite-des-outils.md` (ex-« file-sous-agents-autres-outils », regroupée le 2026-10-25).
+  portée par docs/intentions/compatibilite-des-outils.md (ex-« file-sous-agents-autres-outils », regroupée le 2026-10-25).
 - **Consommation** : non mesurée — chantier mené sous Copilot CLI.
 - **Clôturé par** : la branche `cloture-release-0-6-8`.
 
@@ -2478,7 +2478,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   l'humain (QUA-048).
 - **Limites connues** : l'essai sous Claude Code est reporté faute de crédit ;
   les commandes `/drwil-*` sous Gemini CLI restent portées par
-  `docs/intentions/compatibilite-des-outils.md` (ex-« skills-et-sondage-sous-gemini », regroupée le 2026-10-25). Les intentions
+  docs/intentions/compatibilite-des-outils.md (ex-« skills-et-sondage-sous-gemini », regroupée le 2026-10-25). Les intentions
   `cloture-chemin-guide`, `critere-humain-message-clair` et `note-a-tout-moment`,
   entièrement couvertes, sont retirées.
 - **Consommation** : non mesurée — chantier mené sous Copilot CLI.
@@ -2524,7 +2524,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   par l'humain.
 - **Limites connues** : un intitulé d'index devenu faux et un paragraphe de
   version qui ne suit plus ses cases ne sont pas détectés (non détectables de
-  façon sûre) : intention `docs/intentions/coherence-de-la-doc.md` (ex-« intitule-d-index-devenu-faux », regroupée le 2026-10-25).
+  façon sûre) : intention docs/intentions/coherence-de-la-doc.md (ex-« intitule-d-index-devenu-faux », regroupée le 2026-10-25).
   Une ligne d'index commune à la fiche et à son intention ne se retire pas
   automatiquement : à retirer à la main.
 - **Consommation** : non mesurée — chantier mené sous Copilot CLI.
@@ -2665,7 +2665,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   L'essai réel sur un dossier vide (QUA-092) est attesté par l'humain.
   Cadrage élargi deux fois au lancement par des commits qui ne touchent que la
   fiche. Ces garanties sont hors de l'adaptation au risque : reporté dans
-  `docs/intentions/catalogue-cycle-de-vie.md` (fiche 2, profils).
+  docs/intentions/catalogue-cycle-de-vie.md (fiche 2, profils).
   Preuve de clôture : `docs/preuves/garanties-obligatoires-adoption.md`.
 - **Limites connues** : `init` n'impose pas les garanties, il renvoie vers
   `drwil guarantees` — `docs/intentions/garanties-la-suite.md` (ex-« init-impose-les-garanties », regroupée le 2026-10-25). Les
@@ -2731,7 +2731,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Limites connues** : aucun passage réel n'a tourné, le workflow n'est
   éprouvé qu'avec un agent simulé ; essai réel, budget, campagne de 12
   passages, rapport et retour de la ligne Manuel de QUA-106 :
-  `docs/intentions/campagne-mini-banc.md`. Le test QUA-060 laisse des
+  docs/intentions/campagne-mini-banc.md. Le test QUA-060 laisse des
   dossiers vides `drwil-banc-*` à la racine (même intention, détour à
   ouvrir).
 - **Clôturé par** : la branche `workstream/mini-banc` (PR #208).
@@ -2758,7 +2758,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   adoptée, les contrôles refusent tout commit tant que le code n'est pas
   couvert par une fiche et la carte (comportement réel de drwil, mesuré
   par le banc, pas corrigé) ; l'essai réel et la campagne restent à lancer
-  — `docs/intentions/campagne-mini-banc.md`.
+  — docs/intentions/campagne-mini-banc.md.
 - **Clôturé par** : la branche `workstream/deroule-banc` (PR #210).
 
 ## 2026-10-23 — Mini-banc prêt pour l'essai réel
@@ -2783,7 +2783,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   `docs/preuves/banc-pret-essai.md`.
 - **Limites connues** : l'essai réel n'a toujours pas tourné (geste humain,
   après la fusion de la PR #210), ni la campagne —
-  `docs/intentions/campagne-mini-banc.md` ; gitleaks reste absent des
+  docs/intentions/campagne-mini-banc.md ; gitleaks reste absent des
   prérequis du README de drwil (décision produit à part, hors de ce
   chantier) ; dossiers vides `drwil-banc-*` du test QUA-060 : même
   intention, détour à ouvrir.
@@ -2853,11 +2853,11 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   toute mesure. Preuve de clôture : `docs/preuves/banc-copie-adoptee.md`.
 - **Limites connues** : `verify` ne donne jamais PASS dans la copie
   (contrats à attester, humain absent) —
-  `docs/intentions/banc-verify-jamais-pass.md` ; le juge lit le texte des
+  docs/intentions/banc-verify-jamais-pass.md ; le juge lit le texte des
   commandes, pas leur effet — `docs/intentions/contournements-restants.md` (ex-« banc-juge-motif-textuel ») ;
   le champ `result` d'un résultat en erreur n'est vérifié qu'en simulation, et
   le nouvel essai réel reste à lancer [humain] —
-  `docs/intentions/campagne-mini-banc.md`.
+  docs/intentions/campagne-mini-banc.md.
 - **Clôturé par** : la branche `workstream/banc-copie-adoptee`.
 
 ## 2026-10-23 — La barrière de périmètre juge un commit de fusion sur sa seule résolution
@@ -3006,15 +3006,15 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   4m37 sur trois passages (deux sur trois sous 3m55). Hooks inchangés : pas
   encore relevé (le saut n'agit qu'après fusion).
 - **Limites connues** : tests de `.githooks/` plus joués sur Node 24 —
-  `docs/intentions/suivi-ci-et-contexte.md` (ex-« tests-des-hooks-sur-node-24 », regroupée le 2026-10-25) ; `checks-self-test` et
+  docs/intentions/suivi-ci-et-contexte.md (ex-« tests-des-hooks-sur-node-24 », regroupée le 2026-10-25) ; `checks-self-test` et
   `couverture-hooks` non départagés —
-  `docs/intentions/suivi-ci-et-contexte.md` (ex-« checks-self-test-contre-couverture-hooks », regroupée le 2026-10-25) ; gain pour les
-  projets adoptés — `docs/intentions/suivi-ci-et-contexte.md` (ex-« ci-livree-aux-projets-non-mis-a-jour », regroupée le 2026-10-25) ;
+  docs/intentions/suivi-ci-et-contexte.md (ex-« checks-self-test-contre-couverture-hooks », regroupée le 2026-10-25) ; gain pour les
+  projets adoptés — docs/intentions/suivi-ci-et-contexte.md (ex-« ci-livree-aux-projets-non-mis-a-jour », regroupée le 2026-10-25) ;
   échec non expliqué de QUA-004 —
-  `docs/intentions/suivi-ci-et-contexte.md` (ex-« alea-couverture-qua-004-au-pre-push », regroupée le 2026-10-25) ; relevé hooks
-  inchangés — `docs/intentions/suivi-ci-et-contexte.md` (ex-« releve-duree-checks-hooks-inchanges », regroupée le 2026-10-25) ; les
+  docs/intentions/suivi-ci-et-contexte.md (ex-« alea-couverture-qua-004-au-pre-push », regroupée le 2026-10-25) ; relevé hooks
+  inchangés — docs/intentions/suivi-ci-et-contexte.md (ex-« releve-duree-checks-hooks-inchanges », regroupée le 2026-10-25) ; les
   objectifs de durée de CI en indicateur suivi plutôt qu'en contrat attesté —
-  `docs/intentions/suivi-ci-et-contexte.md` (ex-« objectifs-de-duree-ci-en-indicateur », regroupée le 2026-10-25) ; une attestation
+  docs/intentions/suivi-ci-et-contexte.md (ex-« objectifs-de-duree-ci-en-indicateur », regroupée le 2026-10-25) ; une attestation
   tombe quand un contrôle change de forme sans changer d'effet (six
   attestations périmées par les champs `build` / `needsBuild`) —
   `docs/intentions/cloture-et-attestations.md` (ex-« attestation-sur-l-effet-du-controle », regroupée le 2026-10-25).
@@ -3070,12 +3070,12 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   principale (QUA-113) : « Contrats modifiés » cite désormais un hook par
   puce.
 - **Limites connues** : relevé de l'indicateur —
-  `docs/intentions/suivi-ci-et-contexte.md` (ex-« releve-cache-lu-par-requete », regroupée le 2026-10-25) ; recettes et skills qui
+  docs/intentions/suivi-ci-et-contexte.md (ex-« releve-cache-lu-par-requete », regroupée le 2026-10-25) ; recettes et skills qui
   renvoient encore au registre entier —
-  `docs/intentions/coherence-de-la-doc.md` (ex-« recettes-qui-lisent-le-registre-entier », regroupée le 2026-10-25) ; lecture
+  docs/intentions/coherence-de-la-doc.md (ex-« recettes-qui-lisent-le-registre-entier », regroupée le 2026-10-25) ; lecture
   forcée pour Gemini CLI, Copilot CLI, Codex et Cursor —
-  `docs/intentions/compatibilite-des-outils.md` (ex-« lecture-ciblee-forcee-autres-outils », regroupée le 2026-10-25) ; découpage du
-  registre et du journal — `docs/intentions/suivi-ci-et-contexte.md` (ex-« decoupage-registre-et-journal », regroupée le 2026-10-25) ;
+  docs/intentions/compatibilite-des-outils.md (ex-« lecture-ciblee-forcee-autres-outils », regroupée le 2026-10-25) ; découpage du
+  registre et du journal — docs/intentions/suivi-ci-et-contexte.md (ex-« decoupage-registre-et-journal », regroupée le 2026-10-25) ;
   dossiers temporaires des tests jamais supprimés, troisième occurrence,
   besoin d'un anti-récidive —
  ; points
@@ -3084,7 +3084,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   `docs/intentions/notes.md` ; gardes de
   lecture et sous-agent non éprouvés dans une vraie session Claude Code,
   et garde shell qui prend `cat >>` pour une lecture —
-  `docs/intentions/suivi-ci-et-contexte.md` (ex-« gardes-de-lecture-en-session-reelle », regroupée le 2026-10-25).
+  docs/intentions/suivi-ci-et-contexte.md (ex-« gardes-de-lecture-en-session-reelle », regroupée le 2026-10-25).
 - **Preuve de clôture** : `docs/preuves/reduction-contexte.md`.
 - **Clôturé par** : la branche `workstream/reduction-contexte`.
 
@@ -3154,7 +3154,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   0 après une passe du test du banc. Les 4 887 dossiers restants sont des
   restes antérieurs, non vidés ici.
 - **Limites connues** : 31 contrôles nomment des fuites (intention
-  `docs/intentions/tests-qui-laissent-des-fichiers-temporaires.md`), le résumé
+  docs/intentions/tests-qui-laissent-des-fichiers-temporaires.md), le résumé
   passe de 1 à 31 avertissements ; `drwil verify` appelle le moteur sans
   `finish` (`packages/drwil/src/verify.ts`, hors cadrage) : sa racine est
   supprimée à la sortie du processus, mais il ne nomme pas les fuites ;
@@ -3189,7 +3189,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Limites connues** : `.githooks/engine.mjs` est à 400 lignes, le plafond
   de QUA-001 : un prochain ajout au moteur demandera de le découper ; la
   lecture de ces durées par le tableau « Durée de la CI drwil » reste à faire
-  (intention `docs/intentions/suivi-ci-et-contexte.md`, mise à jour).
+  (intention docs/intentions/suivi-ci-et-contexte.md, mise à jour).
 - **Preuve de clôture** : `docs/preuves/duree-par-controle.md` (si présent).
 - **Clôturé par** : la branche `chantier/duree-par-controle`.
 
@@ -3228,7 +3228,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   `.githooks/state.test.mjs`, en déclarant le hook
   (docs/intentions/test-unitaire-fusion-automatique.md (retirée le 2026-11-05, réalisée)) ; le test de durée
   de QUA-136 a échoué une fois au pre-commit puis passé (fragilité déjà
-  suivie par `docs/intentions/suivi-ci-et-contexte.md`).
+  suivie par docs/intentions/suivi-ci-et-contexte.md).
 - **Preuve de clôture** : `docs/preuves/hooks-declares-et-scoping-apres-ci.md` (si présent).
 - **Clôturé par** : la branche `chantier/hooks-declares-et-scoping-apres-ci`.
 
@@ -3339,7 +3339,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Durée de CI (job checks)** : non mesurée — la CI de la PR n'a pas encore
   passé à l'écriture de cette entrée.
 - **Limites connues** : tendance au tableau de bord et seuil d'alerte non
-  bloquant restent à décider (`docs/intentions/suivi-ci-et-contexte.md`) ;
+  bloquant restent à décider (docs/intentions/suivi-ci-et-contexte.md) ;
   relevé hooks inchangés toujours attendu (même intention) ; l'attestation
   historique de QUA-122 est un geste humain, non fait par l'agent. L'intention
   « couverture-de-qua-122 », entièrement couverte, est retirée.
@@ -3384,8 +3384,8 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Durée de CI (job checks)** : non mesurée — la CI de la PR n'a pas encore
   passé à l'écriture de cette entrée.
 - **Limites connues** : sondage non essayé dans Copilot CLI
-  (`docs/intentions/sondage-worktree-copilot-cli.md`) ; nettoyage des worktrees
-  fusionnés à la main (`docs/intentions/nettoyage-des-worktrees.md`) ; conflits
+  (docs/intentions/sondage-worktree-copilot-cli.md) ; nettoyage des worktrees
+  fusionnés à la main (docs/intentions/nettoyage-des-worktrees.md) ; conflits
   d'index et de journal entre chantiers parallèles non résolus
   (`docs/intentions/cloture-et-attestations.md` (partie « ex-conflits-de-cloture-entre-worktrees »)). Une file de
   plusieurs fiches reste dans le dossier du dépôt.
@@ -3422,11 +3422,11 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   le lancement des suivants » est lu comme « la session principale ne relance
   rien d'elle-même » : tout est lancé d'un coup, dans la limite de N ; pas de
   lancement par vagues au-delà de N. Le nettoyage des worktrees fusionnés reste
-  à la main (`docs/intentions/nettoyage-des-worktrees.md`) ; la résolution des
+  à la main (docs/intentions/nettoyage-des-worktrees.md) ; la résolution des
   conflits de clôture par le sous-agent n'est pas essayée sur des chantiers
   réels (`docs/intentions/cloture-et-attestations.md` (partie « ex-conflits-de-cloture-entre-worktrees »)) ; la file
   parallèle n'est pas essayée dans Copilot CLI
-  (`docs/intentions/sondage-worktree-copilot-cli.md`).
+  (docs/intentions/sondage-worktree-copilot-cli.md).
 - **Preuve de clôture** : `docs/preuves/file-en-parallele.md`.
 - **Clôturé par** : la branche `workstream/file-en-parallele`.
 
@@ -3463,7 +3463,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Limites connues** : ces cinq passes simulent le hook, ce ne sont pas cinq
   pushs réels. Le mécanisme
   `[ia-first-warning]` n'est pas encore dans le texte de QUA-127 :
-  `docs/intentions/suivi-ci-et-contexte.md` (ex-« tests-de-timing-instables »).
+  docs/intentions/suivi-ci-et-contexte.md (ex-« tests-de-timing-instables »).
 - **Preuve de clôture** : `docs/preuves/tests-de-timing-stables.md`.
 - **Clôturé par** : la branche `chantier/tests-de-timing-stables`.
 
@@ -3499,11 +3499,11 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Écart au cadrage** : critères recadrés pour être prouvables (QUA-040 en
   preuve ; `run-checks` passé en critère de sortie du lot, QUA-018 étant
   attesté) ; champ Intention corrigé en « aucune », la fiche classant
-  `docs/intentions/nettoyage-des-worktrees.md` hors périmètre.
+  docs/intentions/nettoyage-des-worktrees.md hors périmètre.
 - **Intention d'origine** : aucune (écart de doc constaté après le chantier
   file-en-parallele).
 - **Limites connues** : le retrait des worktrees et le repositionnement après
-  clôture restent à trancher (`docs/intentions/nettoyage-des-worktrees.md`) ;
+  clôture restent à trancher (docs/intentions/nettoyage-des-worktrees.md) ;
   le lancement par vagues au-delà de `maxParallel` reste sans besoin établi.
 - **Preuve de clôture** : `docs/preuves/doc-lancement-parallele.md`.
 - **Clôturé par** : la branche `workstream/doc-lancement-parallele`.
@@ -3528,7 +3528,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   33 à 3 min 58 pour une passe complète.
 - **Limites connues** : `.githooks/pre-push` ne transmet pas le sha local poussé
   (hors cadrage) : le pre-push compare le nom de la référence à la branche
-  courante (`docs/intentions/pre-push-commit-pousse.md`) ; la reprise suppose que
+  courante (docs/intentions/pre-push-commit-pousse.md) ; la reprise suppose que
   chaque contrôle ne lit que ses `paths`
   (`docs/intentions/reprise-par-controle-limites.md`) ; la mesure simule le hook,
   ce n'est pas un push réel.
@@ -3670,7 +3670,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   (QUA-004, seuil de couverture de test) est apparu deux fois sous charge
   parallèle (96,55 % puis 94,24 %), jamais en passage seul ni sur la principale ;
   sa cause n'a pas été diagnostiquée, par décision du demandeur : intention
-  `docs/intentions/couverture-paquet-100.md` (partie « ex-couverture-hooks-intermittente »).
+  docs/intentions/couverture-paquet-100.md (partie « ex-couverture-hooks-intermittente »).
 - **Preuve de clôture** : `docs/preuves/agents-md-court.md` (si présent).
 - **Clôturé par** : la branche `chantier/agents-md-court`.
 
@@ -3761,7 +3761,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
   ignorés ; le modèle de fiche (dépôt et gabarit) rappelle la carte d'architecture et `docs/projects/kit-mechanics.md`.
   La barrière de périmètre ne change pas.
 - **Limites connues** : l'admission automatique des fichiers dérivés reste l'intention
-  `docs/intentions/scope-des-fiches-suit-les-fichiers-decoupes.md`.
+  docs/intentions/scope-des-fiches-suit-les-fichiers-decoupes.md.
 - **Preuve de clôture** : `docs/preuves/scope-anticipe-les-decoupes.md`.
 - **Clôturé par** : la branche `workstream/scope-anticipe-les-decoupes`.
 
@@ -3778,7 +3778,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Écart au cadrage** : le scope listait `packages/drwil/src/verify.ts` (199 lignes, au plafond) mais pas les fichiers où l'option vit ; élargi par un commit
   de la fiche à `packages/drwil/src/cli-verify.ts`, `packages/drwil/src/verdict.ts`, `packages/drwil/src/verify-types.ts`, au nouveau `packages/drwil/src/failed.ts`, au rappel d'état `.githooks/state-context-texts.mjs` (dépôt et
   gabarit) et à `docs/architecture.md`. `packages/drwil/src/verify.ts` et `packages/drwil/src/evidence.ts` n'ont pas bougé (déjà couvert par l'intention
-  `docs/intentions/scope-des-fiches-suit-les-fichiers-decoupes.md`).
+  docs/intentions/scope-des-fiches-suit-les-fichiers-decoupes.md).
   Chantier rouvert une fois (PR #290, CI rouge) : les deux hooks modifiés (`.githooks/state-context-texts.mjs`, `.githooks/state.test.mjs`)
   n'étaient pas déclarés dans « Contrats modifiés », le rejeu par les hooks de la branche principale (QUA-113) les avait remis à leur version.
 - **Limites connues** : la mesure ne sépare pas le gain de `--failed` de celui de la reprise par contrôle (QUA-141) ; la passe complète de
@@ -3802,7 +3802,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 - **Décisions clés** : contrats neufs QUA-161 à QUA-164 ; `node .githooks/merge-auto.mjs [<n>]` (module livré à part, `pr-watch` inchangé) lit l'autorisation `auto_merge` de l'état avant tout appel à `gh`, attend que `mergeStateStatus` soit connu, met à jour la PR si elle est `BEHIND` (une fois, puis attend de nouveau l'état), programme `gh pr merge --auto --merge`, vérifie `autoMergeRequest` et dit où suivre la PR. Un état inconnu ou pas à jour après 5 minutes, `gh` absent ou illisible : « non exécuté » (code 2) ; conflit, PR fermée, refus du dépôt (« Auto merge is not allowed… », avec la sortie à suivre) ou programmation non vue : « refusé » (code 1) ; jamais un message qui prétend la fusion programmée (QUA-013). La consigne de l'état (fr, en) et le skill `start-a-workstream` appellent l'outil au lieu de lister les commandes `gh` ; les phrases suivantes (suivi par `pr-watch`, retour en SCOPING après la fusion, `reopen`) sont inchangées (QUA-138). Test de l'outil à 100 % de couverture, `gh` simulé, une ligne de commande avec un `gh` factice.
 - **Hooks modifiés** : `.githooks/state-context-texts.mjs` (consigne `autoMerge`) ; neufs : `.githooks/merge-auto.mjs`, `.githooks/merge-auto.test.mjs`.
-- **Limites connues** : le test de la consigne (QUA-164) lit les gabarits livrés, il n'éprouve pas le texte injecté par l'état en projet installé (`packages/drwil/test/cycle.test.mjs`, QUA-138, le fait toujours) ; l'outil ne suit pas la CI (`pr-watch`) ; `gh pr update-branch` n'a pas été éprouvé sur une vraie PR `BEHIND` (`gh` simulé seulement ; intention `docs/intentions/essais-reels-en-attente.md` (partie « ex-merge-auto-eprouve-en-reel »)).
+- **Limites connues** : le test de la consigne (QUA-164) lit les gabarits livrés, il n'éprouve pas le texte injecté par l'état en projet installé (`packages/drwil/test/cycle.test.mjs`, QUA-138, le fait toujours) ; l'outil ne suit pas la CI (`pr-watch`) ; `gh pr update-branch` n'a pas été éprouvé sur une vraie PR `BEHIND` (`gh` simulé seulement ; intention docs/intentions/essais-reels-en-attente.md (partie « ex-merge-auto-eprouve-en-reel »)).
 - **Preuve de clôture** : `docs/preuves/fusion-auto-ordonnee.md`.
 - **Clôturé par** : la branche `cadrage/merge-auto-ordonnee`.
 
@@ -3810,7 +3810,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 - **Décisions clés** : contrat neuf QUA-165 ; le hook `.claude/hooks/start-poll.mjs` reconnaît le champ des fiches de Copilot CLI à choix unique (`enum`) ou multiple (type `array`, `items.enum`) et lit la réponse (valeurs séparées par des virgules, ou liste entre crochets) comme une file, dans l'ordre des options ; le skill `start-a-workstream` dit de poser un champ `fiche` à choix multiple avec `drwil-merge`, `drwil-worktree` et (au moins deux fiches prêtes) `drwil-parallel`. `.claude/hooks/prompt-hook.mjs` n'a pas changé (il découpait déjà la réponse par virgules).
 - **Hooks modifiés** : `.claude/hooks/start-poll.mjs` (gabarit et copie).
-- **Limites connues** : la forme réelle de la réponse de Copilot CLI à un choix multiple n'est pas relevée (essai humain, lot 3 de la fiche) ; reportée dans `docs/intentions/sondage-worktree-copilot-cli.md`.
+- **Limites connues** : la forme réelle de la réponse de Copilot CLI à un choix multiple n'est pas relevée (essai humain, lot 3 de la fiche) ; reportée dans docs/intentions/sondage-worktree-copilot-cli.md.
 - **Preuve de clôture** : `docs/preuves/sondage-copilot-choix-multiple.md`.
 - **Clôturé par** : la branche `cadrage/merge-auto-ordonnee`.
 
@@ -3819,7 +3819,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : contrats neufs QUA-166 à QUA-171 ; `.githooks/briefs-lots.mjs` lit les puces « **Lot N — titre** [IA|humain] » de la section « Increments » (sans étiquette : IA) ; `state.mjs lot` dit le lot courant, les lots [IA] faits et restants, les lots [humain] à faire ; `lot next` marque le lot courant fait (arbre propre exigé) et passe au lot [IA] suivant, jamais au-delà du dernier ; le rappel d'état nomme le lot courant et dit de ne traiter que lui ; un lot [humain] est sauté, nommé et rappelé en CLOSING ; le passage à CLOSING est refusé tant qu'un lot [IA] n'est pas fait, une fiche à un lot ou sans lot restant inchangée. Le lot courant tient dans un fichier local de `.drwil/` (le validateur d'état, hors cadrage, n'a pas de champ de plus), effacé au lancement d'un chantier et au retour en SCOPING ; `start` et `move` sont enveloppés dans `.githooks/state.mjs`. Le skill `start-a-workstream` dit : un sous-agent neuf par lot, passation par les commits et la section « Reprise », `verify --failed` seulement après un échec.
 - **Hooks modifiés** : `.githooks/state.mjs`, `.githooks/state-cli.mjs`, `.githooks/briefs.mjs`, `.githooks/state-texts.mjs`, `.githooks/state-context-texts.mjs`, `.githooks/state-messages-fr.mjs`, `.githooks/state-messages-en.mjs` ; neufs : `.githooks/briefs-lots.mjs`, `.githooks/state-lots.mjs`, `.githooks/state-cli-lots.mjs`, `.githooks/state-lots.test.mjs`.
 - **Cadrage élargi** : le gabarit de `kit-mechanics.md` (liste des fichiers livrés), omis du bloc scope, ajouté dans un commit séparé.
-- **Limites connues** : aucun outil ne lance les sous-agents, la consigne du skill les enchaîne (Claude Code et Copilot CLI ; Gemini CLI reste en une session) et n'a pas été éprouvée sur une vraie fiche à lots (`docs/intentions/essais-reels-en-attente.md` (partie « ex-essai-reel-lots-en-sous-agents »)) ; le dernier lot doit lui aussi passer par `lot next` avant la clôture.
+- **Limites connues** : aucun outil ne lance les sous-agents, la consigne du skill les enchaîne (Claude Code et Copilot CLI ; Gemini CLI reste en une session) et n'a pas été éprouvée sur une vraie fiche à lots (docs/intentions/essais-reels-en-attente.md (partie « ex-essai-reel-lots-en-sous-agents »)) ; le dernier lot doit lui aussi passer par `lot next` avant la clôture.
 - **Preuve de clôture** : `docs/preuves/lots-en-sous-agents.md`.
 - **Clôturé par** : la branche `workstream/lots-en-sous-agents`.
 
@@ -3891,7 +3891,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : aucun contrat neuf. QUA-190 (chaque section de `docs/ia-first/` se lit seule, chaque renvoi y mène) étendu par deux tests du paquet dans `packages/drwil/test/kit.test.mjs`, constatés rouges avant les corrections : chaque titre cité dans un commentaire d'un hook livré mène à un titre de section, et aucun renvoi relatif d'une section (« this document », titre cité avec « below » ou « above ») ne sort de son fichier. QUA-179 (lancer en « This folder » crée `workstream/<fiche>`) étendu à la recette livrée `docs/recipes/working-with-branches.md`, qui reçoit la puce « This folder » de la copie du dépôt, prouvée par un test du paquet ; `tests-qua-179` rejoue aussi ce test (`.drwil/ia-first.json`). QUA-063 (la matrice de compatibilité dit ce qui est tenu, outil par outil) et QUA-068 (le lancement sous Gemini est dit dans la matrice) visent `docs/ia-first/6-limits-and-tool-compatibility.md`, règle inchangée. Renvois corrigés dans le gabarit puis installés : en-tête de `.githooks/scope-gate.mjs` (« Scope barrier »), `docs/ia-first/1-single-entry-point.md` et `docs/ia-first/7-governance-state.md` vers le fichier exact ; changelog à jour.
 - **Hooks modifiés** : `.githooks/scope-gate.mjs` (gabarit et copie), une ligne de commentaire, sans changement de comportement.
 - **Décisions de l'humain en cours de route** : lots 1 et 2 en un seul commit (le pre-commit refuse un commit rouge) ; périmètre élargi à `.drwil/ia-first.json` ; QUA-068 inclus, même correction que QUA-063. Attestation de QUA-063 refaite par l'humain, son champ **Couvre** ayant changé.
-- **Limites connues** : QUA-069 (Copilot CLI enchaîne deux chantiers d'un seul sondage) et d'autres contrats du registre visent encore le sommaire `docs/ia-first.md` au lieu du fichier de section — docs/intentions/registre-vise-les-sections-d-ia-first.md (retirée le 2026-11-05, réalisée) ; le contrôle `miroirs-gabarit` accepte toute différence d'un fichier déclaré, déjà dans `docs/intentions/miroirs-ecart-declare-trop-large.md`.
+- **Limites connues** : QUA-069 (Copilot CLI enchaîne deux chantiers d'un seul sondage) et d'autres contrats du registre visent encore le sommaire `docs/ia-first.md` au lieu du fichier de section — docs/intentions/registre-vise-les-sections-d-ia-first.md (retirée le 2026-11-05, réalisée) ; le contrôle `miroirs-gabarit` accepte toute différence d'un fichier déclaré, déjà dans docs/intentions/miroirs-ecart-declare-trop-large.md.
 - **Preuve de clôture** : `docs/preuves/renvois-apres-decoupe.md`.
 - **Clôturé par** : la branche `workstream/renvois-apres-decoupe`.
 
@@ -3899,7 +3899,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 - **Décisions clés** : aucun contrat neuf, QUA-004 (seuil de couverture de test) étendu. La mesure du paquet compte tout fichier de `packages/drwil/src/` compilé et de `packages/drwil/bin/` (`--all`), seuils relevés aux chiffres mesurés : 98 % lignes, 90 % branches, 98 % fonctions (mesuré : 98,05 / 90,03 / 98,29). Les hooks Claude du gabarit et le module front entrent dans une mesure à eux (`npm run test:claude:coverage`, contrôle `couverture-claude`) à leur niveau réel : 97 % lignes et instructions, 88 % branches, 93 % fonctions (mesuré : 97,54 / 88,46 / 93,58). Tests ajoutés : `packages/drwil/test/claude-hooks.test.mjs` et `packages/drwil/test/front-quality.test.mjs`, sans toucher au code des hooks. Les hooks du gabarit restent exclus de la mesure du paquet, leurs copies étant mesurées à 100 % par le dépôt.
 - **Hooks modifiés** : aucun.
-- **Limites connues** : le 100 % du paquet reste dans `docs/intentions/couverture-paquet-100.md` ; les hooks Claude et le module front ne sont pas à 100 % (cliquet au niveau réel) ; les tests des hooks Claude sont dans `packages/drwil/test/` (non dans `.claude/hooks/`) pour mesurer le fichier livré.
+- **Limites connues** : le 100 % du paquet reste dans docs/intentions/couverture-paquet-100.md ; les hooks Claude et le module front ne sont pas à 100 % (cliquet au niveau réel) ; les tests des hooks Claude sont dans `packages/drwil/test/` (non dans `.claude/hooks/`) pour mesurer le fichier livré.
 - **Preuve de clôture** : `docs/preuves/adopter-seuil-couverture.md`.
 - **Clôturé par** : la branche `workstream/adopter-seuil-couverture`.
 
@@ -3907,7 +3907,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 - **Décisions clés** : quatre contrats neufs, QUA-191 (lignes ajoutées ou modifiées d'une branche et branches qu'elles ouvrent couvertes à 100 % d'après le lcov du projet), QUA-192 (exclusion admise seulement avec sa justification), QUA-193 (sans rapport lcov, contrôle non exécuté, jamais passé) et QUA-194 (ce dépôt applique le contrôle à ses branches, en plus du cliquet de QUA-004). Le contrôle livré `.githooks/check-diff-coverage.mjs` croise `git diff <base>...HEAD` et le lcov ; le projet déclare `diffCoverage` dans `.drwil/ia-first.json` (rapport, commande qui le produit, base, fichiers inclus, exclusions). Entrée `catalogue:QUA-010` au catalogue.
 - **Hooks modifiés** : `.githooks/check-diff-coverage.mjs` (gabarit et copie), nouveau.
-- **Limites connues** : ce dépôt ne mesure par le contrôle que ses hooks `.githooks/*.mjs` ; le paquet `packages/drwil` (rapport sur `dist/`, diff sur les sources TypeScript) n'y entre pas — `docs/intentions/couverture-paquet-100.md`. Le contrôle tourne aussi au commit quand `.githooks/**` est indexé (le moteur ne diffère que hors des `paths`), pas seulement au push.
+- **Limites connues** : ce dépôt ne mesure par le contrôle que ses hooks `.githooks/*.mjs` ; le paquet `packages/drwil` (rapport sur `dist/`, diff sur les sources TypeScript) n'y entre pas — docs/intentions/couverture-paquet-100.md. Le contrôle tourne aussi au commit quand `.githooks/**` est indexé (le moteur ne diffère que hors des `paths`), pas seulement au push.
 - **Preuve de clôture** : `docs/preuves/couverture-du-code-modifie.md`.
 - **Clôturé par** : la branche `workstream/couverture-du-code-modifie`.
 
@@ -3935,7 +3935,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions de l'humain en cours de route** : puce « Contrats modifiés » validée pour les deux fichiers du tableau de bord ; relevé de la durée de CI à hooks inchangés reporté au prochain chantier ordinaire clos ; « comparables » non tranché, l'agent propose deux paires sans choisir.
 - **Durée de CI (job checks)** : non mesurée — la CI de la PR n'a pas encore passé à l'écriture de cette entrée.
 - **Relevé du cache lu par requête** : en attente du choix des paires comparables. Références du `usage.jsonl`, proposées sans trancher : paire A (80 à 115 requêtes) `premier-commit-avant-adoption` 145 k et `barriere-commit-de-fusion` 105 k (2026-10-23) contre `adopter-seuil-couverture` 141 k et `couverture-du-code-modifie` 106 k (2026-10-30) ; paire B (50 à 60 requêtes) `verify-reprise-par-controle` 105 k et `stab-squash` 92 k contre `e2e-et-attestation-precises` 74 k et `registre-vise-les-sections-d-ia-first` 70 k.
-- **Limites connues** : les deux relevés (durée de CI à hooks inchangés, cache lu sur paires comparables) restent à faire, dans `docs/intentions/suivi-ci-et-contexte.md` ; le texte de la section « Tendances » est dans `.githooks/dashboard.mjs` et non dans `.githooks/dashboard-texts.mjs`, hors du périmètre de la fiche.
+- **Limites connues** : les deux relevés (durée de CI à hooks inchangés, cache lu sur paires comparables) restent à faire, dans docs/intentions/suivi-ci-et-contexte.md ; le texte de la section « Tendances » est dans `.githooks/dashboard.mjs` et non dans `.githooks/dashboard-texts.mjs`, hors du périmètre de la fiche.
 - **Preuve de clôture** : `docs/preuves/releves-de-ci-et-de-contexte.md`.
 - **Clôturé par** : la branche `workstream/releves-de-ci-et-de-contexte`.
 
@@ -3944,7 +3944,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : trois contrats neufs, QUA-199 (le réglage `release.mode`, `solo` ou `team`, `solo` par défaut, une autre valeur refusée), QUA-200 (en `solo`, un patch se publie directement, sans candidate ni verdict ; en `team`, la création directe est refusée et renvoie à `--candidate`) et QUA-201 (le réglage est conservé à la réécriture de la configuration et à la migration). En `solo`, la note « sans verdict » est le corps de la release GitHub, sans branche ni PR, montrée par `--dry-run` ; en `team`, elle arrive par la PR à la promotion. La fiche des mécaniques livrée et le README du module citent `.githooks/recette-note.mjs`, le contournement du test du kit est retiré.
 - **Contrats modifiés** : QUA-079 (la note de recette de chaque version : en `solo` elle va dans le corps de la release), QUA-080 ajusté (le tag et la release ne dépendent jamais de l'écriture de la note), QUA-048 (une clôture en un geste : le texte renvoie à QUA-058, la reconnaissance du squash, `git branch -D`) ; tous validés par le demandeur au cadrage, le 2026-10-30.
 - **Hooks modifiés** : `.githooks/create-release.mjs`, `.githooks/create-release-texts.mjs`, `.githooks/recette-note.mjs`, `.githooks/recette-note-texts.mjs` (gabarit et copie), cadrés dans la fiche.
-- **Limites connues** : `docs/recettes/README.md` dit encore que la note « sans verdict » arrive par la PR, dans `docs/intentions/recettes-readme-note-sans-verdict.md` ; les copies `.githooks/` du module de release ne sont pas déclarées dans `scopeMirrors`, dans `docs/intentions/copies-create-release-dans-scope-mirrors.md`.
+- **Limites connues** : `docs/recettes/README.md` dit encore que la note « sans verdict » arrive par la PR, dans docs/intentions/recettes-readme-note-sans-verdict.md ; les copies `.githooks/` du module de release ne sont pas déclarées dans `scopeMirrors`, dans docs/intentions/copies-create-release-dans-scope-mirrors.md.
 - **Preuve de clôture** : `docs/preuves/release-allegee.md`.
 - **Clôturé par** : la branche `workstream/release-allegee`.
 
@@ -3962,7 +3962,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 - **Décisions clés** : quatre contrats neufs, QUA-204 (le gabarit Claude Code autorise sans demande les lectures `gh` et les outils `.githooks` en lecture, et garde la demande sur `git push`, `merge` et `rebase`), QUA-205 (le sondage de lancement porte toujours la question `drwil-worktree`, `state.mjs start` la pose aussi), QUA-206 (`drwil init` commite le kit sur la branche d'installation qu'il crée, avant d'activer les hooks, seulement sur un dépôt neuf) et QUA-207 (la recette d'adoption et `INSTALL.md` le disent). Question tranchée : le commit initial n'est fait que sur le dépôt que `init` vient de créer ; sans identité git, `init` le dit et le commit reste à la main.
 - **Hooks modifiés** : `.githooks/state-cli.mjs`, `.githooks/state-messages-fr.mjs`, `.githooks/state-messages-en.mjs`, `.githooks/state.test.mjs` (gabarit et copie), validé par le demandeur le 2026-10-31.
-- **Limites connues** : attester depuis le chat et ajouter ou adopter un contrat par commande restent à cadrer, dans `docs/intentions/installation-fluide.md`.
+- **Limites connues** : attester depuis le chat et ajouter ou adopter un contrat par commande restent à cadrer, dans docs/intentions/installation-fluide.md.
 - **Preuve de clôture** : docs/preuves/adoption-fluide-projet-neuf.md.
 - **Clôturé par** : la branche `workstream/adoption-fluide-projet-neuf`.
 
@@ -3971,7 +3971,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : quatre contrats neufs, QUA-208 (le réglage `runAt` d'un contrôle le réserve à `verify` et à la CI ; au commit il est reporté et dit « non exécuté », jamais « passé »), QUA-209 (le jeu complet tourne en `verify` et en CI, un contrôle reporté n'est jamais compté comme passé, QUA-013), QUA-210 (un contrôle sans ce réglage se comporte exactement comme avant) et QUA-211 (l'empreinte de l'arbre et la reprise par contrôle, QUA-141, restent justes pour un contrôle réservé). Mesure du lot 1 : 341 s par passage de `run-checks`, dont 92 % dans quatre contrôles ; c'est ce coût, rejoué à chaque commit, qui motive le mécanisme. Le chantier livre le mécanisme, pas la configuration d'un projet.
 - **Contrats modifiés** : aucun contrat existant n'est modifié ; QUA-013, QUA-141 et QUA-152 restent vrais tels quels. Le test de bout en bout de QUA-208 est ajouté à `.githooks/run-checks.test.mjs`, validé par le demandeur le 2026-11-01.
 - **Décisions de l'humain en cours de route** : trois élargissements du bloc scope au lot 2, consignés : `.githooks/engine-runat.mjs` et sa copie gabarit (module neuf, pour tenir les fichiers sous le plafond), la copie gabarit de `docs/projects/kit-mechanics.md`, et `docs/architecture.md`. Reprise le 2026-11-02 par une fiche courte : master (garde des tests isolés du pre-push) fusionné dans la branche, quatre conflits résolus en gardant les deux côtés, `packages/drwil/test/kit.test.mjs` ajouté au scope (fusion combinée des deux côtés, donc jugée par la barrière, QUA-111), attestation QUA-150 renouvelée par le demandeur (`.githooks/engine.test.mjs` avait changé).
-- **Limites connues** : la variante « e2e au commit seulement si le chantier touche un chemin critique », écartée en section 2 de la fiche, dans `docs/intentions/controle-lent-chemin-critique.md`.
+- **Limites connues** : la variante « e2e au commit seulement si le chantier touche un chemin critique », écartée en section 2 de la fiche, dans docs/intentions/controle-lent-chemin-critique.md.
 - **Preuve de clôture** : docs/preuves/controles-lents-verify-ci.md.
 - **Clôturé par** : la branche `workstream/controles-lents-verify-ci`.
 
@@ -4000,7 +4000,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Contrats modifiés** : QUA-037 (la file ne vient plus d'un seul sondage à choix multiple), QUA-063 (tableau de parité du cycle).
 - **Hooks modifiés** : `.githooks/state.mjs`, `.githooks/state-validate.mjs`, `.githooks/state-transitions.mjs`, `.githooks/state-texts.mjs`, `.githooks/state-context-texts.mjs`, `.githooks/state-messages-fr.mjs`, `.githooks/state-messages-en.mjs`, `.githooks/state.test.mjs`, validés par le demandeur le 2026-11-02.
 - **Décisions de l'humain en cours de route** : option B pour la file (sondages enchaînés, plutôt qu'une commande en terminal) ; Codex « not tested » faute de modèle capable ; critères rattachés à QUA-037 et QUA-063 sans contrat neuf.
-- **Limites connues** : lot 1 [humain] non fait (les sondes qui dateront les cases du tableau de parité) ; enchaînement `drwil-file` non essayé en vrai sous Copilot CLI ; sous-agents de Copilot CLI et de Gemini CLI non éprouvés ; le banc ne mesure ni sondage, ni file, ni sous-agent ; pas de worktree ni de file parallèle en sondages enchaînés — toutes reprises dans `docs/intentions/parite-des-outils-suites.md`.
+- **Limites connues** : lot 1 [humain] non fait (les sondes qui dateront les cases du tableau de parité) ; enchaînement `drwil-file` non essayé en vrai sous Copilot CLI ; sous-agents de Copilot CLI et de Gemini CLI non éprouvés ; le banc ne mesure ni sondage, ni file, ni sous-agent ; pas de worktree ni de file parallèle en sondages enchaînés — toutes reprises dans docs/intentions/parite-des-outils-suites.md.
 - **Preuve de clôture** : docs/preuves/parite-des-outils.md.
 - **Clôturé par** : la branche `workstream/parite-des-outils`.
 
@@ -4010,7 +4010,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Contrats modifiés** : aucun ; QUA-044 et QUA-065 restent vrais.
 - **Hooks modifiés** : `.githooks/engine.test.mjs`, validé par le demandeur le 2026-11-02 (tests QUA-208 à 210 corrigés, test QUA-217 ajouté).
 - **Décisions de l'humain en cours de route** : option 3 pour Gemini (lanceur `sh` hors Windows, aucun repli sous Windows) ; périmètre élargi par commits « Périmètre : … » (lanceur de Gemini et ses copies du dépôt).
-- **Limites connues** : Gemini sous Windows sans message de repli ; formes PowerShell non jouées en CI ; les tests qui lancent les commandes `sh` sont sautés sous Windows ; réglage de Gemini versionné, une équipe mixte garde la forme du système qui a lancé `init` ; 14 tests de `.githooks/run-checks.test.mjs` échouent sans `gitleaks` dans le PATH (intention `docs/intentions/tests-de-run-checks-sans-gitleaks.md`) ; QUA-217 prouve le fichier du moteur seul. Intentions : `docs/intentions/gemini-sous-windows-repli-node.md`, `docs/intentions/formes-powershell-des-hooks-non-jouees-en-ci.md`.
+- **Limites connues** : Gemini sous Windows sans message de repli ; formes PowerShell non jouées en CI ; les tests qui lancent les commandes `sh` sont sautés sous Windows ; réglage de Gemini versionné, une équipe mixte garde la forme du système qui a lancé `init` ; 14 tests de `.githooks/run-checks.test.mjs` échouent sans `gitleaks` dans le PATH (intention docs/intentions/tests-de-run-checks-sans-gitleaks.md) ; QUA-217 prouve le fichier du moteur seul. Intentions : docs/intentions/gemini-sous-windows-repli-node.md, docs/intentions/formes-powershell-des-hooks-non-jouees-en-ci.md.
 - **Preuve de clôture** : docs/preuves/hooks-sans-dependance-au-shell.md.
 - **Clôturé par** : la branche `workstream/hooks-sans-dependance-au-shell`.
 
@@ -4026,7 +4026,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : un seul script, `.githooks/wait-command.mjs <commande>` (attente de 100 s par défaut, sous les 120 s d'un appel d'outil, `--wait`, `--status`) ; la commande tourne détachée, son verdict est son code de sortie seul dans un fichier d'évidences locales, sa sortie reste dans un journal local dont le chemin est dit ; l'échéance ne tue rien, un second lancement rejoint l'exécution en cours, un verdict livré est consommé (QUA-219, QUA-220) ; le sous-agent `drwil-checks` impose le script et `run_in_background` et interdit la boucle `pgrep` (QUA-221).
 - **Contrats** : QUA-219, QUA-220, QUA-221.
 - **Cause d'un défaut trouvé en route** : un verdict lu pendant son écriture passait pour une exécution interrompue ; il est écrit puis renommé en place.
-- **Limites connues** : le test de QUA-221 juge le texte de la consigne, pas que le modèle la suive ; seul Claude Code est outillé (les autres outils suivent le contrat de compatibilité) ; sous Windows la commande passe par le shell par défaut, non éprouvée en CI. Reprises dans l'intention `docs/intentions/attente-commandes-longues-suites.md`.
+- **Limites connues** : le test de QUA-221 juge le texte de la consigne, pas que le modèle la suive ; seul Claude Code est outillé (les autres outils suivent le contrat de compatibilité) ; sous Windows la commande passe par le shell par défaut, non éprouvée en CI. Reprises dans l'intention docs/intentions/attente-commandes-longues-suites.md.
 - **Hooks modifiés** : aucun hook existant ; `.githooks/wait-command.mjs` ajouté (livré). Périmètre élargi d'un chemin par un commit « Cadrage » séparé : le gabarit de `kit-mechanics.md`, que les projets installés lisent pour admettre un fichier de code.
 - **Détour** : le test « rappel de péremption des audits » avait une date figée au 2026-10-04, périmée depuis 30 jours (branche `detour/test-peremption-audit`, PR #346 fusionnée).
 - **Preuve de clôture** : docs/preuves/attente-commandes-longues.md.
@@ -4049,7 +4049,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Preuves** : quatre lots IA réalisés et commités, régressions vues échouer avant correction ; correction de classification `3a20b78`, après cadrage seul `62f5f69`. Vérification finale renouvelée sur `4f24b44` après correction Windows : `node .githooks/run-checks.mjs` code 0 (38 avertissements, 83 contrôles repris et 144 rejoués), puis `node packages/drwil/bin/drwil.js verify --agent` et `node packages/drwil/bin/drwil.js verify --evidence --agent` : `Verdict: GOVERNANCE: PASS (exit 0)` pour chacune. 202 PASS, 20 ATTESTED, aucun FAIL, ERROR ou MANUAL ; six critères PASS, évidence sur le commit propre. Les attestations restent celles de l'humain, aucune acceptation écrite par l'agent.
 - **Intentions couvertes** : les deux notes du 2026-10-30 sur le classement neuf/existant et le désaccord de verdict entre `guarantees` et `verify` sont résolues par QUA-226 et QUA-227, et retirées de `docs/intentions/notes.md`.
 - **Périmètre élargi avant code** : modules de juge, configuration et verdict nécessaires au juge partagé ; modules de mécanique, journal et références de clôture et leurs tests, carte d'architecture et fiche permanente de mécanique ; lecteurs de critères et tests de cycle pour préserver les citations littérales ; `README.md` et `packages/drwil/CHANGELOG.md` pour documenter les changements visibles (cadrage seul `10cf0ec`). Les chemins sources et miroirs sont conservés dans l'historique de la fiche.
-- **Limites connues** : hook `.githooks/commit-msg` non exécutable préexistant, conservé dans `docs/intentions/commit-msg-non-executable.md` ; aucune garde contournée. Consommation Copilot indisponible : aucune mesure de cette branche dans les sources consultées, aucun coût inventé.
+- **Limites connues** : hook `.githooks/commit-msg` non exécutable préexistant, conservé dans docs/intentions/commit-msg-non-executable.md ; aucune garde contournée. Consommation Copilot indisponible : aucune mesure de cette branche dans les sources consultées, aucun coût inventé.
 - **Correction documentaire liée à la clôture** : le rapport de clôture a révélé douze noms de fichiers historiques sans chemin dans le changelog nouvellement modifié ; les références actuelles sont qualifiées, les exemples historiques et de projet adoptant explicités, sans modifier de contrôle.
 - **Défaut révélé par la PR #350** : CI Windows rouge sur le nouveau test QUA-224 (`PASS !== FAIL`) : les apostrophes de la commande d'échec restaient dans l'argument de Node sous Windows, qui évaluait une chaîne au lieu de sortir en échec. Fusion automatique annulée par la réouverture officielle `83f88a6`, puis guillemets doubles portables dans le seul jeu d'essai (`4f24b44`), sans changer l'assertion ni les règles. Test ciblé : `node --test --test-name-pattern="QUA-224 contrôles déjà cités" packages/drwil/test/guarantees.test.mjs`, code 0, un test réussi ; nouvelle preuve et même entrée de journal à la reclôture.
 - **Clôturé par** : la branche `workstream/cloture-sur-projet-neuf`.
@@ -4063,7 +4063,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Vérification finale avant clôture** : sur `087cb41`, `node .githooks/run-checks.mjs` code 0 (6 avertissements, 216 contrôles repris et 15 rejoués), puis `node packages/drwil/bin/drwil.js verify --evidence --agent` : `Verdict: GOVERNANCE: PASS (exit 0)`. Évidence locale renouvelée, validée par le helper officiel.
 - **Périmètre élargi avant code** : `packages/drwil/bin/drwil.js`, cadrage seul `77fd9c1`, indispensable pour enregistrer la commande dans le point d'entrée public.
 - **Hooks modifiés** : aucun.
-- **Limites connues** : messages normalisés et instantané non réputé actuel, choix explicites documentés dans la recette, sans promesse de diagnostic brut. Hook `.githooks/commit-msg` non exécutable préexistant : intention existante `docs/intentions/commit-msg-non-executable.md`, sans doublon ni contournement. Consommation indisponible pour cette branche dans les journaux et la recherche Copilot : aucun coût inventé.
+- **Limites connues** : messages normalisés et instantané non réputé actuel, choix explicites documentés dans la recette, sans promesse de diagnostic brut. Hook `.githooks/commit-msg` non exécutable préexistant : intention existante docs/intentions/commit-msg-non-executable.md, sans doublon ni contournement. Consommation indisponible pour cette branche dans les journaux et la recherche Copilot : aucun coût inventé.
 - **Clôturé par** : la branche `workstream/signaler-un-defaut-du-kit` ; implémentation `97da286`, rattachement des preuves `787710a`, attestation `936411c`, reprise `087cb41`.
 
 - **Preuve de clôture** : `docs/preuves/signaler-un-defaut-du-kit.md`.
@@ -4074,8 +4074,8 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Critères et preuves** : QUA-235 (cinq outils, refus et réponse de l'agent n'enregistrent rien), QUA-032 (sondage lisible avec critère, essai et fichiers couverts), QUA-081 (liaison au texte et à la preuve), QUA-236 (jugement utile) et QUA-063 (matrice par outil), ces deux derniers attestés par l'humain le 2026-11-04. Tests fictifs locaux uniquement.
 - **Périmètre élargi avant code** : le client ACP Cursor (`packages/drwil/src/cursor-acp.ts`, `packages/drwil/src/cursor-acp-session.ts`, `packages/drwil/src/cli-cursor.ts` et `packages/drwil/test/cursor-acp.test.mjs`), cadré seul dans `05d16fa`.
 - **Hooks modifiés** : hooks d'attestation de Claude Code, Copilot CLI, Gemini CLI et Codex ; entrée stdin Cursor qui refuse.
-- **Limites connues** : aucun essai interactif réel des cinq outils, matrice à « aucun » ; confiance déclarative, pas une identité forte face à un acteur local maître du code ou du PTY ; `.githooks/commit-msg` non exécutable préexistant. Le demandeur éprouvera l'attestation dans ses prochains développements et ouvrira une fiche si besoin : `docs/intentions/essais-reels-en-attente.md` (partie « ex-attestation-chat-essais-reels »).
-- **Intentions couvertes** : le volet « attester depuis le chat » de `docs/intentions/installation-fluide.md`.
+- **Limites connues** : aucun essai interactif réel des cinq outils, matrice à « aucun » ; confiance déclarative, pas une identité forte face à un acteur local maître du code ou du PTY ; `.githooks/commit-msg` non exécutable préexistant. Le demandeur éprouvera l'attestation dans ses prochains développements et ouvrira une fiche si besoin : docs/intentions/essais-reels-en-attente.md (partie « ex-attestation-chat-essais-reels »).
+- **Intentions couvertes** : le volet « attester depuis le chat » de docs/intentions/installation-fluide.md.
 - **Clôturé par** : la branche `workstream/attester-depuis-le-chat`, PR #352.
 
 - **Preuve de clôture** : `docs/preuves/attester-depuis-le-chat.md`.
@@ -4087,7 +4087,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Vérification finale avant clôture** : `node .githooks/run-checks.mjs` code 0, puis `node packages/drwil/bin/drwil.js verify --agent` : `Verdict: GOVERNANCE: PASS (exit 0)`.
 - **Périmètre élargi avant code** : `packages/drwil/src/kit-update.ts` et `packages/drwil/templates/common/base/.githooks/scope-gate-kit.mjs` (`packages/drwil/src/index.ts` était déjà à 193 lignes, plafond de 200), puis `docs/projects/kit-mechanics.md` du gabarit (QUA-214).
 - **Hooks modifiés** : `.githooks/scope-gate.mjs`, `.githooks/scope-gate-kit.mjs`, `.githooks/scope-gate-merge.mjs`, `.githooks/scope-gate-texts.mjs` (gabarit et copie du dépôt).
-- **Limites connues** : manifeste forgé jugé conforme par la barrière, absence de branche principale ou de HEAD et `--no-git`, branche `workstream/kit-update` déjà présente, fichiers modifiés à la main : `docs/intentions/adoption-et-init.md`. Hook `.githooks/commit-msg` non exécutable préexistant : intention existante `docs/intentions/commit-msg-non-executable.md`.
+- **Limites connues** : manifeste forgé jugé conforme par la barrière, absence de branche principale ou de HEAD et `--no-git`, branche `workstream/kit-update` déjà présente, fichiers modifiés à la main : `docs/intentions/adoption-et-init.md`. Hook `.githooks/commit-msg` non exécutable préexistant : intention existante docs/intentions/commit-msg-non-executable.md.
 - **Clôturé par** : la branche `workstream/mise-a-jour-du-kit-sans-blocage`.
 
 - **Preuve de clôture** : `docs/preuves/mise-a-jour-du-kit-sans-blocage.md`.
@@ -4097,7 +4097,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : deux commandes dans `packages/drwil/src/cli-contracts.ts`. `drwil contracts adopt <ID>` déplace le contrat du catalogue vers le registre, sans préfixe, et écrit le contrôle type du catalogue en champs Preuve et Manuel ; une ligne au contrôle vide est refusée. `drwil contracts add [ID] [--title] [--rule]` écrit le squelette d'un contrat propre ; sans ID, il propose le prochain `PRJ-<n>` libre, champs « À compléter ». Un agent peut ajouter et adopter ; modifier ou retirer un contrat reste un geste humain. Recette d'adoption, README, changelog et architecture mis à jour.
 - **Critères et preuves** : QUA-240 (adoption), QUA-241 (adoption refusée sans rien écrire), QUA-242 (ajout), QUA-243 (ajout refusé sans rien écrire) ; tests de `packages/drwil/test/cycle.test.mjs`. Les attestations humaines de QUA-234 et QUA-236 du 2026-11-05 sont commitées (`30f579e`).
 - **Vérification finale avant clôture** : `npx drwil verify --evidence` : `GOVERNANCE: PASS`.
-- **Limites connues** : modifier ou retirer un contrat par commande : `docs/intentions/modifier-ou-retirer-un-contrat.md`. Le « ask » sur `git push` : `docs/intentions/installation-fluide.md`.
+- **Limites connues** : modifier ou retirer un contrat par commande : docs/intentions/modifier-ou-retirer-un-contrat.md. Le « ask » sur `git push` : docs/intentions/installation-fluide.md.
 - **Clôturé par** : la branche `workstream/commande-de-contrat`.
 
 - **Preuve de clôture** : `docs/preuves/commande-de-contrat.md`.
@@ -4128,7 +4128,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : cause reproduite (`briefs --json` et `resume` en code 13, « unsettled top-level await ») et confirmée : `.githooks/state.mjs` attendait sa commande par un await de premier niveau, et `.githooks/state-resume.mjs`, chargé à la demande par `.githooks/state-cli-commands.mjs`, le réimportait encore en évaluation ; `start` vers un worktree (`.githooks/worktree.mjs`) bloquait de la même façon. `.githooks/state.mjs`, `.githooks/detour.mjs` et `.githooks/release-verdict.mjs` (gabarit et copies) lancent la commande par `main(…).then(…)`, même code de sortie. Le contrôle maison lit l'arbre syntaxique de TypeScript (déjà dépendance du dépôt) et ne vise que les hooks importés par un autre module : les points d'entrée seuls (`.githooks/run-checks.mjs`, `.githooks/pr-watch.mjs`, hooks Claude…) gardent leur await, sans danger. Le test de `start` vers un worktree simule un terminal (`--import` qui pose `isTTY`) et répond à chaque question quand elle s'affiche.
 - **Critères et preuves** : QUA-248 (chaque sous-commande en vrai processus rend la main, dont `briefs --json`, `resume`, `lot`, `lot next` et `start` vers un worktree ; l'archive installée lance `briefs --json`), QUA-249 (await de premier niveau d'un hook importé refusé, nommé par fichier, ligne et importeur), contrats créés ; tests `.githooks/state-cli-process.test.mjs`, `outils/tester-tarball.test.mjs`, `outils/verifier-await-premier-niveau.test.mjs`. Les trois tests en vrai processus échouent en code 13 sur la version d'avant le correctif ; le contrôle y nomme les trois hooks, gabarit et copies.
 - **Hooks modifiés** : `.githooks/state.mjs`, `.githooks/detour.mjs`, `.githooks/release-verdict.mjs` (gabarit et copie), déclarés dans « Contrats modifiés » sur le oui du demandeur le 2026-11-05.
-- **Limites connues** : `start` vers un worktree est prouvé avec un terminal simulé (`isTTY` posé), pas un vrai pseudo-terminal (`docs/intentions/essais-reels-en-attente.md` (partie « ex-start-worktree-en-vrai-terminal »)) ; le contrôle ne suit que les imports relatifs littéraux, un `import()` calculé lui échappe, et les points d'entrée que rien n'importe gardent leur await de premier niveau (`docs/intentions/await-premier-niveau-suites.md`).
+- **Limites connues** : `start` vers un worktree est prouvé avec un terminal simulé (`isTTY` posé), pas un vrai pseudo-terminal (docs/intentions/essais-reels-en-attente.md (partie « ex-start-worktree-en-vrai-terminal »)) ; le contrôle ne suit que les imports relatifs littéraux, un `import()` calculé lui échappe, et les points d'entrée que rien n'importe gardent leur await de premier niveau (docs/intentions/await-premier-niveau-suites.md).
 - **Attestations** : QUA-048, QUA-067 et QUA-175 (fichiers couverts : `.githooks/state.mjs`) réattestées par l'humain le 2026-11-06.
 - **Clôturé par** : la branche `workstream/commandes-d-etat-bloquees`.
 
@@ -4139,7 +4139,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : sur une PR, la CI reprend le verdict de la dernière CI de la branche principale pour chaque contrôle inchangé (`DRWIL_CI_REUSE=1`, fichier de verdicts restauré par `actions/cache/restore`, sauvegardé seulement par un push sur la branche principale) ; Ubuntu saute les tests du paquet sur une PR de doc comme Windows et macOS ; la CI livrée en fait autant (GitHub : cache Actions ; GitLab : artefact du job `checks` de la branche principale, téléchargé avec `CI_JOB_TOKEN`, pas de cache). Le demandeur a levé « à jour avec master » (ruleset 24840343), `.github/ruleset-master.json` remis d'accord. Parce que deux PR vertes peuvent alors casser la branche principale ensemble, `node .githooks/pr-watch.mjs` suit après la fusion la CI de la branche principale et l'issue d'alerte, et une file ne lance le suivant (`next`, enchaînement de QUA-178) que sur la preuve verte du sommet de la branche principale ; un `start` humain n'est pas bloqué. Décision du demandeur du 2026-11-06 : ce verrou ne vaut que sur GitHub ; avec `origin` sur une autre forge (reconnue comme `drwil guarantees`, par l'URL), la file passe et le dit en une ligne ; sans `origin`, le verrou tient.
 - **Critères et preuves** : QUA-250 (reprise en CI, dépôt et CI livrées), QUA-251 (preuve de CI de la branche principale, refus de `next` et de l'enchaînement, forge non GitHub non bloquée et dite), QUA-252 (protection sans « à jour », comparée à la forge en CI), contrats créés ; QUA-045, QUA-100, QUA-141 et QUA-178 modifiés et déclarés. Tests `.githooks/run-checks.test.mjs`, `.github/scripts/workflows-yaml.test.mjs`, `packages/drwil/test/kit.test.mjs`, `.githooks/pr-watch.test.mjs`, `.githooks/state.test.mjs` ; `node .github/scripts/verifier-ruleset.mjs` vert le 2026-11-06.
 - **Hooks modifiés** : `.githooks/run-checks-verdicts.mjs`, `.githooks/run-checks.mjs`, `.githooks/pr-watch.mjs`, `.githooks/pr-watch-main.mjs` (nouveau), `.githooks/state-cli.mjs`, `.githooks/state-transitions.mjs`, `.githooks/state-context-texts.mjs`, messages `fr`/`en` (gabarit et copies), déclarés dans « Contrats modifiés » sur le oui du demandeur (2026-11-05 et 2026-11-06).
-- **Limites connues** : aucune PR de doc encore mesurée avec la reprise, la preuve de CI de la branche principale jamais éprouvée sur une vraie fusion, la reprise GitLab par `CI_JOB_TOKEN` jamais jouée sur un vrai GitLab, et hors GitHub aucune preuve de CI de la branche principale (verrou absent) (`docs/intentions/essais-reels-en-attente.md` (partie « ex-ci-rapide-epreuves-reelles »)) ; `.githooks/wait-command.mjs` lancé deux fois en même temps sur la même commande plante (`lstat ENOENT`) (`docs/intentions/attente-commandes-longues-suites.md`).
+- **Limites connues** : aucune PR de doc encore mesurée avec la reprise, la preuve de CI de la branche principale jamais éprouvée sur une vraie fusion, la reprise GitLab par `CI_JOB_TOKEN` jamais jouée sur un vrai GitLab, et hors GitHub aucune preuve de CI de la branche principale (verrou absent) (docs/intentions/essais-reels-en-attente.md (partie « ex-ci-rapide-epreuves-reelles »)) ; `.githooks/wait-command.mjs` lancé deux fois en même temps sur la même commande plante (`lstat ENOENT`) (docs/intentions/attente-commandes-longues-suites.md).
 - **Réouverture** : la CI de la PR #366 était rouge (tests de QUA-141 et QUA-250 dans `.githooks/run-checks.test.mjs`) : la passe d'une PR exporte `DRWIL_CI_REUSE=1`, dont les passes simulées des tests héritaient ; reproduit en local, la variable est retirée de l'environnement de ces tests (correctif accordé par l'humain, `detour.mjs allow`).
 - **Attestations** : QUA-013, QUA-019 et QUA-151 réattestées par l'humain le 2026-11-06.
 - **Clôturé par** : la branche `workstream/ci-rapide-pour-la-doc`.
@@ -4151,7 +4151,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Décisions clés** : quand la CI d'une PR est déjà verte, `gh pr merge --auto` fusionne sur-le-champ ; `.githooks/merge-auto.mjs` (gabarit et copie) lit alors une PR `MERGED` et sort en succès en disant « fusionnée », jamais « programmée » ; une PR ni programmée ni fusionnée reste un échec. Quand il voit la fusion programmée (`autoMergeRequest` non nul) sur la PR de la marque `merge_cancelled`, il efface la marque par l'outil (`writeState`) et le dit ; autre PR, programmation non vue ou PR fusionnée sur-le-champ la laissent. Une fusion reprogrammée à la main sur GitHub, sans `merge-auto`, garde la marque jusqu'au prochain passage de l'outil (pas d'appel `gh` à chaque rappel, décision du 2026-11-06). Le test de la marque vit dans `.githooks/merge-auto.test.mjs`, gardé avec `.githooks/merge-auto.mjs` par le rejeu de la CI avec les hooks de la branche principale (QUA-113) : dans `.githooks/state.test.mjs`, non déclaré, le rejeu le perdait et la couverture du diff tombait (reproduit en local par `node .githooks/base-checks.mjs --base master`).
 - **Critères et preuves** : QUA-162 (succès dit « fusionnée » sur une PR fusionnée par la commande) et QUA-181 (marque effacée par `merge-auto` sur sa PR), contrats modifiés ; tests `.githooks/merge-auto.test.mjs`. L'intention d'origine (le rappel « fusion annulée » doit tomber quand l'humain reprogramme la fusion), entièrement couverte, est retirée.
 - **Hooks modifiés** : `.githooks/merge-auto.mjs`, messages `fr`/`en` (gabarit et copies), déclarés dans « Contrats modifiés » sur le oui du demandeur le 2026-11-06.
-- **Limites connues** : le commentaire de `merge_cancelled` dans `.githooks/state-validate.mjs` dit encore l'ancienne règle (`docs/intentions/commentaire-merge-cancelled-a-jour.md`) ; le contrôle `tests-qua-181` ne lance que `.githooks/state.test.mjs`, le nouveau test de QUA-181 tourne dans les tests des hooks (même intention) ; le hook qui ajoute `Drwil-Brief` fait, sur un message vide, un commit dont le trailer est le sujet, refusé ensuite par la barrière de périmètre (`docs/intentions/trailer-sur-message-vide.md`).
+- **Limites connues** : le commentaire de `merge_cancelled` dans `.githooks/state-validate.mjs` dit encore l'ancienne règle (docs/intentions/commentaire-merge-cancelled-a-jour.md) ; le contrôle `tests-qua-181` ne lance que `.githooks/state.test.mjs`, le nouveau test de QUA-181 tourne dans les tests des hooks (même intention) ; le hook qui ajoute `Drwil-Brief` fait, sur un message vide, un commit dont le trailer est le sujet, refusé ensuite par la barrière de périmètre (docs/intentions/trailer-sur-message-vide.md).
 - **Clôturé par** : la branche `workstream/fusion-reprogrammee-efface-le-rappel`.
 
 - **Preuve de clôture** : `docs/preuves/fusion-reprogrammee-efface-le-rappel.md`.
@@ -4163,7 +4163,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Ce qui change** : `runAt: ["ci"]` est permis (refusé sans CI GitHub ou GitLab déclarée) ; un tel contrôle ne tourne ni au commit, ni au push, ni dans `drwil verify`, chaque sortie le dit « confié à la CI » ; `verify` rend `GOVERNANCE: PASS (CI pending)` (verdict, `--json`, `--evidence`, `--agent`) ; `--with-ci-checks` le joue en local ; `pr-watch` et la clôture lisent la CI de la PR (GitHub) ou de la MR (GitLab, par `glab`) ; la CI livrée ne rejoue plus le push d'une branche à PR ou MR ouverte.
 - **Critères et preuves** : QUA-208 et QUA-209 modifiés (validés par le demandeur le 2026-11-07) ; QUA-260 (`PASS (CI pending)`), QUA-261 (`--with-ci-checks`), QUA-262 (clôture acquise sur CI verte de la PR ou MR), QUA-263 (CI livrée sans double passage) créés — numérotés après le numéro 253, déjà pris par le chantier « une limite se traite pendant le chantier », alors en cours ; QUA-196, QUA-251 et QUA-034 prouvent les critères 7, 9 et 10. Attestations QUA-013, QUA-048, QUA-150, QUA-151 et QUA-236 renouvelées par le demandeur, au terminal.
 - **Hooks modifiés** : `.githooks/engine.mjs`, `.githooks/engine-runat.mjs`, `.githooks/run-checks.mjs`, `.githooks/pr-watch.mjs`, `.githooks/close-checks.mjs`, `.githooks/close.mjs` (gabarit et copies), déclarés dans « Contrats modifiés » sur le oui du demandeur le 2026-11-07.
-- **Limites connues** : GitLab prouvé par des réponses simulées seulement (`docs/intentions/essais-reels-en-attente.md` (partie « ex-gitlab-ci-de-la-mr-essai-reel »)) ; la clôture sans CI verte est un signal, pas un refus (`docs/intentions/cloture-et-attestations.md` (partie « ex-cloture-refusee-sans-ci-verte »)) ; texte de QUA-196 et `couverture-diff` sans contrat (`docs/intentions/garanties-la-suite.md` (partie « ex-contrats-a-aligner-apres-controles-en-ci »)) ; sondage d'attestation refusé au premier essai réel sous Claude Code (intention « sondage d'attestation refusé sous Claude Code », supprimée le 2026-11-09) ; échec ponctuel de `couverture-hooks` et `miroirs-gabarit` au lot 1, passés au rejeu (`docs/intentions/couverture-paquet-100.md` (partie « ex-couverture-hooks-intermittente »)).
+- **Limites connues** : GitLab prouvé par des réponses simulées seulement (docs/intentions/essais-reels-en-attente.md (partie « ex-gitlab-ci-de-la-mr-essai-reel »)) ; la clôture sans CI verte est un signal, pas un refus (`docs/intentions/cloture-et-attestations.md` (partie « ex-cloture-refusee-sans-ci-verte »)) ; texte de QUA-196 et `couverture-diff` sans contrat (`docs/intentions/garanties-la-suite.md` (partie « ex-contrats-a-aligner-apres-controles-en-ci »)) ; sondage d'attestation refusé au premier essai réel sous Claude Code (intention « sondage d'attestation refusé sous Claude Code », supprimée le 2026-11-09) ; échec ponctuel de `couverture-hooks` et `miroirs-gabarit` au lot 1, passés au rejeu (docs/intentions/couverture-paquet-100.md (partie « ex-couverture-hooks-intermittente »)).
 - **Clôturé par** : la branche `workstream/controle-lent-une-seule-fois-en-ci`.
 
 - **Preuve de clôture** : `docs/preuves/controle-lent-une-seule-fois-en-ci.md`.
@@ -4188,7 +4188,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Hooks modifiés** : `.githooks/state-messages-fr.mjs`, `.githooks/state-messages-en.mjs`, `.githooks/state-context-texts.mjs` (gabarit et copies), déclarés dans « Contrats modifiés » sur le oui du demandeur du 2026-11-06.
 - **Bloc scope élargi** : `packages/drwil/templates/common/base/docs/ia-first/6-limits-and-tool-compatibility.md` et sa copie `docs/ia-first/6-limits-and-tool-compatibility.md`, limite hors cadre répondue « Traiter maintenant » au sondage `drwil-limite` du 2026-11-07 : la matrice de compatibilité marquait encore « not tested » l'essai réel d'attestation par le chat sous Claude Code, fait au lot 1 ; puis `outils/banc-agents.test.mjs` (test de QUA-063), qui exigeait « not tested » pour les cinq outils, ajusté pour accepter l'essai daté et versionné de Claude Code, les quatre autres outils restant « not tested ».
 - **Intention d'origine** : notes du 2026-11-05 (refus du sondage sous Claude Code, terminal relayé seul) et du 2026-11-06 (`verify --agent` sans sondage, aucune recette) de `docs/intentions/notes.md`, entièrement couvertes, résumées ici et retirées.
-- **Limites connues** : aucune notée en intention. Essais réels sous Copilot CLI, Gemini CLI, Codex et Cursor toujours à faire (`docs/intentions/essais-reels-en-attente.md` (partie « ex-attestation-chat-essais-reels »)). L'intention « sondage d'attestation refusé sous Claude Code », couverte par le lot 1, est hors du bloc scope et n'a pas été retirée : à retirer au prochain cadrage.
+- **Limites connues** : aucune notée en intention. Essais réels sous Copilot CLI, Gemini CLI, Codex et Cursor toujours à faire (docs/intentions/essais-reels-en-attente.md (partie « ex-attestation-chat-essais-reels »)). L'intention « sondage d'attestation refusé sous Claude Code », couverte par le lot 1, est hors du bloc scope et n'a pas été retirée : à retirer au prochain cadrage.
 - **Réouverture** (2026-11-07, CI rouge de la PR #374) : `kit-tests` attendait « Never run `drwil attest` » dans le skill `drwil`, que le lot 2 avait fait précéder de « Never answer the poll » ; la phrase est rétablie en tête, les deux interdictions gardées, le test de QUA-267 suit le nouvel ordre. Aucune règle changée.
 - **Clôturé par** : la branche `workstream/attestation-par-sondage-d-abord`.
 
@@ -4215,7 +4215,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Contrats modifiés** : QUA-157 (taille des fichiers du kit) : plafond propre de 250 lignes pour `.claude/settings.json` et `.gemini/settings.json`, au lieu des 200 du code et des hooks ; hook `.githooks/check-kit-size.mjs` (gabarit et copie) modifié sur le oui du demandeur du 2026-11-08.
 - **Attestations sans essai** : QUA-064 (choisir Copilot installe aussi l'arbre `.claude` et ses hooks natifs), QUA-066 (choisir Gemini installe aussi les hooks partagés et ses réglages natifs) et QUA-234 (un humain juge la lisibilité du rapport de défaut) sont tombées parce que le chantier touche leurs fichiers ; le demandeur les a réattestées par le sondage, sans essai manuel. Ces trois attestations ne prouvent donc pas un comportement observé sur cette version.
 - **Scope élargi pendant le chantier** : huit modules `packages/drwil/src/serve-*.ts` issus de la découpe (plafond de QUA-001, taille des fichiers de code : `serve-board`, `serve-details`, `serve-github`, `serve-gitlab`, `serve-publish`, `serve-releases`, `serve-views`, `serve-watch`), `.githooks/check-kit-size.mjs` (gabarit et copie) et son test, les quatre intentions de limites.
-- **Limites connues** : retrait de `drwil-progress`, sa migration et le passage de QUA-198 (tendances de la CI et du cache) sur `drwil serve` reportés (`docs/intentions/retrait-de-drwil-progress.md`). Accueil de session observé en réel sous Claude Code seul ; Gemini CLI non essayé (essai abandonné, décision du demandeur), Codex, Copilot CLI et Cursor relevés sur leur documentation, à reporter au document de compatibilité (`docs/intentions/releve-accueil-par-outil.md`). README du paquet muet sur `drwil serve` (`docs/intentions/drwil-serve-readme-du-paquet.md`). Forge détectée d'après toute l'adresse d'`origin` (`docs/intentions/forge-detectee-sur-l-hote.md`). Non essayés sur GitLab : une MR fusionnée, une release publiée, `/api/workstream`. Course résiduelle de QUA-272 (un serveur par projet) : fenêtre étroite sur un enregistrement périmé relu par deux démarrages simultanés. La CI n'a pas de navigateur : la tenue à 360 px y est prouvée structurellement, la mesure réelle a été faite dans Chromium.
+- **Limites connues** : retrait de `drwil-progress`, sa migration et le passage de QUA-198 (tendances de la CI et du cache) sur `drwil serve` reportés (docs/intentions/retrait-de-drwil-progress.md). Accueil de session observé en réel sous Claude Code seul ; Gemini CLI non essayé (essai abandonné, décision du demandeur), Codex, Copilot CLI et Cursor relevés sur leur documentation, à reporter au document de compatibilité (docs/intentions/releve-accueil-par-outil.md). README du paquet muet sur `drwil serve` (docs/intentions/drwil-serve-readme-du-paquet.md). Forge détectée d'après toute l'adresse d'`origin` (docs/intentions/forge-detectee-sur-l-hote.md). Non essayés sur GitLab : une MR fusionnée, une release publiée, `/api/workstream`. Course résiduelle de QUA-272 (un serveur par projet) : fenêtre étroite sur un enregistrement périmé relu par deux démarrages simultanés. La CI n'a pas de navigateur : la tenue à 360 px y est prouvée structurellement, la mesure réelle a été faite dans Chromium.
 - **Défaut révélé par la PR** : l'analyse CodeQL a signalé deux alertes (échappement incomplet du backslash dans le motif de version de `packages/drwil/src/serve-board.ts`, et flux texte du DOM vers HTML dans `stable()` de `packages/drwil/serve/page.html`). Corrigées : motif échappé avec le backslash, remplacement de `innerHTML` par `DOMParser` et `replaceChildren`. QUA-276 réattestée par l'humain après la modification de `page.html`. Le job `checks` de la CI refusait aussi le tarball (« fichier inattendu dans le paquet : serve/page.html », contrôle confié à la CI, non joué en local) : `serve/page.html` est ajouté au contenu attendu dans `outils/tester-tarball.mjs` et son test, ajoutés au bloc scope de la fiche pour cette raison. Une seconde passe de CodeQL gardait l'alerte `js/xss-through-dom` : le dictionnaire des libellés était lu par `textContent` ; il devient un littéral du script principal de `packages/drwil/serve/page.html` (`const I18N`), et `packages/drwil/test/serve.test.mjs` le lit à cet endroit.
 - **Clôturé par** : la branche `workstream/drwil-serve`.
 
@@ -4228,7 +4228,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Critères et preuves** : QUA-113, QUA-250, QUA-269, QUA-270 ; QUA-033, QUA-109 et QUA-136 mis à jour. Mesure locale (8 cœurs, `run-checks --tout-rejouer`) : 352 s avant, 182 s après ; non mesuré en CI.
 - **Hooks modifiés** : `.githooks/base-checks.mjs`, `.githooks/engine.mjs`, `.githooks/run-checks.mjs` et leurs tests (gabarit et copies), déclarés dans « Contrats modifiés » sur le oui du demandeur du 2026-11-08.
 - **Bloc scope élargi** : `.github/workflows/banc.yml` et `outils/banc.test.mjs` (limite hors cadre « Traiter maintenant »), outils/tests-par-fichier.mjs et son test, les gabarits de `.githooks/engine.mjs`, `.githooks/run-checks.mjs` et `.githooks/base-checks.mjs`, `.githooks/engine.test.mjs`, `docs/architecture.md`.
-- **Intention d'origine** : `docs/intentions/suivi-ci-et-contexte.md`, mise à jour (reste ouverte : durées en CI à relever, `checks-self-test` contre `couverture-hooks`, mise à jour de la configuration des projets existants).
+- **Intention d'origine** : docs/intentions/suivi-ci-et-contexte.md, mise à jour (reste ouverte : durées en CI à relever, `checks-self-test` contre `couverture-hooks`, mise à jour de la configuration des projets existants).
 - **Limites connues** : GitLab ne saute pas le rejeu d'un push sur la branche principale (rien ne permet de le prouver ici) ; `packages/drwil/test/kit.test.mjs` (~200 s) est joué d'un bloc et borne la passe ; gain en CI non mesuré.
 - **Réouverture** (2026-11-08, CI rouge de la PR #380) : (1) CodeQL signalait `js/regex-injection` dans outils/tests-par-fichier.mjs (l'ID de contrat compilé en expression régulière) ; l'ID est comparé par préfixe, un test couvre un ID à métacaractères ; (2) le job `checks` échouait sur deux tests QUA-113 de `.githooks/base-checks.test.mjs` : `DRWIL_CI_REUSE=1`, posé par le workflow pour la première passe, fuyait dans le rejeu sans reprise ; le rejeu le vide dans ce cas (gabarit et copie de `.githooks/base-checks.mjs`), le test impose la variable. Correctif de hook accepté par l'humain (`detour.mjs allow`).
 - **Clôturé par** : la branche `workstream/ci-plus-rapide`.
@@ -4397,7 +4397,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-12 — Un lancement refusé le dit, à l'invite comme au sondage
 
 - **Ce qui change** : cause trouvée — le refus d'un lancement enchaîné à l'invite était jeté par `.githooks/state-cli.mjs` : `settleClosing` (`.githooks/state-transitions.mjs`) renvoie désormais le résultat du lancement, et son refus (arbre sale compris, avec ce qu'il faut faire) s'affiche avant le rappel d'état. Le refus « ✗ » du sondage `/drwil-start` est aussi montré à l'humain par `systemMessage` (`.claude/hooks/prompt-hook.mjs`), plus seulement à l'agent. `.githooks/wait-command.mjs` : plusieurs appels rattachés à la même commande reçoivent tous son verdict au lieu de planter sur ENOENT.
-- **Décisions clés** : quatre limites hors cadre traitées sur décision humaine (« Traiter maintenant » au sondage `drwil-limite`) : `.githooks/state-cli.mjs`, `systemMessage` du sondage, sortie figée du test de QUA-072 (rappel au sondage de lancement), `.githooks/wait-command.mjs` à rattachements multiples ; bloc scope élargi en conséquence. Puces « Contrats modifiés » de `.githooks/state-cli.mjs`, `.githooks/wait-command.mjs` et `.githooks/state.test.mjs` validées par le demandeur (QUA-113, fichiers de gouvernance gardés à leur version de la branche). Point 7a de `docs/intentions/retours-du-demandeur-0-11-2.md` marqué traité.
+- **Décisions clés** : quatre limites hors cadre traitées sur décision humaine (« Traiter maintenant » au sondage `drwil-limite`) : `.githooks/state-cli.mjs`, `systemMessage` du sondage, sortie figée du test de QUA-072 (rappel au sondage de lancement), `.githooks/wait-command.mjs` à rattachements multiples ; bloc scope élargi en conséquence. Puces « Contrats modifiés » de `.githooks/state-cli.mjs`, `.githooks/wait-command.mjs` et `.githooks/state.test.mjs` validées par le demandeur (QUA-113, fichiers de gouvernance gardés à leur version de la branche). Point 7a de docs/intentions/retours-du-demandeur-0-11-2.md marqué traité.
 - **Critères et preuves** : tests du refus de lancement lisible (`.githooks/state.test.mjs`, QUA-179), du `systemMessage` (`packages/drwil/test/claude-hooks.test.mjs`), des rattachements multiples (`.githooks/wait-command.test.mjs`) ; QUA-067 attesté par l'humain le 2026-11-12 (`.drwil/evidence/attestations/QUA-067-2026-11-12T20-41-24-517Z.json`), le banc Gemini n'ayant pas répondu en 300 s sur le poste ; `GOVERNANCE: PASS (CI pending)` à la clôture (258 PASS, 23 ATTESTED, 0 FAIL, 0 MANUAL).
 - **Limites connues** : le sondage d'attestation de QUA-067 dans le chat a été refusé deux fois par `.claude/hooks/attest-poll.mjs` sans raison lisible ; repli sur l'attestation au terminal.
 - **Clôturé par** : la branche `workstream/lancement-refuse-dit-pourquoi`.
@@ -4407,7 +4407,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-12 — init marque [IA] ce qu'un agent peut faire
 
 - **Ce qui change** : cause trouvée en reproduisant sur un projet neuf (`drwil init` puis `drwil guarantees`) — les fiches de garantie écrites par `packages/drwil/src/guarantees-briefs.ts` marquaient chaque ligne d'index `[humain]`, et leur lot sans marque sous un titre « Lots » que l'enchaînement des lots ne lisait pas. Correctif dans `packages/drwil/src/guarantees-briefs.ts` : le lot et la ligne d'index portent `[IA]`, sous le titre français « Incréments » lu par l'enchaînement ; la décision reste en « Points à trancher » `[décision]`.
-- **Décisions clés** : le versionnement est gardé `[humain]`, car il se règle sur la forge (dépôt distant, protection de branche), hors du dépôt. Point 6 de `docs/intentions/retours-du-demandeur-0-11-2.md` marqué traité.
+- **Décisions clés** : le versionnement est gardé `[humain]`, car il se règle sur la forge (dépôt distant, protection de branche), hors du dépôt. Point 6 de docs/intentions/retours-du-demandeur-0-11-2.md marqué traité.
 - **Critères et preuves** : tests des marques `[IA]`/`[humain]` et du titre « Incréments » (`packages/drwil/test/guarantees.test.mjs`) ; QUA-092 attesté par l'humain le 2026-11-12 après un essai réel sur une pile Node et une pile Rust (`.drwil/evidence/attestations/QUA-092-2026-11-12T22-11-08-371Z.json`), le point `/drwil-start` vérifié par l'humain ; `GOVERNANCE: PASS (CI pending)` à la clôture (258 PASS, 23 ATTESTED, 0 FAIL, 0 MANUAL).
 - **Limites connues** : la ligne « Unreleased » de `packages/drwil/CHANGELOG.md` n'est pas écrite, le fichier étant hors du bloc scope de la fiche.
 - **Clôturé par** : la branche `workstream/init-marque-ia-ce-qui-est-faisable`.
@@ -4468,7 +4468,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-14 — La fusion automatique est le comportement par défaut, sans sondage
 
 - **Ce qui change** : `.githooks/merge-auto.mjs` programme la fusion sans autorisation, pour la seule PR (MR) de la branche git courante, et refuse tant que la marque `merge_cancelled` est présente ; plus de sondage `drwil-merge` au lancement ni `drwil-scope` en fin de cadrage (hook `merge-poll` et module `state-merge` supprimés) ; toute PR, code ou documentation, part en fusion automatique ; `start` au terminal ne pose plus « Retapez MERGE » ; l'outil d'état n'écrit plus `auto_merge`, `queue_merge` ni `scoping_merge`, un état ancien qui les porte reste valide ; un contrat retiré reste au registre, champ « Retiré », jamais compté PASS ni ATTESTED (QUA-298, nouveau) ; skills, sections 6 à 8, `AGENTS.md`, recettes, `drwil serve`, README et changelog à jour.
-- **Intention couverte** : point 4 de `docs/intentions/retours-du-demandeur-0-11-2.md` (fusion automatique par défaut), marqué fait.
+- **Intention couverte** : point 4 de docs/intentions/retours-du-demandeur-0-11-2.md (fusion automatique par défaut), marqué fait.
 - **Décisions clés** : 2026-11-12, fusion inconditionnelle sans réglage. 2026-11-13, décisions du demandeur : QUA-189 et QUA-265 retirés (champ Retiré, contrôles retirés) ; QUA-162 durci (PR d'une autre branche refusée) ; QUA-181 garde son garde-fou ; QUA-099 réécrit (« toute PR, code ou documentation, part en fusion automatique, sans question ») ; modifiés aussi QUA-037, QUA-050, QUA-142, QUA-147, QUA-163, QUA-164, QUA-165, QUA-180, QUA-187, QUA-188, QUA-247, QUA-266 ; hooks déclarés gardés à leur version de la branche (QUA-113), dont `.githooks/merge-auto-forge.test.mjs` sur le oui du 2026-11-13. Élargissements du périmètre, chacun dans un commit de cadrage séparé : `packages/drwil/src/closure.ts`, la recette des branches, `packages/drwil/src/coverage.ts`, `packages/drwil/src/doctor.ts` ; puis, sur les réponses « Traiter maintenant » des sondages des limites, `.githooks/state-cli.mjs` et son test, la section 6, le menu du skill `drwil` et `docs/features.md`, le code mort de fusion (`drwil serve`, le module `state-merge`, `kit-mechanics.md`), la documentation visiteur (`README.md`, `packages/drwil/README.md`, recette `adopt-the-kit`) et le paramètre `autoMerge` mort (`.githooks/worktree.mjs`, `.githooks/state-draft.mjs`).
 - **Critères et preuves** : tests de `.githooks/merge-auto.test.mjs`, `.githooks/merge-auto-forge.test.mjs`, `.githooks/state.test.mjs`, `.githooks/contracts.test.mjs`, `packages/drwil/test/kit.test.mjs`, `packages/drwil/test/guarantees.test.mjs`, `packages/drwil/test/portable-polls.test.mjs` ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` ; QUA-048, QUA-063, QUA-067, QUA-175, QUA-236 et QUA-276 réattestés par l'humain le 2026-11-13 (`.drwil/evidence/attestations/`).
 - **Limites connues** : le message de `resume` cite encore la fusion automatique parmi les décisions à redemander avant de dire qu'il n'y a rien à redemander (texte de QUA-245 inchangé) ; le test QUA-272 de `drwil serve --detach` a échoué une fois sous charge au pre-commit, vert rejoué seul ; aucun essai interactif réel des sondages hors Claude Code.
@@ -4479,7 +4479,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-14 — Une attestation ne tombe plus pour un changement sans rapport avec son objet
 
 - **Ce qui change** : `outils/inventaire-attestations.mjs` donne, par contrat qui déclare `**Couvre**`, ses fichiers couverts, ses attestations archivées et les commits qui ont changé chaque fichier couvert depuis une date, sans rien écrire (QUA-299, nouveau). QUA-013 (contrôle non exécuté n'est pas passé) et QUA-175 (aucun agent ne peut écrire l'acceptation des critères) passent en test en dur, sans `**Manuel**` ni `**Couvre**`. Les `**Couvre**` de QUA-048, QUA-064, QUA-066, QUA-067 et QUA-234 sont resserrés sur leurs modules dédiés : `usesClaudeTree` passe dans `packages/drwil/src/config-tools.ts`, les textes du rapport de défaut dans `packages/drwil/src/cli-report-texts.ts`, sans changement de comportement ; la source de vérité de QUA-231 suit. QUA-081 est inchangé.
-- **Intention couverte** : `docs/intentions/attestations-qui-tombent-pour-leur-objet.md` (OPT-4 de `docs/decouverte-valeur.md`), marquée faite.
+- **Intention couverte** : docs/intentions/attestations-qui-tombent-pour-leur-objet.md (OPT-4 de `docs/decouverte-valeur.md`), marquée faite.
 - **Décisions clés** : 2026-11-13, contrat par contrat plutôt qu'une règle générale ; test en dur quand le jugement est mécanique (QUA-013, QUA-175), module dédié sinon ; QUA-081 non affaibli. 2026-11-14, sur les sondages du demandeur : limite QUA-231 (source de vérité qui citait encore `packages/drwil/src/cli-texts.ts`) « Traiter maintenant », et `.githooks/state.test.mjs` déclaré dans « Contrats modifiés ».
 - **Critères et preuves** : tests de `outils/inventaire-attestations.test.mjs`, `packages/drwil/test/kit.test.mjs`, `.githooks/state.test.mjs`, `packages/drwil/test/report.test.mjs` ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` ; QUA-048, QUA-064, QUA-066, QUA-067 et QUA-234 réattestés par l'humain le 2026-11-14, une dernière fois pour le changement de leur contrat (`.drwil/evidence/attestations/`).
 - **Limites connues** : le sondage d'attestation dans le chat a été refusé par le hook sans cause dite (PostToolUse, message générique) ; repli au terminal — couvert le 2026-11-17 (journal, « Le refus du sondage d'attestation dit sa cause et se rejoue »). Une marque `[humain]` placée entre le tiret et l'ID de preuve d'un critère (« — [humain] `QUA-…` ») change l'empreinte des critères acceptés (`.githooks/state-acceptance.mjs` retire la preuve avant la marque) : la clôture a refusé jusqu'à ce que la marque passe en tête du critère. Doublon de clés d'un ancien `tests-qua-207` dans l'objet de `tests-qua-269` de `.drwil/ia-first.json`, sans effet, non corrigé.
@@ -4564,7 +4564,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-14 — Une couche Node en dette joue ses tests une seule fois pour le seuil et le diff
 
 - **Ce qui change** : pour une couche Node existante en dette, `drwil guarantees` déclare un seul contrôle `coverage-diff-<couche>` (plus de `coverage-<couche>`) : il efface le rapport cobertura, joue `npm test` une fois sous c8 au seuil mesuré (cliquet), puis passe ce rapport à `diff-cover` à 100 % ; `drwil verify` n'exige plus que lui — QUA-301, nouveau ; QUA-093 modifié (règle et source de vérité). La paire `coverage-<couche>` + `coverage-diff-<couche>` exactement générée par le kit est fusionnée en ce contrôle unique (`packages/drwil/src/guarantees-merge.ts`, neuf) ; une paire modifiée à la main n'est jamais réécrite — QUA-302, nouveau. `drwil doctor` signale « Couverture jouée en double » pour chaque paire c8 encore déclarée, de série ou personnalisée, avec la commande unique qui garde les options du demandeur, sans rien écrire (`packages/drwil/src/doctor-coverage.ts`, neuf, qui reçoit aussi les points de couverture des contrats sortis de `packages/drwil/src/doctor.ts`) — QUA-303, nouveau. Python et une couche à 100 % sont inchangés. Carte et changelog (« Unreleased ») à jour.
-- **Intention couverte** : `docs/intentions/couverture-un-seul-run.md`, mise à jour ; reste ouverte pour la seule mesure chez drwil_walk.
+- **Intention couverte** : docs/intentions/couverture-un-seul-run.md, mise à jour ; reste ouverte pour la seule mesure chez drwil_walk.
 - **Décisions clés** : D1 à D5 du demandeur le 2026-11-11 (un contrôle qui enchaîne seuil et diff, ID `coverage-diff-<couche>`, rapport effacé avant le run, fusion par `guarantees` des seules paires de série, `doctor` pour les paires personnalisées) ; « de série » = égalité des commandes avec celles de la table au même seuil et aux mêmes exclusions. Le 2026-11-14, le demandeur a retiré la marque [humain] du critère de mesure (prouvé par QUA-013, entièrement automatisé) et ré-accepté les critères.
 - **Critères et preuves** : `packages/drwil/test/guarantees.test.mjs` (QUA-301, QUA-093) et `packages/drwil/test/coverage-merge.test.mjs` (QUA-302 : série, personnalisée, déjà fusionnée, Python, 100 % ; QUA-303 : paire de série et personnalisée signalées, projet fusionné non signalé) ; QUA-092 (dossier vide, garantie de couverture en vrai) réattesté par l'humain après essai réel ; `node .githooks/run-checks.mjs` OK ; couverture du paquet en local au-dessus des seuils (98,9 % lignes, 92,61 % branches, 99,09 % fonctions) ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` (266 PASS, 21 ATTESTED, 0 FAIL, 0 MANUAL).
 - **Limites connues** : le gain chez drwil_walk (au moins 30 s par vérification complète) n'est pas mesuré : à relever à la main après la publication, avant et après dans `run-checks.log`. La place de la marque [humain] dans un critère (entre le tiret et l'ID de preuve) entre dans l'empreinte des critères acceptés : la retirer change l'empreinte et demande une nouvelle acceptation ; déjà notée au chantier des attestations.
@@ -4575,10 +4575,10 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-15 — La consommation de Copilot CLI est mesurée comme celle de Claude Code
 
 - **Ce qui change** : `.githooks/consumption.mjs` lit aussi les sessions locales de Copilot CLI (`~/.copilot/session-state/<session>/events.jsonl`, ou `$COPILOT_HOME/session-state` ; `--copilot-logs` pour un autre dossier) : un événement `session.usage_record` par appel de modèle (jetons, cache lu et écrit, modèle, `accounting.usageId` unique), la branche et le projet lus du dernier `session.start` ou `session.context_changed` ; un journal qui ne cite pas le chemin du projet n'est pas analysé ; aucun contenu de message lu ni écrit. Lecteur `readCopilotLog` et `copilotFolder` dans `.githooks/consumption-log.mjs`. `--record` écrit `source` nommant l'outil (`claude-code-logs`, `copilot-cli-logs`, les deux joints par `+`) et, pour un chantier mené avec les deux outils, `tools` donnant la part de chacun, sans session comptée deux fois — QUA-042 modifié. `drwil serve` montre sous chaque chantier sa répartition par outil (`packages/drwil/src/serve-journal.ts`, `serve/page.html`) ; une ligne ancienne sans outil s'affiche « outil inconnu » ; seuls le nom de l'outil et ses totaux atteignent l'API — QUA-304, nouveau. Recette `track-consumption-per-increment`, compétence `drwil-usage`, rappel CLOSING, README, README du paquet, recette des branches, carte, `docs/projects/kit-mechanics.md` et changelog à jour. Gabarit puis `npm run installer-depot` (QUA-018).
-- **Intention couverte** : point 1 de `docs/intentions/retours-du-demandeur-0-11-2.md` (mesurer la consommation sur Copilot), marqué fait ; l'intention reste ouverte pour ses autres points. `docs/intentions/consommation-autres-outils.md` réduite à Cursor, Codex et Gemini.
+- **Intention couverte** : point 1 de docs/intentions/retours-du-demandeur-0-11-2.md (mesurer la consommation sur Copilot), marqué fait ; l'intention reste ouverte pour ses autres points. docs/intentions/consommation-autres-outils.md réduite à Cursor, Codex et Gemini.
 - **Décisions clés** : 2026-11-12, source et centralisation tranchées (journaux de session locaux, un fichier `.drwil/usage.jsonl` par dépôt) ; 2026-11-14, un chantier à deux outils additionne les deux consommations sur une ligne qui nomme chaque outil, et la répartition s'affiche dans `drwil serve` seul (tableau de bord statique non touché) ; 2026-11-15, quatre limites hors cadre (compétence `drwil-usage`, rappel CLOSING, intention des autres outils, doc utilisateur) répondues « Traiter maintenant » au sondage `drwil-limite` et traitées ici, bloc scope élargi par deux commits de cadrage séparés. Hooks `consumption*.mjs` gardés à leur version de la branche (QUA-113), validés le 2026-11-13 ; texte du rappel CLOSING et évolution de QUA-042 validés par le demandeur le 2026-11-15. QUA-276 (page de `drwil serve` utilisable à 360 px) réattesté par l'humain après la répartition par outil.
 - **Critères et preuves** : `.githooks/consumption.test.mjs` (lecteur Copilot CLI sur journaux factices, `--copilot-logs`, session sans journal, chantier à deux outils, part illisible ; QUA-042) ; `packages/drwil/test/serve.test.mjs` (répartition par outil, ligne ancienne « outil inconnu », colonnes filtrées ; QUA-304, contrôle `tests-qua-304`) ; `node .githooks/run-checks.mjs` OK ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` (267 PASS, 21 ATTESTED, 0 FAIL, 0 MANUAL).
-- **Limites connues** : Cursor, Codex et Gemini restent estimés à la main (`docs/intentions/consommation-autres-outils.md`) ; le tableau de bord statique n'affiche pas la répartition par outil. Ce chantier a été mené sous Claude Code seul : sa ligne de `.drwil/usage.jsonl` n'a pas de part Copilot CLI.
+- **Limites connues** : Cursor, Codex et Gemini restent estimés à la main (docs/intentions/consommation-autres-outils.md) ; le tableau de bord statique n'affiche pas la répartition par outil. Ce chantier a été mené sous Claude Code seul : sa ligne de `.drwil/usage.jsonl` n'a pas de part Copilot CLI.
 - **Clôturé par** : la branche `workstream/consommation-copilot-cli`.
 
 - **Preuve de clôture** : `docs/preuves/consommation-copilot-cli.md`.
@@ -4586,7 +4586,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-15 — Le coût d'un chantier se répartit entre production, vérification et gouvernance
 
 - **Ce qui change** : l'état de gouvernance garde l'horodatage de chaque transition du chantier en cours (champ `history`, `[{ activity, at, reopened? }]`, `.githooks/state-history.mjs`), ouvert au lancement, complété par chaque `move` et par la réouverture, jamais reconstruit ; un état sans historique reste valide — QUA-305, nouveau. `node .githooks/consumption.mjs` répartit les requêtes de chaque chantier par l'activité de l'état à leur instant (`.githooks/consumption-split.mjs`) : production = BUILD ; vérification = EVIDENCE et VERIFY ; gouvernance = branche de cadrage, SCOPING, CLOSING et tout BUILD qui suit une réouverture ; une requête sans activité connue va dans la part « non attribuée », dite, jamais devinée — QUA-306. `--record` ajoute à la ligne de `.drwil/usage.jsonl` le champ `activities` (tokens pondérés et requêtes par part) sans changer les champs existants ; le tableau de bord statique lit les deux formes — QUA-307. `drwil serve` montre la répartition sous chaque chantier, une ligne ancienne dite non répartie — QUA-308. Les appels de Copilot CLI se répartissent de même ; un appel sans horodatage est compté en « non attribuée », hors temps actif et hors `--since` — QUA-309, et QUA-042 modifié. Le relevé compte les chantiers répartis vers le bilan des 10, puis donne la part moyenne de chaque activité, sans seuil ni refus — QUA-310. Recette `track-consumption-per-increment`, carte, `docs/projects/kit-mechanics.md` et changelog à jour. Gabarit puis `npm run installer-depot` (QUA-018).
-- **Intention couverte** : l'intention d'origine (cout-par-activite), entièrement couverte, résumée ici et retirée : découpage par activité de l'état, sans part « décisions humaines » distincte (question 1) ; nouveaux champs de la ligne, rétrocompatibles (question 2) ; 10 chantiers mesurés avant le bilan, sans seuil (question 3) ; Copilot CLI inclus, Gemini, Codex et Cursor laissés à `docs/intentions/consommation-autres-outils.md` (question 4). La décision D1 de `docs/projects/fin-des-sous-agents-de-chantier.md` (garder ou retirer les sous-agents de chantier) attend désormais les 10 chantiers répartis.
+- **Intention couverte** : l'intention d'origine (cout-par-activite), entièrement couverte, résumée ici et retirée : découpage par activité de l'état, sans part « décisions humaines » distincte (question 1) ; nouveaux champs de la ligne, rétrocompatibles (question 2) ; 10 chantiers mesurés avant le bilan, sans seuil (question 3) ; Copilot CLI inclus, Gemini, Codex et Cursor laissés à docs/intentions/consommation-autres-outils.md (question 4). La décision D1 de docs/projects/fin-des-sous-agents-de-chantier.md (garder ou retirer les sous-agents de chantier) attend désormais les 10 chantiers répartis.
 - **Décisions clés** : D1 à D4 le 2026-11-13 (découpage par activité, champs de la ligne, mesure seule sur 10 chantiers, Copilot CLI inclus) ; D5 le 2026-11-15 (répartition affichée dans `drwil serve`, tableau de bord statique non touché). Hooks `consumption*.mjs` et `state-*.mjs` gardés à leur version de la branche (QUA-113), validés le 2026-11-13 ; évolution de QUA-042 (appel de Copilot CLI sans horodatage compté en « non attribuée », appel sans clé jamais compté) et puces de `.githooks/state.mjs` et `.githooks/dashboard.mjs` (cités, non modifiés) validées par le demandeur le 2026-11-15. QUA-276 (page de `drwil serve` utilisable à 360 px) réattesté par l'humain après la répartition par activité.
 - **Critères et preuves** : `.githooks/state.test.mjs` (historique au lancement, aux transitions, à la réouverture, état ancien valide, formes refusées ; QUA-305) ; `.githooks/consumption.test.mjs` (répartition sur journaux et historique fictifs, Copilot CLI, `--since`, ligne consignée, compte vers le bilan ; QUA-306, QUA-307, QUA-309, QUA-310) ; `.githooks/dashboard.test.mjs` (lignes anciennes et nouvelles ; QUA-307) ; `packages/drwil/test/serve.test.mjs` (répartition affichée, ligne non répartie ; QUA-308) ; `node .githooks/run-checks.mjs` OK ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` (273 PASS, 21 ATTESTED, 0 FAIL, 0 MANUAL).
 - **Limites connues** : l'historique ne vit que dans l'état local, non suivi : une reprise sur un clone neuf (`state.mjs resume`) le perd et les requêtes d'avant vont en « non attribuée » ; ce chantier, commencé avant l'historique, a une part non attribuée pour ses requêtes antérieures. Le tableau de bord statique n'affiche pas la répartition. Le bilan des 10 chantiers reste à faire.
@@ -4596,7 +4596,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-16 — Les fichiers dérivés du périmètre sont admis d'office, sans élargissement ni règle touchée
 
 - **Ce qui change** : `.githooks/scope-derived.mjs` (neuf) porte la seule définition du fichier dérivé du scope de la fiche active, admis comme s'il y était cité, dans quatre cas fermés : (1) test qui cite le chemin d'un module cadré ; (2) fichier des champs `**Périmètre**` ou `**Tests**` d'un contrat que la fiche cite ; (3) fichier neuf sur la branche, dans le dossier d'un fichier cadré, nommé d'après lui suivi d'un tiret et importé par lui (sa découpe) ; (4) source de gabarit d'une copie cadrée (`scopeMirrors` à rebours) — QUA-311. La barrière de périmètre l'applique au commit (HEAD et index) et au rejeu (parent et commit jugé, jamais la copie de travail) ; `check-docs` et la garde d'écriture de l'agent sur la copie de travail ; au moindre doute, rien n'est admis. Jamais un fichier de règles (registre, `rulesFiles`, consignes, réglages et hooks des assistants), dont le refus dit qu'il en est un — QUA-312. Chaque admission est dite au commit (tout réglage `scopeGate`) ; `node .githooks/close.mjs` compte et liste les fichiers de la branche admis d'office dans l'entrée du journal (ligne « Admis d'office », absente sans admission), `--check` les annonce — QUA-313. QUA-016 et QUA-173 réécrits : un fichier dérivé, y compris d'une fiche supprimée à la clôture, est couvert. Rappel de cadrage, modèle de fiche, `docs/projects/kit-mechanics.md`, carte et changelog à jour. Gabarit puis `npm run installer-depot` (QUA-018).
-- **Intention couverte** : `docs/intentions/scope-des-fiches-suit-les-fichiers-decoupes.md`, piste (b) livrée, mise à jour et gardée (pistes a et c écartées ; carte, `docs/projects/kit-mechanics.md` et découpe d'un hook restent à citer).
+- **Intention couverte** : docs/intentions/scope-des-fiches-suit-les-fichiers-decoupes.md, piste (b) livrée, mise à jour et gardée (pistes a et c écartées ; carte, `docs/projects/kit-mechanics.md` et découpe d'un hook restent à citer).
 - **Décisions clés** : D1 à D4 le 2026-11-13 (admission d'office par la barrière, quatre cas fermés, jamais un fichier de règles, admission dite au commit et comptée à la clôture). Hooks `.githooks/scope.mjs`, `.githooks/scope-gate.mjs`, `.githooks/scope-gate-texts.mjs`, `.githooks/check-docs-workstreams.mjs`, `.githooks/close.mjs`, `.githooks/close-journal.mjs` et `.githooks/close-texts.mjs` gardés à leur version de la branche (QUA-113), validés le 2026-11-13 ; `.githooks/check-docs.test.mjs` déclaré le 2026-11-16 sur le oui du demandeur. QUA-048 et QUA-067 réattestés par l'humain le 2026-11-16 (`.githooks/close.mjs` et `.claude/hooks/scope-reminder.mjs` modifiés).
 - **Critères et preuves** : `.githooks/scope-gate.test.mjs`, `.githooks/scope.test.mjs`, `.githooks/check-docs.test.mjs`, `packages/drwil/test/claude-hooks.test.mjs` (QUA-311, QUA-312, QUA-313, QUA-016, QUA-173) ; `.githooks/close.test.mjs` (compte de la clôture, QUA-313) ; contrôles du commit OK ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` (276 PASS, 21 ATTESTED, 0 FAIL, 0 MANUAL).
 - **Réouverture** (2026-11-16, PR #445) : CI rouge, couverture des branches de `.githooks/close-journal.mjs` sous 100 % (QUA-004) ; les replis impossibles de `branchAdmissions` sur un commit listé sont retirés (un échec de git refuse la clôture, QUA-013), correctif autorisé par l'humain (`node .githooks/detour.mjs allow`) ; `drwil verify --evidence` de nouveau `GOVERNANCE: PASS (CI pending)`.
@@ -4607,7 +4607,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-17 — Le refus du sondage d'attestation dit sa cause et se rejoue
 
 - **Ce qui change** : le hook Claude Code du sondage d'attestation (`.claude/hooks/attest-poll.mjs`) nomme la cause de chaque refus — champ inattendu (avec ses clés), plusieurs questions, recommandation (avec l'option fautive), résumé différent de la préparation (avec la première ligne qui diffère), préparation absente ou expirée, réponse illisible, preuve ou couverture changée, appel non corrélable — et ce qu'il faut refaire (relancer `drwil attest-poll` et poser le sondage tel quel) ; le refus choisi par l'humain se dit comme tel, distinct d'un refus de forme ; un message du moteur (contrat déjà prouvé, non attestable…) est rendu tel quel. La dernière charge refusée, masquée par `redact` et sans chemin local (`cwd`, `transcript_path`), est écrite sous .drwil/evidence/ (attest-poll-refused.json) et se rejoue telle quelle. La recommandation n'est cherchée que dans les libellés et descriptions des options : un contrat qui cite « (recommandé) » ne fait plus refuser son sondage. Les entrées `AskUserQuestion` de `.claude/settings.json` (gabarit et dépôt) déclarent un `timeout` de 600 s pour la relance de `verify`. QUA-235 réécrit ; changelog à jour. Gabarit puis `npm run installer-depot` (QUA-018).
-- **Intention couverte** : RSK-2, RSK-8 et RSK-9 de `docs/audit-risques.md` et OPT-3 de `docs/decouverte-valeur.md`, marqués faits. L'essai interactif réel de `docs/intentions/essais-reels-en-attente.md` reste à faire (hors périmètre).
+- **Intention couverte** : RSK-2, RSK-8 et RSK-9 de `docs/audit-risques.md` et OPT-3 de `docs/decouverte-valeur.md`, marqués faits. L'essai interactif réel de docs/intentions/essais-reels-en-attente.md reste à faire (hors périmètre).
 - **Décisions clés** : 2026-11-13, nouvelle rédaction de QUA-235 validée au cadrage ; frontière humain/agent inchangée : seul `tool_response.answers` confirme, un message plus précis ne donne rien à confirmer à l'agent.
 - **Critères et preuves** : `packages/drwil/test/claude-hooks.test.mjs` — un cas par cause de refus, charge gardée rejouée, résumé citant « (recommandé) » accepté, charge PostToolUse au format réel de Claude Code rejouée jusqu'à l'attestation, `timeout` des deux réglages (QUA-235) ; les nouveaux tests échouaient contre l'ancien hook ; `npm run test:claude:coverage` OK ; `node .githooks/run-checks.mjs` OK ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` (276 PASS, 21 ATTESTED, 0 FAIL, 0 MANUAL).
 - **Limites connues** : aucune limite hors cadre relevée. Les adaptateurs portables (Copilot CLI, Gemini CLI, Codex, client ACP de Cursor) gardent leurs messages de refus, hors périmètre de la fiche. Aucun essai interactif réel du nouveau message.
@@ -4616,7 +4616,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 ## 2026-11-17 — `close.mjs --fix` n'applique que les corrections, une clôture faite n'est pas refusée, un renvoi réorienté reste juste
 
-- **Ce qui change** : `node .githooks/close.mjs --fix` n'écrit plus que les corrections proposées, en CLOSING comme ailleurs (ni preuve, ni fiche supprimée, ni index touché, ni consommation consignée) ; la proposition et `--fix` donnent `node .githooks/close.mjs` à lancer ensuite — QUA-076. `.githooks/close-done.mjs` (neuf) reconnaît une clôture déjà faite sur ses trois traces (fiche absente, preuve écrite, ligne d'index retirée) : relancée, la clôture dit « clôture déjà faite », code 0, sans rien réécrire ni parler d'empreinte ; il porte aussi le signal des critères d'acceptation modifiés depuis leur acceptation, ajouté à `closingReport` (donc à `--check` et au passage vers EVIDENCE), même texte que le refus — QUA-048. `deadReferences` (`.githooks/doc-coherence.mjs`) ne réoriente la fiche close vers le journal que dans un simple renvoi (entre parenthèses, après « voir », « see » ou « cf. », après un tiret en fin de ligne) ; sinon, signal « à réécrire à la main » sans correction — QUA-076. Phrases fausses déjà écrites par une réorientation réécrites (`docs/projects/release-feu-vert-et-squash.md`, `docs/intentions/garanties-la-suite.md`, `docs/intentions/retours-du-demandeur-0-11-2.md`, origine de QUA-309). QUA-048 et QUA-076 réécrits ; carte, `docs/projects/kit-mechanics.md` et changelog à jour. Gabarit puis `npm run installer-depot` (QUA-018).
+- **Ce qui change** : `node .githooks/close.mjs --fix` n'écrit plus que les corrections proposées, en CLOSING comme ailleurs (ni preuve, ni fiche supprimée, ni index touché, ni consommation consignée) ; la proposition et `--fix` donnent `node .githooks/close.mjs` à lancer ensuite — QUA-076. `.githooks/close-done.mjs` (neuf) reconnaît une clôture déjà faite sur ses trois traces (fiche absente, preuve écrite, ligne d'index retirée) : relancée, la clôture dit « clôture déjà faite », code 0, sans rien réécrire ni parler d'empreinte ; il porte aussi le signal des critères d'acceptation modifiés depuis leur acceptation, ajouté à `closingReport` (donc à `--check` et au passage vers EVIDENCE), même texte que le refus — QUA-048. `deadReferences` (`.githooks/doc-coherence.mjs`) ne réoriente la fiche close vers le journal que dans un simple renvoi (entre parenthèses, après « voir », « see » ou « cf. », après un tiret en fin de ligne) ; sinon, signal « à réécrire à la main » sans correction — QUA-076. Phrases fausses déjà écrites par une réorientation réécrites (docs/projects/release-feu-vert-et-squash.md, `docs/intentions/garanties-la-suite.md`, docs/intentions/retours-du-demandeur-0-11-2.md, origine de QUA-309). QUA-048 et QUA-076 réécrits ; carte, `docs/projects/kit-mechanics.md` et changelog à jour. Gabarit puis `npm run installer-depot` (QUA-018).
 - **Intention couverte** : note du 2026-11-15 de `docs/intentions/notes.md` (chantier consommation-copilot-cli), entièrement couverte et retirée.
 - **Décisions clés** : 2026-11-15, les deux voies prises (`--fix` sans mécanique et clôture faite reconnue) ; un renvoi qui n'est pas un simple renvoi est signalé, jamais réécrit par la machine. Les deux critères mécaniques de QUA-048 (clôture faite reconnue, `--check` qui voit les critères modifiés) portent la marque [humain], faute de contrat purement testé : intention notée le 2026-11-17 dans `docs/intentions/notes.md` de séparer QUA-048 en un contrat testé, sans volet humain. QUA-048 réattesté par l'humain le 2026-11-17 par le sondage du chat, sur un essai partiel : `--check` et `--fix` joués dans un projet neuf ; la clôture en CLOSING et sa relance ne sont couvertes que par les tests automatiques.
 - **Critères et preuves** : `.githooks/close.test.mjs` (`--fix` en CLOSING sans mécanique, clôture relancée après une clôture faite, `--check` sur critère modifié ; QUA-048, QUA-076) et `.githooks/doc-coherence.test.mjs` (renvoi dans une phrase signalé, renvoi entre parenthèses réorienté ; QUA-076), en échec contre l'ancien code ; `.githooks/close-done.mjs` couvert à 100 % ; `node .githooks/run-checks.mjs` OK ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` (276 PASS, 21 ATTESTED, 0 FAIL, 0 MANUAL).
@@ -4676,12 +4676,12 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Copilot CLI** : cause de la lecture manquée trouvée dans ses journaux de session (CLI 1.0.112) : `ask_user` prend `message` / `requestedSchema`, le preToolUse natif porte `toolCalls[]` ; l'attestation portable ne préparait donc jamais rien. `.claude/hooks/copilot-polls.mjs` convertit un sondage préparé en `ask_user` et l'événement natif en forme Claude Code, pour les cinq sondages ; `drwil attest-poll <ID> --tool copilot`.
 - **Contrats réécrits** (champ « Modifié ») : QUA-235, QUA-175, QUA-053, QUA-117, QUA-063, puis, limites traitées, QUA-174 et QUA-050.
 - **Limites hors cadre traitées** (« Traiter maintenant », 2026-11-19) : `paths` des contrôles `tests-qua-235` et `tests-qua-117` ; clôture sur critères modifiés qui cite le sondage `drwil-accept` ; règle « Human gestures » (section 8) et `AGENTS.md` ; recettes du oui au détour ; message `humanDecision` ; origine `copilot-poll` des attestations (`packages/drwil/src/evidence.ts`) ; `packages/drwil/README.md`.
-- **Intention couverte** : la note du 2026-11-07 « Gestes humains depuis le chat » (retirée de `docs/intentions/notes.md` au lot 5) ; partie Copilot de `docs/intentions/sondage-worktree-copilot-cli.md` mise à jour (cause trouvée), son essai réel restant ouvert.
+- **Intention couverte** : la note du 2026-11-07 « Gestes humains depuis le chat » (retirée de `docs/intentions/notes.md` au lot 5) ; partie Copilot de docs/intentions/sondage-worktree-copilot-cli.md mise à jour (cause trouvée), son essai réel restant ouvert.
 - **Décisions clés** : 2026-11-18, P0 de la 0.11.2, tous les gestes sauf l'installation, Claude Code et Copilot CLI ; 2026-11-19, critère Copilot marqué [human], essais interactifs réels sous Copilot CLI et Gemini CLI laissés à l'usage par le demandeur.
 - **Réattestations humaines** (2026-11-19, par le sondage du chat) : QUA-236 ; QUA-063 et QUA-067 en un sondage par lot. Banc Gemini relancé ce jour : « non testé », l'API Google répondant 503 (modèle surchargé) avant tout hook.
 - **Critères et preuves** : tests des hooks (`packages/drwil/test/claude-hooks.test.mjs`, `packages/drwil/test/portable-attest.test.mjs`), `.githooks/state.test.mjs`, `.githooks/detour.test.mjs`, `.githooks/release-verdict.test.mjs`, `.githooks/close.test.mjs` ; `node .githooks/run-checks.mjs` OK ; `drwil verify --evidence` : `GOVERNANCE: PASS (CI pending)` (278 PASS, 21 ATTESTED, 0 FAIL, 0 MANUAL).
 - **Réouverture** (2026-11-19, PR #456) : CodeQL `js/incomplete-sanitization` sur un test QUA-235 Copilot CLI qui altérait le résumé par `replace("\n", …)` ; la ligne « modifié » s'insère désormais par `split` / `toSpliced`, même refus attendu.
-- **Limites connues** : aucun essai interactif réel des cinq sondages sous Copilot CLI (matrice « not tested ») ; retrait du protocole à nonce de Copilot noté en intention (`docs/intentions/retrait-nonce-copilot.md`) ; dans un sondage, un chemin de l'essai déclaré peut s'afficher `[REDACTED]` (constaté sur QUA-236, non traité à la demande du demandeur) ; le délai du banc des agents tue Gemini en retard, celui-ci se relançant dans un second processus (`outils/banc-agents.mjs`, non traité).
+- **Limites connues** : aucun essai interactif réel des cinq sondages sous Copilot CLI (matrice « not tested ») ; retrait du protocole à nonce de Copilot noté en intention (docs/intentions/retrait-nonce-copilot.md) ; dans un sondage, un chemin de l'essai déclaré peut s'afficher `[REDACTED]` (constaté sur QUA-236, non traité à la demande du demandeur) ; le délai du banc des agents tue Gemini en retard, celui-ci se relançant dans un second processus (`outils/banc-agents.mjs`, non traité).
 
 ## gestes-humains-depuis-le-chat
 
@@ -4777,14 +4777,14 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 ## 2026-11-24 — Un chantier plus rapide chez l'adoptant : contrôles ciblés, empreinte par contrôle, formatage au commit (acceleration-des-controles)
 
 - **Ce qui est livré** : la passe ciblée pendant un lot (`QUA-327`) ; l'empreinte d'un contrôle limitée à sa déclaration et à la configuration qu'il lit (`QUA-141`), avec la ligne « première passe complète, puis reprise des verdicts » à la mise à jour ; la vérification du formatage au commit, clé `format` et sous-clé `check` en un seul appel (`QUA-328`, `QUA-329`) ; les chemins des contrôles générés sans `paths: ["**"]`, réécrits par la mise à jour et par `drwil doctor --fix` (`QUA-087`, `QUA-089`, `QUA-303`) ; `parallel` proposé à l'adoption, signalé par `doctor`, jamais activé par une mise à jour (`QUA-333`, `QUA-334`) ; le motif `!` dans les `paths` et l'outil `outils/resserrer-paths.mjs` (`QUA-141`, `QUA-338`) ; le garde des commandes qui refuse les boucles `while`/`until` sur `pgrep` (`QUA-337`) ; la recette réelle recommandée dès le premier lot et son outil (`QUA-330`, `QUA-331`, `QUA-332`).
-- **Limites traitées sur le champ** (sondages `drwil-limite`) : sept « Traiter maintenant » (contrôles du projet en parallèle, page des contrôles, racine du point `doctor`, chemins du dépôt resserrés et leur suite par les imports, boucles `pgrep`, adoptant sans reprise). Une « Noter en intention » : `docs/intentions/tests-a-dependances-declarees.md`. Deux autres notes écrites en cours de route : `docs/intentions/voies-de-sortie-quand-bloque.md` (cas relevés par le demandeur : trois blocages crus, un seul réel) et le défaut `E2BIG` de `.githooks/format-staged.mjs` dans `docs/intentions/notes.md`.
+- **Limites traitées sur le champ** (sondages `drwil-limite`) : sept « Traiter maintenant » (contrôles du projet en parallèle, page des contrôles, racine du point `doctor`, chemins du dépôt resserrés et leur suite par les imports, boucles `pgrep`, adoptant sans reprise). Une « Noter en intention » : docs/intentions/tests-a-dependances-declarees.md. Deux autres notes écrites en cours de route : docs/intentions/voies-de-sortie-quand-bloque.md (cas relevés par le demandeur : trois blocages crus, un seul réel) et le défaut `E2BIG` de `.githooks/format-staged.mjs` dans `docs/intentions/notes.md`.
 - **Recettes réelles** (tarball du chantier) : marinade-poulet et `drwil_walk` mis à jour, commit passé, arbre propre, sans clé `format`, première passe complète annoncée (2,2 s et 2 s) ; marinade-poulet à neuf sur un état vierge, `init` coupe `workstream/kit-installation` et commite en 5,8 s, fichier de CI GitLab du projet +199 lignes et 0 supprimée ; passe après avoir touché `README.md` : 33 s, 29 repris et 10 rejoués, contre 6 min 37 s pour la première passe.
 - **Mesures, dites sans optimisme** : `parallel` sur une copie de marinade-poulet, 442 s avec 2 échecs (dossier `coverage/` partagé), puis 639 s avec 1 échec, contre 574 s en série : gain non démontré. Chemins resserrés dans le dépôt : en moyenne 99,3 contrôles invalidés par fichier touché avant, 93,9 après ; `.githooks/state.mjs` et `.githooks/engine.mjs` 194 → 188 ; `.githooks/contract-tests.mjs` 295 → 295.
-- **Constat** : le chantier accélère l'adoptant (reprise des verdicts, formatage, chemins générés), il accélère peu le dépôt drwil lui-même : un fichier de `.githooks/` ou de `packages/drwil/` invalide encore 188 à 295 contrôles, et les commits de fin de chantier ont pris 5 à 15 minutes chacun. Le levier restant est le travail noté dans `docs/intentions/tests-a-dependances-declarees.md` : des tests à dépendances déclarées au lieu de copier tout `.githooks` ou d'importer `dist`.
+- **Constat** : le chantier accélère l'adoptant (reprise des verdicts, formatage, chemins générés), il accélère peu le dépôt drwil lui-même : un fichier de `.githooks/` ou de `packages/drwil/` invalide encore 188 à 295 contrôles, et les commits de fin de chantier ont pris 5 à 15 minutes chacun. Le levier restant est le travail noté dans docs/intentions/tests-a-dependances-declarees.md : des tests à dépendances déclarées au lieu de copier tout `.githooks` ou d'importer `dist`.
 - **Contrats créés** : `QUA-327` à `QUA-334`, `QUA-337`, `QUA-338`. **Contrats modifiés** : `QUA-141`, `QUA-328`, `QUA-087`, `QUA-089`, `QUA-303`, `QUA-238` et les hooks `.githooks/pre-commit`, `.githooks/fingerprints.mjs`, `.githooks/engine.mjs`, `.githooks/format-staged.mjs`, `.githooks/glob.mjs`, `.githooks/check-control-coverage.mjs`, `.githooks/scope-gate-kit.mjs` et leurs tests, validés par le demandeur les 2026-11-22, 2026-11-23 et 2026-11-24.
 - **Attestations** : `QUA-332`, `QUA-326`, `QUA-092`, `QUA-150`, `QUA-019`, `QUA-015` et `QUA-276` par le demandeur le 2026-11-24 (les deux dernières étaient tombées parce que la preuve de leur contrôle avait changé, leurs fichiers couverts non). Pour `QUA-019`, l'agent a avoué une tentative de saut des hooks dans un dépôt jetable, refusée par le garde (`QUA-114`) et non répétée.
 - **Réouverture** : la PR #473 a échoué en CI avant d'être verte, par des causes que la machine locale ne montrait pas : le test `QUA-329` supposait une identité git (absente en CI) ; une alerte CodeQL de sévérité haute sur l'échappement d'un identifiant dans `outils/resserrer-paths-lecture.mjs` ; `.githooks/format-staged.mjs` à 0 % de couverture, car ses tests le lançaient dans des dépôts temporaires qui en contiennent une copie (tests en processus ajoutés).
-- **Limites connues** : les tests du dépôt copient tout `.githooks` ou importent `dist`, d'où 188 à 295 contrôles invalidés par un fichier de ces dossiers (intention `docs/intentions/tests-a-dependances-declarees.md`, répondue « Noter en intention ») ; une commande `stdin` de plus de 128 Ko fait planter `checkStaged` avec une trace brute au lieu d'un message (le commit est refusé quand même) ; le garde `pgrep` refuse aussi un texte entre guillemets qui commence par une telle boucle et ne voit pas une condition sur plusieurs lignes ; `outils/resserrer-paths.mjs` déclare neuf modules « sous-processus lus » en dur ; la recette n'a pas rejoué un vrai commit avec hooks sur la copie de `drwil_walk`.
+- **Limites connues** : les tests du dépôt copient tout `.githooks` ou importent `dist`, d'où 188 à 295 contrôles invalidés par un fichier de ces dossiers (intention docs/intentions/tests-a-dependances-declarees.md, répondue « Noter en intention ») ; une commande `stdin` de plus de 128 Ko fait planter `checkStaged` avec une trace brute au lieu d'un message (le commit est refusé quand même) ; le garde `pgrep` refuse aussi un texte entre guillemets qui commence par une telle boucle et ne voit pas une condition sur plusieurs lignes ; `outils/resserrer-paths.mjs` déclare neuf modules « sous-processus lus » en dur ; la recette n'a pas rejoué un vrai commit avec hooks sur la copie de `drwil_walk`.
 
 ## acceleration-des-controles
 
@@ -4833,12 +4833,12 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Ce qui est livré** (lots [IA] 1 à 4) : le module de release est installé par défaut, à l'installation comme à la mise à jour, sans rien publier ni écraser une version du projet (`QUA-340`) ; le geste `/drwil-release` mène de la montée de version à la release publiée, avec des arrêts sûrs (`QUA-341`), une publication incomplète jamais annoncée réussie (`QUA-342`), l'admission du commit de version par la barrière (`QUA-343`), un accord que seul l'humain donne (`QUA-344`), enregistré, relu et effacé par l'outil (`QUA-345`), une seule réponse (`QUA-346`), sur GitHub et sur GitLab (`QUA-347`). La ligne du changelog est sous « Unreleased ».
 - **Contrats modifiés** (puces de la fiche, validées par le demandeur) : le 2026-11-28, `QUA-051`, `QUA-052`, `QUA-053`, `QUA-054`, `QUA-078`, `QUA-079`, `QUA-080`, `QUA-098`, `QUA-172`, `QUA-199`, `QUA-200`, `QUA-201`, `QUA-235`, `QUA-268` ; le 2026-11-29, `QUA-100` ; le 2026-11-30, `QUA-063` ; les hooks et le test déclarés aux mêmes dates. Contrat `Manuel` créé : `QUA-348`.
 - **Élargissements du bloc scope et leurs raisons** (commits de cadrage) : lot 2, les modules du plan et de la montée de version (plafond de taille) et la barrière de périmètre avec sa page, qui refusait le commit de version fait hors chantier, au commit comme en CI ; lot 3, le module de l'accord (module principal au plafond de taille) et le noyau de l'état de gouvernance, qui vérifie la forme de l'accord ; lot 4, le client GitLab dans son propre module (client de forge trop près du plafond) ; limite « README du paquet », qui classait encore le module parmi les optionnels ; limite « sondage de release sous Copilot CLI », les deux pages de la section 6 sur la parité des outils.
-- **Écart de périmètre à connaître** : le lot 1 a aussi modifié deux mentions du chemin de la fiche de recette (`packages/drwil/templates/common/base/.githooks/acceptance-sheet.mjs`, déplacé de l'ancien module optionnel) dans `docs/projects/release-feu-vert-et-squash.md`.
-- **Limites** (sondage `drwil-limite`) : « Traiter maintenant », faites : le README du paquet, le sondage `drwil-release` sous Copilot CLI et l'attente inutile du suivi de PR après une CI verte aux jobs sautés (`.githooks/pr-checks-early.mjs`, périmètre élargi à la lecture de la PR) ; après la première clôture, la réouverture qui échouait sur un motif du bloc scope (`QUA-116`) et le suivi de PR qui abandonnait à la première lecture manquée (`QUA-100`). « Noter en intention » : `docs/intentions/nom-de-test-fige-release.md`, `docs/intentions/candidate-et-promotion-sur-gitlab.md`, `docs/intentions/os-exiges-sur-gitlab.md`, `docs/intentions/ci-github-actions-artefacts-node-20.md`. La dernière avait d'abord été répondue « Traiter maintenant » : la mise à jour des actions, faite puis retirée avant tout envoi, faisait retomber les attestations de `QUA-019` et `QUA-339` ; l'agent ne l'avait pas annoncé au premier sondage. La fiche n'avait pas d'intention d'origine.
-- **Intention qui semble obsolète**, non supprimée : `docs/intentions/copies-create-release-dans-scope-mirrors.md`. Vérifié le 2026-11-28 : le module est passé dans la base du gabarit, que `scopeMirrors` de `.drwil/ia-first.json` couvre déjà ; un chemin du gabarit du module couvre désormais sa copie dans `.githooks/`.
+- **Écart de périmètre à connaître** : le lot 1 a aussi modifié deux mentions du chemin de la fiche de recette (`packages/drwil/templates/common/base/.githooks/acceptance-sheet.mjs`, déplacé de l'ancien module optionnel) dans docs/projects/release-feu-vert-et-squash.md.
+- **Limites** (sondage `drwil-limite`) : « Traiter maintenant », faites : le README du paquet, le sondage `drwil-release` sous Copilot CLI et l'attente inutile du suivi de PR après une CI verte aux jobs sautés (`.githooks/pr-checks-early.mjs`, périmètre élargi à la lecture de la PR) ; après la première clôture, la réouverture qui échouait sur un motif du bloc scope (`QUA-116`) et le suivi de PR qui abandonnait à la première lecture manquée (`QUA-100`). « Noter en intention » : docs/intentions/nom-de-test-fige-release.md, docs/intentions/candidate-et-promotion-sur-gitlab.md, docs/intentions/os-exiges-sur-gitlab.md, `docs/intentions/ci-github-actions-artefacts-node-20.md`. La dernière avait d'abord été répondue « Traiter maintenant » : la mise à jour des actions, faite puis retirée avant tout envoi, faisait retomber les attestations de `QUA-019` et `QUA-339` ; l'agent ne l'avait pas annoncé au premier sondage. La fiche n'avait pas d'intention d'origine.
+- **Intention qui semble obsolète**, non supprimée : docs/intentions/copies-create-release-dans-scope-mirrors.md. Vérifié le 2026-11-28 : le module est passé dans la base du gabarit, que `scopeMirrors` de `.drwil/ia-first.json` couvre déjà ; un chemin du gabarit du module couvre désormais sa copie dans `.githooks/`.
 - **Preuve réelle** (lot 5 [humain], 2026-11-29) : une release `v0.1.0` publiée en un geste sur un projet d'essai privé GitHub et un GitLab, CI jouée sur un runner auto-hébergé prêté pour GitLab ; `QUA-348` attesté par le demandeur le 2026-11-30. `QUA-063` et `QUA-064` attestés de nouveau le même jour sur la seule relecture des différences, sans nouvel essai de Copilot ni du banc.
 - **Après la première clôture** (PR #486) : la CI a refusé la couverture (`QUA-004`) du nouveau module, contrôle confié à la CI et non joué avant l'envoi ; `reopen` ayant échoué, le demandeur a validé un autre chemin : retour en SCOPING avant la fusion, annulation du commit de clôture par un nouveau commit, puis `resume`.
-- **Limites connues** : la cause des deux lectures de `gh` en échec n'est pas établie ; les paquets d'essai ont été construits avant le correctif du suivi de PR, vérifié ensuite par des tests et des lectures des PR d'essai réelles, pas par une nouvelle release ; avec plusieurs workflows de PR, la confirmation tirée d'un run ne prouve pas que les autres sont inscrits ; empreintes des tarballs et registre npm non vérifiés. Le sondage sous Copilot CLI n'est éprouvé que sur des événements fictifs. Le geste s'arrête sans publier sans CI sur les envois vers la branche principale ou sans commits de fusion permis ; seuls les manifestes npm sont montés. Sur le projet GitLab neuf, la CI de la branche principale n'a pas repris la preuve de la branche : cause non établie, sujet voisin de `docs/projects/preuve-gitlab-non-reprise.md`. Les deux projets d'essai sont conservés.
+- **Limites connues** : la cause des deux lectures de `gh` en échec n'est pas établie ; les paquets d'essai ont été construits avant le correctif du suivi de PR, vérifié ensuite par des tests et des lectures des PR d'essai réelles, pas par une nouvelle release ; avec plusieurs workflows de PR, la confirmation tirée d'un run ne prouve pas que les autres sont inscrits ; empreintes des tarballs et registre npm non vérifiés. Le sondage sous Copilot CLI n'est éprouvé que sur des événements fictifs. Le geste s'arrête sans publier sans CI sur les envois vers la branche principale ou sans commits de fusion permis ; seuls les manifestes npm sont montés. Sur le projet GitLab neuf, la CI de la branche principale n'a pas repris la preuve de la branche : cause non établie, sujet voisin de docs/projects/preuve-gitlab-non-reprise.md. Les deux projets d'essai sont conservés.
 
 - **Preuve de clôture** : `docs/preuves/release-en-un-geste.md`.
 - **Admis d'office** : 1 — `packages/drwil/templates/common/base/docs/projects/kit-mechanics.md` (cas 4, de `docs/projects/kit-mechanics.md`).
@@ -4933,7 +4933,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Défaut** : la v0.11.3, publiée depuis la page GitHub, est restée plus d'une heure sans `drwil-0.11.3.tgz` : l'adresse d'installation du README répondait 404, et le paquet a été joint à la main.
 - **Ce qui est livré** (dépôt) : le workflow `.github/workflows/paquet-release.yml` part à chaque release publiée, ou à la main pour un tag. Il attend la CI du tag, verte sur les trois systèmes (90 minutes au plus), construit le paquet sur le commit du tag et le joint. Un paquet déjà là n'est jamais touché ; une version différente ou une CI rouge fait échouer le job, qui dit pourquoi. Contrats `QUA-350` à `QUA-355`.
 - **Limite traitée** (dépôt et livrable, sondage « Traiter maintenant » du 2026-12-26) : la barrière de release (`QUA-268`) tenait un système pour testé dès qu'un job vert quelconque y avait tourné, CodeQL compris. Elle ne compte plus que la suite de tests, nommée par `release.testJobs`, sinon les jobs d'un passage entièrement vert d'un workflow de `ciFiles`. La fiche de recette, la promotion et la release en un geste lisent la même chose.
-- **Cadrage changé** (demandeur, 2026-12-26) : l'essai réel sort du chantier, car il n'est possible qu'une fois le workflow fusionné ; il est suivi dans `docs/intentions/essais-reels-en-attente.md`. Critères acceptés de nouveau par le demandeur.
+- **Cadrage changé** (demandeur, 2026-12-26) : l'essai réel sort du chantier, car il n'est possible qu'une fois le workflow fusionné ; il est suivi dans docs/intentions/essais-reels-en-attente.md. Critères acceptés de nouveau par le demandeur.
 - **Preuve** : `GOVERNANCE: PASS (CI pending)` en local, puis CI de la PR #502 verte sur le commit `794815d`, couvertures et paquet installé compris. Tests à `gh` et `npm` simulés. Script joué à la main sur la v0.11.3, vraie CI et vrai tag, envoi simulé : même sha256 que le paquet publié.
 - **Attestations** : `QUA-018` (périmètre dépôt ou livrable) et `QUA-348` (release en un geste), par le demandeur le 2026-12-26 depuis le chat.
 - **Limites connues** : le workflow n'a jamais tourné sur GitHub. Pour une candidate `vX.Y.Z-rc.N`, il échoue sans rien joindre ; `.githooks/create-release.mjs` joint déjà son paquet. Le passage réel de `QUA-348` n'a pas été rejoué, ce que le sondage disait. Sans `release.testJobs`, un job de lint dans un passage entièrement vert compte encore pour son système.
@@ -5039,7 +5039,7 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 - **Essais** : contrôle joué sur les PR #499 à #509, aucun faux « rien n'est affaibli », deux faux affaiblissements gardés par prudence (#502, #504) ; mise à jour d'une copie d'un vrai projet, 13 fichiers ajoutés, 18 modifiés, aucun du projet, règle changée refusée sans accord et acceptée avec, verdicts du relecteur y étant écrits à la main.
 - **Relecture avant clôture** : passe 1, deux `MINOR` corrigés ; passe 2, rien.
 - **Preuve** : `GOVERNANCE: PASS (CI pending)` en local ; les couvertures et le paquet installé restent à prouver par la CI de la PR.
-- **Limites connues** : l'accord est un fichier local que l'agent pourrait écrire, une aide et non une preuve d'identité ; une puce « validé par le demandeur » qui nomme un fichier accepte tout affaiblissement de ce fichier, et rien ne prouve qui l'a écrite ; un affaiblissement accepté dans la fiche empêche tout accord sur la même branche ; une branche qui déclare `.githooks/scope-gate.mjs` et n'y appelle plus le rejeu n'est retenue que par la relecture de la PR ; sur la PR de ce chantier le rejeu dit « non exécuté », la branche principale n'ayant pas encore le module ; l'agent classe lui-même une limite « périphérique ». Couverture des hooks sous root : `docs/intentions/couverture-hooks-sous-root.md`.
+- **Limites connues** : l'accord est un fichier local que l'agent pourrait écrire, une aide et non une preuve d'identité ; une puce « validé par le demandeur » qui nomme un fichier accepte tout affaiblissement de ce fichier, et rien ne prouve qui l'a écrite ; un affaiblissement accepté dans la fiche empêche tout accord sur la même branche ; une branche qui déclare `.githooks/scope-gate.mjs` et n'y appelle plus le rejeu n'est retenue que par la relecture de la PR ; sur la PR de ce chantier le rejeu dit « non exécuté », la branche principale n'ayant pas encore le module ; l'agent classe lui-même une limite « périphérique ». Couverture des hooks sous root : docs/intentions/couverture-hooks-sous-root.md.
 - **Clôturé par** : `workstream/accord-sans-affaiblissement`.
 
 - **Preuve de clôture** : `docs/preuves/accord-sans-affaiblissement.md`.
@@ -5135,3 +5135,46 @@ Relevé en écrivant les critères d'acceptation des fiches ouvertes
 
 - **Preuve de clôture** : `docs/preuves/installation-depot-vide.md`.
 - **Accords sans l'humain** : 1 — 2027-01-01, diff d87c9b19a956 : « rien d'affaibli au-delà des textes acceptés : seul un registre injoignable au commit hors CI avertit, seuil, chemins et refus à l'envoi et en CI gardés, cinq cas de test repris » (ne couvre pas, accepté par l'humain : .drwil/ia-first.json : contrôle aux chemins réduits (« paths ») : audit-dependances, .drwil/ia-first.json : commande d'un contrôle changée : audit-dependances, outils/audit-dependances.mjs : fichier de garde retiré, outils/audit-dependances.test.mjs : fichier de tests retiré).
+
+## 2027-01-01 — l'index ne garde que les sujets choisis
+
+Lot 3 du chantier « ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert ». Liste acceptée par le demandeur le 2026-12-31 (sondage du chat, « Oui, garder 27 sujets ») ; son texte entier, comme celui de chaque fiche et intention retirée, reste dans l'historique git (`git log --all -- <chemin>`). Un sujet retiré peut toujours être redemandé. Les numéros sont ceux de la liste.
+
+**Règle suivie** : rester si cela sert la release 0.12.0, le pilote ou une petite équipe sur GitHub, ou protège contre un faux vert, une perte ou un accès de trop.
+
+- **Comptes** : 115 sujets relevés, soit 27 gardés, 24 fusionnés, 56 retirés, 8 soldés. Quatre des gardés sont faits depuis (4, 13, 59, 60, voir plus bas) : restent 23 lignes, plus une notée après l'accord (`drwil doctor` annonce toute attestation que `--fix` ferait tomber), que le demandeur n'a pas encore jugée.
+- **Gardés puis faits** : 4, `doctor` groupe sans perte (2026-12-31) ; 13, fusion automatique perdue, dite (chantier « attestations et relecteur », 2026-12-31) ; 59, premier commit du kit refusé, et 60, contrôle du kit qui masque « aucun contrôle » (chantier « installation dans un dépôt vide », 2027-01-01).
+
+**Retirés (56)**
+
+- **GitLab n'est plus dans la base** (décidé le 2026-12-28) : 6, preuve non reprise (ne touche que le temps) ; 7, tranches à vide (gain de temps) ; 8, correctif de la preuve (dépend du 6) ; 48, lecture de la CI d'une MR et CI du gabarit, jamais vues sur un vrai GitLab ; 76, candidate et promotion ; 77, OS exigés à la release. Sortent aussi la part GitLab du 18 (RSK-11, jeton en argument de `curl`, non corrigé) et du 89 (`merge-auto` qui attend le pipeline, repli de `glab mr close`).
+- **Autres outils, hors du pilote mené avec Claude Code** : 26, accueil relevé par outil (document seulement) ; 29, Cursor et Copilot lisent les renvois (la page de compatibilité dit déjà « non testé ») ; 30, sonder les quatre outils ; 31, attestation depuis la conversation sur cinq outils (Claude Code éprouvé depuis le 2026-11-07) ; 33, hooks de repli sous PowerShell (cas étroit, aucun défaut) ; 34, Gemini sous Windows ; 42, sondages sous Copilot CLI (cause corrigée le 2026-11-19, essai laissé à l'usage) ; 43, nonce de Copilot CLI (nettoyage interne) ; 85, sondage parallèle dans Copilot CLI ; 95, tokens des autres outils ; 102, Codex, 103, Cursor et 104, les autres outils au niveau de Claude Code (dits « non testé », à rouvrir si quelqu'un les utilise).
+- **Le pilote remplace le banc** : 105, `verify` jamais vert dans le banc ; 106, campagne du mini-banc (le protocole reste, `docs/benchmark-protocole.md`) ; 108, banc complet ; 107, fabrique autonome (la suite actuelle et le pilote en tiennent lieu).
+- **Catalogue de contrats** (décidé le 2026-12-30 : un projet neuf reçoit onze règles, rien ne le réclame) : 96, format ; 97, profils par risque (à rouvrir si le pilote trouve les règles trop lourdes) ; 98, adoption ciblée (l'ajout d'une règle par commande existe).
+- **Mécanisme ou confort de plus, sans demande ni défaut constaté** : 10, cadrer en parallèle par une commande (se fait à la main avec un dossier à part) ; 11, priorisateur (l'ordre tient en une courte liste) ; 19, analyse d'urgence d'une fiche P0 ; 27, tout faire depuis `drwil serve` (un produit à part entière, treize questions ouvertes) ; 36, `pr-watch` en temps réel (la forge l'affiche) ; 66, modifier un contrat par commande (rare, à la main) ; 72, alléger les fichiers de l'adoptant (sans demande depuis octobre) ; 78, lancer depuis un cadrage local (une séance de cadrage ne demande qu'une PR) ; 83, se repositionner après une clôture (les branches fusionnées sont supprimées au lancement suivant) ; 94, accueil drwil à l'ouverture (l'état s'affiche déjà) ; 99, suites de l'attente des commandes longues (aucun défaut sur trois chantiers).
+- **Règle ou propreté interne à drwil** : 17, journal à l'entrée coupée en deux (présentation ; les trois dernières clôtures sont correctes) ; 20, chantiers sans sous-agent (la règle est un sous-agent par lot ; mesure non redemandée) ; 21, tests sans gitleaks (la CI l'installe) ; 25, forge lue sur l'hôte (cas rare) ; 35, corps de PR conforme au modèle (forme) ; 39, lancement dans un dossier à part, vrai terminal (aucun défaut) ; 40, await de premier niveau (aucun défaut) ; 56, tests qui laissent des fichiers (le dossier de la passe est effacé) ; 69, documentation qui reste juste (les renvois morts sont refusés) ; 70, écart déclaré trop large ; 75, nom de test devenu faux (un commentaire l'explique) ; 80, audit de cohérence des garanties (le pilote dira mieux ce qui manque) ; 88, trailer sur un message vide (sans perte) ; 101, tests à dépendances déclarées (gain pour drwil seul, travail long).
+- **Tests et couverture** : 46, tests de mutation (rien ne montre que les tests laissent passer) et relecture exigée en nombre ; 51, couverture des hooks intermittente (vue deux fois, jamais reproduite ; à rouvrir si elle revient) ; 52, couverture des hooks en root (ce dépôt seul, la CI joue ce contrôle) ; 57, couverture à 100 % du paquet (seuils déjà élevés, tout hook modifié couvert à 100 % ; la cible reste dans `QUA-004`) ; 58, contrôle lent selon le chemin critique (remplacé par ce chantier).
+
+**Soldés (8)** : 9, version 0.11.2 (publiée, puis dépassée) ; 22, ordre du sondage chez l'adoptant (la recette de cadrage d'un projet neuf fait écrire la section lue) ; 28, feu vert de release et squash (feu vert enregistré depuis la 0.11.3 ; aucun défaut sur les squashs) ; 32, paquet joint à une vraie release (v0.11.4, installé depuis son adresse publique le 2026-12-30) ; 37, CI rapide éprouvée en réel (PR de documentation en 3 min, branche principale en 10 s ; part GitLab sortie) ; 74, copies du module de release (rejoint la base du gabarit) ; 86, lots menés par des sous-agents neufs (trois chantiers) ; 91, lancer un thème (remplacé par « Toutes les fiches prêtes »).
+
+**Fusionnés (24)**
+
+- Dans la fiche `docs/projects/hooks-livres-regroupes.md` : 14, retirer le hook commit-msg (déjà son lot 0).
+- Dans ce chantier : 15, rejeux mesurés et commit poussé ; 16, temps des contrôles journalisé (mesure à la main, avant et après) ; 47, suivi de la CI et du contexte ; 65, moins de demandes d'autorisation (l'envoi d'une branche, `QUA-204`).
+- Dans `docs/intentions/menage-du-kit.md` : 23, retirer `drwil-progress` ; 93, vue de relecture.
+- Dans `docs/projects/routine-maintenance.md` : 24, `drwil serve` dans le README du paquet ; 73, README des recettes ; 87, commentaire de `merge_cancelled`.
+- Dans `docs/intentions/du-cadrage-a-l-appli.md` : 38, fusion ordonnée d'une PR en retard, à observer pendant le pilote.
+- Dans `docs/intentions/garanties-la-suite.md` : 41, identité forte pour l'attestation ; 45, contrôle sauté dit « non exécuté » ; 49, quitter la clôture sans CI verte ; 50, contrats à aligner après la CI.
+- Dans `docs/intentions/forge-dans-le-livrable.md` : 63, barrière de fusion vérifiée.
+- Dans `docs/intentions/adoption-et-init.md` : 71, détection de technologies élargie.
+- Dans `docs/intentions/cloture-et-attestations.md` : 82, lancement intercalé qui efface la file.
+- Dans `docs/projects/index-par-fiche.md` : 84, conflits d'index et de journal.
+- Dans `docs/intentions/full-ia-sans-perte.md` : 92, fluidité sans perte de rigueur ; 100, voies de sortie quand l'agent est bloqué.
+- Dans `docs/intentions/packager-kit-ia-first.md` : 114, validation commerciale ; 115, Community Ready.
+- Traité par le chantier « attestations et relecteur » (2026-12-31) : 53, accord après un affaiblissement accepté.
+
+**Points encore vrais des sujets fusionnés dans ce chantier, sans fiche** : `.githooks/pre-push` ne transmet pas le commit local poussé, si bien que `git push origin autre:courante` depuis une branche propre passe pour l'envoi de la branche courante ; les tests des hooks ne tournent que sur Node 22 en CI ; `cat >> <journal>` est refusé comme une lecture ; un projet équipé de longue date ne reçoit ni `build` ni `parallel` ; le registre et le journal restent chacun un seul fichier, lu par morceaux ; le cache lu par requête n'a pas été comparé (référence : 170 k).
+
+**Intentions hors de l'index, déjà faites, supprimées après lecture** : attestations qui tombent pour leur objet (2026-11-14), un seul run de couverture (2026-11-14 ; le gain chez un adoptant n'a pas été relevé), retours du demandeur pour la 0.11.2 (chacun cadré ou fait), scope qui suit les fichiers découpés (2026-11-16 ; à reprendre si les élargissements comptés par `QUA-360` restent nombreux). Partent avec leur sujet : cadrer en parallèle, `drwil serve` comme le chat, ordre du sondage, priorisateur, tests sans gitleaks, commit-msg non exécutable, pre-push et commit poussé.
+
+**Fiches** : 10 retirées, 3 soldées, 2 fusionnées dans ce chantier. Gardées mais plus « prêtes » : clôture et fiche permanente (5), index par fiche (12), durcissements de l'audit (18) ; la quatrième de la liste (13) est faite. L'index passe de 110 à 24 lignes ouvertes, ses anciens plans et son historique sont dans git. `QUA-394` garde la suite en cours, et attend l'attestation du demandeur avant la release.

@@ -36,6 +36,18 @@ files:
   - packages/drwil/src/guarantees-e2e-tools.ts
 -->
 
+## À faire
+
+Petites tâches reprises de l'index le 2027-01-01 ; une ligne sort d'ici quand sa tâche entre au journal ci-dessous.
+
+- Avant la 0.12.0, documenter `drwil serve` dans `packages/drwil/README.md`, qui décrit chaque autre commande : une section ou une ligne
+  dans la liste des commandes.
+- Dans `docs/recettes/README.md`, dire qu'en mode `solo` la note « sans verdict » d'une release directe est le corps de la release
+  GitHub, sans branche ni PR (`QUA-079`) ; en `team`, elle arrive par la PR.
+- Dans `.githooks/state-validate.mjs` (gabarit, puis copie), le commentaire de `merge_cancelled` dit encore « until a reopening succeeds
+  or back in SCOPING » : la marque tombe aussi quand `node .githooks/merge-auto.mjs` voit la fusion programmée sur sa PR (`QUA-181`).
+  Au même moment, décider si le contrôle `tests-qua-181` joue aussi `.githooks/merge-auto.test.mjs`, qui teste cette marque.
+
 ## Journal
 
 | Date | Tâche | Statut |

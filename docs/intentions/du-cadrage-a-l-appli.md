@@ -19,9 +19,17 @@ Relevé dans la doc le 2026-12-27, revu le 2026-12-31 :
 - La couverture à 100 % et le test de bout en bout sont exigés dès le départ (étape 3 bis de `docs/recipes/adopt-the-kit.md`).
 - Toutes les fiches prêtes se lancent d'une réponse (QUA-375, QUA-037). La file s'arrête au premier chantier qui demande un humain ;
   une attestation manquante ne l'arrête pas.
-- L'apport de drwil n'est pas mesuré : la campagne du mini-banc reste à faire
-  (`docs/intentions/campagne-mini-banc.md`).
-- L'orchestration des agents relève de `docs/intentions/fabrique-autonome.md`, pas de cette fiche.
+- L'apport de drwil n'est pas mesuré. Le pilote remplace le banc (2026-12-31) ; le protocole du mini-banc reste dans
+  `docs/benchmark-protocole.md`.
+
+### À observer pendant le pilote : une PR en retard, fusionnée dans l'ordre
+
+Repris le 2027-01-01 des essais réels en attente, sans essai à part. `node .githooks/merge-auto.mjs` n'a été joué qu'avec un
+`gh` simulé (relevé le 2026-10-28). À la première vraie PR en retard sur la branche principale, noter ici ce que `gh` répond :
+
+- la mise à jour d'une PR `BEHIND` par `gh pr update-branch`, puis le délai du recalcul de `mergeStateStatus` (5 minutes d'attente
+  par défaut, à ajuster si besoin) ;
+- le refus « Auto merge is not allowed for this repository ».
 
 ## Questions à trancher
 

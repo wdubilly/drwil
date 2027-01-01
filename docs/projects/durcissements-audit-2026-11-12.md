@@ -2,17 +2,14 @@
 
 **Statut** : cadré le 2026-11-13.
 **Risque** : HIGH
-**Maturité** : prêt
-**Intention** : `docs/audit-risques.md` (RSK-4, RSK-7, RSK-10, RSK-11), scan du 2026-11-12
+**Maturité** : à affiner — gardée après le ménage de l'index du 2027-01-01, à relire avant de la lancer
+**Intention** : `docs/audit-risques.md` (RSK-4, RSK-7, RSK-10), scan du 2026-11-12
 
 <!-- scope
 files:
   - .drwil/ia-first.json
   - packages/drwil/templates/common/tools/claude/.claude/settings.json
   - .claude/settings.json
-  - packages/drwil/templates/common/base/.githooks/run-checks-pr.mjs
-  - .githooks/run-checks-pr.mjs
-  - .githooks/run-checks-pr.test.mjs
   - packages/drwil/test/claude-hooks.test.mjs
   - packages/drwil/templates/common/base/docs/recipes/audit-risks-and-debt.md
   - docs/recipes/audit-risks-and-debt.md
@@ -24,7 +21,8 @@ files:
 
 ## 1. Besoin
 
-Quatre risques de gravité moyenne ou faible de l'audit, vérifiés dans le code le 2026-11-13 :
+Trois risques de gravité moyenne ou faible de l'audit, vérifiés dans le code le 2026-11-13. Le quatrième, RSK-11 (jeton de la CI GitLab
+en argument de `curl`), est sorti le 2027-01-01 : GitLab n'est plus dans la base ; le risque reste écrit dans l'audit.
 
 - **RSK-4** : `.drwil/ia-first.json` déclare comme code `app`, `tests`, `src`, `scripts`, `e2e` et
   `docker-compose*.yml`, absents de ce dépôt ; `packages/`, `outils/` et `.claude/` ne sont pas vus comme du code.
@@ -35,8 +33,6 @@ Quatre risques de gravité moyenne ou faible de l'audit, vérifiés dans le code
 - **RSK-10** : la recette d'audit ne nomme que docs/audit-risks.md ; un projet en français écrit
   `docs/audit-risques.md` (nom choisi par la langue, `.githooks/run-checks.mjs`). Corrigé à la lecture : le nom
   français est voulu, c'est la recette qui doit le dire.
-- **RSK-11** : `.githooks/run-checks-pr.mjs` passe le jeton CI GitLab en argument de `curl`, lisible par tout
-  processus du runner.
 
 ## Critères d'acceptation
 
@@ -46,14 +42,9 @@ Quatre risques de gravité moyenne ou faible de l'audit, vérifiés dans le code
   `.drwil/state.json` (si présent), gabarit et dépôt) — `QUA-251`
 - La recette d'audit nomme le rapport selon la langue du projet (`docs/audit-risques.md` en français,
   docs/audit-risks.md en anglais) — `QUA-041`
-- Le jeton CI GitLab ne figure plus dans les arguments de `curl` (en-tête lu depuis l'entrée standard ou un
-  fichier) ; un test le prouve — `SEC-007`
-
 ## Contrats modifiés
 
 - `QUA-251` — ancien critère : la preuve `.drwil/evidence/main-ci.json` (si présent) écrite par `pr-watch` — raison : elle est en plus protégée de l'écriture par l'agent sous Claude Code (validé le 2026-11-13)
-- `.githooks/run-checks-pr.mjs` — gardé à sa version de la branche (QUA-113) (validé le 2026-11-13)
-
 ## 2. Hors périmètre
 
 - Un contrôle qui signale un préfixe de code déclaré absent de l'arbre (idée de l'audit, à noter en intention si
@@ -73,6 +64,7 @@ Quatre risques de gravité moyenne ou faible de l'audit, vérifiés dans le code
 
 - 2026-11-13 : les quatre risques réunis dans une fiche, lancée après les fiches P0 ; RSK-10 traité par la recette,
   le nom français étant voulu.
+- 2026-12-31, demandeur : la part GitLab (RSK-11) sort.
 
 ## 5. Points à trancher
 
@@ -82,7 +74,7 @@ Aucun.
 
 - **Lot 1 — préfixes de code (RSK-4)** [IA] : `.drwil/ia-first.json` aligné ; contrôles relancés.
 - **Lot 2 — preuve de file protégée (RSK-7)** [IA] : règles `deny` et leur test ; QUA-251 complété.
-- **Lot 3 — recette d'audit et jeton GitLab (RSK-10, RSK-11)** [IA] : recette ; en-tête hors arguments et son test ;
+- **Lot 3 — recette d'audit (RSK-10)** [IA] : recette ;
   `npm run installer-depot` ; ligne « Unreleased » du CHANGELOG. Critère de sortie : `node .githooks/run-checks.mjs`
   sans échec, `drwil verify --agent` en `GOVERNANCE: PASS`.
 

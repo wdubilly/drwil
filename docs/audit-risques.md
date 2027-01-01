@@ -98,7 +98,7 @@ Claude Code, 3 estimées à la main au début).
     réelle : c'est précisément le défaut.
   - Test : `packages/drwil/test/claude-hooks.test.mjs` l. 47-57 simule le PostToolUse « Claude Code 2.1 » à la
     main ; aucun test ne rejoue une charge utile capturée d'une vraie session, et le contrat le reconnaît (« aucun
-    essai réel prétendu »), voir aussi `docs/intentions/essais-reels-en-attente.md` (partie « ex-attestation-chat-essais-reels »).
+    essai réel prétendu ») ; l'intention qui suivait ces essais est retirée depuis (`docs/projects/journal.md`, 2027-01-01).
 - **Risque encouru** : l'attestation depuis le chat ne fonctionne pas en pratique et l'humain repasse par le
   terminal ; chaque refus coûte une boucle de diagnostic à l'aveugle.
 - **Correctif recommandé** : un message par cause (avec, pour un écart de forme, la liste des clés en trop et, pour
@@ -179,4 +179,5 @@ réel est que la recette ne cite que le nom anglais. Ce rapport remplace donc ce
 - RSK-3 : fait — la ligne « Unreleased » s'écrit en fin de BUILD (décision du 2026-11-13) et
   `close.mjs --check` signale son absence (journal `docs/projects/journal.md`, 2026-11-13, « La ligne
   « Unreleased » du changelog s'écrit en fin de BUILD »).
-- RSK-4, RSK-7, RSK-10, RSK-11 : `docs/projects/durcissements-audit-2026-11-12.md`.
+- RSK-4, RSK-7, RSK-10 : `docs/projects/durcissements-audit-2026-11-12.md`.
+- RSK-11 : sorti de cette fiche le 2027-01-01, GitLab n'étant plus dans la base ; risque non corrigé (`docs/projects/journal.md`).

@@ -2,7 +2,7 @@
 
 **Statut** : cadré le 2026-11-12.
 **Risque** : HIGH
-**Maturité** : prêt
+**Maturité** : à affiner — gardée après le ménage de l'index du 2027-01-01, à relire avant de la lancer
 **Intention** : `docs/intentions/cadrer-pendant-un-chantier.md`
 
 <!-- scope
@@ -23,6 +23,12 @@ files:
 `docs/projects/pending.md` et `docs/projects/journal.md` sont modifiés par chaque cadrage et chaque chantier : ils
 entrent en conflit dès que deux travaux avancent ensemble (cadrer pendant un chantier). Décidé le 2026-11-12 : un
 fichier d'index par fiche supprime le conflit.
+
+Repris de l'index le 2027-01-01 (conflits de clôture entre chantiers menés en parallèle, proposée le 2026-10-26) : le second
+chantier à fusionner a un conflit sur l'index et sur le journal ; il doit être rare, ou résolu sans perte. Existant :
+`node .githooks/close.mjs --check` prévient d'une branche en retard (`QUA-146`), la recette décrit les conflits attendus, et en file
+parallèle le sous-agent rebase et les résout seul (`QUA-148`) ; rien n'a été mesuré sur des chantiers réels. À trancher à la
+relecture : une aide à la résolution, ou la mise à jour de la branche suffit-elle pour ce qui reste commun (le journal) ?
 
 ## Critères d'acceptation
 

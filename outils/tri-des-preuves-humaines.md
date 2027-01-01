@@ -33,6 +33,7 @@ Décisions possibles :
 | `QUA-348` Une release en un geste a réussi en réel sur GitHub | gardé | Seul GitHub montre qu'il accepte les appels ; seul un appel changé demande un nouvel essai. | Fait : plus d'essai réel demandé sur GitLab (demandeur, 2026-12-31), dit « non essayé en réel » ; l'attestation couvre `outils/releve-appels-forges.json`, tenu à jour par un test, au lieu de six scripts. |
 | `QUA-357` En session cloud, une fusion programmée a abouti | gardé | La route de l'environnement n'est pas publique et peut changer sans qu'un test le voie. | Rien. |
 | `QUA-374` Chaque preuve humaine porte sa décision de tri | gardé | Le demandeur confirme que le tri appliqué est celui qu'il a jugé. | Fait : jugé le 2026-12-31 au sondage ; son attestation reste due avant la release. |
+| `QUA-394` L'index ne garde que les sujets choisis | gardé | Seul le demandeur sait si l'index est celui qu'il a choisi. | Nouveau (2027-01-01) : décision proposée avec le contrat, à confirmer par son attestation avant la release. |
 
 ## Appliqué le 2026-12-31
 

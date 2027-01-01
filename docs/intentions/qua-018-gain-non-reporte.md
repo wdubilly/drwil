@@ -29,7 +29,8 @@ Relevé le 2026-11-19 (journal et `outils/miroirs.json`), gains du dépôt non r
   fichier invalide n'est vu qu'à la forge.
 - Analyse statique (CodeQL, `.github/workflows/codeql.yml`) — aucune livrée.
 - Protection de la forge (CODEOWNERS, ruleset, QUA-112) — déjà suivie : `docs/intentions/forge-dans-le-livrable.md`.
-- Mesure du temps de CI — déjà suivie : `docs/projects/temps-des-controles-journalise.md` (0.11.3).
+- Mesure du temps des contrôles et de la CI — faite à la main, avant et après, par le chantier « ménage des étapes et de
+  l'index » (2027-01-01) ; aucun outil prévu.
 - Matrice multi-OS de la CI (QUA-045) — choix assumé, utile aux seuls paquets multiplateformes.
 
 Restent propres au dépôt à juste titre : banc des agents et mini-banc, `installer-depot`, `verifier-miroirs`,

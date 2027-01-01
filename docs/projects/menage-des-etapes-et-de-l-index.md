@@ -243,8 +243,8 @@ principale protégée par la forge, la PR et sa CI. Un projet sans protection de
 
 ### Index
 
-La liste acceptée couvre chacun des 115 sujets ouverts, avec sa raison : `docs/intentions/menage-de-l-index-liste.md`, condensée au
-journal puis supprimée par le lot 3.
+La liste acceptée couvrait chacun des 115 sujets ouverts, avec sa raison ; le lot 3 l'a condensée au journal (2027-01-01, « l'index ne
+garde que les sujets choisis ») puis supprimée.
 
 ## 5. Points à trancher
 

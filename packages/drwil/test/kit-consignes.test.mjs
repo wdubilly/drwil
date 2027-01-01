@@ -147,7 +147,10 @@ test("QUA-190 : chaque renvoi à docs/ia-first.md mène à une section existante
 });
 
 test("QUA-190 : le registre du dépôt et ses intentions visent le fichier de section, jamais le sommaire, et ce fichier existe", () => {
-  const fichiers = [join(DEPOT, "docs/contracts.md"), join(DEPOT, "docs/intentions/compatibilite-des-outils.md")];
+  // notes.md : notes brutes, gardées dans les mots du demandeur.
+  const noms = readdirSync(join(DEPOT, "docs/intentions")).filter((f) => f !== "notes.md");
+  const intentions = noms.map((f) => join(DEPOT, "docs/intentions", f));
+  const fichiers = [join(DEPOT, "docs/contracts.md"), ...intentions];
   for (const fichier of fichiers) {
     const texte = readFileSync(fichier, "utf8");
     assert.doesNotMatch(
