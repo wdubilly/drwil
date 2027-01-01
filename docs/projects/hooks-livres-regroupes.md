@@ -40,6 +40,12 @@ files:
   - packages/drwil/src/doctor-texts.ts
   - packages/drwil/src/kit-update-package.ts
   - packages/drwil/src/guarantees-e2e-tools.ts
+  - packages/drwil/src/guarantees-dependencies.ts
+  - packages/drwil/src/verify-texts.ts
+  - packages/drwil/templates/common/base/.githooks/check-dependencies.mjs
+  - .githooks/check-dependencies.test.mjs
+  - packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml
+  - packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml
   - packages/drwil/templates/common/base/.githooks/scope-gate.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-branch.mjs
   - packages/drwil/templates/common/base/.githooks/base-overlay.mjs
@@ -82,6 +88,9 @@ files:
   - packages/drwil/test/hooks-assembles.test.mjs
   - packages/drwil/test/kit-*.test.mjs
   - packages/drwil/test/kit-commun.mjs
+  - packages/drwil/test/commit-msg-retire.test.mjs
+  - packages/drwil/test/audit-dependances-livre.test.mjs
+  - packages/drwil/test/verify-une-passe.test.mjs
   - packages/drwil/test/cadrage-complet.test.mjs
   - packages/drwil/test/claude-hooks.test.mjs
   - packages/drwil/test/cycle.test.mjs
@@ -204,20 +213,40 @@ fichiers. Essayé de bout en bout.
 - `QUA-013` — seulement son test « couverture CI verte par défaut, pre-push et commit-msg livrés » : « commit-msg livré désactivé »
   devient « commit-msg non livré » ; la règle est inchangée (validé par le demandeur le 2026-11-06)
 
+Ajouts du recompte du 2027-01-01 ; `.githooks/check-dependencies.mjs` et l'étape « liste des attestations » n'ont jamais été publiés :
+
+- `QUA-389` — ancien critère : « un seul contrôle `audit-dependances`, qui joue `.githooks/check-dependencies.mjs` » — raison : chez un
+  projet, la commande posée devient `node .githooks/drwil.mjs check-dependencies <cibles>` ; même audit, même code de sortie, même sortie
+  (validé par la preuve et le relecteur le 2027-01-01)
+- `QUA-390` — ancien critère : « quand il ne porte pas encore `.githooks/check-dependencies.mjs` » — raison : le hook est cherché en
+  fichier ou en section (validé par la preuve et le relecteur le 2027-01-01)
+- `.githooks/check-dependencies.mjs` — il se relance lui-même par son chemin pour lire les gravités : ce second lancement passe par sa
+  section quand il est assemblé ; aucun jugement changé (validé par la preuve et le relecteur le 2027-01-01)
+- `.githooks/check-dependencies.test.mjs` — cas ajouté, aucun retiré (validé par la preuve et le relecteur le 2027-01-01)
+- `QUA-382` — l'étape de CI livrée teste la présence de `.githooks/release-attestations-list.mjs`, qui devient une section : elle se
+  tairait ; elle teste `.githooks/release-attestations.mjs`, la commande qu'elle lance (validé par la preuve et le relecteur le
+  2027-01-01)
+
 ## 2. Hors périmètre
 
 - Les clones existants qui gardent `git config advice.ignoredHook false` : l'outil ne défait pas un réglage git local ; le changelog donne la
   commande.
 
 - Déplacer l'outil dans le paquet npm : la CI rejoue les hooks de la branche principale (`QUA-113`) sans rien installer.
-- Regrouper `.claude/hooks/` (24 fichiers, 25 après ce chantier) et les documents livrés.
+- Regrouper `.claude/hooks/` (27 fichiers, 28 après ce chantier) et les documents livrés.
 - Assembler les hooks de ce dépôt : il garde ses sources, seules à être testées une à une et couvertes.
 
 ## 3. Contraintes
 
-- **Le compte est juste** : 25 commandes, 3 hooks git et le fichier commun font 29. Avec `commit-msg`, 30 : l'objectif est manqué. Une
-  commande nouvelle passera par `node .githooks/drwil.mjs <nom>` ou en remplacera une : c'est le cas de l'audit des dépendances,
-  `.githooks/check-dependencies.mjs` et ses textes, ajouté par le chantier « installation dans un dépôt vide », clos le 2027-01-01 (au journal).
+- **Le compte est juste**, refait le 2027-01-01 sur un projet neuf (Claude, GitHub) : 158 fichiers dans `.githooks/` (132 en 0.11.4, 147 le
+  2026-12-31) et 271 en tout. Prévu : 25 commandes, 3 hooks git et le fichier commun font 29. Avec `commit-msg`, 30 : l'objectif est
+  manqué. Une commande nouvelle passe par `node .githooks/drwil.mjs <nom>` ou en remplace une.
+- **L'audit des dépendances passe par le fichier commun** : seule commande neuve depuis l'essai, elle ferait 30. Elle n'a jamais été
+  publiée : aucun projet ne la déclare encore sous une autre forme. Ce dépôt garde ses sources, donc sa propre déclaration.
+- **`.githooks/check-file-size.legacy.json`** n'est pas compté ci-dessus : livré vide, il n'est plus livré (absent, il vaut « aucun
+  plafond hérité »). Un fichier rempli par le projet reste et sert toujours : ne jamais dire de lui qu'il ne sert plus.
+- Les 13 hooks d'agent qui chargent la gouvernance sont les mêmes qu'à l'essai ; les neufs, `.claude/hooks/push-guard.mjs` compris, n'en
+  chargent rien, sauf `.claude/hooks/start-all.mjs`, déjà listé.
 - Pas de minification, aucune dépendance nouvelle : l'assembleur se sert de TypeScript, déjà là. Rien d'assemblé n'est commité ici.
 - Les sources qui s'importent en rond (33 dans le plus grand groupe) imposent de lier leurs noms après coup ; un simple collage échoue.
 - Un lanceur attend son chargement (`await` de premier niveau). Sans danger tant que le fichier commun n'importe aucun lanceur : le test
@@ -228,7 +257,7 @@ fichiers. Essayé de bout en bout.
 - `init` compare un fichier modifié ligne à ligne : sur le fichier commun, 2,5 Go de mémoire. Écarter d'abord le début et la fin communs.
 - `npm run installer-depot` s'appuie sur `init` : sans adaptation, il remplacerait ici les sources par l'assemblé.
 - Windows et macOS ne jouent la suite qu'au tag ou au lancement manuel (`QUA-045`) : le lancer sur la branche avant de fusionner.
-- À faire seul, après les autres fiches de la suite : 15 fichiers de tests du paquet nomment des modules installés.
+- À faire seul, après les autres fiches de la suite : 19 fichiers de tests du paquet nomment des modules installés (15 à l'essai).
 
 ## 4. Décisions
 
@@ -237,6 +266,10 @@ fichiers. Essayé de bout en bout.
 - 2026-12-31, cadrage, sur mesures : un fichier commun et des lanceurs. Un fichier assemblé par commande est écarté : 39 fichiers,
   11,5 Mo au lieu de 0,9, et l'empreinte d'un contrôle y diffère entre `run-checks` et le moteur lu par `drwil verify`.
 - 2026-12-31, cadrage : un module cité par le projet retrouve un lanceur à son nom ; le compte peut alors dépasser 29 chez lui.
+- 2027-01-01, lot 0 : un `commit-msg` que le projet a rendu exécutable compte comme modifié, même à l'octet près : le retirer lui ôterait en
+  silence un contrôle qu'il a activé.
+- 2027-01-01, lot 0 : un contrat par critère. Le numéro 397 va au critère de `commit-msg`, prouvé d'abord ; 398 à 404 aux sept autres, dans
+  l'ordre de la fiche. Chacun est écrit au registre avec sa preuve, dans son lot.
 
 ## 5. Points à trancher
 
