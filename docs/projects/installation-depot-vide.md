@@ -176,6 +176,9 @@ outils/audit-dependances.mjs, qui n'est pas livré.
   « n'empêche pas un commit hors ligne » (validé par la preuve et le relecteur le 2027-01-01)
 - `QUA-013` — ancien critère : sa preuve ne couvre pas l'audit des dépendances — raison : les tests de l'audit « non exécuté » s'ajoutent à
   ceux du contrat ; aucune règle ni aucun test retiré (validé par la preuve et le relecteur le 2027-01-01)
+- `audit-dependances` — le contrôle joue `.githooks/check-dependencies.mjs` au lieu de l'outil du dépôt, et ses chemins suivent ce
+  fichier ; manifestes et verrou toujours couverts (à faire accepter par le demandeur : commande et chemins nommés par
+  `.githooks/weakening.mjs`)
 - `outils/audit-dependances.mjs` (si présent) — retiré : ce dépôt joue l'outil livré, `.githooks/check-dependencies.mjs`, même seuil et
   même lecture de `npm audit` (à faire accepter par le demandeur : retrait nommé par `.githooks/weakening.mjs`)
 - `outils/audit-dependances.test.mjs` (si présent) — retiré avec l'outil : ses cinq cas sont repris dans
@@ -277,8 +280,8 @@ Aucun point ouvert pour réaliser.
   - le refus du travail direct sur la branche principale ne connaît que `main` et `master` (`QUA-017`) ;
   - un contrôle du projet qui ne teste rien (un lint seul) fait taire l'avertissement.
 - **À faire avant la clôture** :
-  - [humain] le oui du demandeur au retrait de l'ancien outil et de son test, que `.githooks/weakening.mjs` nomme : les deux dernières
-    puces « Contrats modifiés » l'attendent, et la CI refuse la branche sans lui ;
+  - [humain] le oui du demandeur au remplacement de l'ancien outil d'audit, que `.githooks/weakening.mjs` nomme (quatre lignes) : les
+    trois dernières puces « Contrats modifiés » l'attendent, et la CI refuse la branche sans lui ;
   - le relecteur `drwil-reviewer` n'a encore jugé aucune puce « validé par la preuve et le relecteur », ni les tests modifiés ;
   - la puce de `.githooks/check-dependencies.mjs`, acceptée au lancement, a perdu les accents graves autour du chemin de l'ancien
     outil, que le contrôle de la documentation refuse une fois le fichier retiré ; aucun mot changé.
