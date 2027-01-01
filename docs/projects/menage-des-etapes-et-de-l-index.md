@@ -1,6 +1,6 @@
 # Projet : ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert
 
-**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; lots 1 et 2 réalisés.
+**Statut** : cadré le 2026-12-31 — mesuré sur trois chantiers ; lots 1 à 3 réalisés.
 **Risque** : HIGH
 **Maturité** : prêt
 **Intention** : `docs/intentions/menage-du-kit.md` (pistes 4 à 6)
@@ -289,6 +289,14 @@ Aucun.
   d'envoi jugées par le vrai Claude Code (11 passées, 78 demandées, 3 refusées) ; `taille-fichiers` déclaré « d'abord » (0,14 s).
   Recette réelle : paquet de la branche en mise à jour sur une copie d'adoptant, commitée en 2,5 s, arbre propre, `doctor` sain,
   aucun contrat en échec de plus qu'avant la mise à jour (les 16 échecs de la copie y étaient déjà).
+- **Lot 3 fait** (2027-01-01 ; QUA-394) : index de 110 à 24 lignes ouvertes, 15 fiches et 63 intentions supprimées, raisons au journal
+  (« l'index ne garde que les sujets choisis »). Fiches prêtes : celle-ci et `docs/projects/hooks-livres-regroupes.md`, un test le garde.
+  Hors de la liste acceptée, à juger par le demandeur : la ligne de `docs/intentions/doctor-annonce-toutes-les-attestations.md`, notée
+  après l'accord, et `docs/intentions/fichiers-charges-courts.md`, sans ligne, dont les points sont livrés.
+- **Renvois laissés** : `outils/miroirs.json` (ligne « kit-tests ») cite une fiche retirée ; le corriger ferait tomber l'attestation de
+  QUA-018, encore valable. Une ancienne preuve (`docs/preuves/drwil-serve.md`) et deux anciennes notes aussi, non réécrites.
+- **Relecteur, à faire avant VERIFY** : les puces « validé par la preuve et le relecteur » (dont QUA-004, QUA-077, QUA-106, QUA-165 et
+  QUA-194, simples renvois corrigés) n'ont pas encore son accord.
 - **Travail non commité** : aucun.
 - **À savoir** : un commit de documentation seule ne joue toujours pas `taille-kit` (QUA-035), l'envoi le dit alors en premier. Les
   tests des fichiers `packages/drwil/test/kit-*.test.mjs` sont un inventaire figé (QUA-315) : un cas de plus entre dans un test existant.
@@ -298,6 +306,6 @@ Aucun.
   `.drwil/evidence/run-checks.log` (si présent) ; (3) la preuve, de même, avec le nombre de contrôles « repris » et « rejoués » que dit
   `verify --agent` ; (4) les contrôles de l'envoi et le temps entre la demande d'envoi et son départ (attendu : aucune attente). Une
   ligne de plus au tableau, recopiée au journal ; dire à part toute passe refaite et pourquoi.
-- **Prochaine étape** : [IA] lot 3. La ligne du changelog s'écrit au dernier lot. Les puces de `QUA-035` et des cinq contrôles déclarés
+- **Prochaine étape** : [IA] lot 5 (le lot 4 est humain : attester QUA-394 avant la release). La ligne du changelog s'écrit au dernier lot. Les puces de `QUA-035` et des cinq contrôles déclarés
   « d'abord » (`taille-fichiers` compris) attendent aussi le sondage ci-dessous : l'acceptation du lancement ne les a pas enregistrées. Les quatre critères du lot 5 et ses puces « validé par le demandeur » attendent le sondage
   d'acceptation (`node .githooks/state.mjs poll accept`), posé par la session principale.
