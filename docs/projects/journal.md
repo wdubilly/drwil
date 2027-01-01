@@ -5178,3 +5178,11 @@ Lot 3 du chantier « ne plus rejouer pour rien les mêmes tests, et un index ré
 **Intentions hors de l'index, déjà faites, supprimées après lecture** : attestations qui tombent pour leur objet (2026-11-14), un seul run de couverture (2026-11-14 ; le gain chez un adoptant n'a pas été relevé), retours du demandeur pour la 0.11.2 (chacun cadré ou fait), scope qui suit les fichiers découpés (2026-11-16 ; à reprendre si les élargissements comptés par `QUA-360` restent nombreux). Partent avec leur sujet : cadrer en parallèle, `drwil serve` comme le chat, ordre du sondage, priorisateur, tests sans gitleaks, commit-msg non exécutable, pre-push et commit poussé.
 
 **Fiches** : 10 retirées, 3 soldées, 2 fusionnées dans ce chantier. Gardées mais plus « prêtes » : clôture et fiche permanente (5), index par fiche (12), durcissements de l'audit (18) ; la quatrième de la liste (13) est faite. L'index passe de 110 à 24 lignes ouvertes, ses anciens plans et son historique sont dans git. `QUA-394` garde la suite en cours, et attend l'attestation du demandeur avant la release.
+
+## 2027-01-01 — autres outils que Claude Code : plus d'essai réel demandé à l'humain
+
+Lot 5 du même chantier. Décidé par le demandeur le 2026-12-31, dans le chat : « oui, retire ces essais mais reste compatible ». Code, tests automatiques et installation pour Copilot CLI, Gemini CLI, Codex et Cursor sont gardés.
+
+- **Part humaine retirée** : `QUA-063` (matrice de compatibilité), `QUA-064` (choisir Copilot installe ses hooks), `QUA-066` (choisir Gemini installe ses hooks). Leur contrôle reste.
+- **Retiré** : `QUA-069`, Copilot CLI enchaîne deux chantiers d'un seul sondage. Son texte : un essai sous Copilot CLI réel, fait par l'humain, enchaîne deux fiches prêtes lancées d'un seul sondage (champ `drwil-merge` compris), mène chaque chantier dans un sous-agent qui porte les hooks et l'état, et s'arrête au premier blocage humain. Il n'était que cet essai, sans contrôle ; fait et attesté le 2026-10-20, sur la 0.6.8.
+- **Dit dans la matrice** : chaque essai fait garde sa date ; le reste, dont les sondages et l'enchaînement de Copilot CLI livrés depuis, est « not tried for real » (non essayé en réel).

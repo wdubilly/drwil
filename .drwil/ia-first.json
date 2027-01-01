@@ -6122,6 +6122,9 @@
         ".githooks/contract-tests-reporters.mjs",
         ".githooks/**",
         ".drwil/ia-first.json",
+        "docs/contracts.md",
+        "docs/ia-first/8-conduct-rules.md",
+        "docs/recipes/review-before-closing.md",
         "!.githooks/*.test.mjs",
         ".githooks/weakening-accord.test.mjs"
       ],

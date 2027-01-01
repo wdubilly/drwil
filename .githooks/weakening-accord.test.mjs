@@ -11,6 +11,7 @@ import { journalPlan } from "./close-journal.mjs";
 import { open } from "./detour.mjs";
 import { checkScope } from "./scope-gate.mjs";
 import { acceptancePoll, acceptFromPoll } from "./state-acceptance.mjs";
+import { LIMIT_TEXTS } from "./state-limits-texts.mjs";
 import { move, start } from "./state.mjs";
 import { accordProblem, main, unprovenClaims } from "./weakening-accord.mjs";
 import { ACCORD_TEXTS } from "./weakening-accord-texts.mjs";
@@ -598,6 +599,19 @@ test("QUA-383 QUA-384 : le relecteur reçoit aussi les puces acceptées que nul 
     assert.match(apres, /un cas retiré/);
     assert.doesNotMatch(apres, /refuse moins/);
   }
+});
+
+test("QUA-383 : chaque règle qui demande que rien ne soit affaibli pour une puce du relecteur ou une limite nomme l'exception acceptée par l'humain", () => {
+  const lire = (f) => readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\s+/g, " ");
+  const registre = lire("docs/contracts.md");
+  const regle = (id) => registre.split(`## ${id} — `)[1].split("**Périmètre**")[0];
+  for (const id of ["QUA-023", "QUA-253"])
+    assert.match(regle(id), /rien n'est affaibli, sauf l'affaiblissement dont l'humain a accepté la puce exacte \(QUA-364, QUA-383\)/, id);
+  assert.match(LIMIT_TEXTS.fr.aloneRule, /aucun affaiblissement, sauf celui dont l'humain a accepté la puce exacte,/);
+  const en = /names no weakening, except one whose exact bullet the human accepted,/;
+  assert.match(LIMIT_TEXTS.en.aloneRule, en);
+  assert.match(lire("docs/recipes/review-before-closing.md"), en);
+  assert.match(lire("docs/ia-first/8-conduct-rules.md"), /A weakening the human accepted does not stop the review of the rest/);
 });
 
 test("QUA-384 : le sondage ne montre que la puce qui manque à l'accord ; ni celle d'un registre retiré, ni celle déjà acceptée au lancement", () => {

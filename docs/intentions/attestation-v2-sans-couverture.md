@@ -9,14 +9,14 @@ avant l'existence de ces fichiers couverts tient encore, sans les regarder : la 
 
 ## Existant
 
-Relevé le 2026-12-31 :
+Relevé le 2026-12-31, revu le 2027-01-01 :
 
 - `packages/drwil/src/fingerprint.ts` (`covers`) juge une attestation de version 2 sur la seule part humaine, sans la couverture, et une
   seule attestation valable suffit, même plus ancienne qu'une autre devenue obsolète.
-- `QUA-069` (deux chantiers enchaînés sous Copilot CLI) n'a qu'une attestation, de version 2, du 2026-10-20 : `npx drwil due` ne le liste
-  pas, quels que soient les changements de `.githooks/state-cli.mjs`, qu'il couvre.
-- `QUA-041` (la documentation d'entrée dit vrai) était dans le même cas ; son jugement demandé a changé dans ce chantier, il est de nouveau dû.
-- Aucun autre contrat du registre n'est tenu par une attestation d'avant la version 3.
+- Plus aucun contrat de ce dépôt n'est dans ce cas. Le dernier, QUA-069 (deux chantiers enchaînés sous Copilot CLI, attesté le 2026-10-20
+  en version 2), est retiré depuis le 2027-01-01 : plus d'essai réel demandé pour les autres outils que Claude Code.
+- `QUA-041` (la documentation d'entrée dit vrai) y était aussi ; son jugement demandé a changé le 2026-12-31, il est de nouveau dû.
+- Reste possible chez un projet équipé de longue date, dont les attestations datent d'avant la version 3.
 
 ## Questions à trancher
 

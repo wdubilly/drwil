@@ -3711,7 +3711,10 @@ test("QUA-253 : le rappel de BUILD dit ce qui se règle sans sondage, et que san
   const texte = context(readState(racine), racine);
   assert.match(texte, /Sans l'humain, seulement si le relecteur .* est installé \(sinon le sondage ci-dessus reste la règle\)/);
   assert.match(texte, /une limite périphérique se note sans question/);
-  assert.match(texte, /bloquante ou liée .* ne nomme aucun affaiblissement et si le relecteur est d'accord sur le diff exact/);
+  assert.match(
+    texte,
+    /bloquante ou liée .* ne nomme aucun affaiblissement, sauf celui dont l'humain a accepté la puce exacte, et si le relecteur est d'accord sur le diff exact/,
+  );
   assert.match(texte, /Affaiblissement, désaccord ou doute : l'humain, par le sondage/);
   const en = depot({ lang: "en", state: actif("BUILD") });
   assert.match(
