@@ -54,6 +54,8 @@ files:
   - packages/drwil/test/protection.test.mjs
   - packages/drwil/src/doctor.ts
   - packages/drwil/src/kit-update-branch.ts
+  - docs/projects/journal.md
+  - docs/intentions/qua-018-gain-non-reporte.md
 -->
 
 (Un fichier du gabarit couvre sa copie installée. `packages/drwil/src/kit-install.ts` a 194 lignes et `.githooks/run-checks.mjs` 197, pour
@@ -123,7 +125,7 @@ du code sans couverture ni test. Le trou est donc entre l'installation et `drwil
 
 Relevé le 2026-12-31 : `SEC-006` (pas de dépendance vulnérable connue) est livré à tout projet avec un champ « Manuel » qui lui dit de déclarer
 un audit lui-même ; ni `init`, ni `drwil guarantees`, ni la recette de cadrage n'en posent. Ce dépôt, lui, joue
-`outils/audit-dependances.mjs`, qui n'est pas livré.
+outils/audit-dependances.mjs, qui n'est pas livré.
 
 ## Critères d'acceptation
 
@@ -159,7 +161,7 @@ un audit lui-même ; ni `init`, ni `drwil guarantees`, ni la recette de cadrage 
   (validé par le demandeur le 2026-12-31)
 - `.githooks/run-checks-texts.mjs` — le texte de cet avertissement, en français et en anglais (validé par le demandeur le 2026-12-31)
 - `.drwil/ia-first.json` — un contrôle par contrat créé ; aucun retiré ni réduit (validé par le demandeur le 2026-12-31)
-- `.githooks/check-dependencies.mjs` (à créer) — l'audit livré, repris de `outils/audit-dependances.mjs` et étendu à Python (validé par le
+- `.githooks/check-dependencies.mjs` (à créer) — l'audit livré, repris de outils/audit-dependances.mjs et étendu à Python (validé par le
   demandeur le 2026-12-31)
 - `.githooks/check-dependencies.test.mjs` (à créer) — ses tests (validé par le demandeur le 2026-12-31)
 - `QUA-377` — ancien critère : les questions du cadrage ne citent pas l'audit des dépendances — raison : la première fiche le prévoit ; aucune
@@ -169,6 +171,11 @@ un audit lui-même ; ni `init`, ni `drwil guarantees`, ni la recette de cadrage 
 - `QUA-206` — ancien critère : la branche d'installation n'est coupée que de la branche principale trouvée (`origin/HEAD`, `master`,
   `main`) — raison : sous un autre nom, le kit restait non commité et tout commit était refusé ; elle part alors de la branche en
   cours, qui ne bouge pas ; aucun refus retiré (validé par la preuve et le relecteur le 2026-12-31)
+- `SEC-006` — ancien critère : l'audit est l'outil propre à ce dépôt, et un registre injoignable refuse aussi le commit — raison : un seul
+  outil, celui livré aux projets ; même seuil, même refus à l'envoi et en CI ; au commit hors ligne il avertit, comme le veut le critère
+  « n'empêche pas un commit hors ligne » (validé par la preuve et le relecteur le 2027-01-01)
+- `QUA-013` — ancien critère : sa preuve ne couvre pas l'audit des dépendances — raison : les tests de l'audit « non exécuté » s'ajoutent à
+  ceux du contrat ; aucune règle ni aucun test retiré (validé par la preuve et le relecteur le 2027-01-01)
 
 ## 2. Hors périmètre
 
