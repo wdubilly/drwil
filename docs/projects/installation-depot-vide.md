@@ -236,15 +236,28 @@ Aucun point ouvert pour réaliser.
 
 ## 7. Reprise
 
-- **Dernier état** (2026-12-31) : lot 1 fait. `packages/drwil/src/kit-install-first.ts` prépare et fait le premier commit d'un dépôt ;
-  `QUA-206` et son contrôle suivent. Critère de sortie joué avec le paquet construit de la branche et le paquet public v0.11.4 :
-  dépôts vides, README, clone d'un distant vide, sans identité, parcours npm, `init` interactif, code à commiter d'abord, dépôts
-  bloqués débloqués, premier chantier commité, commit sur `main` refusé.
-- **Limites du lot 1** : code d'abord commité sur une branche principale qui n'est ni `main` ni `master` et sans `origin/HEAD` :
-  `init` ne la trouve pas et laisse le kit non commité, comme avant.
-- **À faire avant la clôture** : le relecteur `drwil-reviewer` n'a pas encore jugé la puce de `outils/tester-tarball.mjs` ni les tests
-  modifiés ; la ligne du changelog vient au dernier lot.
+- **Dernier état** (2027-01-01) : lots 1 et 2 faits.
+  - Lot 1 : `packages/drwil/src/kit-install-first.ts` fait le premier commit d'un dépôt (`QUA-206`). Critère de sortie joué avec le
+    paquet de la branche et le paquet public v0.11.4.
+  - Lot 2 : `packages/drwil/src/own-checks.ts` porte la liste des contrôles du kit et l'avertissement d'`init`, `doctor` et `verify`
+    (`QUA-387`) ; `.githooks/run-checks.mjs` le compte et l'écrit dans son détail (`QUA-388`). Critère de sortie joué avec le paquet de
+    la branche, projet Node neuf avec du code : averti partout, codes 0 (`init`, `doctor`, passe, passe en CI) et 1 (`verify`, MANUAL,
+    comme avant) ; muet une fois `npm test` déclaré, ou les garanties imposées. Copie de drwil_walk : mise à jour commitée, arbre
+    propre, muette.
+  - Limite liée du lot 1, reproduite puis corrigée : code déjà commité sur une branche d'un autre nom (`trunk`), sans `origin/HEAD` :
+    le kit part de la branche en cours (`packages/drwil/src/kit-update-branch.ts`, `startingBranch`) ; un arbre sale y est désormais
+    refusé, comme sur `main` : le test de `packages/drwil/test/existing-code.test.mjs` commite donc ses fichiers avant `init`.
+- **Limites restantes** :
+  - la mise à jour d'un projet équipé dont la branche principale porte un autre nom, sans `origin/HEAD`, reste dans l'arbre, non
+    commitée : règle écrite de `QUA-237`, non touchée ; `git remote set-head origin -a` la règle quand il y a un distant ;
+  - le refus du travail direct sur la branche principale ne connaît que `main` et `master` (`QUA-017`) ;
+  - un contrôle du projet qui ne teste rien (un lint seul) fait taire l'avertissement.
+- **À faire avant la clôture** : le relecteur `drwil-reviewer` n'a pas encore jugé les puces de `outils/tester-tarball.mjs` et de la
+  branche d'un autre nom (`QUA-206`), ni les tests modifiés ; écrire les ID `QUA-387` et `QUA-388` à la fin de leurs critères ; la
+  ligne du changelog vient au dernier lot.
 - **Travail non commité** : aucun.
-- **Prochaine étape** : [IA] lot 2, l'avertissement. Un test qui installe dans un dossier neuf prend l'identité de
-  `packages/drwil/test/identite.gitconfig` (déjà réglée par `packages/drwil/test/kit-commun.mjs`) ; `packages/drwil/src/index.ts` a changé de place pour la
-  fin d'`init` : l'avertissement s'affiche après le commit du kit.
+- **Prochaine étape** : [IA] lot 3, l'audit des dépendances. Son contrôle ne teste pas le code : ajouter son ID à `KIT_CHECKS` de
+  `packages/drwil/src/own-checks.ts` et à la copie de `.githooks/run-checks-texts.mjs` (un test les compare), sans quoi il ferait
+  taire l'avertissement ; mais `init` déclare tout ce que contient cette liste (`packages/drwil/src/config-write.ts`) : séparer
+  d'abord « posé par `init` » et « ne teste pas le code », l'audit ne s'ajoutant jamais en silence. `.githooks/run-checks.mjs` a 199
+  lignes, plafond 200.
