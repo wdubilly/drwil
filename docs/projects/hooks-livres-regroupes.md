@@ -46,6 +46,8 @@ files:
   - .githooks/check-dependencies.test.mjs
   - packages/drwil/templates/common/ci/github/.github/workflows/ia-first.yml
   - packages/drwil/templates/common/ci/gitlab/.gitlab-ci.yml
+  - packages/drwil/templates/common/base/.githooks/assembled.mjs
+  - .githooks/assembled.test.mjs
   - packages/drwil/templates/common/base/.githooks/scope-gate.mjs
   - packages/drwil/templates/common/base/.githooks/weakening-branch.mjs
   - packages/drwil/templates/common/base/.githooks/base-overlay.mjs
@@ -228,6 +230,14 @@ Ajouts du recompte du 2027-01-01 ; `.githooks/check-dependencies.mjs` et l'étap
 - `QUA-011` — ancien critère : « tout chemin du dépôt […] cité dans la doc […] existe » — raison : la fiche des mécaniques posée en
   0.11.4, jamais réécrite, cite `.githooks/commit-msg` ; le commit de la mise à jour était refusé à l'essai réel. Seuls les fichiers
   livrés puis retirés, nommés un à un, sont admis absents (à faire valider par la preuve et le relecteur)
+
+Ajouts du lot 2, le 2027-01-01 ; un module neuf, `.githooks/assembled.mjs` (à créer), dit seul sous quelle forme sont les hooks d'un
+dossier, pour que tous les lecteurs répondent pareil :
+
+- `.claude/hooks/scope-reminder.mjs` — en plus : quand le module qui juge ne se charge pas, l'écriture est soumise à l'humain (refusée sous
+  Gemini CLI) au lieu de passer en silence (à faire valider par la preuve et le relecteur)
+- `.claude/hooks/limit-poll.mjs` — en plus : dans le même cas, le sondage des limites est refusé avant d'être montré, au lieu de passer
+  sans contrôle (à faire valider par la preuve et le relecteur)
 
 ## 2. Hors périmètre
 
