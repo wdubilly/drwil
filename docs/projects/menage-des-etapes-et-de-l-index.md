@@ -134,7 +134,8 @@ Fin de chantier, dans l'ordre joué (durées en min:s) :
 - 2026-12-30, demandeur : nettoyer ce qui ralentit et vider l'index avant le pilote.
 - 2026-12-31, demandeur, sondage du chat : « Oui, les trois » (tests rejoués), « Oui, ses branches seules » (envoi), « Oui, garder 27
   sujets » (index) ; puis trois sujets gardés sont repris ailleurs : le 13 par le chantier
-  « attestations et relecteur », clos le 2026-12-31 (au journal), les 59 et 60 par `docs/projects/installation-depot-vide.md`.
+  « attestations et relecteur », clos le 2026-12-31 (au journal), les 59 et 60 par le chantier « installation dans un dépôt vide »,
+  clos le 2027-01-01 (au journal), leurs deux intentions retirées.
 
 ### Étapes retirées (acceptées le 2026-12-31)
 

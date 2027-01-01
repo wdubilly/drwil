@@ -152,8 +152,6 @@ d'un outil) la dit dans son statut.
 
 ### D'abord : le full IA, le ménage, puis le pilote (2026-12-30)
 
-- [ ] [IA] [P0] Installer drwil dans un dépôt vide, dire quand rien ne teste le code, et auditer les dépendances d'un projet ; prêt —
-  `docs/projects/installation-depot-vide.md`.
 - [ ] [IA] [P0] Ne plus rejouer pour rien les mêmes tests, et un index réduit à ce qui sert ; prêt —
   `docs/projects/menage-des-etapes-et-de-l-index.md`.
 - [ ] [IA] [P0] Moins de 30 fichiers livrés dans `.githooks/`, au lieu de 147, sans rien perdre ; en dernier ; prêt —
@@ -295,8 +293,8 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 - [ ] [décision] Retirer le protocole d'attestation à nonce de Copilot CLI, devenu inutile (noté en intention le
   2026-11-19, limite du chantier gestes-humains-depuis-le-chat) — `docs/intentions/retrait-nonce-copilot.md`.
 - [ ] [décision] [P1] (0.11.7) Un gain fait pour le dépôt est pesé pour le livrable : critère à ajouter à QUA-018, et
-  cinq gains non reportés à trier (audit des dépendances, YAML de la CI, inventaire des attestations, analyse
-  statique, matrice multi-OS) (noté le 2026-11-19) — `docs/intentions/qua-018-gain-non-reporte.md`.
+  quatre gains non reportés à trier (YAML de la CI, inventaire des attestations, analyse statique, matrice multi-OS ;
+  l'audit des dépendances est livré, QUA-389) (noté le 2026-11-19) — `docs/intentions/qua-018-gain-non-reporte.md`.
 - [ ] [décision] [P1] (0.12.0) Un contrôle exigé sauté (job de la forge, branche principale déjà prouvée) se dit
   « non exécuté » au lieu d'être rapporté réussi (analyse externe du 2026-11-09) —
   `docs/intentions/garanties-la-suite.md` (partie « ex-controles-sautes-dits-non-executes »).
@@ -336,13 +334,6 @@ quatrième (voir « Fiches cadrées », 0.11.0) :
 
 ### Protection, garanties, contournements
 
-- [ ] [décision] [P1] (0.12.0, 2) Le premier commit du kit est refusé en SCOPING sous la
-  barrière bloquante, et la recette d'adoption ne le dit pas —
-  `docs/intentions/premier-commit-du-kit-sous-barriere-bloquante.md`.
-- [ ] [décision] [P2] (0.12.0, 5) Le contrôle `taille-kit` déclaré à l'installation compte comme
-  contrôle du projet et masque l'alerte « aucun contrôle du projet déclaré »,
-  même en CI chez un projet neuf —
-  `docs/intentions/controle-du-kit-masque-l-alerte-sans-controle.md`.
 - [ ] [décision] [P2] (0.12.0, 6) Les garanties obligatoires, la suite (`doctor` sur le dépôt
   drwil compris), à cadrer avec ou juste après la fiche du niveau de
   protection — `docs/intentions/garanties-la-suite.md`.
