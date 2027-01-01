@@ -89,6 +89,30 @@ files:
   - packages/drwil/templates/common/base/docs/ia-first/7-scope-barrier.md
   - packages/drwil/templates/common/base/docs/ia-first/7-scoping-reminder.md
   - packages/drwil/templates/common/base/docs/ia-first/8-conduct-rules.md
+  - packages/drwil/src/install.ts
+  - packages/drwil/src/doctor-test-names.ts
+  - packages/drwil/README.md
+  - packages/drwil/test/hooks-a-jour.mjs
+  - packages/drwil/test/hooks-livres.test.mjs
+  - packages/drwil/test/hooks-mise-a-jour.test.mjs
+  - packages/drwil/test/hooks-lancements.test.mjs
+  - packages/drwil/test/attest-guidance.test.mjs
+  - packages/drwil/test/ci-shards.test.mjs
+  - packages/drwil/test/config-write.test.mjs
+  - packages/drwil/test/coverage-merge.test.mjs
+  - packages/drwil/test/coverage-vitest.test.mjs
+  - packages/drwil/test/cursor-acp.test.mjs
+  - packages/drwil/test/doctor-fix.test.mjs
+  - packages/drwil/test/existing-code.test.mjs
+  - packages/drwil/test/guarantees.test.mjs
+  - packages/drwil/test/migration.test.mjs
+  - packages/drwil/test/own-checks.test.mjs
+  - packages/drwil/test/portable-attest.test.mjs
+  - packages/drwil/test/portable-polls.test.mjs
+  - packages/drwil/test/protection.test.mjs
+  - packages/drwil/test/serve.test.mjs
+  - packages/drwil/test/uninstall-ci.test.mjs
+  - outils/recette-adoptant.test.mjs
   - packages/drwil/test/hooks-assembles.test.mjs
   - packages/drwil/test/kit-*.test.mjs
   - packages/drwil/test/kit-commun.mjs
@@ -147,6 +171,7 @@ fichiers. Essayé de bout en bout.
 
 - Une installation neuve ne livre plus `.githooks/commit-msg` et ne règle plus `advice.ignoredHook` ; une mise à jour retire ce fichier s'il
   n'a jamais été modifié, sinon elle le laisse et le dit ; aucune doc livrée ne le cite — `QUA-397`
+
 
 ## Contrats modifiés
 
@@ -242,6 +267,15 @@ dossier, pour que tous les lecteurs répondent pareil :
   (à faire valider par la preuve et le relecteur)
 - `.claude/hooks/scope-reminder.mjs` — en plus : quand le module qui juge ne se charge pas, l'écriture est soumise à l'humain (refusée sous
   Gemini CLI) au lieu de passer en silence (à faire valider par la preuve et le relecteur)
+
+Ajouts du lot 3, le 2027-01-01 ; les fichiers neufs du bloc scope sont les preuves de la livraison, et l'assemblage que chaque test du paquet
+refait avant d'installer un projet (`npx tsc --build` seul ne l'écrit pas) :
+
+- `QUA-400` — ancien critère : « Un projet ne reçoit pas encore l'assemblé » — raison : il le reçoit ; l'exception de `QUA-212` est retirée,
+  et le paquet installé est comparé à ses propres sources (à faire valider par la preuve et le relecteur)
+- `QUA-318` — même jugement ; `packages/drwil/src/doctor-test-names.ts` ne lit plus le fichier commun du kit comme un fichier de tests : ses
+  modules côte à côte empêchaient toute correction de `drwil doctor --fix` (à faire valider par la preuve et le relecteur)
+
 ## 2. Hors périmètre
 
 - Les clones existants qui gardent `git config advice.ignoredHook false` : l'outil ne défait pas un réglage git local ; le changelog donne la
