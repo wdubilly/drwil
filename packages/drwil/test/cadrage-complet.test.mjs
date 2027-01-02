@@ -491,7 +491,8 @@ test("QUA-378 : une fiche mal faite n'entre pas dans la suite : décision ouvert
   const p = await projetCadre((nom, texte) => defauts[nom]?.(texte) ?? texte);
   // check-docs refuse ce qui se dit prêt sans l'être ; la fiche « à affiner » est licite, mais pas lançable en file.
   const docs = p.node(".githooks/check-docs.mjs");
-  const dit = docs.stdout + docs.stderr;
+  // check-docs affiche le chemin à la façon du système : sous Windows, avec des barres obliques inversées.
+  const dit = (docs.stdout + docs.stderr).replaceAll("\\", "/");
   for (const nom of ["pret", "export"]) assert.match(dit, new RegExp(`docs/projects/${nom}\\.md`));
   // Commitées malgré tout, hooks coupés dans ce seul projet jetable : le sondage les écarte lui-même.
   git(p.dir, "config", "core.hooksPath", "/dev/null");
