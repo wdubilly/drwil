@@ -18,10 +18,7 @@ const duGabarit = (rel) => readFileSync(join(GABARIT, "base", rel), "utf8");
 const presents = (dir) => RELEASE_MODULE.filter((rel) => existsSync(join(dir, rel)));
 /** Ce que le module pose : un lanceur par commande ; le reste est en sections du fichier commun. */
 const LANCEURS = RELEASE_MODULE.filter((rel) => ASSEMBLE.delivered.has(rel.slice(".githooks/".length)));
-const entier = (dir) => {
-  assert.deepEqual(presents(dir), LANCEURS);
-  for (const rel of RELEASE_MODULE) assert.ok(texteDe(dir, rel.slice(".githooks/".length)), `${rel} : fichier ou section`);
-};
+const lisibles = (dir) => RELEASE_MODULE.filter((rel) => texteDe(dir, rel.slice(".githooks/".length)));
 
 /** Ce que dit `init` sur la console. */
 async function dit(fn) {
@@ -88,7 +85,8 @@ test("QUA-340 : une installation neuve pose le module entier, l'inscrit au manif
   ]) {
     const dir = tmp();
     await quiet(() => init({ lang, targetDir: dir, ci, git: true }));
-    entier(dir);
+    assert.deepEqual(presents(dir), LANCEURS, `${lang} ${ci}`);
+    assert.deepEqual(lisibles(dir), RELEASE_MODULE, `${lang} ${ci} : en fichier ou en section`);
     const m = manifeste(dir);
     for (const rel of [...LANCEURS, ".githooks/drwil.mjs"]) assert.ok(m[rel], `${lang} ${ci} : ${rel} au manifeste`);
     assert.equal(git(dir, "tag", "-l").stdout.trim(), "", "aucun tag");
@@ -101,7 +99,8 @@ test("QUA-340 : la mise à jour installe le module absent sur sa branche, sans t
   const avant = publie(p);
   const sortie = await dit(() => init({ targetDir: p.dir }));
   assert.equal(git(p.dir, "branch", "--show-current").stdout.trim(), "workstream/kit-update", sortie);
-  entier(p.dir);
+  assert.deepEqual(presents(p.dir), LANCEURS);
+  assert.deepEqual(lisibles(p.dir), RELEASE_MODULE);
   const commites = git(p.dir, "show", "--name-only", "--format=", "HEAD").stdout;
   for (const rel of [...LANCEURS, ".githooks/drwil.mjs"]) assert.ok(commites.includes(rel), `${rel} commité par la mise à jour`);
   assert.equal(git(p.dir, "status", "--porcelain").stdout.trim(), "");
@@ -151,7 +150,8 @@ test("QUA-340 : une version du projet, jamais enregistrée, reste intacte et auc
   assert.equal(git(p.dir, "commit", "-qam", "retire la version du projet", "--no-verify").status, 0);
   git(p.dir, "branch", "-qD", "workstream/kit-update");
   await quiet(lancer);
-  entier(p.dir);
+  assert.deepEqual(presents(p.dir), LANCEURS);
+  assert.deepEqual(lisibles(p.dir), RELEASE_MODULE);
 });
 
 test("QUA-340 : un fichier installé par le kit puis modifié par le projet est gardé à la mise à jour suivante", async () => {
