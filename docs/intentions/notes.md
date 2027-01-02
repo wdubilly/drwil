@@ -1,6 +1,6 @@
 # Intention : notes en vrac
 
-**Statut** : ouverte en permanence — dernière note le 2027-01-01 ; note du 2026-12-07 sur le full IA promue le 2026-12-08 en `docs/intentions/full-ia-sans-perte.md` ; notes rangées le 2026-11-24 (rangement du backlog).
+**Statut** : ouverte en permanence — dernière note le 2027-01-02 ; note du 2026-12-07 sur le full IA promue le 2026-12-08 en `docs/intentions/full-ia-sans-perte.md` ; notes rangées le 2026-11-24 (rangement du backlog).
 
 ## Besoin
 
@@ -57,3 +57,4 @@ Relevé le 2026-10-21 : les notes sont ci-dessous, une ligne datée chacune, hor
 - 2027-01-01 — V1.0 : critères proposés puis acceptés par le demandeur le 2027-01-01. Passer en 1.0 quand : 1. le projet pilote a mené plusieurs chantiers jusqu’à la fusion sans contournement ; 2. les défauts bloquants qu’il révèle sont corrigés ; 3. une mise à jour de drwil s’y est faite sans perte ; 4. l’installation et les réglages ne changent plus à chaque version. Les sujets gardés dans l’index n’ont pas à être finis pour cela.
 - 2027-01-01 — V1.0, précision du demandeur le 2027-01-01 : les sujets encore gardés dans l’index après le ménage sont à régler avant la V1.0 (remplace la dernière phrase de la note précédente). Ordre proposé, non tranché : la 0.12.0, puis la clôture qui supprime une fiche permanente et la protection de la branche principale, puis le projet pilote, puis le reste dans l’ordre que le pilote montre.
 - 2027-01-01 — Ordre vers la V1.0, tranché par le demandeur le 2027-01-01 (« oui, cet ordre me va si on s’occupe en premier des sujets qui font ralentir ») : la 0.12.0 ; puis ce qui ralentit (réouvertures évitables et demandes d’autorisation du full IA, fausses alertes et refus peu clairs à la clôture, détour qu’on ne sait pas abandonner) ; puis la clôture qui supprime une fiche permanente et la protection de la branche principale ; puis le projet pilote ; puis le reste ; puis la V1.0.
+- 2027-01-02 — V1.0, critère 5 ajouté par le demandeur le 2027-01-02 : le full IA exige l’isolation. L’agent travaille dans un espace fermé, avec les seuls accès utiles au chantier (mur) ; les accords de l’humain et les verdicts sont gardés là où il ne peut pas écrire (coffre) ; les contrôles qui comptent sont rejoués dehors, par la CI, avec les règles de la branche principale (juge) ; rien n’entre dans la branche principale sans passer par eux (porte). Piste : ne pas construire d’isolation, exiger un bac à sable existant, vérifier qu’il est actif et dire quand il ne l’est pas. Intention, non cadrée ; ne retarde ni la 0.12.0 ni le projet pilote.

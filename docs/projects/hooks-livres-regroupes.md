@@ -348,7 +348,7 @@ Aucun.
 - **Dernier état** (2027-01-02) : lots 0 à 3 faits ; un projet reçoit l'assemblé. Projet neuf (Claude, GitHub) : 29 fichiers dans
   `.githooks/` au lieu de 158, 143 en tout au lieu de 272, 28 dans `.claude/hooks/` (QUA-398). 82 lancements comparés dans les deux
   formes : même code, même sortie, même état (QUA-399). Mise à jour, appels par le nom, rejeu et annulation : QUA-401 à QUA-403. Paquet :
-  733 tests réussis, aucun retiré ; hooks sur l'assemblé : 1 137 réussis, 2 sautés, 4 exceptions nommées ; tarball installé et comparé à
+  733 tests réussis, aucun retiré ; hooks : 1 141 réussis, 2 sautés sur les sources ; sur l'assemblé, 1 137 réussis, 2 sautés, 4 exceptions nommées ; tarball installé et comparé à
   ses sources.
 - **Ordre de lecture**, écrit une fois dans `.githooks/assembled.mjs` : la forme se lit aux lanceurs (`run-checks`, `state` ou `glossary`),
   jamais à la seule présence du fichier commun ; assemblés, un module est sa section, même si un fichier porte son nom ; une commande est
