@@ -246,35 +246,35 @@ Ajouts du recompte du 2027-01-01 ; `.githooks/check-dependencies.mjs` et l'étap
 
 - `QUA-389` — ancien critère : « un seul contrôle `audit-dependances`, qui joue `.githooks/check-dependencies.mjs` » — raison : chez un
   projet, la commande posée devient `node .githooks/drwil.mjs check-dependencies <cibles>` ; même audit, même code de sortie, même sortie
-  (à faire valider par la preuve et le relecteur)
+  (validé par la preuve et le relecteur le 2027-01-02)
 - `QUA-390` — ancien critère : « quand il ne porte pas encore `.githooks/check-dependencies.mjs` » — raison : le hook est cherché en
-  fichier ou en section (à faire valider par la preuve et le relecteur)
+  fichier ou en section (validé par la preuve et le relecteur le 2027-01-02)
 - `.githooks/check-dependencies.mjs` — il se relance lui-même par son chemin pour lire les gravités : ce second lancement passe par sa
-  section quand il est assemblé ; aucun jugement changé (à faire valider par la preuve et le relecteur)
-- `.githooks/check-dependencies.test.mjs` — cas ajouté, aucun retiré (à faire valider par la preuve et le relecteur)
+  section quand il est assemblé ; aucun jugement changé (validé par la preuve et le relecteur le 2027-01-02)
+- `.githooks/check-dependencies.test.mjs` — cas ajouté, aucun retiré (validé par la preuve et le relecteur le 2027-01-02)
 - `QUA-382` — l'étape de CI livrée teste la présence de `.githooks/release-attestations-list.mjs`, qui devient une section : elle se
-  tairait ; elle teste `.githooks/release-attestations.mjs`, la commande qu'elle lance (à faire valider par la preuve et le relecteur)
+  tairait ; elle teste `.githooks/release-attestations.mjs`, la commande qu'elle lance (validé par la preuve et le relecteur le 2027-01-02)
 - `QUA-011` — ancien critère : « tout chemin du dépôt […] cité dans la doc […] existe » — raison : la fiche des mécaniques posée en
   0.11.4, jamais réécrite, cite `.githooks/commit-msg` ; le commit de la mise à jour était refusé à l'essai réel. Seuls les fichiers
-  livrés puis retirés, nommés un à un, sont admis absents (à faire valider par la preuve et le relecteur)
+  livrés puis retirés, nommés un à un, sont admis absents (validé par la preuve et le relecteur le 2027-01-02)
 
 Ajouts du lot 2, le 2027-01-01 ; un module neuf, `.githooks/assembled.mjs` (à créer), dit seul sous quelle forme sont les hooks d'un
 dossier, pour que tous les lecteurs répondent pareil :
 
 - `.githooks/scope-gate-merge.mjs` — la barrière lit par Git des fichiers de plus de 1 Mio ; le fichier commun en est à 2 %, et au-delà sa
-  mise à jour serait refusée, faute d'être lue ; aucun jugement changé (à faire valider par la preuve et le relecteur)
+  mise à jour serait refusée, faute d'être lue ; aucun jugement changé (validé par la preuve et le relecteur le 2027-01-02)
 - `.githooks/release-attestations.test.mjs` — attend l'étape de CI livrée telle que la puce de `QUA-382` la change ; rien d'autre
-  (à faire valider par la preuve et le relecteur)
+  (validé par la preuve et le relecteur le 2027-01-02)
 - `.claude/hooks/scope-reminder.mjs` — en plus : quand le module qui juge ne se charge pas, l'écriture est soumise à l'humain (refusée sous
-  Gemini CLI) au lieu de passer en silence (à faire valider par la preuve et le relecteur)
+  Gemini CLI) au lieu de passer en silence (validé par la preuve et le relecteur le 2027-01-02)
 
 Ajouts du lot 3, le 2027-01-01 ; les fichiers neufs du bloc scope sont les preuves de la livraison, et l'assemblage que chaque test du paquet
 refait avant d'installer un projet (`npx tsc --build` seul ne l'écrit pas) :
 
 - `QUA-400` — ancien critère : « Un projet ne reçoit pas encore l'assemblé » — raison : il le reçoit ; l'exception de `QUA-212` est retirée,
-  et le paquet installé est comparé à ses propres sources (à faire valider par la preuve et le relecteur)
+  et le paquet installé est comparé à ses propres sources (validé par la preuve et le relecteur le 2027-01-02)
 - `QUA-318` — même jugement ; `packages/drwil/src/doctor-test-names.ts` ne lit plus le fichier commun du kit comme un fichier de tests : ses
-  modules côte à côte empêchaient toute correction de `drwil doctor --fix` (à faire valider par la preuve et le relecteur)
+  modules côte à côte empêchaient toute correction de `drwil doctor --fix` (validé par la preuve et le relecteur le 2027-01-02)
 
 ## 2. Hors périmètre
 
@@ -383,8 +383,8 @@ Aucun.
 - **À savoir pour la suite** : au rejeu, les fichiers de la branche principale reviennent, donc ses citations aussi ; à la première passe,
   non. Chaque fichier retiré sans section doit être nommé dans `RETIRED` (`.githooks/check-docs-paths.mjs`), comme
   `.githooks/check-file-size.legacy.json`. Un `git revert` de la mise à jour fait sur une branche demande une fiche, comme tout commit :
-  la barrière ne le reconnaît pas (déjà vrai avant). Les puces « à faire valider » passent à leur forme définitive d'un bloc, juste avant la relecture
-  finale ; l'accord du relecteur reste à obtenir, sur le diff exact.
+  la barrière ne le reconnaît pas (déjà vrai avant). Les puces du 2027-01-02 ont pris leur forme définitive juste avant la
+  relecture finale : sans l'accord du relecteur sur ce diff exact, elles ne valent rien et `drwil verify` les refuse.
 - **CI lancée à la main** sur la branche, trois systèmes : Ubuntu et macOS verts dès le premier lancement. Windows, deux défauts corrigés :
   un test du 2026-12-31 qui n'y avait jamais tourné (QUA-378, chemin affiché avec des barres inversées, run 53277477041), et des tests qui
   assemblent ensemble, où Windows refuse de remplacer un fichier ouvert (QUA-400, run 53281699055). Le relancer après tout correctif.
