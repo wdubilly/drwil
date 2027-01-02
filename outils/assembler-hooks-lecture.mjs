@@ -1,7 +1,34 @@
 // Lecture d'une source des hooks et écriture de sa section, pour outils/assembler-hooks.mjs (QUA-400) : l'arbre syntaxique de TypeScript, déjà dépendance du
 // dépôt, dit quoi remplacer et où ; le reste du texte n'est jamais touché. Une forme que l'assembleur ne sait pas rendre à
-// l'identique est refusée par son nom : jamais traduite à peu près.
+// l'identique est refusée par son nom : jamais traduite à peu près. Aussi, la pose sur le disque d'un fichier assemblé.
+import { readFileSync, renameSync, rmSync } from "node:fs";
 import ts from "typescript";
+
+/** Si `chemin` porte déjà `texte` ; absent, ou illisible pendant qu'un autre le remplace : non. */
+export function porte(chemin, texte) {
+  try {
+    return readFileSync(chemin, "utf8") === texte;
+  } catch {
+    return false;
+  }
+}
+
+/** Met `neuf` à la place de `chemin`. Windows le refuse tant qu'un autre le tient ouvert (des tests assemblent ensemble) : 2 s d'essais. */
+export function remplacer(neuf, chemin, texte, renommer = renameSync) {
+  for (let reste = 39; ; reste--) {
+    try {
+      return renommer(neuf, chemin);
+    } catch (e) {
+      const fait = porte(chemin, texte);
+      if (!fait && reste && ["EPERM", "EACCES", "EBUSY"].includes(e.code)) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      else {
+        rmSync(neuf, { force: true });
+        if (fait) return;
+        throw e;
+      }
+    }
+  }
+}
 
 /** Comparaison de chemins réels qui dit « lancé directement » (QUA-044) : faite une fois pour toutes dans le fichier commun. */
 const DIRECT = "realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))";

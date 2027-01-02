@@ -4,10 +4,10 @@
 // `import` et `export`, le test « lancé directement », `import.meta.url` et le chemin d'un hook sans fichier. Une section ne s'exécute
 // qu'à son premier usage, comme un module. Même entrée, même sortie, à l'octet. Sortie : `delivered/`, ce que `.githooks/` reçoit ;
 // `named/`, un lanceur pour chaque autre source, posé si le projet l'appelle (QUA-402).
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { alias, cercles, ecrireSection, lireSource, refuserAttentes } from "./assembler-hooks-lecture.mjs";
+import { alias, cercles, ecrireSection, lireSource, porte, refuserAttentes, remplacer } from "./assembler-hooks-lecture.mjs";
 
 export const COMMUN = "drwil.mjs";
 /** Commandes citées par les consignes, les réglages, la CI ou la configuration des projets : chacune garde son nom. */
@@ -184,10 +184,10 @@ export function ecrire(assemble, sortie) {
     for (const f of readdirSync(dossier)) if (!fichiers.has(f)) rmSync(join(dossier, f), { recursive: true });
     for (const [f, texte] of fichiers) {
       const chemin = join(dossier, f);
-      if (existsSync(chemin) && readFileSync(chemin, "utf8") === texte) continue;
+      if (porte(chemin, texte)) continue;
       const neuf = join(sortie, `.${process.pid}-${sous}-${f}`); // puis renommé : des tests assemblent ensemble, rien n'est lu à moitié écrit
       writeFileSync(neuf, texte, { mode: 0o755 });
-      renameSync(neuf, chemin);
+      remplacer(neuf, chemin, texte);
     }
   }
 }

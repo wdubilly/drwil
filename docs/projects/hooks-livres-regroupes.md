@@ -385,7 +385,8 @@ Aucun.
   `.githooks/check-file-size.legacy.json`. Un `git revert` de la mise à jour fait sur une branche demande une fiche, comme tout commit :
   la barrière ne le reconnaît pas (déjà vrai avant). Les puces « à faire valider » passent à leur forme définitive d'un bloc, juste avant la relecture
   finale ; l'accord du relecteur reste à obtenir, sur le diff exact.
-- **Non essayé** : Windows et macOS (lancement manuel de la CI à faire sur la branche), la mise à jour d'un projet sur une vraie forge, les
-  autres outils que Claude Code hors tests du paquet.
-- **Prochaine étape** : [IA] contrôles réservés à la CI, lancement manuel de la CI sur les trois systèmes, puis relecteur et sondage
-  d'acceptation.
+- **CI lancée à la main** sur la branche, trois systèmes : Ubuntu et macOS verts dès le premier lancement. Windows, deux défauts corrigés :
+  un test du 2026-12-31 qui n'y avait jamais tourné (QUA-378, chemin affiché avec des barres inversées, run 53277477041), et des tests qui
+  assemblent ensemble, où Windows refuse de remplacer un fichier ouvert (QUA-400, run 53281699055). Le relancer après tout correctif.
+- **Non essayé** : la mise à jour d'un projet sur une vraie forge, les autres outils que Claude Code hors tests du paquet.
+- **Prochaine étape** : [IA] relecteur sur le diff exact, puis sondage d'acceptation et clôture.

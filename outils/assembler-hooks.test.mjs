@@ -1,11 +1,13 @@
 import { afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from "node:fs";
+import { symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { assembler, COMMANDES, ecrire, ENTIERS } from "./assembler-hooks.mjs";
+import { remplacer } from "./assembler-hooks-lecture.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./assembler-hooks.mjs", import.meta.url));
 const SOURCES = fileURLToPath(new URL("../packages/drwil/templates/common/base/.githooks", import.meta.url));
@@ -233,4 +235,32 @@ test("QUA-400 : l'écriture ne touche qu'à ce qui change et n'y laisse rien d'u
   mkdirSync(join(sortie, "named", "dossier"));
   assert.equal(lancer([SCRIPT, SOURCES, sortie]).status, 0);
   assert.equal(existsSync(join(sortie, "named", "dossier")), false);
+});
+
+test("QUA-400 : sous Windows, un fichier tenu ouvert par un autre assemblage est réessayé ; s'il porte déjà le même texte, rien à refaire", () => {
+  const d = dossier();
+  const [neuf, cible] = [join(d, "neuf"), join(d, "cible")];
+  const refus = (code) => Object.assign(new Error(code), { code });
+  const jouer = (echecs, { ensuite = () => {}, code = "EPERM" } = {}) => {
+    writeFileSync(neuf, "assemblé");
+    writeFileSync(cible, "ancien");
+    let essais = 0;
+    const renommer = (de, vers) => {
+      if (++essais > echecs) return renameSync(de, vers);
+      ensuite();
+      throw refus(code);
+    };
+    try {
+      remplacer(neuf, cible, "assemblé", renommer);
+    } catch (e) {
+      return [essais, readFileSync(cible, "utf8"), existsSync(neuf), e.code];
+    }
+    return [essais, readFileSync(cible, "utf8"), existsSync(neuf)];
+  };
+  assert.deepEqual(jouer(0), [1, "assemblé", false]);
+  assert.deepEqual(jouer(2), [3, "assemblé", false], "libéré entre-temps : remplacé");
+  assert.deepEqual(jouer(99, { ensuite: () => writeFileSync(cible, "assemblé") }), [1, "assemblé", false], "l'autre l'a écrit");
+  assert.deepEqual(jouer(1, { ensuite: () => rmSync(cible) }), [2, "assemblé", false], "illisible un instant : réessayé");
+  assert.deepEqual(jouer(99), [40, "ancien", false, "EPERM"], "jamais libéré : échec dit, rien ne traîne");
+  assert.deepEqual(jouer(99, { code: "ENOSPC" }), [1, "ancien", false, "ENOSPC"], "une autre erreur n'est pas réessayée");
 });
