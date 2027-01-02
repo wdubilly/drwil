@@ -1575,6 +1575,8 @@
         "package.json",
         "package-lock.json",
         "outils/tester-tarball.mjs",
+        "outils/assembler-hooks*.mjs",
+        "outils/verifier-hooks-assembles.mjs",
         ".drwil/ia-first.json"
       ],
       "degradable": false
@@ -3728,6 +3730,8 @@
         ".githooks/**",
         "outils/tester-tarball.mjs",
         "outils/tester-tarball.test.mjs",
+        "outils/assembler-hooks*.mjs",
+        "outils/verifier-hooks-assembles.mjs",
         ".drwil/ia-first.json"
       ],
       "degradable": false
@@ -6375,16 +6379,129 @@
       "degradable": false
     },
     {
+      "id": "tests-qua-398",
+      "name": "tests de QUA-398, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-398 packages/drwil/test/hooks-livres.test.mjs outils/installer-depot.test.mjs",
+      "ciJob": "checks",
+      "needsBuild": true,
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/assembler-hooks*.mjs",
+        "outils/installer-depot*.mjs",
+        "outils/verifier-miroirs*.mjs",
+        "packages/drwil/src/**",
+        "packages/drwil/bin/**",
+        "packages/drwil/templates/**",
+        "packages/drwil/test/hooks-livres.test.mjs",
+        "packages/drwil/test/hooks-a-jour.mjs",
+        "packages/drwil/test/kit-commun.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-399",
+      "name": "tests de QUA-399, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-399 packages/drwil/test/hooks-lancements.test.mjs",
+      "ciJob": "checks",
+      "needsBuild": true,
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/assembler-hooks*.mjs",
+        "packages/drwil/src/**",
+        "packages/drwil/bin/**",
+        "packages/drwil/templates/**",
+        "packages/drwil/test/hooks-lancements.test.mjs",
+        "packages/drwil/test/hooks-a-jour.mjs",
+        "packages/drwil/test/kit-commun.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
       "id": "tests-qua-400",
       "name": "tests de QUA-400, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
-      "run": "node .githooks/contract-tests.mjs QUA-400 outils/assembler-hooks.test.mjs outils/verifier-hooks-assembles.test.mjs",
+      "run": "node .githooks/contract-tests.mjs QUA-400 outils/assembler-hooks.test.mjs outils/verifier-hooks-assembles.test.mjs outils/tester-tarball.test.mjs",
       "ciJob": "checks",
       "paths": [
+        "outils/tester-tarball*.mjs",
         ".githooks/contract-tests.mjs",
         ".githooks/contract-tests-reporters.mjs",
         "packages/drwil/templates/common/base/.githooks/**",
         "outils/assembler-hooks*.mjs",
         "outils/verifier-hooks-assembles*.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-401",
+      "name": "tests de QUA-401, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-401 packages/drwil/test/hooks-mise-a-jour.test.mjs",
+      "ciJob": "checks",
+      "needsBuild": true,
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/assembler-hooks*.mjs",
+        "packages/drwil/src/**",
+        "packages/drwil/bin/**",
+        "packages/drwil/templates/**",
+        "packages/drwil/test/hooks-mise-a-jour.test.mjs",
+        "packages/drwil/test/hooks-a-jour.mjs",
+        "packages/drwil/test/kit-commun.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-402",
+      "name": "tests de QUA-402, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-402 packages/drwil/test/hooks-mise-a-jour.test.mjs",
+      "ciJob": "checks",
+      "needsBuild": true,
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/assembler-hooks*.mjs",
+        "packages/drwil/src/**",
+        "packages/drwil/bin/**",
+        "packages/drwil/templates/**",
+        "packages/drwil/test/hooks-mise-a-jour.test.mjs",
+        "packages/drwil/test/hooks-a-jour.mjs",
+        "packages/drwil/test/kit-commun.mjs",
+        "package.json",
+        "package-lock.json",
+        ".drwil/ia-first.json"
+      ],
+      "degradable": false
+    },
+    {
+      "id": "tests-qua-403",
+      "name": "tests de QUA-403, verdict par ID lu dans une exécution par fichier (un contrôle par règle, QUA-033)",
+      "run": "node .githooks/contract-tests.mjs QUA-403 packages/drwil/test/hooks-mise-a-jour.test.mjs",
+      "ciJob": "checks",
+      "needsBuild": true,
+      "paths": [
+        ".githooks/contract-tests.mjs",
+        ".githooks/contract-tests-reporters.mjs",
+        "outils/assembler-hooks*.mjs",
+        "packages/drwil/src/**",
+        "packages/drwil/bin/**",
+        "packages/drwil/templates/**",
+        "packages/drwil/test/hooks-mise-a-jour.test.mjs",
+        "packages/drwil/test/hooks-a-jour.mjs",
+        "packages/drwil/test/kit-commun.mjs",
         "package.json",
         "package-lock.json",
         ".drwil/ia-first.json"

@@ -6,6 +6,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "no
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import "./hooks-a-jour.mjs";
 import { uninstall } from "../dist/index.js";
 
 const BIN = fileURLToPath(new URL("../bin/drwil.js", import.meta.url));

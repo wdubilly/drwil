@@ -6,6 +6,7 @@ import { CI_FILES, projectName, splitCsv, TEXT, type Resolved } from "./config.j
 import { usesClaudeTree } from "./config-tools.js";
 import { sha256 } from "./manifest.js";
 import { geminiNode } from "./render-gemini.js";
+import { hookFiles } from "./render-hooks.js";
 import { stackAllow } from "./render-stack.js";
 import { ciContent, type CiContext } from "./ci-zone.js";
 
@@ -90,9 +91,7 @@ export async function walk(dir: string): Promise<string[]> {
 /** `shouldOverwrite` receives the target path relative to the project root. */
 export type Overwrite = (relTarget: string) => boolean;
 
-// Compares an already present file (not rewritten) to the template's content: report only, never
-// an automatic rewrite. Deliberately coarse criterion (line count + missing `##` sections), not a
-// full diff.
+// A present file, not rewritten, against the template's content: report only, on a coarse criterion (line count, missing `##` sections).
 function hasDrifted(target: string, templateContent: string): boolean {
   const existing = readFileSync(target, "utf8");
   if (existing === templateContent) return false;
@@ -113,6 +112,7 @@ export function relPosix(from: string, to: string): string {
 /** What the walk of the template does with each file, and what it records. */
 export interface WriteOptions {
   shouldOverwrite: Overwrite;
+  launchers: string[]; // modules of the kit the project calls by their name: each gets a file of its own (QUA-402)
   held?: Set<string>; // never written nor offered as a diff (QUA-340): left as the project has them, or absent
   drifted?: string[];
   manifest?: Record<string, string>;
@@ -153,14 +153,14 @@ async function writeOut(target: string, content: string, targetDir: string, w: W
   }
 }
 
-// npm removes any `.gitignore` file from a published package: the template ships it under another
-// name, rendered here under its real name (the manifest and the drift only see the final name).
+// npm removes any `.gitignore` from a published package: shipped under another name, rendered under the real one, the only one recorded.
 const SHIPPED_NAMES: Record<string, string> = { gitignore: ".gitignore" };
 
 /** Copies a template folder to the target's root, rendering the variables. */
 async function copyTree(srcDir: string, r: Resolved, w: WriteOptions): Promise<void> {
   for (const file of await walk(srcDir)) {
     const rel = relative(srcDir, file);
+    if (relPosix(srcDir, file).startsWith(".githooks/")) continue; // sources: the project gets them assembled (hookFiles)
     const name = SHIPPED_NAMES[basename(rel)];
     const target = join(r.opts.targetDir, name ? join(dirname(rel), name) : rel);
     await writeOut(target, render(await readFile(file, "utf8"), r, { date: DATE_SLOT }), r.opts.targetDir, w);
@@ -171,6 +171,7 @@ export async function scaffold(r: Resolved, w: WriteOptions): Promise<void> {
   // A single template, in English: the project's language no longer chooses files.
   const template = join(templatesDir, "common");
   await copyTree(join(template, "base"), r, w);
+  for (const [file, text] of hookFiles(w.launchers)) await writeOut(join(r.opts.targetDir, file), text, r.opts.targetDir, w);
   const trees = new Set<string>(r.tools);
   if (usesClaudeTree(r.tools)) trees.add("claude");
   for (const tool of trees) await copyTree(join(template, "tools", tool), r, w);

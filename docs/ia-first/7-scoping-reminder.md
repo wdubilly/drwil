@@ -44,7 +44,7 @@ the files this project touches.
   `from` also covers the same path under `to`, for the scope barrier, the
   check and the agent-side reminder: a brief names the source of a copy
   without listing the copy.
-- **Derived files** (`.githooks/scope-derived.mjs`): in BUILD, a file
+- **Derived files** (the `scope-derived` module): in BUILD, a file
   derived from a file of the active brief's scope is admitted as if it were
   listed, by the scope barrier, the check and the agent-side reminder, in
   four closed cases only: (1) a test file whose text cites the path of a
@@ -72,7 +72,7 @@ the files this project touches.
   project's checks on the working tree, which holds the lot in progress;
   they are reported not run, and push and CI always replay them.
 
-The block's grammar (`.githooks/scope.mjs`) is shared by the check and
+The block's grammar (the `scope` module) is shared by the check and
 the reminder: a single source.
 
 **Readable identifiers.** An identifier cited to a human (contract ID,

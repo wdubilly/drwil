@@ -10,8 +10,8 @@ change of behaviour.
    (`node .githooks/run-checks.mjs`): extract the pure logic first (with
    its tests), then the rest. A file above a reasonable ceiling (the kit proposes 200 lines) is a signal
    to split: the kit ships an opt-in guard (`.githooks/check-file-size.mjs`,
-   inherited ceilings in `.githooks/check-file-size.legacy.json` — they can
-   only go down) and an empty extension point for the project's own hygiene
+   inherited ceilings in `.githooks/check-file-size.legacy.json` (if present),
+   a list file → lines, which can only go down) and an empty extension point for the project's own hygiene
    rules (`.githooks/check-code-rules.mjs`); declare them in
    `.drwil/ia-first.json → checks` once the project is ready to adopt them.
 3. No change of behaviour. A bug found on the way: separate commit with

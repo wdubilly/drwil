@@ -1,12 +1,10 @@
-// Le paquet et les hooks d'agent lisent la gouvernance d'un projet dans ses deux formes (QUA-404) : en fichiers séparés, comme `init` la
-// pose, ou assemblée par outils/assembler-hooks.mjs (QUA-400). Chaque lecture est faite deux fois, et la réponse doit être la même.
+// Le paquet et les hooks d'agent lisent la gouvernance d'un projet dans ses deux formes (QUA-404) : assemblée, comme `init` la pose, ou en
+// fichiers séparés, comme les versions d'avant l'ont laissée. Chaque lecture est faite deux fois, et la réponse doit être la même.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { after, test } from "node:test";
+import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { doctor, formatGuarantees, guarantees, init, verify } from "../dist/index.js";
 import { activeBrief } from "../dist/criteria.js";
@@ -15,14 +13,9 @@ import { findExistingCode } from "../dist/existing-code.js";
 import { assembledHooks, hookText, hookTextAt, loadHook } from "../dist/hook-files.js";
 import { stageKit, twoPassesNotice } from "../dist/kit-update-package.js";
 import { repathConfig } from "../dist/guarantees-e2e-tools.js";
-import * as outil from "../../../outils/assembler-hooks.mjs";
-import { capture, config, quiet, read, tmp } from "./kit-commun.mjs";
+import { ASSEMBLE, enFichiers } from "./hooks-a-jour.mjs";
+import { capture, config, quiet, tmp } from "./kit-commun.mjs";
 
-// Assemblé ici, jamais lu dans dist/ : le `build` d'une passe de contrôles ne l'y écrit pas.
-const sortie = mkdtempSync(join(tmpdir(), "drwil-livres-"));
-after(() => rmSync(sortie, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
-outil.ecrire(outil.assembler(fileURLToPath(new URL("../templates/common/base/.githooks", import.meta.url))), sortie);
-const LIVRES = join(sortie, "delivered");
 const CLI = fileURLToPath(new URL("../bin/drwil.js", import.meta.url));
 const git = (dir, ...args) => {
   const r = spawnSync("git", args, { cwd: dir, encoding: "utf8" });
@@ -36,17 +29,6 @@ const ecrire = (dir, fichiers) => {
   }
 };
 const regler = (dir, reglages) => ecrire(dir, { ".drwil/ia-first.json": `${JSON.stringify({ ...config(dir), ...reglages }, null, 2)}\n` });
-const assembler = (dir) => {
-  // Ses plafonds hérités sont au projet : ils restent, et des documents livrés les citent.
-  const plafonds = read(dir, ".githooks/check-file-size.legacy.json");
-  rmSync(join(dir, ".githooks"), { recursive: true });
-  cpSync(LIVRES, join(dir, ".githooks"), { recursive: true });
-  ecrire(dir, { ".githooks/check-file-size.legacy.json": plafonds });
-  const installes = Object.entries(JSON.parse(read(dir, MANIFESTE))).filter(([f]) => !f.startsWith(".githooks/"));
-  for (const f of readdirSync(LIVRES)) installes.push([`.githooks/${f}`, createHash("sha256").update(read(LIVRES, f)).digest("hex")]);
-  ecrire(dir, { [MANIFESTE]: `${JSON.stringify(Object.fromEntries(installes), null, 2)}\n` });
-};
-const MANIFESTE = ".drwil/installed-files.json";
 
 /** Le même projet, hooks en fichiers puis assemblés, commité sans passer par ses hooks. */
 async function deuxFormes(fichiers = {}, reglages = {}) {
@@ -54,7 +36,7 @@ async function deuxFormes(fichiers = {}, reglages = {}) {
   for (const forme of ["fichiers", "sections"]) {
     const dir = tmp();
     await quiet(() => init({ lang: "fr", targetDir: dir, git: false, ci: "none", tools: "claude" }));
-    if (forme === "sections") assembler(dir);
+    if (forme === "fichiers") enFichiers(dir);
     ecrire(dir, fichiers);
     regler(dir, reglages);
     git(dir, "init", "-q", "-b", "main");
@@ -219,5 +201,5 @@ test("QUA-404 : la question posée par le chargeur des hooks d'agent est celle d
   const extraire = (texte) => [/^const WITNESSES = .*$/m, /^const LAUNCHER = .*$/m].map((re) => re.exec(texte)[0]);
   const lire = (f) => readFileSync(new URL(`../templates/common/${f}`, import.meta.url), "utf8");
   assert.deepEqual(extraire(lire("tools/claude/.claude/hooks/governance.mjs")), extraire(lire("base/.githooks/assembled.mjs")));
-  assert.ok(read(LIVRES, "state.mjs").includes('import { load } from "./drwil.mjs";'));
+  assert.ok(ASSEMBLE.delivered.get("state.mjs").includes('import { load } from "./drwil.mjs";'));
 });

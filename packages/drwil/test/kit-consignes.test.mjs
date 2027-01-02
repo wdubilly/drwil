@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { init, verify } from "../dist/index.js";
+import { texteDe } from "./hooks-a-jour.mjs";
 import { tmp, quiet, envTest, checks, read, sectionsIaFirst, sectionIaFirst, consignes, GABARIT, DEPOT } from "./kit-commun.mjs";
 
 test("QUA-153 : AGENTS.md du gabarit tient en 100 lignes et chacune de ses règles de conduite a son détail en section 8 de docs/ia-first.md", () => {
@@ -420,7 +421,7 @@ test("QUA-061 : AGENTS.md livré distingue une intention d'une demande de réali
 test("QUA-062 : un projet installé refuse au commit un en-tête de skill invalide en YAML strict, et nomme le fichier", async () => {
   const dir = tmp();
   await quiet(() => init({ lang: "fr", targetDir: dir, git: false, tools: "claude" }));
-  assert.ok(existsSync(join(dir, ".githooks/skill-headers.mjs")), "le module de contrôle est livré");
+  assert.ok(texteDe(dir, "skill-headers.mjs"), "le module de contrôle est livré");
   const lancer = () => spawnSync(process.execPath, [".githooks/check-docs.mjs"], { cwd: dir, encoding: "utf8" });
   assert.equal(lancer().status, 0, "les skills livrés se lisent en YAML strict");
 

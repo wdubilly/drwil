@@ -13,6 +13,12 @@ This is the repo's structuring decision. Checks live in `.githooks/`
   hook. An assistant with no local configuration is thus subject to the
   same checks as a human.
 
+A project holds the kit's code in one file, `.githooks/drwil.mjs` (if present),
+in plain text, one section per **module**; the documented commands are short
+files next to it. Where this description names a module, search for its name in
+that file; it runs as `node .githooks/drwil.mjs <module>`. A module the project
+calls by its path gets a file of its own, written by `npx drwil init`.
+
 What `.githooks/run-checks.mjs` chains, in order: secrets (gitleaks, if
 installed), doc references (QUA-011), tests cited by the contracts
 (QUA-029), the architecture map (QUA-040: every code folder cited in
@@ -87,10 +93,10 @@ holds the folder and since when, and touches none of its files. Wait for
 the first one to end, then run the same command again. A pass launched by a
 check of the running one is part of it. A killed pass or a restarted
 machine blocks nothing: the system no longer answers for that process, and
-the next pass takes the folder over (`.githooks/run-checks-lock.mjs`).
+the next pass takes the folder over (the `run-checks-lock` module).
 
 The `format` setting checks the formatting before each commit
-(`.githooks/format-staged.mjs`, run by `.githooks/pre-commit`):
+(the `format-staged` module, run by `.githooks/pre-commit`):
 `{ "stdin": "<command printing {file} formatted from stdin>", "write":
 "<command that formats>", "paths": ["src/**"] }`. Each staged file matching
 `paths` is read from the index, piped to `stdin` and compared; one
@@ -109,7 +115,7 @@ success. At commit time it stays a warning; on push and in CI
 (`.githooks/run-checks.mjs`) a check that did not run **fails** — only the
 stale-audit reminder stays a warning. A **degradable** check (e.g. secrets, without gitleaks) must also
 have a CI job triggered on the same paths:
-`.githooks/check-control-coverage.mjs` verifies this by re-reading the CI
+the `check-control-coverage` module verifies this by re-reading the CI
 file, not merely noting the job exists (a job that exists but never
 triggers covers nothing). The same hook replays on push
 (`.githooks/pre-push`), to catch a commit made with `--no-verify`.

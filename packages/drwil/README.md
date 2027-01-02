@@ -415,7 +415,15 @@ A single command for every case:
   it only on your yes (in a terminal; otherwise it is left as it is and named).
   `AGENTS.md`, the recipes, `docs/intentions/README.md` and
   `docs/contracts-catalog.md` are the project's: never rewritten once
-  modified. In a git repository it also commits the
+  modified. `.githooks/` holds fewer than 30 files: the kit's code is one
+  readable file, `.githooks/drwil.mjs`, and each command a few lines. Coming
+  from a version with one file per module, the update removes those left as
+  they were installed; one modified by hand stays, and `init` then `doctor`
+  say when nothing uses it any more; a module your scripts, checks or hooks
+  call by its path keeps a file there. An older CLI cannot read such a
+  project (`VERIFY ERROR`, "check engine missing"): do not run its `init`,
+  use the version recorded in `.drwil/install.json` (`npm install -D`,
+  global installs and CI included). In a git repository it also commits the
   update itself, on a `workstream/kit-update` branch cut from the main branch
   (trailer `Drwil-Kit-Update`, accepted by the scope gate only for the files of
   the kit manifest), so a project in SCOPING is not blocked by its own update.
@@ -452,7 +460,7 @@ npx drwil verify
 
 Reads every contract in `docs/contracts.md`, runs
 the check each one names (`**Contrôle**`/`**Check**`) through the same
-engine as the git hooks (`.githooks/engine.mjs`), and prints a verdict:
+engine as the git hooks (in `.githooks/`), and prints a verdict:
 `PASS` (exit 0), `FAIL` or `MANUAL REVIEW REQUIRED` (exit 1), `VERIFY
 ERROR` (exit 2). A contract with a human part is `MANUAL`, never `PASS`;
 an unknown check is an `ERROR`. While a work item is active, its
@@ -639,7 +647,7 @@ governance active (hooks wired, `scopeGate` blocking), 3 CI checks active
 branch, required checks, no administrator bypass, GitHub auto-merge
 allowed: `drwil guarantees --protect` turns it on with the human's
 agreement). A warning "Upgrade traces" names what an upgrade removed or left
-behind: installed kit files now missing, `.bak` files, an empty `stack`, a CI
+behind: installed kit files now missing, former kit files the project modified and nothing uses any more, `.bak` files, an empty `stack`, a CI
 file without project zone (QUA-287). It also warns about contract checks
 filtered by ID (one test runner start per contract), with the line to set
 only when it keeps everything the command does, about the human attestations

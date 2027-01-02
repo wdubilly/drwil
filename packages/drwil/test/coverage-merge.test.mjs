@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import "./hooks-a-jour.mjs";
 import { doctor, guaranteeFailures, guarantees, init, toolFor } from "../dist/index.js";
 import { mergeSeriesPair, seriesThresholds, singleFromPair, thresholdsOf } from "../dist/guarantees-merge.js";
 import { doubleRunPoints } from "../dist/doctor-coverage.js";

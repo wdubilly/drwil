@@ -22,6 +22,7 @@ import {
 import { bypassDiagnosis, forgeOf, inspectForge, protectBranch, rulesetBypass } from "../dist/guarantees-forge.js";
 import { hasSources } from "../dist/guarantees-table.js";
 import { renderBrief, writeBriefs } from "../dist/guarantees-briefs.js";
+import "./hooks-a-jour.mjs";
 import { readLots } from "../templates/common/base/.githooks/briefs-lots.mjs";
 
 for (const nom of Object.keys(process.env)) if (nom.startsWith("GIT_")) delete process.env[nom];

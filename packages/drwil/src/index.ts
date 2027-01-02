@@ -40,6 +40,7 @@ import { type ConfirmDrift, isProjectFile, replaceOnConfirm } from "./drift.js";
 import { assertSafeManifest, engineVersion, removeObsolete, writeInstall, writeManifest } from "./manifest.js";
 import { formatMigration, migrate } from "./migration.js";
 import { ownRetiredHooks, retiredHooksNotice } from "./hook-files.js";
+import { hooksNotice, isRetired, unusedModules } from "./render-hooks.js";
 import { finishUpdate } from "./kit-update.js";
 import { INSTALL_BRANCH, prepareKitCommit, setupGit } from "./kit-install.js";
 import { commitEquipped, prepareFirstCommit } from "./kit-install-first.js";
@@ -127,8 +128,8 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   // First of all: a project in the old format moves to the English names, the only ones the install reads.
   await migrateFirst(opts.targetDir);
   assertSafeManifest(opts.targetDir);
-  const { r, existing, previous, shouldOverwrite: base, ownRelease, held } = installChoices(opts);
-  const shouldOverwrite = await replaceOnConfirm(r, previous, base, opts.force ? undefined : opts.confirmDrift);
+  const { r, existing, previous, shouldOverwrite: base, ownRelease, held, launchers, ownNames } = installChoices(opts);
+  const shouldOverwrite = await replaceOnConfirm(r, previous, base, launchers, opts.force ? undefined : opts.confirmDrift);
   // Read before anything is written: only a first install attaches the existing code (QUA-110).
   const firstInstall = readConfig(opts.targetDir) === null && !Object.keys(previous).length;
   const hadMap = existsSync(join(opts.targetDir, "docs", "architecture.md"));
@@ -136,22 +137,25 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   const manifest: Record<string, string> = {};
   const expected: string[] = [];
   const commit = update?.main ? { branch: update.branch, main: update.main } : undefined;
-  await scaffold(r, { shouldOverwrite, held, drifted: flagged, manifest, expected, ci: { lang: r.lang, commit } });
-  const drifted = flagged.filter((f) => !isProjectFile(f));
+  await scaffold(r, { shouldOverwrite, launchers, held, drifted: flagged, manifest, expected, ci: { lang: r.lang, commit } });
+  const drifted = flagged.filter((f) => !isProjectFile(f) && !ownNames.includes(f));
   const completed: Record<string, string> = {};
   const { added } = await complete(r, { manifest, previous, completed, committed: update !== null });
   const ownHooks = ownRetiredHooks(opts.targetDir, previous);
   const obsolete = await removeObsolete(opts.targetDir, previous, [...expected, ...ownHooks]);
-  await writeManifest(opts.targetDir, manifest, obsolete);
+  // A former file of the kit that the project deleted is not missing: the manifest forgets it.
+  const called = new Set(launchers);
+  const unused = unusedModules(opts.targetDir, called, previous);
+  const gone = Object.keys(previous).filter((f) => isRetired(f, called) && !existsSync(join(opts.targetDir, f)));
+  await writeManifest(opts.targetDir, manifest, [...obsolete, ...gone]);
   await writeCompleted(opts.targetDir, completed);
   await writeInstall(opts.targetDir, engineVersion(), Object.keys(previous).length > 0);
   await writeConfig(r);
   reportStack(r);
   reportDrifted(drifted, r.lang);
-  const release = releaseModuleNotice(ownRelease, r.lang);
-  if (release) console.log(release);
-  const retired = retiredHooksNotice(ownHooks, r.lang);
-  if (retired) console.log(retired);
+  const notices = [releaseModuleNotice(ownRelease, r.lang), retiredHooksNotice(ownHooks, r.lang)];
+  notices.push(hooksNotice("own", ownNames, r.lang), hooksNotice("unused", unused, r.lang));
+  for (const notice of notices) if (notice) console.log(notice);
   reportObsolete(obsolete, r.lang);
   reportAdded(added, r.lang);
   if (firstInstall) await attachExistingCode(opts.targetDir, (readConfig(opts.targetDir) ?? {}) as ProjectConfig, { hadMap, lang: r.lang });

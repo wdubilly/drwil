@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { moduleDe } from "./hooks-a-jour.mjs";
 import { verify } from "../dist/index.js";
 import { writeEvidence } from "../dist/verify.js";
 import { verifyFailed } from "../dist/failed.js";
@@ -81,7 +82,7 @@ test("QUA-140 : verify rejoue tout contrôle dont l'empreinte diffère (un octet
     writeFileSync(join(dir, "docs", "note.md"), "a\n");
     git(dir, "add", "-A");
     git(dir, "commit", "-qm", "y");
-    const moteur = await import(pathToFileURL(join(dir, ".githooks", "engine.mjs")).href);
+    const moteur = await moduleDe(dir, "engine.mjs");
     const fichier = join(dir, ".drwil/evidence/run-checks-verdicts.json");
     writeFileSync(
       fichier,
@@ -145,7 +146,7 @@ async function projetParControle(contrats, { tree = false, played = [] } = {}) {
   writeFileSync(join(dir, "src", "a.txt"), "a\n");
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "src");
-  const moteur = await import(pathToFileURL(join(dir, ".githooks", "engine.mjs")).href);
+  const moteur = await moduleDe(dir, "engine.mjs");
   const controles = moteur.controlFingerprints(dir, moteur.checks(dir, { cfg: config(dir) }));
   const verdict = (id) => ({ status: "ok", ranAt: "2026-10-25T09:00:00.000Z", control: controles.get(id) });
   writeFileSync(

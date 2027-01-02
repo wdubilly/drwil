@@ -112,14 +112,14 @@ export async function previewInit(opts: InitOptions): Promise<InitPreview> {
   // The language asked for (`--lang`) wins: on a project not installed yet, there is no config to read.
   const lang: MessageLang = opts.lang === "fr" || opts.lang === "en" ? opts.lang : projectLang(opts.targetDir);
   const migration = await migrate(opts.targetDir, { dryRun: true });
-  const { r, shouldOverwrite, ownRelease, held } = installChoices(opts);
+  const { r, shouldOverwrite, ownRelease, held, launchers } = installChoices(opts);
   const aiTools = ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".cursor", ".github/copilot-instructions.md"].filter((f) =>
     existsSync(join(opts.targetDir, f)),
   );
   const protections = existingProtections(opts.targetDir, lang);
   const drifted: string[] = [];
   const simulation = { created: [] as string[], kept: [] as string[], replaced: [] as string[] };
-  await scaffold(r, { shouldOverwrite, held, drifted, simulation });
+  await scaffold(r, { shouldOverwrite, launchers, held, drifted, simulation });
   const created = [...simulation.created];
   if (!readConfig(opts.targetDir)) created.push(".drwil/ia-first.json");
   const completion = await complete(r, { dryRun: true });

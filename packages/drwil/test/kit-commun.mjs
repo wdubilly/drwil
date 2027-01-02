@@ -6,7 +6,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, mkdtempSync, readFileSync, writeFileSync, mkdirSync, statSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { moduleDe } from "./hooks-a-jour.mjs";
 import { init } from "../dist/index.js";
 import { createHash } from "node:crypto";
 
@@ -166,7 +167,7 @@ export async function projetReprise(contrats, { verdicts = { ok: { status: "ok" 
   git(dir, "init", "-q");
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "x");
-  const moteur = await import(pathToFileURL(join(dir, ".githooks", "engine.mjs")).href);
+  const moteur = await moduleDe(dir, "engine.mjs");
   mkdirSync(join(dir, ".drwil/evidence"), { recursive: true });
   const ranAt = "2026-10-25T10:00:00.000Z";
   writeFileSync(

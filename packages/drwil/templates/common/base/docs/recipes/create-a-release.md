@@ -11,23 +11,19 @@ scripts only run on the user's explicit request, never on their own in CI.
 ## What is installed
 
 In `.githooks/`: `.githooks/create-release.mjs` (if present) computes the
-version, posts the tag and the release (its messages and version logic in
-`.githooks/create-release-texts.mjs` (if present) and
-`.githooks/create-release-version.mjs` (if present));
-`.githooks/release-review.mjs` (if present) reviews `README.md`,
-`docs/features.md` and `docs/architecture.md` before any tag, preview
+version, posts the tag and the release; before any tag, its review (the
+`release-review` module) reads `README.md`,
+`docs/features.md` and `docs/architecture.md`, preview
 included: a document unchanged since the latest tag must be recorded
 « unchanged » with its reason, one line of `docs/release-review.md`
 (if present) (`- vX.Y.Z — README.md — unchanged: <reason>`, the document's
 name between backticks), and a document still carrying skeleton text
-blocks the release; `.githooks/acceptance-sheet.mjs` (if present) writes
-the candidate's sheet (with `.githooks/acceptance-sheet-texts.mjs`
-(if present), `.githooks/acceptance-sheet-works.mjs` (if present) and
-`.githooks/acceptance-sheet-ci.mjs` (if present)); `.githooks/release-verdict.mjs`
+blocks the release; with `--candidate`, it also writes the candidate's
+sheet (the `acceptance-sheet` module); `.githooks/release-verdict.mjs`
 (if present) and `.githooks/release-verdict-poll.mjs` (if present) record the human
 verdict; `.githooks/promote-release.mjs` (if present) promotes; and
-`.githooks/recette-note.mjs` (if present) writes the acceptance note (with
-`.githooks/recette-note-texts.mjs` (if present)).
+`.githooks/recette-note.mjs` (if present) writes the acceptance note. A module
+has no file of its own: its code is a section of `.githooks/drwil.mjs` (if present).
 
 **A version of the project is never overwritten.** A file of the module that
 `drwil init` never installed and that differs from every published version (the
@@ -229,7 +225,7 @@ runs the workflow itself), then the tag and the release.
 - **On GitLab** (not tried for real, only with a simulated `glab`) the path is
   the same: a merge request, its pipeline, its merge through the API held to the
   commit tested, the push pipelines of the main branch, then the tag and the
-  release (`.githooks/release-gesture-gitlab.mjs` (if present)). It needs merge
+  release (the `release-gesture-gitlab` module). It needs merge
   commits (fast-forward is refused before merging) and no `release.requiredOs`.
 - **Incomplete publication** (tag without its release, release left a
   draft or missing a file, or state unknown): exit code 3 and the catch-up

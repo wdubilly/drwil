@@ -3,7 +3,7 @@
 Section 7 of the "IA first" description, read on its own. The summary,
 `docs/ia-first.md`, gives the file of every section.
 
-The engine's `scope-gate` check (`.githooks/scope-gate.mjs`), run at
+The engine's `scope-gate` check (the module of that name), run at
 commit, push, in CI and in `drwil verify`. Severity: `scopeGate` setting in
 `.drwil/ia-first.json` — `blocking` (written by `drwil init` on a new
 install), `warning` (gaps are shown, nothing is blocked: what an update writes

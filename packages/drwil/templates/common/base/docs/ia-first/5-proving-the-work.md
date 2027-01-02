@@ -20,7 +20,7 @@ work **verified**. The chain is intent (**Reason**) → explicit requirement
 `docs/contracts.md`:
 
 - **Check** names the identifier of a check known to the engine
-  (`.githooks/engine.mjs`, the same one the git hooks use; or the `id` of a
+  (its `engine` module, the same one the git hooks use; or the `id` of a
   check in `.drwil/ia-first.json` → `checks`). The command is never copied
   into the contract.
 - **Manual** describes the part of the proof that stays human.

@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import "./hooks-a-jour.mjs";
 import { init, uninstall } from "../dist/index.js";
 
 // Un hook qui lance la suite transmet GIT_DIR, GIT_INDEX_FILE… : hérités, ils feraient agir les

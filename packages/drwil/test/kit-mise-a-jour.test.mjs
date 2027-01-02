@@ -5,8 +5,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, appendFileSync, cpSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { pathToFileURL } from "node:url";
 import { init, uninstall, doctor, previewInit, formatPreview } from "../dist/index.js";
+import { enFichiers, moduleDe, texteDe } from "./hooks-a-jour.mjs";
 import { tmp, quiet, capture, envTest, checks, git, read, config, cli } from "./kit-commun.mjs";
 
 test("un second init rafraîchit la mécanique inchangée, signale celle modifiée à la main ; --force réécrit tout", async () => {
@@ -16,9 +16,9 @@ test("un second init rafraîchit la mécanique inchangée, signale celle modifi�
   appendFileSync(join(dir, ".githooks", "run-checks.mjs"), "\n// marque pour vérifier l'écrasement\n");
   // Une ancienne version du kit, jamais modifiée depuis : son empreinte est celle du manifeste.
   const ancienne = "// version précédente du kit\n";
-  writeFileSync(join(dir, ".githooks", "glob.mjs"), ancienne);
+  writeFileSync(join(dir, ".githooks", "note.mjs"), ancienne);
   const manifeste = JSON.parse(read(dir, ".drwil/installed-files.json"));
-  manifeste[".githooks/glob.mjs"] = createHash("sha256").update(ancienne).digest("hex");
+  manifeste[".githooks/note.mjs"] = createHash("sha256").update(ancienne).digest("hex");
   writeFileSync(join(dir, ".drwil/installed-files.json"), JSON.stringify(manifeste, null, 2));
 
   const lignes = await capture(() => init({ lang: "fr", targetDir: dir, name: "demo" }));
@@ -33,7 +33,7 @@ test("un second init rafraîchit la mécanique inchangée, signale celle modifi�
     lignes.some((l) => l.includes(".githooks/run-checks.mjs")),
     "mais signalée comme dérive",
   );
-  assert.notEqual(read(dir, ".githooks/glob.mjs"), ancienne, "mécanique inchangée depuis l'installation : rafraîchie");
+  assert.notEqual(read(dir, ".githooks/note.mjs"), ancienne, "mécanique inchangée depuis l'installation : rafraîchie");
 
   await quiet(() => init({ lang: "fr", targetDir: dir, name: "demo", force: true }));
   assert.ok(!read(dir, "AGENTS.md").startsWith("contenu du projet"), "--force réécrit aussi les docs");
@@ -108,8 +108,8 @@ test("QUA-027 : mise à jour d'une version antérieure : fichiers du client pré
   const manifeste = JSON.parse(read(dir, ".drwil/installed-files.json"));
   writeFileSync(join(dir, ".drwil/install.json"), JSON.stringify({ format: 1, version: "0.4.0", firstVersion: "0.4.0" }));
   const ancienne = "// mécanique de la version 0.4.0\n";
-  writeFileSync(join(dir, ".githooks/glob.mjs"), ancienne);
-  manifeste[".githooks/glob.mjs"] = empreinte(ancienne);
+  writeFileSync(join(dir, ".githooks/note.mjs"), ancienne);
+  manifeste[".githooks/note.mjs"] = empreinte(ancienne);
   for (const f of ["ancien-controle.mjs", "ancien-adapte.mjs"]) {
     writeFileSync(join(dir, ".githooks", f), `// ${f}, retiré du gabarit depuis\n`);
     manifeste[`.githooks/${f}`] = empreinte(`// ${f}, retiré du gabarit depuis\n`);
@@ -122,7 +122,7 @@ test("QUA-027 : mise à jour d'une version antérieure : fichiers du client pré
   const lignes = await capture(() => init({ targetDir: dir, git: false, ci: "none" }));
 
   assert.deepEqual(JSON.parse(read(dir, ".drwil/install.json")), { format: 1, version, firstVersion: "0.4.0" });
-  assert.notEqual(read(dir, ".githooks/glob.mjs"), ancienne, "mécanique jamais modifiée : rafraîchie");
+  assert.notEqual(read(dir, ".githooks/note.mjs"), ancienne, "mécanique jamais modifiée : rafraîchie");
   assert.equal(existsSync(join(dir, ".githooks/ancien-controle.mjs")), false, "obsolète jamais modifié : retiré");
   assert.ok(existsSync(join(dir, ".githooks/ancien-adapte.mjs")), "obsolète modifié par le client : gardé");
   assert.match(read(dir, ".githooks/run-checks.mjs"), /réglage du client/, "mécanique modifiée : jamais écrasée");
@@ -133,7 +133,7 @@ test("QUA-027 : mise à jour d'une version antérieure : fichiers du client pré
   assert.match(read(dir, "docs/contracts.md"), /APP-002 — Contrat du client/, "fichier du projet préservé");
   const apres = JSON.parse(read(dir, ".drwil/installed-files.json"));
   assert.equal(".githooks/ancien-controle.mjs" in apres, false, "le manifeste oublie l'obsolète retiré");
-  assert.equal(apres[".githooks/glob.mjs"], empreinte(read(dir, ".githooks/glob.mjs")), "et suit la mécanique rafraîchie");
+  assert.equal(apres[".githooks/note.mjs"], empreinte(read(dir, ".githooks/note.mjs")), "et suit la mécanique rafraîchie");
 });
 
 test("QUA-026 : doctor affiche la version installée et signale un écart avec la CLI", async () => {
@@ -319,6 +319,7 @@ function versAncienFormat(dir) {
     cpSync(join(dir, de), join(dir, vers), { recursive: true });
     rmSync(join(dir, de), { recursive: true });
   };
+  enFichiers(dir);
   const manifeste = JSON.parse(read(dir, ".drwil/installed-files.json"));
   const hooks = { "state.mjs": "etat.mjs", "scope-gate.mjs": "perimetre.mjs", "scope.mjs": "cadrage.mjs", "engine.mjs": "moteur.mjs" };
   for (const [nouveau, ancien] of Object.entries(hooks)) {
@@ -378,15 +379,16 @@ test("projet à l'ancien format : apply --dry-run annonce la migration sans rien
     active_request: null,
     since: null,
   });
+  for (const f of [".githooks/state.mjs", ".githooks/drwil.mjs", "docs/projects/pending.md"]) assert.ok(existsSync(join(dir, f)), f);
+  for (const f of ["scope-gate.mjs", "scope.mjs", "engine.mjs"]) assert.ok(texteDe(dir, f), f);
   for (const f of [
-    ".githooks/state.mjs",
-    ".githooks/scope-gate.mjs",
-    ".githooks/scope.mjs",
-    ".githooks/engine.mjs",
-    "docs/projects/pending.md",
+    ".githooks/moteur.mjs",
+    ".githooks/cadrage.mjs",
+    ".githooks/etat.mjs",
+    ".githooks/perimetre.mjs",
+    "docs/projets",
+    ".drwil/fichiers-installes.json",
   ])
-    assert.ok(existsSync(join(dir, f)), f);
-  for (const f of [".githooks/etat.mjs", ".githooks/perimetre.mjs", "docs/projets", ".drwil/fichiers-installes.json"])
     assert.ok(!existsSync(join(dir, f)), f);
   assert.match(read(dir, "docs/projects/ma-fiche.md"), /^<!-- scope\nfiles:\n {2}- src\/app\.js\n-->$/m);
   assert.match(read(dir, "docs/projects/ma-fiche.md"), /^## 6\. Increments$/m);
@@ -560,7 +562,7 @@ test("QUA-238 : de bout en bout, la mise à jour de init passe la barrière du p
   await avecIdentite(true, async () => {
     const dir = await projetAMettreAJour();
     await capture(() => init({ lang: "fr", targetDir: dir, name: "demo" }));
-    const barriere = await import(`${pathToFileURL(join(dir, ".githooks/scope-gate.mjs")).href}?${Date.now()}`);
+    const barriere = await moduleDe(dir, "scope-gate.mjs");
     const rejeu = barriere.checkScope(dir, { cfg: JSON.parse(read(dir, ".drwil/ia-first.json")), env: { DRWIL_BASE: "master" } });
     assert.deepEqual([rejeu.status, rejeu.problems], ["ok", []]);
     // La barrière est bloquante (installation neuve, QUA-154) : une édition à la main d'un hook, commitée par le vrai pre-commit.
@@ -604,7 +606,7 @@ test("QUA-244 : une mise à jour qui complète un fichier du manifeste, intact o
       assert.equal(git(dir, "status", "--porcelain").stdout.trim(), "", "commit fait, rien de refusé");
       assert.match(read(dir, ".gitignore"), /^\.drwil\/lot\.json$/m, "le fichier est bien complété");
       assert.match(git(dir, "show", "--name-only", "--format=", "HEAD").stdout, /^\.gitignore$/m);
-      const barriere = await import(`${pathToFileURL(join(dir, ".githooks/scope-gate.mjs")).href}?${Date.now()}`);
+      const barriere = await moduleDe(dir, "scope-gate.mjs");
       const rejeu = barriere.checkScope(dir, { cfg: JSON.parse(read(dir, ".drwil/ia-first.json")), env: { DRWIL_BASE: "master" } });
       assert.deepEqual([rejeu.status, rejeu.problems], ["ok", []], `rejeu, retouché : ${aLaMain}`);
       const manifeste = JSON.parse(read(dir, ".drwil/installed-files.json"));

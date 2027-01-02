@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { enFichiers } from "./hooks-a-jour.mjs";
 import { doctor, init } from "../dist/index.js";
 import { checksPoints, parallelPoints } from "../dist/doctor-checks.js";
 
@@ -224,6 +225,7 @@ test("QUA-026 doctor signale un kit antérieur à l'empreinte par contrôle et r
   const dir = await projet();
   const exec = () => ({ status: 1, stdout: "" });
   assert.equal(point((await doctor({ targetDir: dir, exec })).points, "fingerprint"), undefined, "kit à jour : rien");
+  enFichiers(dir);
   const empreintes = join(dir, ".githooks/fingerprints.mjs");
   writeFileSync(empreintes, readFileSync(empreintes, "utf8").replace(/FINGERPRINT_SCHEME = \d+/, "FINGERPRINT_SCHEME = 1"));
   const fr = point((await doctor({ targetDir: dir, exec })).points, "fingerprint");

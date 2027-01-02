@@ -8,6 +8,7 @@ import { join } from "node:path";
 import { formatPreview, init, previewInit } from "../dist/index.js";
 import { ownReleaseFiles, RELEASE_MODULE } from "../dist/release-module.js";
 import { PUBLISHED_RELEASE_FILES } from "../dist/release-module-published.js";
+import { ASSEMBLE, enFichiers, texteDe } from "./hooks-a-jour.mjs";
 import { GABARIT, git, quiet, read, tmp } from "./kit-commun.mjs";
 
 const PROPRE = "// script de release du projet\nprocess.exit(0);\n";
@@ -15,6 +16,12 @@ const MANIFESTE = ".drwil/installed-files.json";
 const manifeste = (dir) => JSON.parse(read(dir, MANIFESTE));
 const duGabarit = (rel) => readFileSync(join(GABARIT, "base", rel), "utf8");
 const presents = (dir) => RELEASE_MODULE.filter((rel) => existsSync(join(dir, rel)));
+/** Ce que le module pose : un lanceur par commande ; le reste est en sections du fichier commun. */
+const LANCEURS = RELEASE_MODULE.filter((rel) => ASSEMBLE.delivered.has(rel.slice(".githooks/".length)));
+const entier = (dir) => {
+  assert.deepEqual(presents(dir), LANCEURS);
+  for (const rel of RELEASE_MODULE) assert.ok(texteDe(dir, rel.slice(".githooks/".length)), `${rel} : fichier ou section`);
+};
 
 /** Ce que dit `init` sur la console. */
 async function dit(fn) {
@@ -31,6 +38,7 @@ async function dit(fn) {
 
 /** Rend le projet tel qu'une version d'avant le module par défaut l'a laissé : ni fichiers, ni entrées au manifeste. */
 function sansModule(dir) {
+  enFichiers(dir);
   const m = manifeste(dir);
   for (const rel of RELEASE_MODULE) {
     rmSync(join(dir, rel), { force: true });
@@ -80,9 +88,9 @@ test("QUA-340 : une installation neuve pose le module entier, l'inscrit au manif
   ]) {
     const dir = tmp();
     await quiet(() => init({ lang, targetDir: dir, ci, git: true }));
-    assert.deepEqual(presents(dir), RELEASE_MODULE, `${lang} ${ci}`);
+    entier(dir);
     const m = manifeste(dir);
-    for (const rel of RELEASE_MODULE) assert.ok(m[rel], `${rel} au manifeste`);
+    for (const rel of [...LANCEURS, ".githooks/drwil.mjs"]) assert.ok(m[rel], `${lang} ${ci} : ${rel} au manifeste`);
     assert.equal(git(dir, "tag", "-l").stdout.trim(), "", "aucun tag");
     assert.equal(git(dir, "remote").stdout.trim(), "", "aucun distant ajouté");
   }
@@ -93,9 +101,9 @@ test("QUA-340 : la mise à jour installe le module absent sur sa branche, sans t
   const avant = publie(p);
   const sortie = await dit(() => init({ targetDir: p.dir }));
   assert.equal(git(p.dir, "branch", "--show-current").stdout.trim(), "workstream/kit-update", sortie);
-  assert.deepEqual(presents(p.dir), RELEASE_MODULE);
+  entier(p.dir);
   const commites = git(p.dir, "show", "--name-only", "--format=", "HEAD").stdout;
-  for (const rel of RELEASE_MODULE) assert.ok(commites.includes(rel), `${rel} commité par la mise à jour`);
+  for (const rel of [...LANCEURS, ".githooks/drwil.mjs"]) assert.ok(commites.includes(rel), `${rel} commité par la mise à jour`);
   assert.equal(git(p.dir, "status", "--porcelain").stdout.trim(), "");
   assert.deepEqual(publie(p), avant);
   assert.doesNotMatch(sortie, /Module de release/);
@@ -143,7 +151,7 @@ test("QUA-340 : une version du projet, jamais enregistrée, reste intacte et auc
   assert.equal(git(p.dir, "commit", "-qam", "retire la version du projet", "--no-verify").status, 0);
   git(p.dir, "branch", "-qD", "workstream/kit-update");
   await quiet(lancer);
-  assert.deepEqual(presents(p.dir), RELEASE_MODULE);
+  entier(p.dir);
 });
 
 test("QUA-340 : un fichier installé par le kit puis modifié par le projet est gardé à la mise à jour suivante", async () => {
@@ -161,7 +169,7 @@ test("QUA-340 : --force réécrit tout, la version du projet comprise", async ()
   mkdirSync(join(dir, ".githooks"), { recursive: true });
   writeFileSync(join(dir, ".githooks/create-release.mjs"), PROPRE);
   await quiet(() => init({ lang: "fr", targetDir: dir, git: false, force: true }));
-  assert.equal(read(dir, ".githooks/create-release.mjs"), duGabarit(".githooks/create-release.mjs"));
+  assert.equal(read(dir, ".githooks/create-release.mjs"), ASSEMBLE.delivered.get("create-release.mjs"));
 });
 
 test("QUA-340 : une copie manuelle intacte d'une version publiée est au kit : ni une retouche, ni la liste vide", () => {

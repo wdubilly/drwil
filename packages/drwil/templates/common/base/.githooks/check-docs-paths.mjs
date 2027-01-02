@@ -6,7 +6,7 @@ import { commonText, onDisk, sections } from "./assembled.mjs";
  * Files the kit delivered and removed since: an update takes them away, but never rewrites the project's documents, nor the
  * kit's brief delivered once, that cite them (QUA-397). Without this, the commit of the update itself would be refused.
  */
-export const RETIRED = new Set([".githooks/commit-msg"]);
+export const RETIRED = new Set([".githooks/commit-msg", ".githooks/check-file-size.legacy.json"]);
 
 /** Paths of the hooks that are a section of the common file of `root`, when its hooks are assembled: cited, they exist. */
 export const sectionPaths = (root) =>

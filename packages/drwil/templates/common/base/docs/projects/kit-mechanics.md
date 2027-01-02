@@ -4,6 +4,7 @@
 
 <!-- scope
 files:
+  - .githooks/drwil.mjs
   - .githooks/run-checks.mjs
   - .githooks/check-docs.mjs
   - .githooks/skill-headers.mjs
@@ -187,24 +188,35 @@ The project's own application code: each piece of work carries its own
 brief attaches to the project's running-chores brief
 (`docs/projects/routine-maintenance.md`).
 
-## 3. Per-check fingerprint, generated paths and formatting
+## 3. What `.githooks/` holds
 
-For a check's fingerprint, `.githooks/fingerprints.mjs` takes from `.drwil/ia-first.json` only that check's own
+`.githooks/drwil.mjs` holds the code of the kit, in plain text, one section per module: to find a module, search for its
+name between ════ signs. Each documented command keeps a file of a few lines, which runs its section. A module without a
+file runs by its name: `node .githooks/drwil.mjs <module> [arguments]`. `.githooks/base-checks.mjs`, which CI takes alone
+from the main branch, and `.githooks/check-code-rules.mjs`, where the project writes its rules, stay whole.
+
+Most names of the block above have no file, then: they cover in advance the module the project calls by its name (in a
+check, a script, a hook), which `npx drwil init` gives a file of its own. To change what a module does, open a kit defect or
+write a check of the project: a change made in `.githooks/drwil.mjs` is offered as a diff at the next update.
+
+## 4. Per-check fingerprint, generated paths and formatting
+
+For a check's fingerprint, the `fingerprints` module takes from `.drwil/ia-first.json` only that check's own
 declaration and the settings outside `checks`: an added contract no longer replays the other checks. A check that
 reads the other checks' declarations sets `readsChecks: true` and keeps the whole file; the closing proof keeps the
-fingerprint of the whole tree. `kitPaths` (`.githooks/scope-gate-kit.mjs`) computes the paths of the checks the kit
+fingerprint of the whole tree. `kitPaths` (the `scope-gate-kit` module) computes the paths of the checks the kit
 generates (coverage pair, `e2e`) instead of `["**"]`, shared by the kit update, `drwil doctor --fix` and the scope
-gate. `.githooks/format-staged.mjs`, run by `.githooks/pre-commit` before the checks, judges the formatting of the
+gate. The `format-staged` module, run by `.githooks/pre-commit` before the checks, judges the formatting of the
 staged files when the `format` key is declared, and rewrites nothing.
 
 ## Hand-off
 
 - **Last state**: brief shipped at install time, nothing to hand off. If the
   kit adds a new mechanics file (`.githooks/` or an AI tool setting), add it
-  here. The kit also ships `.githooks/check-control-coverage.mjs` (QUA-013),
+  here. The kit also ships the CI coverage check (QUA-013, the `check-control-coverage` module)
   and `.githooks/pre-push` (their tests stay in the drwil repository, not shipped), as well as `.githooks/check-file-size.mjs`
-  and its legacy-ceiling file `.githooks/check-file-size.legacy.json`, plus
-  the empty extension point `.githooks/check-code-rules.mjs` — all three
+  (its legacy ceilings, if any, go in `.githooks/check-file-size.legacy.json` (to create)) and
+  the empty extension point `.githooks/check-code-rules.mjs` — both
   shipped but **opt-in** (not run until the project declares them in
   `.drwil/ia-first.json → checks`).
   The files of the release module, installed by default, and of the

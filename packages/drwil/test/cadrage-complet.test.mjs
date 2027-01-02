@@ -5,8 +5,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { init } from "../dist/index.js";
+import { moduleDe } from "./hooks-a-jour.mjs";
 import { tmp, quiet, git, read, consignes, envTest } from "./kit-commun.mjs";
 
 /** Projet jetable aux fiches de `fiches` ([nom, prête ?]), dans l'ordre de l'index, et de quoi jouer le sondage comme le ferait l'outil. */
@@ -471,12 +471,12 @@ test("QUA-378 : les formes que la recette donne sont celles que l'outil lit : ti
   assert.notEqual(docs.status, 0);
   assert.match(docs.stdout + docs.stderr, /caution\.md.*Existant/);
 
-  const { acceptanceCriteria } = await import(pathToFileURL(join(p.dir, ".githooks/briefs-criteria.mjs")));
+  const { acceptanceCriteria } = await moduleDe(p.dir, "briefs-criteria.mjs");
   const lien = (critere) => acceptanceCriteria(`## Critères d'acceptation\n\n- ${critere} — contrat à créer\n`)[0].link;
   assert.equal(lien("Un accès non déclaré est refusé (catalog:SEC-001)"), null, "encore à créer");
   assert.equal(lien("Un accès non déclaré est refusé (`catalog:SEC-001`)"), "catalog:SEC-001", "lu comme une preuve");
 
-  const { declaredBullets } = await import(pathToFileURL(join(p.dir, ".githooks/weakening-bullets.mjs")));
+  const { declaredBullets } = await moduleDe(p.dir, "weakening-bullets.mjs");
   const accord = (fin) => declaredBullets(`## Contrats modifiés\n\n- \`APP-001\` — exemple remplacé ${fin}\n`)[0].by;
   assert.equal(accord(""), null);
   for (const fin of ["(approved on 2026-12-31)", "(validé par le demandeur le 2026-12-31)"]) assert.equal(accord(fin), "human");

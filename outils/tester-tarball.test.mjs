@@ -1,11 +1,19 @@
-import { afterEach, test } from "node:test";
+import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ATTENDUS, causeInstallation, comparerContenu, derouler, lireBriefs, lireVerdict, principal } from "./tester-tarball.mjs";
+import { assembler, ecrire } from "./assembler-hooks.mjs";
+
+// Le paquet installé, réduit à ce que le contrôle y lit : ses sources de hooks et leur assemblage.
+const PAQUET = mkdtempSync(join(tmpdir(), "drwil-tarball-paquet-"));
+after(() => rmSync(PAQUET, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+const HOOKS = "templates/common/base/.githooks";
+cpSync(fileURLToPath(new URL(`../packages/drwil/${HOOKS}`, import.meta.url)), join(PAQUET, HOOKS), { recursive: true });
+ecrire(assembler(join(PAQUET, HOOKS)), join(PAQUET, "dist/hooks"));
 
 let dossiers = [];
 afterEach(() => {
@@ -54,6 +62,7 @@ function simulateur(remplacer = {}) {
     if (etape === "install") {
       mkdirSync(join(cwd, "node_modules", ".bin"), { recursive: true });
       for (const f of ["drwil", "drwil.cmd"]) writeFileSync(join(cwd, "node_modules", ".bin", f), "");
+      symlinkSync(PAQUET, join(cwd, "node_modules", "drwil"), "junction");
       return { status: 0, stdout: "added 2 packages" };
     }
     if (etape === "version") return { status: 0, stdout: "0.3.0\n" };
@@ -104,6 +113,30 @@ test("QUA-248 : derouler : pack, contenu, installation, --version, init (CI GitH
     message: "tarball drwil-0.3.0.tgz : 11 fichier(s) attendus, installé, --version, init, briefs et verify OK",
   });
   assert.deepEqual(appels, ["pack", "install", "version", "init", "briefs", "verify"]);
+});
+
+test("QUA-400 : un paquet dont les hooks assemblés sont absents, ou ne valent plus ses sources, est refusé avant tout lancement", () => {
+  const essayer = (alterer) => {
+    const temp = dossier();
+    const { lancer, appels } = simulateur();
+    const poser = (cmd, args, opts) => {
+      const r = lancer(cmd, args, opts);
+      if (args[0] !== "install") return r;
+      const livre = join(opts.cwd, "node_modules", "drwil");
+      unlinkSync(livre);
+      cpSync(PAQUET, livre, { recursive: true });
+      alterer(livre);
+      return r;
+    };
+    return { ...derouler({ paquet: "p", temp, lancer: poser }), appels };
+  };
+  assert.equal(essayer(() => {}).statut, "ok");
+  const perime = essayer((livre) => appendFileSync(join(livre, "templates/common/base/.githooks/state-texts.mjs"), "// plus récent\n"));
+  assert.equal(perime.statut, "echec");
+  assert.match(perime.message, /hooks assemblés du paquet : delivered\/drwil\.mjs:\d+ \(section state-texts\.mjs\)/);
+  assert.deepEqual(perime.appels, ["pack", "install"]);
+  const absent = essayer((livre) => rmSync(join(livre, "dist"), { recursive: true }));
+  assert.match(absent.message, /hooks assemblés du paquet : .*absent/);
 });
 
 test("QUA-248 : lireBriefs : liste JSON acceptée ; code 13, autre code ou sortie illisible refusés", () => {

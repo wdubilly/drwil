@@ -3,9 +3,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { init } from "../dist/index.js";
+import { texteDe } from "./hooks-a-jour.mjs";
 import { tmp, quiet, git, read, config, envTest, GABARIT, DEPOT } from "./kit-commun.mjs";
 
 const FORMATEUR = `let s="";process.stdin.on("data",(d)=>(s+=d)).on("end",()=>process.stdout.write(s.replace(/[ \\t]+$/gm,"")));`;
@@ -24,8 +25,8 @@ async function projet(lang = "fr") {
 
 test("QUA-328 : le pre-commit livré refuse un fichier indexé non formaté, avec la commande et le fichier, sans rien modifier", async () => {
   const dir = await projet();
-  assert.ok(existsSync(join(dir, ".githooks/format-staged.mjs")));
-  assert.match(read(dir, ".githooks/pre-commit"), /format-staged\.mjs/);
+  assert.ok(texteDe(dir, "format-staged.mjs"));
+  assert.match(read(dir, ".githooks/pre-commit"), /drwil\.mjs" format-staged/);
   writeFileSync(join(dir, "fmt.cjs"), FORMATEUR);
   ecrireConfig(dir, { ...config(dir), format: { stdin: "node fmt.cjs {file}", write: "npx fmt --write", paths: ["src/**"] } });
   mkdirSync(join(dir, "src"));

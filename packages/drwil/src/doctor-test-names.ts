@@ -31,7 +31,8 @@ export function sourcesOf(root: string): Sources {
       const path = posix.join(dir, e.name);
       if (e.isDirectory()) {
         if (e.name !== "node_modules" && e.name !== ".git") walk(path, into);
-      } else if (/\.[cm]?[jt]sx?$/.test(e.name)) into.set(path, textOf(join(root, path)));
+        // The kit's common file is no test, but holds its modules side by side: one writes `test(`, another an example of ID.
+      } else if (/\.[cm]?[jt]sx?$/.test(e.name) && path !== ".githooks/drwil.mjs") into.set(path, textOf(join(root, path)));
     }
     return into;
   };

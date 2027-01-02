@@ -184,6 +184,11 @@ test("QUA-157 installation : drwil init déclare le contrôle sans effacer ceux 
   // dist/ n'est pas versionné et le job « checks » de la CI ne construit rien : on construit ici (incrémental).
   const build = spawnSync("npx", ["tsc", "--build"], { cwd: dirname(dirname(CLI)), encoding: "utf8", shell: true });
   assert.equal(build.status, 0, build.stdout + build.stderr);
+  // `init` livre les hooks assemblés, que `tsc` n'écrit pas.
+  const paquet = dirname(dirname(CLI));
+  const args = [join(paquet, "templates/common/base/.githooks"), join(paquet, "dist/hooks")];
+  const assemblage = spawnSync(process.execPath, [join(paquet, "../../outils/assembler-hooks.mjs"), ...args], { encoding: "utf8" });
+  assert.equal(assemblage.status, 0, assemblage.stderr);
   const init = () =>
     spawnSync(process.execPath, [CLI, "init", "--no-git", "--lang", "en", "--tools", "claude"], { cwd: dir, encoding: "utf8" });
   assert.equal(init().status, 0);

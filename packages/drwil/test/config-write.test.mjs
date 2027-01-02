@@ -5,6 +5,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import "./hooks-a-jour.mjs";
 import { init } from "../dist/index.js";
 import { releaseSetting } from "../dist/config-write.js";
 import { RELEASE_MODES } from "../dist/migration-table.js";

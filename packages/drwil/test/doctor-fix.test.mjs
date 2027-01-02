@@ -6,6 +6,7 @@ import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import "./hooks-a-jour.mjs";
 import { doctor, init } from "../dist/index.js";
 import { fixChecks, fixedPoints, safeGrouped } from "../dist/doctor-fix.js";
 

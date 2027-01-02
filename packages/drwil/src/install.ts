@@ -8,6 +8,8 @@ import { detectStack } from "./stack.js";
 import { fill, projectLang, type MessageLang } from "./i18n.js";
 import { compareVersions, engineVersion, readInstall } from "./install-record.js";
 import { ownReleaseFiles, RELEASE_MODULE } from "./release-module.js";
+import { asInstalled } from "./drift.js";
+import { calledModules, isDelivered, ownNamed } from "./render-hooks.js";
 
 export interface InstallChoices {
   r: Resolved;
@@ -20,6 +22,10 @@ export interface InstallChoices {
   ownRelease: string[];
   /** Files neither written nor rewritten: the whole release module, when held. */
   held: Set<string>;
+  /** Modules of the kit the project calls by their name (QUA-402): each gets a launcher. */
+  launchers: string[];
+  /** The project's own files under the name of a hook of the kit, the release module aside: left as they are. */
+  ownNames: string[];
 }
 
 /**
@@ -42,12 +48,18 @@ export function installChoices(opts: InitOptions): InstallChoices {
     const abs = join(opts.targetDir, rel);
     return rel in previous && existsSync(abs) && previous[rel] === sha256(readFileSync(abs, "utf8"));
   };
-  const unchanged = (rel: string) => !(rel in previous) || !existsSync(join(opts.targetDir, rel)) || recorded(rel);
+  // Equipped before the manifest existed: nothing tells a file of the kit from the project's, the mechanics are all refreshed.
+  const unrecorded = readConfig(opts.targetDir) !== null && !Object.keys(previous).length;
+  const ownNames = opts.force || unrecorded ? [] : ownNamed(opts.targetDir, previous).filter((rel) => !RELEASE_MODULE.includes(rel));
+  const unchanged = (rel: string) => (rel in previous ? !existsSync(join(opts.targetDir, rel)) || recorded(rel) : !ownNames.includes(rel));
   const shouldOverwrite: Overwrite = opts.force
     ? () => true
     : (rel) => (isMechanics(rel) && unchanged(rel)) || ((isKitProse(rel) || isCiFile(rel)) && recorded(rel));
   const ownRelease = opts.force ? [] : ownReleaseFiles(opts.targetDir, previous);
-  return { r, existing, previous, shouldOverwrite, ownRelease, held: new Set(ownRelease.length ? RELEASE_MODULE : []) };
+  const installed = asInstalled(opts.targetDir, previous);
+  const launchers = [...calledModules(opts.targetDir, (rel) => installed(rel) || (unrecorded && isDelivered(rel)))];
+  const held = new Set(ownRelease.length ? RELEASE_MODULE : []);
+  return { r, existing, previous, shouldOverwrite, ownRelease, held, launchers, ownNames };
 }
 
 const COMMIT_TEXTS = {

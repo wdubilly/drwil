@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { join, relative } from "node:path";
 import { test, mock } from "node:test";
 import { fileURLToPath } from "node:url";
+import "./hooks-a-jour.mjs";
 import { init, preparePortableAttestationPoll, prepareAttestationPoll, formatPortableAttestationPoll, verify } from "../dist/index.js";
 import { portableAttestationHook, portableAttestationMain } from "../templates/common/tools/claude/.claude/hooks/portable-attest.mjs";
 import { nativeAttestationEvent, portableIdentity, serialise } from "../templates/common/tools/claude/.claude/hooks/attest-adapters.mjs";

@@ -6,14 +6,16 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { init } from "../dist/index.js";
+import { texteDe } from "./hooks-a-jour.mjs";
 import { tmp, quiet, checks, git, read, config, enAvertissement, copierModule } from "./kit-commun.mjs";
 
 test("lot 5 : check-file-size et check-code-rules livrés mais opt-in (pas lancés par défaut)", async () => {
   const dir = tmp();
   await quiet(() => init({ lang: "fr", targetDir: dir, git: false }));
-  for (const f of ["check-file-size.mjs", "check-file-size.legacy.json", "check-code-rules.mjs"]) {
+  for (const f of ["check-file-size.mjs", "check-code-rules.mjs"]) {
     assert.ok(existsSync(join(dir, ".githooks", f)), f);
   }
+  assert.ok(!existsSync(join(dir, ".githooks/check-file-size.legacy.json")), "les plafonds hérités sont au projet, qui crée le fichier");
   assert.equal(checks(dir).status, 0, "aucun des deux ne tourne tant que le projet ne les déclare pas");
 });
 
@@ -301,7 +303,7 @@ test("QUA-051 : module de release livré avec la fiche, le verdict et la promoti
     await quiet(() => init({ lang, targetDir: dir, git: true }));
     enAvertissement(dir);
     presentationRedigee(dir); // QUA-098 : sans examen fait, la release est refusée
-    for (const s of scripts) assert.ok(existsSync(join(dir, ".githooks", s)), `${s} : installé par défaut`);
+    for (const s of scripts) assert.ok(texteDe(dir, s), `${s} : installé par défaut`);
     git(dir, "add", "-A");
     const c = git(dir, "commit", "--allow-empty", "-m", "feat: premier chantier");
     assert.equal(c.status, 0, c.stdout + c.stderr);
@@ -314,7 +316,13 @@ test("QUA-051 : module de release livré avec la fiche, le verdict et la promoti
       assert.equal(spawnSync(process.execPath, [`.githooks/${s}`], { cwd: dir, encoding: "utf8" }).status, 2, `${s} sans argument : usage`);
   }
   const recette = readFileSync(new URL("../templates/common/base/docs/recipes/create-a-release.md", import.meta.url), "utf8");
-  for (const s of scripts) assert.match(recette, new RegExp(s.replace(".", "\\.")));
+  for (const s of scripts)
+    assert.ok(
+      recette.includes(`.githooks/${s}\``) ||
+        recette.includes(`the\n\`${s.slice(0, -4)}\` module`) ||
+        recette.includes(`the \`${s.slice(0, -4)}\` module`),
+      s,
+    );
 });
 
 test("paquet npm : aucun fichier du gabarit n'est retiré par npm, le .gitignore livré arrive dans le projet", async () => {

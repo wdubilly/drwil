@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync, mkdirSync, cpSync, chmodSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { init, doctor } from "../dist/index.js";
+import { ASSEMBLE, moduleDe, texteDe } from "./hooks-a-jour.mjs";
 import { tmp, quiet, checks, git, read, config, enAvertissement, executable, DEPOT } from "./kit-commun.mjs";
 
 test("QUA-017 : pas de travail direct sur la branche principale, même pour le tout premier commit", async () => {
@@ -167,7 +167,7 @@ test("QUA-013 : couverture CI (GitHub et GitLab) verte par défaut, pre-push et 
   for (const ci of ["github", "gitlab"]) {
     const dir = tmp();
     await quiet(() => init({ lang: "fr", targetDir: dir, ci, git: false }));
-    const r = spawnSync(process.execPath, [".githooks/check-control-coverage.mjs"], { cwd: dir, encoding: "utf8" });
+    const r = spawnSync(process.execPath, [".githooks/drwil.mjs", "check-control-coverage"], { cwd: dir, encoding: "utf8" });
     assert.equal(r.status, 0, `${ci} : ${r.stdout}${r.stderr}`);
   }
   const dir = tmp();
@@ -206,7 +206,7 @@ test("alerte CI cassée sur la branche principale : job dédié livré, GitHub e
 
   // Les deux restent couverts par QUA-013 (le nouveau job n'y casse rien).
   for (const dir of [dirGh, dirGl]) {
-    const r = spawnSync(process.execPath, [".githooks/check-control-coverage.mjs"], { cwd: dir, encoding: "utf8" });
+    const r = spawnSync(process.execPath, [".githooks/drwil.mjs", "check-control-coverage"], { cwd: dir, encoding: "utf8" });
     assert.equal(r.status, 0, r.stdout + r.stderr);
   }
 });
@@ -233,9 +233,9 @@ test("QUA-250 : la CI livrée (GitHub, GitLab) reprend sur une PR les verdicts d
   );
   assert.match(gl, /after_script:[\s\S]*rm -f \.drwil\/evidence\/run-checks-verdicts\.json[\s\S]*artifacts:\n\s*when: always/);
   // Le moteur livré lit la demande de la CI (même fichier que celui du dépôt, testé par .githooks/run-checks.test.mjs).
-  assert.match(read(dirGh, ".githooks/run-checks-verdicts.mjs"), /process\.env\.DRWIL_CI_REUSE === "1"/);
+  assert.match(texteDe(dirGh, "run-checks-verdicts.mjs"), /process\.env\.DRWIL_CI_REUSE === "1"/);
   for (const dir of [dirGh, dirGl]) {
-    const r = spawnSync(process.execPath, [".githooks/check-control-coverage.mjs"], { cwd: dir, encoding: "utf8" });
+    const r = spawnSync(process.execPath, [".githooks/drwil.mjs", "check-control-coverage"], { cwd: dir, encoding: "utf8" });
     assert.equal(r.status, 0, r.stdout + r.stderr);
   }
 });
@@ -263,9 +263,12 @@ test("QUA-270 : un projet d'essai installé depuis le paquet reçoit les mécani
   assert.match(gh, /gh run download[^\n]*--name proven-tree/);
   assert.match(gh, /git rev-parse 'HEAD\^\{tree\}' > "\$RUNNER_TEMP\/proven-tree\.txt"/);
   assert.match(gl, /git rev-parse "HEAD\^\{tree\}" > \.drwil\/evidence\/pr-verdicts\/proven-tree\.txt/);
-  // Le moteur livré est celui du dépôt : reprise des verdicts, rejeu QUA-113 et classement des durées.
-  for (const f of ["base-checks", "run-checks", "run-checks-verdicts", "engine"])
-    assert.equal(read(dirGh, `.githooks/${f}.mjs`), readFileSync(join(DEPOT, `.githooks/${f}.mjs`), "utf8"), `${f}.mjs`);
+  // Le moteur livré est celui du dépôt : reprise des verdicts, rejeu QUA-113 et classement des durées. `base-checks` est le fichier même ;
+  // les autres sont, à l'octet, l'assemblage des sources du dépôt (le gabarit, dont `miroirs-gabarit` tient la copie identique).
+  for (const f of ["base-checks", "run-checks", "drwil"])
+    assert.ok(read(dirGh, `.githooks/${f}.mjs`) === ASSEMBLE.delivered.get(`${f}.mjs`), `${f}.mjs`);
+  assert.equal(read(dirGh, ".githooks/base-checks.mjs"), readFileSync(join(DEPOT, ".githooks/base-checks.mjs"), "utf8"));
+  for (const f of ["run-checks-verdicts", "engine"]) assert.match(texteDe(dirGh, `${f}.mjs`), /^\n\$section\("/, f);
   assert.match(read(dirGh, ".githooks/base-checks.mjs"), /DRWIL_CI_REUSE/);
 });
 
@@ -296,7 +299,7 @@ test("QUA-013 : un job CI qui ne se déclenche plus sur les bons chemins est dé
     join(dir, ".gitlab-ci.yml"),
     "checks:\n  image: node:20\n  rules:\n    - changes:\n        - frontend/**\n  script:\n    - node .githooks/run-checks.mjs\n",
   );
-  const r = spawnSync(process.execPath, [".githooks/check-control-coverage.mjs"], { cwd: dir, encoding: "utf8" });
+  const r = spawnSync(process.execPath, [".githooks/drwil.mjs", "check-control-coverage"], { cwd: dir, encoding: "utf8" });
   assert.equal(r.status, 1);
   assert.match(r.stdout, /secrets/);
 });
@@ -458,12 +461,12 @@ test("QUA-263 : CI GitLab livrée — une seule pipeline par push (aucune pipeli
   assert.doesNotMatch(jobs, /merge_request_event|merge_requests/);
   assert.match(jobs, /^checks:\n[\s\S]*node \.githooks\/run-checks\.mjs/m);
   // La CI pose la variable CI (GitHub et GitLab) : le moteur livré y joue un contrôle `["ci"]`, qu'il ne joue pas ailleurs.
-  const { runAtVerdict, runContext } = await import(pathToFileURL(join(dir, ".githooks/engine-runat.mjs")).href);
+  const { runAtVerdict, runContext } = await moduleDe(dir, "engine-runat.mjs");
   const confie = { runAt: ["ci"] };
   const options = { ciFiles: [".gitlab-ci.yml"] };
   assert.equal(runContext(null, { CI: "true", DRWIL_CI_REUSE: "1" }), "ci");
   assert.equal(runAtVerdict(confie, "e2e", "ci", options), null, "joué en CI");
   assert.equal(runAtVerdict(confie, "e2e", "verify", options).status, "not-run");
-  const couverture = spawnSync(process.execPath, [".githooks/check-control-coverage.mjs"], { cwd: dir, encoding: "utf8" });
+  const couverture = spawnSync(process.execPath, [".githooks/drwil.mjs", "check-control-coverage"], { cwd: dir, encoding: "utf8" });
   assert.equal(couverture.status, 0, couverture.stdout + couverture.stderr);
 });

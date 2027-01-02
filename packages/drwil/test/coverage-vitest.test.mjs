@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import "./hooks-a-jour.mjs";
 import { doctor, guarantees, init } from "../dist/index.js";
 import { singleFromPair } from "../dist/guarantees-merge.js";
 

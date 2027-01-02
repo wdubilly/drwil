@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sha256 } from "./manifest.js";
-import { templatesDir } from "./render.js";
+import { kitTexts } from "./render-hooks.js";
 import { PUBLISHED_RELEASE_FILES } from "./release-module-published.js";
 import { fill, type MessageLang } from "./i18n.js";
 
@@ -43,9 +43,9 @@ export function ownReleaseFiles(targetDir: string, previous: Record<string, stri
   return RELEASE_MODULE.filter((rel) => {
     const target = join(targetDir, rel);
     if (rel in previous || !existsSync(target)) return false;
+    const name = rel.slice(".githooks/".length);
     const current = print(readFileSync(target, "utf8"));
-    const shipped = print(readFileSync(join(templatesDir, "common", "base", rel), "utf8"));
-    return current !== shipped && !published[rel.slice(".githooks/".length)]?.includes(current);
+    return !kitTexts(name).map(print).includes(current) && !published[name]?.includes(current);
   });
 }
 

@@ -6,6 +6,7 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import "./hooks-a-jour.mjs";
 import { init } from "../dist/index.js";
 import { crochetCursor } from "../dist/cli-cursor.js";
 import { SessionCursor } from "../dist/cursor-acp-session.js";

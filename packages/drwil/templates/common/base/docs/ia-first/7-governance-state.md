@@ -132,7 +132,7 @@ allowed scope stays the brief's `scope` block, which is versioned.
   an index box that contradicts the status of the brief it cites, a code
   comment citing a workstream brief, changed or not, a deleted brief whose
   intent the branch never touched — over the whole index, at every closing.
-  The rules live once, in `.githooks/doc-coherence.mjs`, read by both. Every correction
+  The rules live once, in the `doc-coherence` module, read by both. Every correction
   that needs no judgement (box aligned on the status; dead reference redirected to the
   journal when it targets the closing brief, deleted otherwise) is proposed as a diff
   and written only with `--fix`; the rest says the correction to make. A new intent

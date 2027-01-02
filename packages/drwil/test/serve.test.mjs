@@ -21,6 +21,7 @@ import { dirname, join } from "node:path";
 import { afterEach, test } from "node:test";
 import { Script } from "node:vm";
 import { fileURLToPath } from "node:url";
+import "./hooks-a-jour.mjs";
 import { init } from "../dist/index.js";
 import { chooseServeAutostart } from "../dist/cli-install.js";
 import { accessToken, maskPersonal, ServeRefusal } from "../dist/serve-auth.js";

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // La CLI telle que la reçoit un utilisateur (journal « Tester la CLI installée depuis le tarball », docs/projects/journal.md). Propre à ce dépôt : les
 // tests du paquet exercent le code depuis le dépôt ; ici on construit le tarball (`npm pack`), on compare
-// son contenu à la liste attendue, on l'installe dans un projet vierge, puis on lance la CLI installée :
+// son contenu à la liste attendue, on l'installe dans un projet vierge, on vérifie que ses hooks assemblés valent ses sources,
+// puis on lance la CLI installée :
 // `drwil --version`, `drwil init` (CI GitHub, cas courant), `node .githooks/state.mjs briefs --json`
 // (une commande d'état en vrai processus, QUA-248) et `drwil verify` dans un projet temporaire.
 // L'installation tire `commander` du registre : sans réseau, « non exécuté », jamais vert (QUA-013).
@@ -11,6 +12,7 @@ import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ecarts } from "./verifier-hooks-assembles.mjs";
 
 /** Contenu attendu du paquet : chaque fichier livré correspond à un motif, chaque motif à un fichier au moins. */
 export const ATTENDUS = [
@@ -109,6 +111,10 @@ export function derouler({ paquet, temp, lancer = lancerReel }) {
 
   const bin = join(installe, "node_modules", ".bin", process.platform === "win32" ? "drwil.cmd" : "drwil");
   if (!existsSync(bin)) return echec("la commande drwil n'est pas installée (champ bin du manifeste)");
+  // Ce qu'un projet recevrait : les hooks assemblés du paquet installé valent, à l'octet, les sources qu'il porte (QUA-400).
+  const livre = join(installe, "node_modules", "drwil");
+  const perimes = ecarts(join(livre, "templates", "common", "base", ".githooks"), join(livre, "dist", "hooks"));
+  if (perimes.length) return echec(`hooks assemblés du paquet : ${perimes.slice(0, 3).join("\n  ✗ ")}`);
   const version = lancer(bin, ["--version"], { cwd: projet });
   if (version.status !== 0 || version.stdout.trim() !== info.version)
     return echec(`drwil --version : « ${sortie(version)} », attendu ${info.version}`);

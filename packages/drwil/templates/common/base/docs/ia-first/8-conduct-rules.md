@@ -181,7 +181,7 @@ read at every request. The full text of each rule is here, read by section
   fourth try, but an explanation of what fails, what was tried and what is
   expected; a stop, never a bypass. The engine counts the failures in a row
   of the same check on the active brief, queue or not
-  (`.githooks/repeated-failures.mjs`), and says STOP in the check's output
+  (the `repeated-failures` module), and says STOP in the check's output
   and in the state reminder; any other repeated problem, and the stop
   itself, rest on the agent. A missing attestation stops neither the workstream nor the
   queue: the report names it, due before the release. A queue resumed in a

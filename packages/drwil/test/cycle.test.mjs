@@ -5,8 +5,9 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { moduleDe } from "./hooks-a-jour.mjs";
 import { rulesLine } from "../dist/rules.js";
 import { labelIds } from "../dist/verdict.js";
 import { judgeProofs, parseProof } from "../dist/closure.js";
@@ -55,11 +56,11 @@ test("cycle complet : installer, modifier, vérifier, mettre à jour, désinstal
   try {
     await silence(() => init({ lang: "fr", targetDir: dir, git: false }));
     const fichiers = Object.keys(manifeste(dir));
-    assert.ok(fichiers.includes(".githooks/check-docs.mjs") && fichiers.includes(".githooks/engine.mjs"));
+    assert.ok(fichiers.includes(".githooks/check-docs.mjs") && fichiers.includes(".githooks/drwil.mjs"));
 
     // Modification du client : un fichier de la mécanique retouché, une ligne ajoutée à un fichier du projet.
-    const retouche = `${lire(dir, ".githooks/engine.mjs")}\n// retouche du client\n`;
-    writeFileSync(join(dir, ".githooks/engine.mjs"), retouche);
+    const retouche = `${lire(dir, ".githooks/drwil.mjs")}\n// retouche du client\n`;
+    writeFileSync(join(dir, ".githooks/drwil.mjs"), retouche);
     writeFileSync(join(dir, "AGENTS.md"), `${lire(dir, "AGENTS.md")}\nRègle propre au projet.\n`);
 
     // Vérification : la suite des contrôles et le verdict tournent sur le projet installé.
@@ -77,15 +78,15 @@ test("cycle complet : installer, modifier, vérifier, mettre à jour, désinstal
     );
     await silence(() => init({ lang: "fr", targetDir: dir, git: false }));
     assert.equal(lire(dir, ".githooks/check-docs.mjs"), courant, "fichier intact : remis à la version courante");
-    assert.equal(lire(dir, ".githooks/engine.mjs"), retouche, "fichier retouché par le client : conservé");
+    assert.equal(lire(dir, ".githooks/drwil.mjs"), retouche, "fichier retouché par le client : conservé");
     assert.match(lire(dir, "AGENTS.md"), /Règle propre au projet/, "fichier du projet : jamais écrasé");
 
     // Désinstallation : l'intact part, le retouché est signalé et reste.
     const rapport = await uninstall({ targetDir: dir, dryRun: false });
     assert.ok(rapport.removed.includes(".githooks/check-docs.mjs"));
     assert.ok(!existsSync(join(dir, ".githooks/check-docs.mjs")));
-    assert.ok(rapport.modified.includes(".githooks/engine.mjs"));
-    assert.equal(lire(dir, ".githooks/engine.mjs"), retouche);
+    assert.ok(rapport.modified.includes(".githooks/drwil.mjs"));
+    assert.equal(lire(dir, ".githooks/drwil.mjs"), retouche);
     assert.ok(existsSync(join(dir, "docs/projects/pending.md")), "les fiches du client ne sont jamais supprimées");
   } finally {
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -415,7 +416,7 @@ test("QUA-032 : une attestation tolère un contrôle ajouté ; règle, Manuel, s
     // Version 1, écrite avant ce chantier : jugée par l'ancienne empreinte, valable tant que rien ne change.
     regler([c1, c2]);
     rmSync(join(dir, r.file));
-    const lecteur = await import(pathToFileURL(join(dir, ".githooks/contracts.mjs")).href);
+    const lecteur = await moduleDe(dir, "contracts.mjs");
     const k = lecteur.readContracts(lire(dir, "docs/contracts.md")).find((c) => c.id === "APP-009");
     writeFileSync(
       join(dir, ".drwil/evidence/attestations/APP-009-v1.json"),
@@ -674,7 +675,7 @@ test("QUA-082 : sans Couvre, l'attestation tient mais verify et doctor le signal
     // Version 2 (empreinte de la partie humaine, sans couverture) : lue telle quelle.
     const registre = lire(dir, "docs/contracts.md");
     rmSync(join(dir, r.file));
-    const lecteur = await import(pathToFileURL(join(dir, ".githooks/contracts.mjs")).href);
+    const lecteur = await moduleDe(dir, "contracts.mjs");
     const c = lecteur.readContracts(registre).find((x) => x.id === "APP-009");
     const humaine = sha(JSON.stringify({ regle: c.rule, manuel: c.manual, severite: c.severity }));
     writeFileSync(

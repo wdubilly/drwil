@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// Assemble les hooks livrés (QUA-400) : les sources du gabarit restent découpées et testées ici ; un projet en recevra un fichier
-// commun, `drwil.mjs`, et un lanceur par commande. Chaque source est une section en clair, son texte gardé ligne pour ligne ; seuls
-// changent ses `import` et `export`, la comparaison « lancé directement », `import.meta.url` et le chemin d'un hook sans fichier.
-// Une section n'est exécutée qu'à son premier usage, comme un module. Même entrée, même sortie, à l'octet.
-// Sortie : `delivered/`, ce qu'un projet recevra dans `.githooks/` ; `named/`, un lanceur pour chaque autre source.
-// Usage : node outils/assembler-hooks.mjs <dossier des sources> <dossier de sortie>
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+// Assemble les hooks livrés (QUA-400) : les sources du gabarit restent découpées et testées ici ; un projet en reçoit un fichier commun,
+// `drwil.mjs`, et un lanceur par commande. Chaque source y est une section en clair, son texte gardé ligne pour ligne ; seuls changent ses
+// `import` et `export`, le test « lancé directement », `import.meta.url` et le chemin d'un hook sans fichier. Une section ne s'exécute
+// qu'à son premier usage, comme un module. Même entrée, même sortie, à l'octet. Sortie : `delivered/`, ce que `.githooks/` reçoit ;
+// `named/`, un lanceur pour chaque autre source, posé si le projet l'appelle (QUA-402).
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { alias, cercles, ecrireSection, lireSource, refuserAttentes } from "./assembler-hooks-lecture.mjs";
@@ -185,7 +184,10 @@ export function ecrire(assemble, sortie) {
     for (const f of readdirSync(dossier)) if (!fichiers.has(f)) rmSync(join(dossier, f), { recursive: true });
     for (const [f, texte] of fichiers) {
       const chemin = join(dossier, f);
-      if (!existsSync(chemin) || readFileSync(chemin, "utf8") !== texte) writeFileSync(chemin, texte, { mode: 0o755 });
+      if (existsSync(chemin) && readFileSync(chemin, "utf8") === texte) continue;
+      const neuf = join(sortie, `.${process.pid}-${sous}-${f}`); // puis renommé : des tests assemblent ensemble, rien n'est lu à moitié écrit
+      writeFileSync(neuf, texte, { mode: 0o755 });
+      renameSync(neuf, chemin);
     }
   }
 }
@@ -193,8 +195,6 @@ export function ecrire(assemble, sortie) {
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const [dossier, sortie] = process.argv.slice(2);
   if (sortie) ecrire(assembler(dossier), sortie);
-  else {
-    console.error("usage : node outils/assembler-hooks.mjs <dossier des sources> <dossier de sortie>");
-    process.exitCode = 1;
-  }
+  else console.error("usage : node outils/assembler-hooks.mjs <dossier des sources> <dossier de sortie>");
+  process.exitCode = sortie ? 0 : 1;
 }

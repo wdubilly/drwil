@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
-import { pathToFileURL } from "node:url";
+import { hookTextAt } from "../dist/hook-files.js";
 import { init, verify } from "../dist/index.js";
+import { enFichiers, moduleDe, texteDe } from "./hooks-a-jour.mjs";
 import { E2E_TOOLS, e2eDeclaration } from "../dist/guarantees-e2e-tools.js";
 import { tmp, capture, git, read, config, contrat, projetReprise } from "./kit-commun.mjs";
 
@@ -35,12 +36,11 @@ async function projetInstalle(lang, empreinte, avant = () => {}) {
   git(dir, "init", "-q", "-b", "master");
   git(dir, "config", "core.autocrlf", "false");
   await capture(() => init({ lang, targetDir: dir, name: "demo", git: false }));
+  if (empreinte !== undefined) enFichiers(dir, { "fingerprints.mjs": empreinte });
   const manifeste = JSON.parse(read(dir, ".drwil/installed-files.json"));
   // Une mécanique d'une version précédente, jamais modifiée depuis : la mise à jour la rafraîchit et a donc un commit à faire.
   appendFileSync(join(dir, ".githooks/pre-push"), "\n# ancienne version\n");
-  if (empreinte !== undefined) writeFileSync(join(dir, ".githooks/fingerprints.mjs"), empreinte);
-  for (const f of [".githooks/pre-push", ".githooks/fingerprints.mjs"])
-    manifeste[f] = createHash("sha256").update(read(dir, f)).digest("hex");
+  manifeste[".githooks/pre-push"] = createHash("sha256").update(read(dir, ".githooks/pre-push")).digest("hex");
   writeFileSync(join(dir, ".drwil/installed-files.json"), JSON.stringify(manifeste, null, 2) + "\n");
   writeFileSync(join(dir, ".drwil/install.json"), JSON.stringify({ format: 1, version: "0.0.1", firstVersion: "0.0.1" }));
   avant(dir);
@@ -60,7 +60,7 @@ test("QUA-141 : une mise à jour depuis un kit antérieur au calcul de l'emprein
     assert.match(sortie, FR, sortie);
     assert.match(sortie, /Fait : mise à jour du kit vers/, "la mise à jour est commitée");
     assert.ok(sortie.indexOf("Première passe complète") < sortie.indexOf("Commande suivante"), "avant la commande suivante");
-    assert.match(read(ancien, ".githooks/fingerprints.mjs"), /FINGERPRINT_SCHEME = \d+/, "le moteur est rafraîchi");
+    assert.match(texteDe(ancien, "fingerprints.mjs"), /FINGERPRINT_SCHEME = \d+/, "le moteur est rafraîchi");
 
     const anglais = await projetInstalle("en", ANCIENNE);
     const en = (await capture(() => init({ lang: "en", targetDir: anglais, name: "demo" }))).join("\n");
@@ -85,7 +85,7 @@ test("QUA-141 : verify reprend le verdict d'un contrôle qui lit .drwil/ia-first
   writeFileSync(join(dir, "src", "a.txt"), "a\n");
   git(dir, "add", "-A");
   git(dir, "commit", "-qm", "src");
-  const moteur = await import(pathToFileURL(join(dir, ".githooks", "engine.mjs")).href);
+  const moteur = await moduleDe(dir, "engine.mjs");
   const controles = moteur.controlFingerprints(dir, moteur.checks(dir, { cfg: config(dir) }));
   const verdict = (id) => ({ status: "ok", ranAt: "2026-10-25T09:00:00.000Z", control: controles.get(id) });
   const fichier = join(dir, ".drwil/evidence/run-checks-verdicts.json");
@@ -168,6 +168,7 @@ test("QUA-238 : le commit d'une mise à jour qui réécrit les chemins des contr
 /** Le garde du projet d'avant la mise à jour : celui d'un kit sans `kitPathsOf` (0.11.1), noté au manifeste comme livré. */
 const gardeAncien = (e2e) => (dir) => {
   surToutLeDepot(e2e)(dir);
+  enFichiers(dir);
   const f = ".githooks/scope-gate-kit.mjs";
   writeFileSync(join(dir, f), read(dir, f).replace(/^export const kitPathsOf\b.*$/m, "const kitPathsOfAncien = 0;"));
   assert.doesNotMatch(read(dir, f), /export const kitPathsOf/);
@@ -188,11 +189,7 @@ test('QUA-238 : un garde d\'avant la mise à jour sans `kitPathsOf` : les `paths
       assert.doesNotMatch(sortie, /Chemins posés par le kit|Paths set by the kit/);
       const commite = JSON.parse(git(dir, "show", "HEAD:.drwil/ia-first.json").stdout).checks;
       for (const id of ["coverage-root", "coverage-diff-root", "e2e"]) assert.deepEqual(commite.find((c) => c.id === id).paths, ["**"], id);
-      assert.match(
-        git(dir, "show", "HEAD:.githooks/scope-gate-kit.mjs").stdout,
-        /export const kitPathsOf/,
-        "le garde de la 0.11.2 est installé",
-      );
+      assert.match(hookTextAt(dir, "HEAD", "scope-gate-kit.mjs"), /\bconst kitPathsOf = /, "le garde de la 0.11.2 est installé");
     }
     // Le garde de la 0.11.2 est dans la branche principale : `doctor --fix` resserre comme avant.
     const dir = await projetInstalle("fr", undefined, gardeAncien({ ...KIT_E2E }));

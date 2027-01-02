@@ -41,6 +41,8 @@ export const TEXTS = {
     upgrade: "Traces d'une montée",
     upgradeClean: "rien de supprimé ni de laissé par une montée",
     upgradeMissing: "{0} fichier(s) du kit installés puis absents ({1}) : `npx drwil init` les remet",
+    upgradeUnused:
+      "{0} ancien(s) fichier(s) du kit modifié(s) par le projet, qui ne servent plus ({1}) : leur code est dans `.githooks/drwil.mjs` ; y reprendre ses changements s'il le faut, puis les supprimer",
     upgradeBak: "fichier(s) `.bak` laissé(s) par une ancienne résolution d'écarts ({0}) : les relire puis les supprimer",
     upgradeStack: "stack vide dans .drwil/ia-first.json alors que des couches sont déclarées : leurs contrôles ne s'appliquent à rien",
     upgradeCi: "{0} sans zone du projet (marqueurs « drwil-project-begin/end ») : une montée supprimerait les étapes ajoutées à la main",
@@ -98,6 +100,8 @@ export const TEXTS = {
     upgrade: "Upgrade traces",
     upgradeClean: "nothing removed or left behind by an upgrade",
     upgradeMissing: "{0} installed kit file(s) now missing ({1}): `npx drwil init` restores them",
+    upgradeUnused:
+      "{0} former kit file(s) modified by the project and no longer used ({1}): their code is in `.githooks/drwil.mjs`; take the project's changes back from them if needed, then delete them",
     upgradeBak: "`.bak` file(s) left by an old drift resolution ({0}): read them, then delete them",
     upgradeStack: "empty stack in .drwil/ia-first.json while layers are declared: their checks apply to nothing",
     upgradeCi: '{0} has no project zone ("drwil-project-begin/end" markers): an upgrade would remove the steps added by hand',

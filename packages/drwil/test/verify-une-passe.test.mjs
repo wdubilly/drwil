@@ -3,16 +3,15 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 import { verify } from "../dist/index.js";
+import { enFichiers, moduleDe } from "./hooks-a-jour.mjs";
 import { cli, contrat, projetReprise, projetVerify, read } from "./kit-commun.mjs";
 
 // La passe qui joue ces tests tient le verrou de ce dépôt, pas celui des projets temporaires.
 delete process.env.DRWIL_PASS_LOCK;
 
 const VERROU = ".drwil/evidence/passe.lock";
-const prendre = async (dir, lang = "fr") =>
-  (await import(pathToFileURL(join(dir, ".githooks", "engine.mjs")).href)).takePass(dir, lang, { DRWIL_PASS_ID: "premiere" });
+const prendre = async (dir, lang = "fr") => (await moduleDe(dir, "engine.mjs")).takePass(dir, lang, { DRWIL_PASS_ID: "premiere" });
 const VERT = contrat("QUA-001", "**Contrôle** : `ok`");
 
 test("QUA-396 : verify est refusé, sans rien juger, pendant qu'une passe tourne dans le dossier ; une fois finie, il joue et range derrière lui", async () => {
@@ -43,6 +42,7 @@ test("QUA-396 : verify qui reprend tous ses verdicts n'a pas de tour à attendre
 
 test("QUA-396 : avec un kit installé plus ancien, sans ce verrou, verify joue comme avant", async () => {
   const dir = await projetVerify(VERT);
+  enFichiers(dir);
   const moteur = ".githooks/engine.mjs";
   const ancien = read(dir, moteur).replace(/^export \{ takePass \}.*\n/m, "");
   assert.notEqual(ancien, read(dir, moteur));

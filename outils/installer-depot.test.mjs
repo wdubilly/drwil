@@ -93,12 +93,25 @@ test("planifier : un fichier déclaré propre au gabarit n'est jamais créé dan
 
 test("planifier : un fichier attendu que l'installation n'a pas produit est un problème, jamais un oubli silencieux", () => {
   const { plan, problemes } = planifier(dossier(depot), dossier({}), { ecarts: { "AGENTS.md": "x" } });
+  // Les hooks viennent du gabarit, comme un module optionnel : l'installation, elle, rend les hooks assemblés.
   assert.deepEqual(
     plan.map((p) => p.chemin),
-    [".githooks/outil.mjs"],
+    [".githooks/a.mjs", ".githooks/nouveau.mjs", ".githooks/outil.mjs"],
   );
-  assert.equal(problemes.length, 3);
+  assert.equal(problemes.length, 1);
   assert.match(problemes[0], /^\.claude\/settings\.json : attendu de l'installation/);
+});
+
+test("QUA-398 : le dépôt reçoit les sources de ses hooks, jamais l'assemblé que l'installation rend", () => {
+  const racine = dossier(depot);
+  const assemble = { ...installe, ".githooks/drwil.mjs": "// assemblé\n", ".githooks/a.mjs": 'import { load } from "./drwil.mjs";\n' };
+  delete assemble[".githooks/nouveau.mjs"];
+  const { plan, problemes } = planifier(racine, dossier(assemble), { ecarts: { "AGENTS.md": "x" } });
+  assert.deepEqual(problemes, []);
+  appliquer(racine, plan);
+  assert.equal(readFileSync(join(racine, ".githooks/a.mjs"), "utf8"), "a v2\n");
+  assert.equal(readFileSync(join(racine, ".githooks/nouveau.mjs"), "utf8"), "nouveau\n");
+  assert.ok(!existsSync(join(racine, ".githooks/drwil.mjs")));
 });
 
 test("appliquer puis verifier : le dépôt redevient identique à son gabarit, un fichier créé garde ses droits", () => {

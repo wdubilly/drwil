@@ -8,6 +8,7 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { doctor, formatGuarantees, guarantees, init } from "../dist/index.js";
 import { noOwnCheck } from "../dist/own-checks.js";
+import { enFichiers } from "./hooks-a-jour.mjs";
 import { config, GABARIT, quiet, read, tmp } from "./kit-commun.mjs";
 
 const ID = "audit-dependances";
@@ -47,10 +48,9 @@ test("QUA-389 : guarantees déclare l'audit d'un projet Node et Python, et SEC-0
   assert.match(dit, /SEC-006 cite désormais `audit-dependances`/);
   const [controle, ...autres] = audits(dir);
   assert.deepEqual(autres, []);
-  assert.equal(controle.run, "node .githooks/check-dependencies.mjs npm:. python:api");
+  assert.equal(controle.run, "node .githooks/drwil.mjs check-dependencies npm:. python:api");
   assert.equal(controle.reuse, false, "une faille se découvre sans qu'un fichier change");
-  for (const p of ["**/package-lock.json", "**/requirements*.txt", ".githooks/check-dependencies.mjs"])
-    assert.ok(controle.paths.includes(p), p);
+  for (const p of ["**/package-lock.json", "**/requirements*.txt", ".githooks/drwil.mjs"]) assert.ok(controle.paths.includes(p), p);
   assert.match(sec006(dir), /^\*\*Check\*\* : `audit-dependances`$/m);
   assert.doesNotMatch(sec006(dir), /Manual/);
   const { readContracts, validateContracts, knownChecks } = await import(pathToFileURL(join(GABARIT, "base/.githooks/contracts.mjs")).href);
@@ -122,7 +122,7 @@ test("QUA-390 : doctor propose l'audit à un projet déjà installé, sans rien 
   const avant = read(dir, ".drwil/ia-first.json");
   const averti = await point(dir);
   assert.equal(averti.point.state, "warning");
-  assert.match(averti.point.detail, /"run":"node \.githooks\/check-dependencies\.mjs npm:\. python:api"/);
+  assert.match(averti.point.detail, /"run":"node \.githooks\/drwil\.mjs check-dependencies npm:\. python:api"/);
   assert.match(averti.point.detail, /SEC-006/);
   assert.equal(read(dir, ".drwil/ia-first.json"), avant);
   const propose = JSON.parse(/`(\{.*?\})`/.exec(averti.point.detail)[1]);
@@ -135,6 +135,7 @@ test("QUA-390 : doctor propose l'audit à un projet déjà installé, sans rien 
 
 test("QUA-390 : un kit installé trop ancien se met d'abord à jour ; une nouvelle mise à jour n'ajoute aucun audit", async () => {
   const dir = await projet(NODE, { lang: "en" });
+  enFichiers(dir);
   rmSync(join(dir, ".githooks/check-dependencies.mjs"));
   assert.match((await point(dir)).point.detail, /^update the kit first, `npx drwil init`/);
   await quiet(() => init({ lang: "en", targetDir: dir, git: false, ci: "none", tools: "claude" }));
@@ -220,7 +221,7 @@ test("QUA-390 : une couche ajoutée après coup est signalée, la commande décl
   const attendu = /ajouter `python:api` à la commande de `audit-dependances`/;
   assert.match((await point(dir)).point.detail, attendu);
   assert.match(poser(dir), attendu);
-  assert.equal(audits(dir)[0].run, "node .githooks/check-dependencies.mjs npm:.");
+  assert.equal(audits(dir)[0].run, "node .githooks/drwil.mjs check-dependencies npm:.");
 });
 
 test("QUA-390 : l'audit ne teste pas le code : il ne fait pas taire l'avertissement, au paquet comme au hook livré", async () => {
@@ -240,6 +241,6 @@ test("QUA-390 : l'audit ne teste pas le code : il ne fait pas taire l'avertissem
 test("QUA-389 : une couche au nom inhabituel est passée entre guillemets à la commande", async () => {
   const dir = await projet({ "mon api/requirements.txt": "flask==3.0.0\n" });
   poser(dir);
-  assert.equal(audits(dir)[0].run, 'node .githooks/check-dependencies.mjs "python:mon api"');
+  assert.equal(audits(dir)[0].run, 'node .githooks/drwil.mjs check-dependencies "python:mon api"');
   assert.equal((await point(dir)).point, undefined, "reconnue dans la commande déclarée");
 });

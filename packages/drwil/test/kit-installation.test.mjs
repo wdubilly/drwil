@@ -611,7 +611,7 @@ test("DRWIL-011 : apply audite et prévisualise sans rien écrire ; l'aperçu co
   const a = await previewInit({ lang: "fr", targetDir: dir, git: false });
   assert.ok(a.protections.includes("eslint") && a.protections.includes("script npm « test »"), a.protections.join());
   assert.ok(a.aiTools.includes("CLAUDE.md"));
-  assert.ok(a.created.includes("AGENTS.md") && a.created.includes(".githooks/engine.mjs") && a.created.includes(".drwil/ia-first.json"));
+  assert.ok(a.created.includes("AGENTS.md") && a.created.includes(".githooks/drwil.mjs") && a.created.includes(".drwil/ia-first.json"));
   assert.ok(a.kept.includes("CLAUDE.md") && !a.created.includes("CLAUDE.md"));
   assert.ok(!existsSync(join(dir, "AGENTS.md")) && !existsSync(join(dir, ".drwil")), "l'aperçu n'écrit rien");
   assert.match(formatPreview(a), /Rien d.autre ne sera écrasé/);
@@ -750,7 +750,7 @@ test("désinstallation : chemin relatif sortant (../) ou absolu du manifeste ref
     await assert.rejects(() => uninstall({ targetDir: dir }), /Chemin refusé/);
     await assert.rejects(() => uninstall({ targetDir: dir, dryRun: false }), /Chemin refusé/);
     assert.ok(existsSync(dehors), "fichier hors du dépôt conservé");
-    assert.ok(existsSync(join(dir, ".githooks/engine.mjs")), "rien d'installé n'a été retiré : refus avant toute action");
+    assert.ok(existsSync(join(dir, ".githooks/drwil.mjs")), "rien d'installé n'a été retiré : refus avant toute action");
     assert.equal(read(dir, ".drwil/installed-files.json"), avant, "manifeste inchangé");
   }
 });
@@ -777,7 +777,7 @@ test("désinstallation : lien symbolique (fichier ou dossier parent) sortant du 
 
 test("init : un manifeste forgé est refusé avant toute écriture, removeObsolete ne supprime rien hors du dépôt", async () => {
   const { dir, dehors } = await projetAvecManifesteForge(() => ["../hors-depot.txt", ".githooks/../../hors-depot.txt"]);
-  const marqueur = join(dir, ".githooks/engine.mjs");
+  const marqueur = join(dir, ".githooks/drwil.mjs");
   writeFileSync(marqueur, "// modifié par le projet\n");
   await assert.rejects(() => quiet(() => init({ lang: "fr", targetDir: dir, git: false })), /Chemin refusé/);
   assert.ok(existsSync(dehors), "fichier hors du dépôt conservé");
@@ -787,8 +787,8 @@ test("init : un manifeste forgé est refusé avant toute écriture, removeObsole
 test("désinstallation : un manifeste sain (chemins relatifs du dépôt) fonctionne toujours", async () => {
   const { dir } = await projetAvecManifesteForge(() => []);
   const r = await uninstall({ targetDir: dir, dryRun: false });
-  assert.ok(r.removed.includes(".githooks/engine.mjs"));
-  assert.ok(!existsSync(join(dir, ".githooks/engine.mjs")));
+  assert.ok(r.removed.includes(".githooks/drwil.mjs"));
+  assert.ok(!existsSync(join(dir, ".githooks/drwil.mjs")));
 });
 
 test("QUA-206 : init sur un dossier neuf commite le kit sur la branche d'installation, avant les hooks", async () => {

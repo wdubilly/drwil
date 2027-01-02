@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import { verify, formatVerdict, verdictJson } from "../dist/index.js";
 import { criteriaTable, evaluateCriteria, redact, writeEvidence } from "../dist/verify.js";
 import { judgeDurable } from "../dist/closure.js";
+import { texteDe } from "./hooks-a-jour.mjs";
 import { tmp, envTest, git, read, config, projetVerify, contrat, cli, projetReprise } from "./kit-commun.mjs";
 
 test("verify : PASS (exit 0) quand toutes les obligations sont prouvées par un contrôle", async () => {
@@ -152,10 +153,8 @@ test("verify : ERROR (exit 2) pour un contrôle inconnu, une obligation invérif
 test("verify : ERROR (exit 2) sans moteur installé ou sans registre, hooks indépendants de drwil", async () => {
   const dir = await projetVerify(contrat("QUA-001", "**Contrôle** : `ok`"));
   // Les hooks n'importent que .githooks/ : ils tournent sans drwil.
-  assert.doesNotMatch(
-    read(dir, ".githooks/run-checks.mjs") + read(dir, ".githooks/engine.mjs"),
-    /from "drwil"|packages\/drwil|dist\/index/,
-  );
+  for (const texte of [read(dir, ".githooks/run-checks.mjs"), texteDe(dir, "run-checks.mjs"), texteDe(dir, "engine.mjs")])
+    assert.doesNotMatch(texte, /from "drwil"|packages\/drwil|dist\/index/);
   writeFileSync(join(dir, "docs/contracts.md"), "# Contrats\n");
   let v = await verify({ targetDir: dir });
   assert.equal(v.code, 2);

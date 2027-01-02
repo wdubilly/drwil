@@ -11,6 +11,7 @@ import readline from "node:readline/promises";
 import { syncBuiltinESMExports } from "node:module";
 import { test, mock } from "node:test";
 import { fileURLToPath } from "node:url";
+import "./hooks-a-jour.mjs";
 import { init, preparePortableAttestationPoll, verify } from "../dist/index.js";
 import { conversationCursor, lancerCursor, texteTerminal } from "../dist/cli-cursor.js";
 import { SessionCursor } from "../dist/cursor-acp-session.js";

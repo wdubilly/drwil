@@ -6,7 +6,8 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
+import { enFichiers, moduleDe, texteDe } from "./hooks-a-jour.mjs";
 import { doctor, formatPreview, init, previewInit } from "../dist/index.js";
 import { engineVersion } from "../dist/install-record.js";
 import { placeProject } from "../dist/ci-zone-move.js";
@@ -463,7 +464,7 @@ test("QUA-206 : init sur un dépôt existant sans kit coupe workstream/kit-insta
   assert.ok(git(dir, "ls-files", ".githooks/state.mjs").stdout.includes("state.mjs"), "kit suivi");
   assert.match(sortie, /Fait : kit .* installé et commité sur la branche « workstream\/kit-installation »/);
   assert.match(sortie, /pull request.*\n.*gh pr create --base main/, "dit de fusionner par une PR");
-  const barriere = await import(`${pathToFileURL(join(dir, ".githooks/scope-gate.mjs")).href}?${Date.now()}`);
+  const barriere = await moduleDe(dir, "scope-gate.mjs");
   const cfg = JSON.parse(readFileSync(join(dir, ".drwil/ia-first.json"), "utf8"));
   const rejeu = barriere.checkScope(dir, { cfg, env: { DRWIL_BASE: "main" } });
   assert.deepEqual([rejeu.status, rejeu.problems], ["ok", []]);
@@ -511,7 +512,7 @@ const reglages = (dir) => {
   return { lang, tools, ci };
 };
 const rejouer = async (dir, base = "main") => {
-  const barriere = await import(`${pathToFileURL(join(dir, ".githooks/scope-gate.mjs")).href}?${Date.now()}`);
+  const barriere = await moduleDe(dir, "scope-gate.mjs");
   const cfg = JSON.parse(readFileSync(join(dir, ".drwil/ia-first.json"), "utf8"));
   const { status, problems } = barriere.checkScope(dir, { cfg, env: { DRWIL_BASE: base } });
   return [status, problems];
@@ -911,7 +912,7 @@ const lancer = (dir, options = {}) => sortieDe(() => init({ targetDir: dir, ...o
 async function rejeuDeLaPrincipale(dir) {
   const hooks = join(tmp(), "principale");
   assert.equal(git(dir, "worktree", "add", "-q", "--detach", hooks, "master").status, 0);
-  const { checkScope } = await import(pathToFileURL(join(hooks, ".githooks/scope-gate.mjs")).href);
+  const { checkScope } = await moduleDe(hooks, "scope-gate.mjs");
   const { status, problems } = checkScope(dir, { cfg: config(dir), env: { DRWIL_BASE: "master" } });
   git(dir, "worktree", "remove", "--force", hooks);
   return [status, problems];
@@ -930,6 +931,7 @@ function vieillir(dir, fichiers) {
 }
 /** Barrière d'avant la règle : le module qui la porte absent, son appel et sa ligne dans la fiche de mécanique retirés. */
 function barriereAncienne(dir) {
+  enFichiers(dir);
   const [kit, module, fiche] = [".githooks/scope-gate-kit.mjs", ".githooks/scope-gate-package.mjs", "docs/projects/kit-mechanics.md"];
   const sans = (f, motif, n) => {
     const lignes = read(dir, f).split("\n");
@@ -1057,7 +1059,7 @@ test("QUA-237 : la barrière de la principale ne connaît pas encore la règle :
     sortie,
   );
   assert.deepEqual(lus(dir), npm("9.9.8"), "contenu intact");
-  assert.ok(fichiersDuCommit(dir).includes(".githooks/scope-gate-package.mjs"));
+  assert.ok(fichiersDuCommit(dir).includes(".githooks/drwil.mjs") && texteDe(dir, "scope-gate-package.mjs"));
   for (const f of DEUX) assert.ok(!fichiersDuCommit(dir).includes(f), `${f} hors du commit`);
   assert.match(
     sortie,
@@ -1132,6 +1134,7 @@ test("QUA-237 : une CI GitHub ajoutée dans la mise à jour depuis une version d
     const dir = await projetNpm("0.0.1", lang);
     const carte = "docs/architecture.md";
     const controle = ".githooks/check-architecture.mjs";
+    enFichiers(dir);
     writeFileSync(join(dir, carte), "# Carte du projet\n");
     const actuel = read(dir, controle);
     const propose = async () => {

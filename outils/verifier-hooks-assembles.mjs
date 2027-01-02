@@ -46,12 +46,6 @@ export const EXCEPTIONS = [
     test: "QUA-288 : un fichier du moteur ajouté par la PR reste dans l'empreinte des tranches jouées avec les hooks de la branche principale",
     cause: "l'empreinte sans le fichier ajouté n'est pas celle des tranches",
   },
-  {
-    // Il relance des tests du paquet, dont QUA-270, qui compare le texte des hooks installés à celui des hooks du dépôt.
-    fichier: ".githooks/engine.test.mjs",
-    test: "QUA-212 : les tests du moteur et du paquet ne dépendent pas des variables DRWIL_PUSH_* du pre-push",
-    cause: "paquet posé comme au push",
-  },
 ];
 
 /** Ce qui sépare l'assemblé écrit dans `sortie` de ses sources ; vide quand il leur correspond à l'octet. */

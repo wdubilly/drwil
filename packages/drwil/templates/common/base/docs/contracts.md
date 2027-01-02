@@ -22,7 +22,7 @@ other generic contracts, not yet adopted (see
 
 Verifiable proof (`drwil verify`, see `docs/ia-first.md`, section 5):
 `**Check**` names, in backticks, the identifier of a check known to the
-engine (`.githooks/engine.mjs`, or the `id` of a check in
+engine (the one the git hooks use, or the `id` of a check in
 `.drwil/ia-first.json` → `checks`); the command is never copied here.
 `**Manual**` describes the part of the proof that stays human. At least one
 of the two, plus a **Rule**; an unknown check is an error. A contract still
@@ -72,7 +72,7 @@ contracts » section).
 ## QUA-013 — A check that did not run has not passed
 **Rule** : No check can disappear without it being visible. A check that cannot run on a workstation (missing tool) is only ever a warning, never a silent success. A degradable check must also have a CI job triggered on the same paths (verified, not just assumed).
 **Scope** : the checks in `.githooks/run-checks.mjs`
-**Source of truth** : `.githooks/run-checks.mjs`, `.githooks/check-control-coverage.mjs` and its run history
+**Source of truth** : `.githooks/run-checks.mjs`, the `check-control-coverage` module of `.githooks/drwil.mjs` and its run history
 **Proof** : **machine**: every check ends up "failed", "OK" or "not run", never hidden; CI coverage is replayed (hook + CI, if there is a CI)
 **Reason** : a check that can silently not run is, eventually, a check that proves nothing
 **Check** : `ci-coverage`
@@ -89,7 +89,7 @@ contracts » section).
 ## QUA-016 — Scoping reminder
 **Rule** : Scoping reminder: every indexed code file is covered by the `scope` block of a brief in `docs/projects/`; a malformed block (no `files:` line, too broad a pattern) is rejected. `docs/` and any markdown file are never code. Severity configurable per project (`.drwil/ia-first.json` -> `scopeReminder`: `blocking` by default, refused at commit and, with Claude Code, before the write; `warning` to only report; `off` to disable). Outside the `blocking` setting, this contract is not proven: add a Manual field to it.
 **Scope** : the whole repo (indexed files), excluding `docs/` and markdown
-**Source of truth** : `.githooks/scope.mjs`, `docs/ia-first.md` (section 7)
+**Source of truth** : the `scope` module of `.githooks/drwil.mjs`, `docs/ia-first.md` (section 7)
 **Proof** : `.githooks/check-docs.mjs` (hook + CI, severity per setting); agent side: `.claude/hooks/scope-reminder.mjs` (if present: refusal before the write when `blocking`, reminder when `warning`, silent when `off`)
 **Reason** : code detached from any project gets lost, for an agent as much as for a person
 **Check** : `docs-references`
@@ -113,16 +113,16 @@ contracts » section).
 ## QUA-029 — A contract's cited tests exist and carry its ID
 **Rule** : Every file cited by the **Tests** field of a contract exists and contains the contract's ID (cited in the name of the test that protects it). Stack-agnostic: test names are not parsed. Blocking if the project enforces recent requirements (`newRequirements`: `blocking`, default of fresh installs), warning otherwise.
 **Scope** : the **Tests** field of this registry
-**Source of truth** : `.githooks/check-contract-tests.mjs`
-**Proof** : `.githooks/check-contract-tests.mjs` (hook + CI, `drwil verify`)
+**Source of truth** : the `check-contract-tests` module of `.githooks/drwil.mjs`
+**Proof** : that module (hook + CI, `drwil verify`)
 **Reason** : a business rule is only a non-regression while its test still exists: a deleted or renamed test would leave the contract green while proving nothing
 **Check** : `contract-tests`
 
 ## QUA-040 — The architecture map covers the code
 **Rule** : Every folder holding code (the project's code prefixes and layers, two levels deep) is cited in `docs/architecture.md`, a project file `init` never rewrites, except a folder whose tracked files are all in the kit's manifest (`.drwil/installed-files.json`); the setting `architectureMap.files` requires every file under chosen paths. Blocking if the project enforces recent requirements (`newRequirements`: `blocking`), warning otherwise. A workstream that changes the structure updates the map in its closing commit. The map, README and changelog are written in the `docLang` language (absent: the project language). The check judges that a folder is cited, not that its written role is right: that part stays human.
 **Scope** : `docs/architecture.md`
-**Source of truth** : `.githooks/check-architecture.mjs`
-**Proof** : `.githooks/check-architecture.mjs` (hook + CI, `drwil verify`)
+**Source of truth** : the `check-architecture` module of `.githooks/drwil.mjs`
+**Proof** : that module (hook + CI, `drwil verify`)
 **Reason** : a map no one maintains goes stale silently, and an agent arriving later reads a wrong picture of the project
 **Check** : `architecture-map`
 
