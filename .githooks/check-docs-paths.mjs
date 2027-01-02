@@ -1,12 +1,17 @@
 // Whether a citation is a path (split from check-docs.mjs).
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { commonText, onDisk, sections } from "./assembled.mjs";
 
 /**
- * Files the kit delivered and removed since: an update takes them away, but never rewrites the project's documents, nor the
- * kit's brief delivered once, that cite them (QUA-397). Without this, the commit of the update itself would be refused.
+ * Files the kit delivered and removed since, each with the documents of the kit that cited it: an update takes the file away but
+ * never rewrites those documents (QUA-397). Without this, the commit of the update itself would be refused. Any other document
+ * citing one of them is refused, as for any missing path (QUA-011).
  */
-export const RETIRED = new Set([".githooks/commit-msg", ".githooks/check-file-size.legacy.json"]);
+const RETIRED = new Map([
+  [".githooks/commit-msg", ["kit-mechanics.md"]],
+  [".githooks/check-file-size.legacy.json", ["kit-mechanics.md", "refactor-without-breaking.md"]],
+]);
+export const retiredFor = (doc, cited) => RETIRED.get(cited)?.includes(basename(doc)) ?? false;
 
 /** Paths of the hooks that are a section of the common file of `root`, when its hooks are assembled: cited, they exist. */
 export const sectionPaths = (root) =>

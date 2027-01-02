@@ -349,13 +349,22 @@ test("aucune citation trouvée, dossiers réglés, cadrage désactivé : vert", 
   assert.doesNotMatch(r.stdout, /⚠/);
 });
 
-test("QUA-397 : un document du projet peut citer le hook git que le kit a retiré, jamais un autre fichier absent", () => {
-  const r = verifier({ "AGENTS.md": "`.githooks/commit-msg` puis `.githooks/commit-msg2` et `.githooks/pre-push`\n" });
+test("QUA-397 : seuls les documents du kit qui citaient un fichier retiré le citent encore, jamais un autre document ni un autre fichier absent", () => {
+  const mecaniques = "docs/projects/kit-mechanics.md";
+  const corps = (texte) =>
+    `# Kit\n\n**Statut** : livré le 2026-12-28.\n\n${texte}\n\n## Reprise\n\n- **Dernier état** (2026-12-28) : livré.\n`;
+  const r = verifier({ [mecaniques]: corps("`.githooks/commit-msg` puis `.githooks/commit-msg2` et `.githooks/pre-push`") });
   assert.equal(r.status, 1);
   assert.doesNotMatch(r.stdout, /introuvable `\.githooks\/commit-msg`/);
   assert.match(r.stdout, /introuvable `\.githooks\/commit-msg2`/);
   assert.match(r.stdout, /introuvable `\.githooks\/pre-push`/);
-  assert.equal(verifier({ "AGENTS.md": "`.githooks/commit-msg`\n" }).status, 0);
+  const recette = "docs/recipes/refactor-without-breaking.md";
+  const plafonds = "`.githooks/check-file-size.legacy.json`\n";
+  assert.doesNotMatch(verifier({ [mecaniques]: corps(plafonds), [recette]: plafonds }).stdout, /legacy/);
+  // Ailleurs, la règle reste entière.
+  assert.match(verifier({ "AGENTS.md": "`.githooks/commit-msg`\n" }).stdout, /introuvable `\.githooks\/commit-msg`/);
+  assert.match(verifier({ "AGENTS.md": plafonds }).stdout, /introuvable `\.githooks\/check-file-size\.legacy\.json`/);
+  assert.match(verifier({ [recette]: "`.githooks/commit-msg`\n" }).stdout, /introuvable `\.githooks\/commit-msg`/);
 });
 
 test("QUA-404 : hooks assemblés, un module cité par son chemin existe s'il est une section ; en fichiers, un fichier commun ajouté n'y change rien", () => {

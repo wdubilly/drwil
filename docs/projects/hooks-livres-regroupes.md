@@ -169,7 +169,7 @@ fichiers. Essayé de bout en bout.
 - Après la mise à jour, un commit hors fiche, une règle affaiblie ou un fichier commun modifié est refusé au rejeu comme avant —
   `QUA-404`
 
-- Une installation neuve ne livre plus `.githooks/commit-msg` et ne règle plus `advice.ignoredHook` ; une mise à jour retire ce fichier s'il
+- Une installation neuve ne livre plus .githooks/commit-msg et ne règle plus `advice.ignoredHook` ; une mise à jour retire ce fichier s'il
   n'a jamais été modifié, sinon elle le laisse et le dit ; aucune doc livrée ne le cite — `QUA-397`
 
 
@@ -237,7 +237,7 @@ fichiers. Essayé de bout en bout.
 - `packages/drwil/package.json` — le script `build` assemble aussi les hooks ; `node .githooks/weakening.mjs` y voit un affaiblissement
   (script changé), le oui du demandeur est donc obligatoire (validé par le demandeur le 2026-12-31)
 
-- `.githooks/commit-msg` — supprimé du gabarit et du dépôt ; il est livré désactivé et ne sert à personne (validé par le demandeur le
+- `.githooks/commit-msg` (si présent) — supprimé du gabarit et du dépôt ; il est livré désactivé et ne sert à personne (validé par le demandeur le
   2026-11-06)
 - `QUA-013` — seulement son test « couverture CI verte par défaut, pre-push et commit-msg livrés » : « commit-msg livré désactivé »
   devient « commit-msg non livré » ; la règle est inchangée (validé par le demandeur le 2026-11-06)
@@ -254,9 +254,10 @@ Ajouts du recompte du 2027-01-01 ; `.githooks/check-dependencies.mjs` et l'étap
 - `.githooks/check-dependencies.test.mjs` — cas ajouté, aucun retiré (validé par la preuve et le relecteur le 2027-01-02)
 - `QUA-382` — l'étape de CI livrée teste la présence de `.githooks/release-attestations-list.mjs`, qui devient une section : elle se
   tairait ; elle teste `.githooks/release-attestations.mjs`, la commande qu'elle lance (validé par la preuve et le relecteur le 2027-01-02)
-- `QUA-011` — ancien critère : « tout chemin du dépôt […] cité dans la doc […] existe » — raison : la fiche des mécaniques posée en
-  0.11.4, jamais réécrite, cite `.githooks/commit-msg` ; le commit de la mise à jour était refusé à l'essai réel. Seuls les fichiers
-  livrés puis retirés, nommés un à un, sont admis absents (validé par la preuve et le relecteur le 2027-01-02)
+- `QUA-011` — ancien critère : « tout chemin du dépôt […] cité dans la doc […] existe » — raison : deux documents du kit posés en 0.11.4,
+  que la mise à jour ne réécrit pas, citent .githooks/commit-msg ou .githooks/check-file-size.legacy.json, qui ne sont plus livrés ; la
+  mise à jour de ces projets était refusée. Ces deux fichiers sont admis absents, et seulement dans ces deux documents ; partout ailleurs
+  la règle reste entière (validé par le demandeur le 2027-01-02)
 
 Ajouts du lot 2, le 2027-01-01 ; un module neuf, `.githooks/assembled.mjs` (à créer), dit seul sous quelle forme sont les hooks d'un
 dossier, pour que tous les lecteurs répondent pareil :
@@ -378,7 +379,7 @@ Aucun.
   sous le seuil de 25 %, le cache de compilation de Node n'est donc pas posé. `.githooks/glossary.mjs` 27 puis 47 ms, 20 ms de chargement.
 - **Relecture** : passe 1, un défaut trouvé par la recette et corrigé (un fichier du projet au nom d'un module du kit était dit « ancien
   fichier du kit, à supprimer », QUA-401) ; passe 2, une phrase fausse du changelog, corrigée ; passe 3, rien.
-- **Lot 0** : `.githooks/commit-msg` n'est plus livré (QUA-397). Essai réel depuis le paquet public 0.11.4, hook intact, modifié ou activé : mise à jour commitée, première
+- **Lot 0** : .githooks/commit-msg n'est plus livré (QUA-397). Essai réel depuis le paquet public 0.11.4, hook intact, modifié ou activé : mise à jour commitée, première
   passe et rejeu des hooks de 0.11.4 verts. Mesures du regroupement : `docs/intentions/hooks-regroupes-essai.md`, code non gardé.
 - **À savoir pour la suite** : au rejeu, les fichiers de la branche principale reviennent, donc ses citations aussi ; à la première passe,
   non. Chaque fichier retiré sans section doit être nommé dans `RETIRED` (`.githooks/check-docs-paths.mjs`), comme
@@ -389,4 +390,10 @@ Aucun.
   un test du 2026-12-31 qui n'y avait jamais tourné (QUA-378, chemin affiché avec des barres inversées, run 53277477041), et des tests qui
   assemblent ensemble, où Windows refuse de remplacer un fichier ouvert (QUA-400, run 53281699055). Le relancer après tout correctif.
 - **Non essayé** : la mise à jour d'un projet sur une vraie forge, les autres outils que Claude Code hors tests du paquet.
-- **Prochaine étape** : [IA] relecteur sur le diff exact, puis sondage d'acceptation et clôture.
+- **Relecture finale** : premier passage du relecteur le 2027-01-02, en désaccord (`QUA-011` admettait un fichier retiré dans tout document).
+  Exception resserrée à deux fichiers dans deux documents du kit, avec le oui du demandeur.
+- **Travail non commité** : aucun.
+- **Prochaine étape** : [IA] sondage d'acceptation du texte exact (`node .githooks/state.mjs poll accept`), relecteur sur le diff exact,
+  lancement manuel de la CI sur les trois systèmes, puis l'ordre de fin (`docs/ia-first/7-starting-and-closing.md`), la PR et sa fusion
+  programmée. Sur un autre clone : `node .githooks/state.mjs resume` d'abord ; les acceptations et l'accord du relecteur sont locaux, ils
+  se redemandent.
