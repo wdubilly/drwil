@@ -155,17 +155,17 @@ fichiers. Essayé de bout en bout.
 ## Critères d'acceptation
 
 - Un projet neuf reçoit moins de 30 fichiers dans `.githooks/`, en clair, et chacun dit en tête ce qu'il contient ; un fichier de trop
-  est refusé dans ce dépôt — contrat à créer
+  est refusé dans ce dépôt — `QUA-398`
 - Chaque commande citée par les consignes, les réglages, la CI livrée et la configuration garde son nom, son code de sortie et sa sortie
-  — contrat à créer
+  — `QUA-399`
 - Le code reste découpé et testé dans ce dépôt ; un fichier livré qui ne correspond pas à ses sources est refusé, et les tests des
   sources passent aussi sur le fichier commun — `QUA-400`
 - Une mise à jour depuis le paquet public 0.11.4 retire les anciens fichiers du kit et aucun fichier du projet ; un ancien fichier
-  modifié par le projet est gardé, et `init` puis `drwil doctor` disent qu'il ne sert plus — contrat à créer
+  modifié par le projet est gardé, et `init` puis `drwil doctor` disent qu'il ne sert plus — `QUA-401`
 - Un module du kit qu'un contrôle, un script ou un hook du projet appelle par son nom marche encore après la mise à jour —
-  contrat à créer
+  `QUA-402`
 - La PR de mise à jour passe la CI, hooks de l'ancienne version rejoués compris ; annuler son commit par git rend le projet d'avant,
-  contrôles verts — contrat à créer
+  contrôles verts — `QUA-403`
 - Après la mise à jour, un commit hors fiche, une règle affaiblie ou un fichier commun modifié est refusé au rejeu comme avant —
   `QUA-404`
 

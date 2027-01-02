@@ -20,7 +20,9 @@ commit de mise à jour passe la barrière. Un fichier du kit
 modifié à la main est montré en diff par `init` lui-même, qui ne le remplace
 que sur un oui, sans `.bak` (la branche de mise à jour garde l'ancienne
 version) ; `AGENTS.md`, les recettes, l'index des intentions et le catalogue
-des contrats modifiés ne sont jamais réécrits.
+des contrats modifiés ne sont jamais réécrits. Un projet reçoit moins de 30
+fichiers dans `.githooks/` : le code du kit tient dans un fichier commun en
+clair, et chaque commande dans un fichier de quelques lignes.
 `drwil uninstall` ne retire que ce que le kit a installé et garde
 l'historique de gouvernance (`.drwil/`).
 

@@ -179,6 +179,36 @@ release renames this section to its version.
 - `npx drwil init` refuses before writing anything when git has no identity, also
   in a new folder, and gives the commands to run. Before, it installed the kit and
   left a commit the hooks then refused.
+- A project now receives fewer than 30 files in `.githooks/`, instead of 132 in
+  0.11.4: the kit's code is one readable file, `.githooks/drwil.mjs`, and each
+  command a file of a few lines. Every command keeps its name, its output and its
+  exit code. The pull request of this update is long, once: about a hundred files
+  of the kit leave and the common file arrives. The CI replays it with your
+  current hooks, and `git revert` brings the former files back.
+- What that update does with the files of `.githooks/`: one left as it was
+  installed is removed; one you modified stays, and `init` then `npx drwil doctor`
+  say when nothing uses it any more; a module that your checks, scripts or hooks
+  call by its name keeps a file there; your own files are not touched, even one
+  that bears the name of a hook of the kit, which `init` now leaves as it is and
+  names.
+- Every machine and CI needs the new version once the update is merged: an older
+  `drwil` cannot read such a project (`GOVERNANCE: VERIFY ERROR`, check engine
+  missing). Do not run its `init`; install the version recorded in
+  `.drwil/install.json`.
+- The dependency audit has no file of its own in a project: its command is `node
+  .githooks/drwil.mjs check-dependencies <targets>`, which `npx drwil guarantees`
+  and `npx drwil doctor` write for you.
+- `.githooks/check-file-size.legacy.json`, shipped empty, is no longer shipped:
+  without it, no ceiling is inherited. The one you filled in stays and still
+  counts.
+
+### Removed
+
+- The git hook `.githooks/commit-msg`, shipped disabled, is no longer shipped. The
+  update removes it when you neither changed nor enabled it; otherwise it stays,
+  and `init` says so. `init` used to silence a git warning for it: a clone made
+  before this version keeps that setting, which `git config --unset
+  advice.ignoredHook` removes.
 
 ### Fixed
 
