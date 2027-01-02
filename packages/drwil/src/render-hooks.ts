@@ -17,12 +17,12 @@ const TEXTS = {
   fr: {
     unused:
       "⚠ Modifiés par le projet, ces fichiers du kit ne servent plus : leur code est maintenant dans `.githooks/drwil.mjs`, et rien ne les appelle. Ils sont laissés tels quels et restent au projet, qui peut y reprendre ses changements, puis les supprimer.\n{0}",
-    own: "⚠ Ces fichiers du projet portent le nom d'un fichier du kit : ils sont laissés tels quels, et c'est leur version qui tourne. Pour avoir celle du kit, renommer ou supprimer le fichier, puis relancer `npx drwil init`.\n{0}",
+    own: "⚠ Ces fichiers du projet portent le nom d'un fichier du kit : ils sont laissés tels quels. Qui les lance ou les importe a la version du projet ; le kit lit la sienne dans `.githooks/drwil.mjs`. Pour avoir celle du kit sous ce nom, renommer ou supprimer le fichier, puis relancer `npx drwil init`.\n{0}",
   },
   en: {
     unused:
       "⚠ Modified by the project, these kit files are no longer used: their code is now in `.githooks/drwil.mjs`, and nothing calls them. They are left as they are and stay the project's, which may take its changes back from them, then delete them.\n{0}",
-    own: "⚠ These files of the project bear the name of a kit file: they are left as they are, and theirs is the version that runs. For the kit's one, rename or delete the file, then run `npx drwil init` again.\n{0}",
+    own: "⚠ These files of the project bear the name of a kit file: they are left as they are. Whatever runs or imports them gets the project's version; the kit reads its own in `.githooks/drwil.mjs`. For the kit's one under that name, rename or delete the file, then run `npx drwil init` again.\n{0}",
   },
 };
 
@@ -143,15 +143,14 @@ export function calledModules(root: string, kit: (rel: string) => boolean): Set<
 
 /**
  * Former files of the kit still there, which nothing calls: the kit reads the sections of its common file (QUA-401). `recorded`: the
- * manifest, for a module that no longer exists at all.
+ * manifest, which alone tells a former file from one of the project's under the same name; without any, every module may be one.
  */
 export function unusedModules(root: string, called: Set<string>, recorded: Record<string, string>): string[] {
-  const { named } = packageHooks();
-  const dropped = Object.keys(recorded).filter((rel) => /^\.githooks\/[\w-]+\.mjs$/.test(rel) && !isDelivered(rel));
+  const inManifest = Object.keys(recorded).filter((rel) => /^\.githooks\/[\w-]+\.mjs$/.test(rel) && !isDelivered(rel));
   // A launcher, of this version or another, is no former file.
   const former = (n: string) => ownText(root, n) && !textOf(root, HOOKS + n)?.includes('from "./drwil.mjs";');
-  const names = new Set([...named.keys(), ...dropped.map((rel) => rel.slice(HOOKS.length))]);
-  return [...names].filter((n) => !called.has(n) && former(n)).map((n) => HOOKS + n);
+  const names = Object.keys(recorded).length ? inManifest.map((rel) => rel.slice(HOOKS.length)) : [...packageHooks().named.keys()];
+  return names.filter((n) => !called.has(n) && former(n)).map((n) => HOOKS + n);
 }
 
 /** Whether every project receives this file of `.githooks/`. */

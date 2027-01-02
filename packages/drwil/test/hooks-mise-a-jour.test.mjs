@@ -113,20 +113,24 @@ test("QUA-401 : une commande que le projet a modifiée reste la sienne et marche
 
 test("QUA-401 : un fichier du projet qui porte le nom d'un fichier du kit n'est jamais remplacé en silence, à l'installation comme à la mise à jour", async () => {
   const mien = { ".githooks/weakening.mjs": "// outil du projet\n", ".githooks/risk.mjs": "export const risque = 1;\n" };
+  // Un module que rien n'appelle : ce fichier n'a jamais été au kit, il n'est donc pas un ancien fichier à supprimer.
+  const seul = { ".githooks/glob.mjs": "// motifs du projet\n" };
   const appel = { "scripts/risque.mjs": 'import { risque } from "../.githooks/risk.mjs";\nconsole.log(risque);\n' };
   const equipe = await ancien();
-  for (const f of Object.keys(mien)) {
+  for (const f of Object.keys({ ...mien, ...seul })) {
     const { [f]: _, ...reste } = manifeste(equipe);
     ecrire(equipe, { [MANIFESTE]: JSON.stringify(reste) });
   }
   const neuf = tmp();
   for (const dir of [equipe, neuf]) {
-    ecrire(dir, { ...mien, ...appel });
+    ecrire(dir, { ...mien, ...seul, ...appel });
     const annonce = await previewInit({ targetDir: dir, lang: "fr", tools: "claude", ci: "none" });
     for (const f of Object.keys(mien)) assert.ok(!annonce.replaced.includes(f) && annonce.kept.includes(f), f);
     const sortie = await mettreAJour(dir, { lang: "fr", tools: "claude", ci: "none" });
     assert.match(sortie, /Ces fichiers du projet portent le nom d'un fichier du kit/);
-    for (const [f, texte] of Object.entries(mien)) {
+    assert.doesNotMatch(sortie, /ne servent plus/, "jamais pris pour un ancien fichier du kit, à supprimer");
+    assert.doesNotMatch((await montee(dir)).detail ?? "", /glob\.mjs/, "ni par doctor");
+    for (const [f, texte] of Object.entries({ ...mien, ...seul })) {
       assert.equal(read(dir, f), texte);
       assert.ok(sortie.includes(`  - ${f}`), sortie);
       assert.equal(f in manifeste(dir), false, "jamais inscrit comme au kit");

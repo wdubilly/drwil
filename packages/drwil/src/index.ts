@@ -145,7 +145,7 @@ export async function init(opts: InitOptions & { confirmDrift?: ConfirmDrift }):
   const obsolete = await removeObsolete(opts.targetDir, previous, [...expected, ...ownHooks]);
   // A former file of the kit that the project deleted is not missing: the manifest forgets it.
   const called = new Set(launchers);
-  const unused = unusedModules(opts.targetDir, called, previous);
+  const unused = unusedModules(opts.targetDir, called, previous).filter((f) => !ownNames.includes(f));
   const gone = Object.keys(previous).filter((f) => isRetired(f, called) && !existsSync(join(opts.targetDir, f)));
   await writeManifest(opts.targetDir, manifest, [...obsolete, ...gone]);
   await writeCompleted(opts.targetDir, completed);
