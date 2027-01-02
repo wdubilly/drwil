@@ -345,7 +345,7 @@ Aucun.
 
 ## 7. Reprise
 
-- **Dernier état** (2027-01-02) : lots 0 à 3 faits ; un projet reçoit l'assemblé. Projet neuf (Claude, GitHub) : 29 fichiers dans
+- **Dernier état** (2027-01-02) : lots 0 à 4 faits ; un projet reçoit l'assemblé. Projet neuf (Claude, GitHub) : 29 fichiers dans
   `.githooks/` au lieu de 158, 143 en tout au lieu de 272, 28 dans `.claude/hooks/` (QUA-398). 82 lancements comparés dans les deux
   formes : même code, même sortie, même état (QUA-399). Mise à jour, appels par le nom, rejeu et annulation : QUA-401 à QUA-403. Paquet :
   733 tests réussis, aucun retiré ; hooks : 1 141 réussis, 2 sautés sur les sources ; sur l'assemblé, 1 137 réussis, 2 sautés, 4 exceptions nommées ; tarball installé et comparé à
@@ -360,10 +360,24 @@ Aucun.
   fichiers du projet avant d'écrire, pour `init`, son aperçu et `doctor`. Tout test qui installe un projet importe
   `packages/drwil/test/hooks-a-jour.mjs`, qui assemble ; `enFichiers` y rend un projet tel qu'avant l'assemblage. Toute lecture Git du
   fichier commun fixe `maxBuffer` : il est à 2 % de la limite par défaut de Node.
-- **Pour le lot 4** : un essai court, 0.11.4 construite depuis son tag (pas le paquet public), est passé : commit de la mise à jour,
-  première passe, rejeu, `doctor`, annulation à l'identique ; une ancienne CLI y répond `VERIFY ERROR`, « moteur de contrôles absent ». À
-  refaire avec le paquet public et une copie d'adoptant, et à chronométrer. Changelog : dire la commande de l'audit des dépendances, le
-  fichier des plafonds plus livré, et qu'une ancienne CLI ne lit pas un projet monté (déjà dans le README du paquet).
+- **Recette réelle** (lot 4, 2027-01-02), du paquet public 0.11.4 (sha256 `4482aa45…c260b`) au tarball de la branche, sous Linux :
+
+  | Projet | Fichiers suivis | Retirés, tous intacts au manifeste | Du projet, perdus ou changés | Verdicts avant et après |
+  |---|---|---|---|---|
+  | neuf, ses fichiers | 246, puis 151 | 106 | 0 | mêmes 11 |
+  | neuf, trois hooks modifiés, un fichier au nom d'un hook | 247, puis 153 | 105 | 0 | mêmes 11 |
+  | copie d'un premier adoptant | 1 216, puis 1 124 | 103 | 0 | mêmes 95, 0 FAIL |
+  | copie d'un second | 732, puis 636 | 107 | 0 | mêmes 36, 0 FAIL |
+
+  Partout : commit de la mise à jour fait sous les hooks, `doctor` sain, `git revert` rend la branche principale à l'octet, une CLI 0.11.4
+  répond `VERIFY ERROR`. Première passe et rejeu avec les hooks de 0.11.4 : verts sur les projets neufs ; chez les adoptants, seul l'e2e
+  échoue, avant comme après, faute de navigateur sur cette machine. Un petit chantier lancé, commité, prouvé et clos après la mise à
+  jour ; commit hors cadrage refusé. Vrai Claude Code devant une fausse API : rappel d'état au démarrage, envoi mélangé refusé, écriture
+  hors cadrage refusée.
+- **Temps** (médianes, hooks en fichiers puis assemblés) : `.githooks/state.mjs` 56 puis 63 ms (+13 %), commit vide 661 puis 803 ms (+21 %) :
+  sous le seuil de 25 %, le cache de compilation de Node n'est donc pas posé. `.githooks/glossary.mjs` 27 puis 47 ms, 20 ms de chargement.
+- **Relecture** : passe 1, un défaut trouvé par la recette et corrigé (un fichier du projet au nom d'un module du kit était dit « ancien
+  fichier du kit, à supprimer », QUA-401) ; passe 2, une phrase fausse du changelog, corrigée ; passe 3, rien.
 - **Lot 0** : `.githooks/commit-msg` n'est plus livré (QUA-397). Essai réel depuis le paquet public 0.11.4, hook intact, modifié ou activé : mise à jour commitée, première
   passe et rejeu des hooks de 0.11.4 verts. Mesures du regroupement : `docs/intentions/hooks-regroupes-essai.md`, code non gardé.
 - **À savoir pour la suite** : au rejeu, les fichiers de la branche principale reviennent, donc ses citations aussi ; à la première passe,
@@ -371,5 +385,7 @@ Aucun.
   `.githooks/check-file-size.legacy.json`. Un `git revert` de la mise à jour fait sur une branche demande une fiche, comme tout commit :
   la barrière ne le reconnaît pas (déjà vrai avant). Les puces « à faire valider » passent à leur forme définitive d'un bloc, juste avant la relecture
   finale ; l'accord du relecteur reste à obtenir, sur le diff exact.
-- **Non essayé** : Windows et macOS, une vraie forge, les autres outils que Claude Code hors tests du paquet, une copie d'adoptant.
-- **Prochaine étape** : [IA] lot 4, recette réelle.
+- **Non essayé** : Windows et macOS (lancement manuel de la CI à faire sur la branche), la mise à jour d'un projet sur une vraie forge, les
+  autres outils que Claude Code hors tests du paquet.
+- **Prochaine étape** : [IA] contrôles réservés à la CI, lancement manuel de la CI sur les trois systèmes, puis relecteur et sondage
+  d'acceptation.

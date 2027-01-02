@@ -197,7 +197,7 @@ release renames this section to its version.
   `.drwil/install.json`.
 - The dependency audit has no file of its own in a project: its command is `node
   .githooks/drwil.mjs check-dependencies <targets>`, which `npx drwil guarantees`
-  and `npx drwil doctor` write for you.
+  declares and `npx drwil doctor` gives to copy.
 - `.githooks/check-file-size.legacy.json`, shipped empty, is no longer shipped:
   without it, no ceiling is inherited. The one you filled in stays and still
   counts.
